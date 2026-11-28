@@ -213,6 +213,90 @@ class NewsletterMauticSyncTest extends TestCase
         $this->assertSame(Subscriber::STATUS_BOUNCED, $s->refresh()->status);
     }
 
+    private function topicSegmentsFake(): array
+    {
+        return ['lists' => [
+            11 => ['id' => 11, 'alias' => 'temat-news'],
+            10 => ['id' => 10, 'alias' => 'temat-events'],
+            12 => ['id' => 12, 'alias' => 'temat-materials'],
+            8 => ['id' => 8, 'alias' => 'zapis-ze-strony'],
+        ]];
+    }
+
+    public function test_confirmed_sync_puts_contact_in_chosen_topic_segments_and_removes_others(): void
+    {
+        $this->enableMautic();
+        Http::fake([
+            'marketing.example.test/api/contacts/new' => Http::response(['contact' => ['id' => 42]], 201),
+            'marketing.example.test/api/segments?*' => Http::response($this->topicSegmentsFake()),
+            'marketing.example.test/*' => Http::response(['success' => 1]),
+        ]);
+        $s = $this->subscriber();
+        $s->forceFill(['topics' => ['news', 'materials']])->save();
+
+        app(CrmSync::class)->sync($s, 'confirmed');
+
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/api/contacts/new')
+            && in_array('temat-news', $r['tags'], true) && in_array('temat-materials', $r['tags'], true)
+            && in_array('-temat-events', $r['tags'], true) && ! in_array('-temat-news', $r['tags'], true));
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/api/segments/11/contact/42/add'));
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/api/segments/12/contact/42/add'));
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/api/segments/10/contact/42/remove'));
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '/api/segments/8/contact/42/remove'));
+        $this->assertNull($s->refresh()->mautic_error);
+    }
+
+    public function test_topic_segment_errors_do_not_break_sync(): void
+    {
+        $this->enableMautic();
+        Http::fake([
+            'marketing.example.test/api/contacts/new' => Http::response(['contact' => ['id' => 42]], 201),
+            'marketing.example.test/api/segments?*' => Http::response([], 500),
+            'marketing.example.test/*' => Http::response(['success' => 1]),
+        ]);
+        $s = $this->subscriber();
+
+        app(CrmSync::class)->sync($s, 'confirmed');
+
+        $s->refresh();
+        $this->assertNull($s->mautic_error);
+        $this->assertSame(42, (int) $s->mautic_contact_id);
+    }
+
+    public function test_mautic_topic_segment_change_updates_subscriber_topics(): void
+    {
+        $this->enableMautic();
+        Http::fake([
+            'marketing.example.test/api/contacts/42/segments' => Http::response(['lists' => [
+                10 => ['id' => 10, 'alias' => 'temat-events'], 12 => ['id' => 12, 'alias' => 'temat-materials'], 8 => ['id' => 8, 'alias' => 'zapis-ze-strony'],
+            ]]),
+            'marketing.example.test/api/contacts/42' => Http::response(['contact' => ['id' => 42, 'fields' => ['all' => ['email' => 'ala@example.com']], 'doNotContact' => []]]),
+            'marketing.example.test/api/segments?*' => Http::response($this->topicSegmentsFake()),
+        ]);
+        $s = $this->subscriber(); // tematy: news
+
+        $this->postJson(route('newsletter.webhook.mautic'), ['mautic.lead_list_change' => [
+            ['contact' => ['id' => 42], 'segment' => ['id' => 10, 'alias' => 'temat-events'], 'action' => 'added'],
+        ]])->assertOk()->assertJson(['changed' => 1]);
+
+        $s->refresh();
+        $this->assertSame(['events', 'materials'], $s->topics);
+        $this->assertSame(Subscriber::STATUS_CONFIRMED, $s->status);
+    }
+
+    public function test_mautic_webhook_ignores_non_topic_segment_changes(): void
+    {
+        $this->enableMautic();
+        Http::fake();
+        $this->subscriber();
+
+        $this->postJson(route('newsletter.webhook.mautic'), ['mautic.lead_list_change' => [
+            ['contact' => ['id' => 42], 'segment' => ['id' => 1, 'alias' => 'newsletter-mailerlite'], 'action' => 'added'],
+        ]])->assertJson(['changed' => 0]);
+
+        Http::assertNothingSent();
+    }
+
     public function test_mautic_webhook_does_nothing_when_integration_off(): void
     {
         Http::fake();

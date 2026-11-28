@@ -20,12 +20,22 @@ use Throwable;
  *  - unsubscribed: „nie kontaktuj” (DNC) na kanale e-mail; anonymized: usunięcie kontaktu;
  *  - handleWebhook(): Mautic zgłasza zmianę subskrypcji kanału — CMS NIE ufa treści webhooka, tylko pobiera
  *    kontakt z API Mautic i sprawdza jego blokady (DNC). Wypis/odbicie w Mautic = wypis/odbicie w CMS.
+ *  - Tematy w obie strony: segment Mautic o aliasie „temat-<klucz>” = temat CMS o tym kluczu. CMS dodaje kontakt
+ *    do segmentów wybranych tematów i wypisuje z pozostałych (tagi temat-* tak samo); zmiana segmentu temat-*
+ *    w Mautic (np. centrum preferencji) → webhook mautic.lead_list_change → CMS czyta segmenty kontaktu z API
+ *    i ustawia tematy subskrybenta (bez ponownej synchronizacji do Mautic, więc bez pętli).
  *
  * Synchronizacja nic nie rzuca — błąd trafia do subscribers.mautic_error i logu; `newsletter:sync-crm` ponawia.
  */
 class MauticSync
 {
     public const TAG_PENDING = 'newsletter-do-potwierdzenia';
+
+    /** Prefiks aliasu segmentu i tagu tematu w Mautic: temat-news, temat-events, temat-materials… */
+    public const TOPIC_PREFIX = 'temat-';
+
+    /** @var array<string,int>|null klucz tematu CMS => ID segmentu Mautic (cache na czas żądania) */
+    private ?array $topicSegments = null;
 
     public function enabled(?SiteSetting $site = null): bool
     {
@@ -125,23 +135,34 @@ class MauticSync
         }
 
         // contact.id / lead.id w zdarzeniach mautic.lead_channel_subscription_changed i pokrewnych.
+        // mautic.lead_list_change: tylko segmenty tematów (alias temat-*) — przebudowy innych segmentów pomijamy.
         $ids = [];
         foreach ($payload as $event => $items) {
             if (! is_string($event) || ! str_starts_with($event, 'mautic.')) {
                 continue;
             }
+            $isListChange = $event === 'mautic.lead_list_change';
             foreach ((array) $items as $item) {
                 $id = $item['contact']['id'] ?? $item['lead']['id'] ?? null;
-                if (is_numeric($id)) {
+                if (! is_numeric($id)) {
+                    continue;
+                }
+                if ($isListChange) {
+                    $alias = (string) ($item['segment']['alias'] ?? $item['list']['alias'] ?? '');
+                    if (! str_starts_with($alias, self::TOPIC_PREFIX)) {
+                        continue;
+                    }
                     $ids[(int) $id] = true;
+                } else {
+                    $ids[(int) $id] ??= false;
                 }
             }
         }
 
         $changed = 0;
-        foreach (array_slice(array_keys($ids), 0, 50) as $id) {
+        foreach (array_slice($ids, 0, 50, true) as $id => $topics) {
             try {
-                $changed += $this->applyContactState($id, $site) ? 1 : 0;
+                $changed += $this->applyContactState($id, $site, $topics) ? 1 : 0;
             } catch (Throwable $e) {
                 Log::warning('Mautic webhook: ' . $e->getMessage(), ['contact' => $id]);
             }
@@ -150,7 +171,7 @@ class MauticSync
         return $changed;
     }
 
-    private function applyContactState(int $id, SiteSetting $site): bool
+    private function applyContactState(int $id, SiteSetting $site, bool $syncTopics = false): bool
     {
         $res = $this->client($site)->get("/api/contacts/{$id}");
         if (! $res->successful()) {
@@ -162,9 +183,11 @@ class MauticSync
             return false;
         }
 
+        $topicsChanged = $syncTopics && $this->pullTopics($s, $id, $site);
+
         $dnc = collect((array) $res->json('contact.doNotContact', []))->firstWhere('channel', 'email');
         if (! $dnc) {
-            return false;
+            return $topicsChanged;
         }
 
         // Mautic: reason 1 = wypisał się, 2 = odbicie, 3 = ręcznie (m.in. nasz wypis z CMS).
@@ -203,6 +226,8 @@ class MauticSync
         // Ponowny zapis po wcześniejszym wypisaniu zdejmuje blokadę wysyłki.
         $this->client($site)->post("/api/contacts/{$id}/dnc/email/remove");
 
+        $this->pushTopics($s, $id, $site);
+
         $s->forceFill(['mautic_contact_id' => $id, 'mautic_synced_at' => now(), 'mautic_error' => null])->saveQuietly();
         $s->logEvent('mautic_synced', ['contact_id' => $id]);
     }
@@ -210,7 +235,15 @@ class MauticSync
     /** Tworzy lub aktualizuje kontakt (Mautic łączy po e-mailu). Zwraca ID albo null (błąd zapisany). */
     private function saveContact(Subscriber $s, SiteSetting $site, array $extraTags = []): ?int
     {
-        $tags = array_merge(['newsletter', 'zapis-ze-strony'], array_map(fn ($t) => 'temat-' . $t, $s->topics ?? []), $extraTags);
+        // Wybrane tematy jako tagi temat-*, niewybrane zdejmowane („-temat-*”), żeby tagi w Mautic odpowiadały CMS.
+        $chosen = $s->topics ?? [];
+        $topicTags = array_map(fn ($t) => self::TOPIC_PREFIX . $t, $chosen);
+        if (is_array($s->topics)) {
+            foreach (array_diff(array_keys(Subscriber::availableTopics(false)), $chosen) as $t) {
+                $topicTags[] = '-' . self::TOPIC_PREFIX . $t;
+            }
+        }
+        $tags = array_merge(['newsletter', 'zapis-ze-strony'], $topicTags, $extraTags);
         $res = $this->client($site)->post('/api/contacts/new', array_filter([
             'email'              => $s->email,
             'firstname'          => $s->name,
@@ -261,6 +294,94 @@ class MauticSync
             return;
         }
         $s->forceFill(['mautic_contact_id' => null, 'mautic_synced_at' => now(), 'mautic_error' => null])->saveQuietly();
+    }
+
+    /**
+     * CMS → Mautic: kontakt w segmentach wybranych tematów, poza segmentami pozostałych (temat-<klucz>).
+     * Wypisanie z segmentu oznacza go w Mautic jako „usunięty ręcznie”, więc segment dynamiczny (np. import
+     * z MailerLite w Aktualnościach) nie doda go z powrotem. Błąd nie przerywa zapisu — trafia tylko do logu.
+     */
+    private function pushTopics(Subscriber $s, int $id, SiteSetting $site): void
+    {
+        if (! is_array($s->topics)) {
+            return;
+        }
+        try {
+            foreach ($this->topicSegments($site) as $topic => $segmentId) {
+                $action = in_array($topic, $s->topics, true) ? 'add' : 'remove';
+                $res = $this->client($site)->post("/api/segments/{$segmentId}/contact/{$id}/{$action}");
+                if (! $res->successful()) {
+                    Log::warning("Newsletter → Mautic: temat {$topic} ({$action}) HTTP {$res->status()}", ['subscriber' => $s->id]);
+                }
+            }
+        } catch (Throwable $e) {
+            Log::warning('Newsletter → Mautic: tematy — ' . $e->getMessage(), ['subscriber' => $s->id]);
+        }
+    }
+
+    /** Mautic → CMS: tematy subskrybenta z segmentów temat-* kontaktu. true = tematy się zmieniły. */
+    private function pullTopics(Subscriber $s, int $id, SiteSetting $site): bool
+    {
+        try {
+            $managed = $this->topicSegments($site);
+            if ($managed === []) {
+                return false;
+            }
+            $res = $this->client($site)->get("/api/contacts/{$id}/segments");
+            if (! $res->successful()) {
+                return false;
+            }
+            $inMautic = [];
+            foreach ((array) $res->json('lists', []) as $list) {
+                $alias = (string) ($list['alias'] ?? '');
+                if (str_starts_with($alias, self::TOPIC_PREFIX)) {
+                    $inMautic[] = substr($alias, strlen(self::TOPIC_PREFIX));
+                }
+            }
+
+            $current = $s->topics ?? [];
+            $keep = array_diff($current, array_keys($managed)); // tematy, których Mautic nie zna, zostają
+            $wanted = array_merge($keep, array_intersect(array_keys($managed), $inMautic));
+            $order = array_keys(Subscriber::availableTopics(false));
+            $pos = fn (string $k) => ($i = array_search($k, $order, true)) === false ? PHP_INT_MAX : $i;
+            usort($wanted, fn ($a, $b) => $pos($a) <=> $pos($b));
+            $wanted = array_values(array_unique($wanted));
+
+            $sorted = fn (array $a) => collect($a)->sort()->values()->all();
+            if ($sorted($wanted) === $sorted($current)) {
+                return false;
+            }
+            $s->forceFill(['topics' => $wanted, 'mautic_contact_id' => $id, 'mautic_synced_at' => now()])->saveQuietly();
+            $s->logEvent('preferences_changed', ['via' => 'mautic', 'topics' => $wanted]);
+
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('Mautic → Newsletter: tematy — ' . $e->getMessage(), ['contact' => $id]);
+
+            return false;
+        }
+    }
+
+    /** @return array<string,int> klucz tematu CMS => ID segmentu Mautic o aliasie temat-<klucz> */
+    private function topicSegments(SiteSetting $site): array
+    {
+        if ($this->topicSegments !== null) {
+            return $this->topicSegments;
+        }
+        $known = array_keys(Subscriber::availableTopics(false));
+        $map = [];
+        $res = $this->client($site)->get('/api/segments', ['limit' => 500, 'minimal' => 1]);
+        if ($res->successful()) {
+            foreach ((array) $res->json('lists', []) as $list) {
+                $alias = (string) ($list['alias'] ?? '');
+                $key = str_starts_with($alias, self::TOPIC_PREFIX) ? substr($alias, strlen(self::TOPIC_PREFIX)) : null;
+                if ($key !== null && in_array($key, $known, true) && isset($list['id'])) {
+                    $map[$key] = (int) $list['id'];
+                }
+            }
+        }
+
+        return $this->topicSegments = $map;
     }
 
     private function findId(Subscriber $s, SiteSetting $site): ?int
