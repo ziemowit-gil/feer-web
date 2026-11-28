@@ -21,6 +21,7 @@ class BlockPatterns
         'wydarzenia' => 'Wydarzenia i dostępność',
         'kontakt' => 'Kontakt i zespół',
         'materialy' => 'Materiały i dokumenty',
+        'organizacja' => 'Organizacja i współpraca',
         'wstawki' => 'Wstawki i treści serwisu',
     ];
 
@@ -251,6 +252,139 @@ class BlockPatterns
                     self::b('details', ['summary' => 'Transkrypcja nagrania', 'open' => false], [
                         self::b('paragraph', ['text' => 'Wklej tutaj tekst nagrania.']),
                     ]),
+                ],
+            ],
+            [
+                'key' => 'liczby-i-efekty', 'cat' => 'sekcje',
+                'title' => 'Liczby i efekty',
+                'desc' => 'Nagłówek i cztery karty z liczbą i podpisem — np. efekty projektu albo roku.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Nasze działania w liczbach', 'level' => 2]),
+                    self::b('cards', ['level' => 3, 'columns' => 4, 'items' => [
+                        self::card('1200', 'osób na szkoleniach w 2026 roku'),
+                        self::card('85', 'audytów dostępności'),
+                        self::card('40', 'organizacji partnerskich'),
+                        self::card('15', 'lat działalności'),
+                    ]]),
+                ],
+            ],
+            [
+                'key' => 'opinie-uczestnikow', 'cat' => 'sekcje',
+                'title' => 'Opinie uczestników',
+                'desc' => 'Nagłówek i dwa cytaty z podpisem — po szkoleniu albo wydarzeniu.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Co mówią uczestnicy', 'level' => 2]),
+                    self::b('quote', ['text' => 'Wpisz opinię uczestnika — jedno, dwa zdania.', 'cite' => 'Imię, organizacja']),
+                    self::b('quote', ['text' => 'Wpisz drugą opinię.', 'cite' => 'Imię, organizacja']),
+                ],
+            ],
+            [
+                'key' => 'krok-po-kroku', 'cat' => 'sekcje',
+                'title' => 'Krok po kroku',
+                'desc' => 'Jak skorzystać z oferty: numerowana lista kroków i przycisk na końcu.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Jak to działa', 'level' => 2]),
+                    self::b('list', ['ordered' => true, 'items' => [
+                        '<strong>Zgłoś się</strong> — wypełnij formularz albo zadzwoń.',
+                        '<strong>Porozmawiamy</strong> — ustalimy, czego potrzebujesz.',
+                        '<strong>Przygotujemy propozycję</strong> — termin, zakres i koszt.',
+                        '<strong>Działamy</strong> — realizujemy i podsumowujemy efekty.',
+                    ]]),
+                    self::b('buttons', ['items' => [['label' => 'Zgłoś się', 'url' => '', 'variant' => 'brand', 'newTab' => false]]]),
+                ],
+            ],
+            [
+                'key' => 'nabor-do-projektu', 'cat' => 'oferta',
+                'title' => 'Nabór do projektu',
+                'desc' => 'Kto może się zgłosić, terminy w tabeli, regulamin i formularz do pobrania, przycisk zgłoszenia.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Kto może się zgłosić', 'level' => 2]),
+                    self::b('list', ['items' => ['Pierwszy warunek udziału', 'Drugi warunek udziału', 'Trzeci warunek udziału']]),
+                    self::b('heading', ['text' => 'Terminy i zasady', 'level' => 2]),
+                    self::b('table', ['caption' => 'Najważniejsze informacje o naborze', 'headerRow' => false, 'headerColumn' => true, 'rows' => [
+                        ['Zgłoszenia do', 'np. 31 stycznia 2027'],
+                        ['Liczba miejsc', 'np. 20 osób'],
+                        ['Koszt udziału', 'np. bezpłatnie'],
+                        ['Wyniki naboru', 'np. do 10 lutego 2027, e-mailem'],
+                    ]]),
+                    self::b('file', ['label' => 'Regulamin naboru']),
+                    self::b('file', ['label' => 'Formularz zgłoszeniowy', 'description' => 'Wersja do wypełnienia na komputerze']),
+                    self::b('cta', ['title' => 'Zgłoś się do projektu', 'level' => 2, 'text' => 'Masz pytania o nabór? Napisz albo zadzwoń.', 'label' => 'Wypełnij zgłoszenie online', 'tone' => 'light']),
+                ],
+            ],
+            [
+                'key' => 'program-wydarzenia', 'cat' => 'wydarzenia',
+                'title' => 'Program wydarzenia',
+                'desc' => 'Tabela z godzinami, punktami programu i osobami prowadzącymi.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Program', 'level' => 2]),
+                    self::b('table', ['caption' => 'Program wydarzenia', 'headerRow' => true, 'headerColumn' => false, 'rows' => [
+                        ['Godzina', 'Punkt programu', 'Prowadzi'],
+                        ['10:00–10:15', 'Powitanie', 'Imię Nazwisko'],
+                        ['10:15–11:30', 'Wykład lub warsztat', 'Imię Nazwisko'],
+                        ['11:30–11:45', 'Przerwa kawowa', ''],
+                        ['11:45–13:00', 'Dyskusja i pytania', 'Imię Nazwisko'],
+                    ]]),
+                ],
+            ],
+            [
+                'key' => 'wydarzenie-online', 'cat' => 'wydarzenia',
+                'title' => 'Wydarzenie online',
+                'desc' => 'Termin i platforma w tabeli, udogodnienia online (napisy na żywo, PJM) i zapisy.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Spotkanie online', 'level' => 2]),
+                    self::b('table', ['caption' => 'Termin i dostęp', 'headerRow' => false, 'headerColumn' => true, 'rows' => [
+                        ['Data i godzina', 'np. 20 maja 2027, 18:00–19:30'],
+                        ['Platforma', 'np. Zoom (bez instalacji, w przeglądarce)'],
+                        ['Link', 'Wyślemy e-mailem dzień przed spotkaniem'],
+                        ['Nagranie', 'np. dostępne po spotkaniu na tej stronie'],
+                    ]]),
+                    self::b('pictograms', ['title' => 'Udogodnienia', 'level' => 2, 'labels' => true, 'size' => 'medium', 'items' => [
+                        ['key' => 'napisy-na-zywo'], ['key' => 'tlumaczenie-na-pjm'],
+                    ]]),
+                    self::b('cta', ['title' => 'Zapisz się', 'level' => 2, 'text' => 'Po zapisie dostaniesz link i instrukcję połączenia.', 'label' => 'Zapisz się na spotkanie online', 'tone' => 'light']),
+                ],
+            ],
+            [
+                'key' => 'partnerzy-i-finansowanie', 'cat' => 'organizacja',
+                'title' => 'Partnerzy i finansowanie',
+                'desc' => 'Nagłówek, informacja o finansowaniu i pasek logotypów jako obraz z opisem.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Partnerzy i finansowanie', 'level' => 2]),
+                    self::b('paragraph', ['text' => 'Zadanie publiczne finansowane ze środków (nazwa grantodawcy). Partnerzy: (nazwy organizacji).']),
+                    self::b('image', ['alt' => 'Logotypy: wpisz nazwy instytucji widocznych na grafice', 'width' => 'full']),
+                ],
+            ],
+            [
+                'key' => 'wolontariat', 'cat' => 'organizacja',
+                'title' => 'Dołącz jako wolontariusz',
+                'desc' => 'Trzy karty: co robisz, co zyskujesz, ile czasu — i przycisk zgłoszenia.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Zostań wolontariuszem', 'level' => 2]),
+                    self::b('paragraph', ['text' => 'W jednym zdaniu: przy czym możesz pomóc i dlaczego to ważne.', 'lead' => true]),
+                    self::b('cards', ['level' => 3, 'columns' => 3, 'items' => [
+                        self::card('Co robisz', 'Np. pomoc przy wydarzeniach, testowanie dostępności stron.'),
+                        self::card('Co zyskujesz', 'Np. szkolenia, zaświadczenie, nowe doświadczenia.'),
+                        self::card('Ile czasu', 'Np. kilka godzin w miesiącu, także zdalnie.'),
+                    ]]),
+                    self::b('buttons', ['items' => [['label' => 'Zgłoś się na wolontariat', 'url' => '', 'variant' => 'brand', 'newTab' => false]]]),
+                ],
+            ],
+            [
+                'key' => 'oferta-pracy', 'cat' => 'organizacja',
+                'title' => 'Oferta pracy',
+                'desc' => 'Kogo szukamy: obowiązki, wymagania, co oferujemy, sposób aplikowania i informacja o dostępności.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Kogo szukamy', 'level' => 2]),
+                    self::b('paragraph', ['text' => 'Stanowisko, wymiar pracy, miejsce (zdalnie / stacjonarnie).', 'lead' => true]),
+                    self::b('heading', ['text' => 'Obowiązki', 'level' => 3]),
+                    self::b('list', ['items' => ['Pierwszy obowiązek', 'Drugi obowiązek']]),
+                    self::b('heading', ['text' => 'Wymagania', 'level' => 3]),
+                    self::b('list', ['items' => ['Pierwsze wymaganie', 'Drugie wymaganie']]),
+                    self::b('heading', ['text' => 'Oferujemy', 'level' => 3]),
+                    self::b('list', ['items' => ['Rodzaj umowy i wynagrodzenie', 'Elastyczne godziny pracy']]),
+                    self::b('paragraph', ['text' => 'Zachęcamy do aplikowania osoby z niepełnosprawnościami. Napisz, jeśli potrzebujesz dostosowań w rekrutacji.']),
+                    self::b('cta', ['title' => 'Aplikuj', 'level' => 2, 'text' => 'CV i kilka zdań o sobie wyślij do (data).', 'label' => 'Wyślij zgłoszenie e-mailem', 'url' => 'mailto:adres@feer.org.pl', 'tone' => 'gray']),
                 ],
             ],
         ];

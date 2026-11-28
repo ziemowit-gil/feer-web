@@ -422,7 +422,7 @@ function start(config) {
 
     // Wzorce z serwera (App\Support\BlockPatterns): drzewa { type, attrs, inner } zamieniane na nowe bloki przy każdym wstawieniu.
     // Typ nieznany tej wersji edytora (np. nowszy serwer przed buildem JS) — pomijamy cały wzorzec.
-    const PATTERN_CATS = (config.patterns || {}).categories || { sekcje: 'Sekcje i wezwania', oferta: 'Oferta i projekty', wydarzenia: 'Wydarzenia i dostępność', kontakt: 'Kontakt i zespół', materialy: 'Materiały i dokumenty', wstawki: 'Wstawki i treści serwisu' };
+    const PATTERN_CATS = (config.patterns || {}).categories || { sekcje: 'Sekcje i wezwania', oferta: 'Oferta i projekty', wydarzenia: 'Wydarzenia i dostępność', kontakt: 'Kontakt i zespół', materialy: 'Materiały i dokumenty', organizacja: 'Organizacja i współpraca', wstawki: 'Wstawki i treści serwisu' };
     const patternBlock = (spec) => block(spec.type, spec.attrs || {}, Array.isArray(spec.inner) ? spec.inner.map(patternBlock) : undefined);
     const knownSpec = (spec) => !!BLOCKS[spec?.type] && (!Array.isArray(spec.inner) || spec.inner.every(knownSpec));
     ((config.patterns || {}).items || []).filter((p) => (p.blocks || []).length && p.blocks.every(knownSpec)).forEach((p) =>

@@ -32,14 +32,14 @@ class BlockPatternsTest extends TestCase
         $patterns = BlockPatterns::all();
         $keys = array_column($patterns, 'key');
 
-        $this->assertGreaterThanOrEqual(13, count($patterns));
+        $this->assertGreaterThanOrEqual(23, count($patterns));
         $this->assertSame($keys, array_unique($keys));
         foreach ($patterns as $p) {
             $this->assertArrayHasKey($p['cat'], BlockPatterns::CATEGORIES, $p['key']);
             $this->assertNotSame('', trim($p['title']), $p['key']);
             $this->assertNotSame('', trim($p['desc']), $p['key']);
         }
-        foreach (['kafelki-uslug', 'zespol', 'kontakt-biuro', 'pytania-i-kontakt', 'wydarzenie', 'material-w-wersjach', 'sekcja-z-przyciskami', 'zmiana-w-szkoleniach'] as $key) {
+        foreach (['kafelki-uslug', 'zespol', 'kontakt-biuro', 'pytania-i-kontakt', 'wydarzenie', 'material-w-wersjach', 'sekcja-z-przyciskami', 'zmiana-w-szkoleniach', 'liczby-i-efekty', 'nabor-do-projektu', 'program-wydarzenia', 'wydarzenie-online', 'oferta-pracy', 'wolontariat'] as $key) {
             $this->assertContains($key, $keys);
         }
     }
