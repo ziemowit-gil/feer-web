@@ -16,7 +16,7 @@
 #
 # Użycie:
 #   ./deploy.sh              wdrożenie (pyta o potwierdzenie)
-#   ./deploy.sh --tak        bez pytania (-y) — np. ssh h68 './deploy.sh --tak'
+#   ./deploy.sh --tak        bez pytania (-y) — np. ssh dhosting 'cd ~/feer.org.pl/feer-web && ./deploy.sh --tak'
 #   ./deploy.sh --verbose    pełne wyjście narzędzi na ekranie (-v)
 #   ./deploy.sh --dry-run    tylko plan kroków + kontrole (bez pull, bez zmian)
 #   ./deploy.sh --galaz=kreatywni   wdrożenie wskazanej gałęzi (też --branch=…, -b kreatywni)
@@ -32,9 +32,12 @@
 #
 # Zmienne środowiskowe (opcjonalne):
 #   PHP_BIN       binarka PHP CLI                (domyślnie: php84)
-#   COMPOSER_BIN  binarka Composer               (domyślnie: composer84)
+#   COMPOSER_BIN  binarka Composer               (domyślnie: composer84, potem composer, ~/bin/composer)
 #   COMPOSER_CMD  install | update               (domyślnie: install — dokładnie wersje z composer.lock)
-#   NPM_BIN       binarka npm                    (domyślnie: najnowsza z /opt/alt/alt-nodejs24|22|20, potem npm z PATH)
+#   NPM_BIN       binarka npm                    (domyślnie: najnowsza z /opt/alt/alt-nodejs24|22|20, potem ~/opt/node/bin/npm, npm z PATH)
+#
+# dhosting (feer.org.pl od 2026-11-28) nie ma Node ani Composera w systemie — są na koncie:
+# Node w ~/opt/node (oficjalna paczka nodejs.org, symlink na wersję), Composer w ~/bin/composer (phar).
 #   BRANCH        gałąź do pobrania              (domyślnie: main; --galaz ma pierwszeństwo)
 #   NO_COLOR      wyłącza kolory
 #   FORCE_COLOR   wymusza kolory także bez terminala (np. do zapisu podglądu --demo)
@@ -257,7 +260,7 @@ COMPOSER_CMD="${COMPOSER_CMD:-install}"
 
 # Jeśli composer84 nie jest dostępny w PATH, szukamy alternatyw.
 if ! command -v "$COMPOSER_BIN" >/dev/null 2>&1; then
-    for _c in composer84 composer; do
+    for _c in composer84 composer "$HOME/bin/composer"; do
         if command -v "$_c" >/dev/null 2>&1; then
             COMPOSER_BIN="$_c"
             break
@@ -287,6 +290,10 @@ if [ -z "${NPM_BIN:-}" ]; then
             break
         fi
     done
+    # Node zainstalowany na koncie (dhosting: ~/opt/node → node-v24.x-linux-x64).
+    if [ -z "${NPM_BIN:-}" ] && [ -x "$HOME/opt/node/bin/npm" ]; then
+        NPM_BIN="$HOME/opt/node/bin/npm"
+    fi
     NPM_BIN="${NPM_BIN:-npm}"
 fi
 # Puppeteer (zależność deweloperska) przy npm ci pobiera całą przeglądarkę Chrome —
@@ -830,8 +837,27 @@ if [ -f "$BLOG_DB_NEW" ]; then
         || die "Nie udało się skopiować bazy bloga ($BLOG_DB_NEW)."
     info "Blog         → /tmp/feer-blog-db-new-$TS.sqlite"
 fi
+# Baza główna w MySQL/MariaDB (produkcja od 2026-10-17): zrzut do $DEPLOY_BACKUP_DIR (domyślnie ~/backup),
+# trzymamy 10 najnowszych. Dane logowania z konfiguracji Laravela → tymczasowy plik opcji (chmod 600), nie w argumentach.
+DB_DRIVER="$("$PHP_BIN" artisan tinker --execute='echo config("database.connections.".config("database.default").".driver");' 2>/dev/null | tail -n 1)"
+if [ "$DB_DRIVER" = "mysql" ] || [ "$DB_DRIVER" = "mariadb" ]; then
+    command -v mysqldump >/dev/null 2>&1 || die "Brak mysqldump — nie zrobię kopii bazy MySQL przed migracjami."
+    BACKUP_DIR="${DEPLOY_BACKUP_DIR:-$HOME/backup}"
+    mkdir -p "$BACKUP_DIR"
+    MYCNF="$(mktemp)"; chmod 600 "$MYCNF"
+    "$PHP_BIN" artisan tinker --execute='$c = config("database.connections.".config("database.default")); echo "[client]\nhost=".$c["host"]."\nport=".($c["port"] ?? 3306)."\nuser=".$c["username"]."\npassword=\"".addcslashes((string) $c["password"], "\"\\")."\"\n";' > "$MYCNF" 2>/dev/null
+    MYSQL_DB="$("$PHP_BIN" artisan tinker --execute='echo config("database.connections.".config("database.default").".database");' 2>/dev/null | tail -n 1)"
+    MYSQL_BACKUP="$BACKUP_DIR/feer-db-$TS.sql.gz"
+    if ! run sh -c 'mysqldump --defaults-extra-file="$1" --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 "$2" | gzip -c > "$3" && [ -s "$3" ]' _ "$MYCNF" "$MYSQL_DB" "$MYSQL_BACKUP"; then
+        rm -f "$MYCNF" "$MYSQL_BACKUP"
+        die "Nie udało się zrobić zrzutu bazy MySQL ($MYSQL_DB)." "Sprawdź ręcznie: mysqldump $MYSQL_DB"
+    fi
+    rm -f "$MYCNF"
+    info "Główna MySQL → $MYSQL_BACKUP ($(du -h "$MYSQL_BACKUP" | cut -f1))"
+    ls -1t "$BACKUP_DIR"/feer-db-*.sql.gz 2>/dev/null | tail -n +11 | xargs rm -f 2>/dev/null || true
+fi
 ok "Kopie gotowe."
-mark ok "Kopie baz w /tmp (znacznik $TS)"
+mark ok "Kopie baz (znacznik $TS)"
 
 # ─── Git pull ─────────────────────────────────────────────────────────────────
 
@@ -910,8 +936,7 @@ if ! run composer_run "$COMPOSER_CMD" \
         --optimize-autoloader \
         --no-progress; then
     die "Composer zakończył się błędem — wdrożenie przerwane." \
-        "Uruchom ręcznie i popraw błąd: $PHP_BIN /usr/local/bin/composer84 $COMPOSER_CMD --no-dev --optimize-autoloader" \
-        "(lub: composer84 $COMPOSER_CMD --no-dev --optimize-autoloader)"
+        "Uruchom ręcznie i popraw błąd: $PHP_BIN $(command -v "$COMPOSER_BIN" 2>/dev/null || echo "$COMPOSER_BIN") $COMPOSER_CMD --no-dev --optimize-autoloader"
 fi
 [ -f vendor/autoload.php ] || die "Brak vendor/autoload.php po Composerze."
 run "$PHP_BIN" artisan --version \

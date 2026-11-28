@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# autopull.sh — automatyczne pobieranie kodu po pushu na produkcji (feer.org.pl na h68).
+# autopull.sh — automatyczne pobieranie kodu po pushu na produkcji (feer.org.pl na dhosting od 2026-11-28, wcześniej h68).
 #
 # Uruchamiany z crona co minutę:
 #   * * * * * /home/srv100843/domains/feer.org.pl/feer-web/cli/autopull.sh
