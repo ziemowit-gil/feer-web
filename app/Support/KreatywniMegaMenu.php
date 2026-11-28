@@ -197,7 +197,8 @@ final class KreatywniMegaMenu
         if (! $page || ! $base || ! self::isAboutSlug((string) $page->slug)) {
             return $item;
         }
-        $docs = \App\Models\KreatywniDocument::forDisplay();
+        // W menu tylko dokumenty już dodane (plik, strona albo adres) — „w przygotowaniu” zostają na stronie „O nas”.
+        $docs = array_values(array_filter(\App\Models\KreatywniDocument::forDisplay(), fn (array $d) => ($d['kind'] ?? '') !== 'pending'));
         if ($docs === []) {
             return $item;
         }

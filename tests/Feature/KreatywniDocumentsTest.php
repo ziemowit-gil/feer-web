@@ -211,14 +211,27 @@ class KreatywniDocumentsTest extends TestCase
         $this->aboutPage();
         $about = NavItem::create(['label' => 'O nas', 'url' => '/o-nas', 'type' => 'link', 'location' => 'main', 'is_active' => true, 'order' => 1]);
         NavItem::create(['label' => 'Zespół', 'url' => '/o-nas#zespol', 'type' => 'link', 'location' => 'main', 'is_active' => true, 'order' => 1, 'parent_id' => $about->id]);
-        KreatywniDocument::create(['title' => 'Statut Fundacji', 'order' => 1, 'is_active' => true]);
-        KreatywniDocument::create(['title' => 'Ukryty dokument', 'order' => 2, 'is_active' => false]);
+        KreatywniDocument::create(['title' => 'Statut Fundacji', 'url' => 'https://example.org/statut.pdf', 'order' => 1, 'is_active' => true]);
+        KreatywniDocument::create(['title' => 'Polityka cookies', 'order' => 2, 'is_active' => true]);
+        KreatywniDocument::create(['title' => 'Ukryty dokument', 'order' => 3, 'is_active' => false]);
 
         $home = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('class="kc-mega-docs"', $home);
         $this->assertStringContainsString('<span class="kc-mega-docs-name">Statut Fundacji</span>', $home);
-        $this->assertStringContainsString('<span class="kc-mega-docs-meta">w przygotowaniu</span>', $home, 'Dokument bez pliku prowadzi do sekcji.');
+        $this->assertStringNotContainsString('Polityka cookies', $home, 'w menu tylko dodane dokumenty (bez „w przygotowaniu”)');
+        $this->assertStringNotContainsString('w przygotowaniu', $home);
         $this->assertStringNotContainsString('Ukryty dokument', $home);
         $this->assertStringContainsString('/o-nas#zespol', $home, 'Podpozycje z panelu zostają.');
+    }
+
+    public function test_bez_dodanych_dokumentow_menu_nie_ma_bloku(): void
+    {
+        $this->useTemplate();
+        $this->aboutPage();
+        NavItem::create(['label' => 'O nas', 'url' => '/o-nas', 'type' => 'link', 'location' => 'main', 'is_active' => true, 'order' => 1]);
+        KreatywniDocument::create(['title' => 'Regulamin darowizn', 'order' => 1, 'is_active' => true]);
+
+        $this->assertStringNotContainsString('class="kc-mega-docs"', $this->get('/')->assertOk()->getContent());
+        $this->get('/o-nas')->assertOk()->assertSee('Regulamin darowizn', false);
     }
 }

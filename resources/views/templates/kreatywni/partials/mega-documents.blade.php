@@ -1,7 +1,7 @@
 {{--
     Blok „Dokumenty” w rozwijanym menu pozycji „O nas” (szablon „kreatywni”, KreatywniMegaMenu::withDocuments): karta
-    z dokumentami z modułu „Dokumenty – Kreatywni” — ikona typu, nazwa jako link (plik, strona albo adres; dokument
-    „w przygotowaniu” prowadzi do sekcji #dokumenty), typ i rozmiar pliku w treści linku — oraz „Wszystkie dokumenty”.
+    z dokumentami z modułu „Dokumenty – Kreatywni” — tylko już dodane (plik, strona albo adres; „w przygotowaniu” są na
+    stronie „O nas”), ikona typu, nazwa jako link, typ i rozmiar pliku — oraz „Wszystkie dokumenty”. Płasko, bez tła.
     Zmienne: $item (documents, documentsUrl, documentsMore), $kcMegaIndex (numer pozycji menu — do unikalnych id).
 --}}
 @php
@@ -18,18 +18,21 @@
 @endphp
 @once
     <style>
-        @media (min-width: 1024px) { .kc-mega-in.has-docs { grid-template-columns: 17rem minmax(0, 1fr) 20rem; } }
-        .kc-mega-docs { align-self: start; padding: 1.35rem 1.5rem 1.5rem; border-radius: 1.25rem; background: var(--kc-mint); }
-        .kc-mega-docs-title { display: flex; align-items: center; gap: .6rem; margin: 0 0 .75rem; font-size: 1.15rem; font-weight: 800; color: var(--kc-forest); }
-        .kc-mega-docs-title i { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: .75rem; background: var(--kc-sun); font-size: 1rem; }
+        /* Płasko, bez tła: kolumna jak pozostałe grupy menu, oddzielona cienką linią. */
+        @media (min-width: 1024px) {
+            .kc-mega-in.has-docs { grid-template-columns: 17rem minmax(0, 1fr) 18rem; }
+            .kc-mega-docs { padding-left: 1.75rem; border-left: 1px solid var(--kc-line); }
+        }
+        .kc-mega-docs { align-self: start; }
+        .kc-mega-docs-title { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; margin: 0 0 .35rem; padding-bottom: .25rem; border-bottom: 3px solid var(--kc-lime); font-size: 1rem; font-weight: 800; color: var(--kc-forest); }
+        .kc-mega-docs-title i { color: var(--kc-green); font-size: .95rem; }
         .kc-mega-docs ul { margin: 0; padding: 0; list-style: none; }
-        .kc-mega-docs li + li { border-top: 1px solid var(--kc-line); }
-        .kc-mega-docs li a { display: flex; gap: .7rem; align-items: flex-start; min-height: 2.75rem; padding: .55rem 0; color: var(--kc-ink); font-size: .95rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
-        .kc-mega-docs li a > i { flex: none; width: 1.25rem; margin-top: .1rem; color: var(--kc-green); text-align: center; }
+        .kc-mega-docs li a { display: flex; gap: .6rem; align-items: flex-start; min-height: 2.5rem; padding: .4rem 0; color: var(--kc-ink); font-size: .95rem; font-weight: 600; line-height: 1.35; text-decoration: none; }
+        .kc-mega-docs li a > i { flex: none; width: 1.1rem; margin-top: .15rem; color: var(--kc-green); text-align: center; }
+        .kc-mega-docs li a:hover, .kc-mega-docs li a:focus-visible { color: var(--kc-forest); }
         .kc-mega-docs li a:hover .kc-mega-docs-name, .kc-mega-docs li a:focus-visible .kc-mega-docs-name { text-decoration: underline; text-decoration-color: var(--kc-lime); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-        .kc-mega-docs li a:hover > i { color: var(--kc-forest); }
-        .kc-mega-docs-meta { display: block; margin-top: .1rem; font-size: .82rem; font-weight: 600; color: var(--kc-muted); }
-        .kc-mega-docs-all { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: .5rem; font-weight: 800; color: var(--kc-forest); text-decoration: underline; text-decoration-color: var(--kc-lime); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+        .kc-mega-docs-meta { display: block; margin-top: .1rem; font-size: .8rem; font-weight: 600; color: var(--kc-muted); }
+        .kc-mega-docs-all { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; margin-top: .25rem; font-size: .95rem; font-weight: 700; color: var(--kc-forest); text-decoration: underline; text-decoration-color: var(--kc-lime); text-decoration-thickness: 2px; text-underline-offset: 4px; }
         .kc-mega-docs-all:hover { text-decoration-color: var(--kc-forest); }
     </style>
 @endonce
