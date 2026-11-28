@@ -474,6 +474,8 @@ class BlockEditorController extends Controller
                 'moduleBlocks' => \App\Support\EditorBlocks::forEditor($record),
                 // Bloki strukturalne (App\Support\Blocks): schemat pól, z którego edytor buduje formularz w panelu bocznym.
                 'structured' => (object) BlockTypeRegistry::forEditor(),
+                // Zakładka „Wzorce": gotowe układy bloków (sekcje, oferta, wydarzenia, kontakt, materiały) w grupach.
+                'patterns' => \App\Support\BlockPatterns::forEditor(),
                 'urls' => [
                     'save' => $updateUrl,
                     'view' => $this->publicUrl($type, $record),
