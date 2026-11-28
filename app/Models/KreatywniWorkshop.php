@@ -62,16 +62,42 @@ class KreatywniWorkshop extends Model implements HasMedia
      */
     public function signupUrl(): ?string
     {
-        $active = once(fn () => \Illuminate\Support\Facades\Route::has('formularz.show')
-            && SiteSetting::current()->isModuleEnabled('forms')
-            && FormDefinition::query()->where('slug', \Database\Seeders\KreatywniWorkshopSignupFormSeeder::SLUG)->where('is_active', true)->exists());
+        return self::signupUrlFor(trim($this->title.' — '.$this->whenLabel().($this->place ? ', '.$this->place : '')));
+    }
+
+    /** Adres formularza zapisów z wpisanym tekstem pola „Warsztat i termin” (null — formularz niedostępny). */
+    public static function signupUrlFor(string $label): ?string
+    {
+        // Raz na żądanie (atrybut żądania, nie once(): w statycznej metodzie once() trzymałby wynik dłużej niż żądanie).
+        $attrs = request()->attributes;
+        if (! $attrs->has('kc_signup_form_active')) {
+            $attrs->set('kc_signup_form_active', \Illuminate\Support\Facades\Route::has('formularz.show')
+                && SiteSetting::current()->isModuleEnabled('forms')
+                && FormDefinition::query()->where('slug', \Database\Seeders\KreatywniWorkshopSignupFormSeeder::SLUG)->where('is_active', true)->exists());
+        }
+        $active = (bool) $attrs->get('kc_signup_form_active');
         if (! $active) {
             return null;
         }
-        $label = trim($this->title.' — '.$this->whenLabel().($this->place ? ', '.$this->place : ''));
 
         return route('formularz.show', \Database\Seeders\KreatywniWorkshopSignupFormSeeder::SLUG)
             .'?'.http_build_query([\Database\Seeders\KreatywniWorkshopSignupFormSeeder::TERM_KEY => $label]);
+    }
+
+    /**
+     * Najbliższe terminy warsztatu z oferty o tej samej nazwie (bez wielkości liter) w bieżącej witrynie.
+     *
+     * @return \Illuminate\Support\Collection<int, self>
+     */
+    public static function upcomingFor(string $title, int $limit = 6): \Illuminate\Support\Collection
+    {
+        if (! self::supported()) {
+            return collect();
+        }
+        $needle = mb_strtolower(trim($title));
+
+        return self::forCurrentSite()->upcoming()->orderBy('starts_at')->get()
+            ->filter(fn (self $w) => mb_strtolower(trim((string) $w->title)) === $needle)->take($limit)->values();
     }
 
     public function isPast(?CarbonInterface $now = null): bool

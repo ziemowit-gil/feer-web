@@ -40,6 +40,10 @@ class KreatywniOfferItemPageController extends Controller
         $related = $offer->cards()->where('is_active', true)->whereKeyNot($item->getKey())
             ->when(filled($item->group), fn ($q) => $q->where('group', $item->group))->with('media')->limit(3)->get();
 
+        // Zapisy: najbliższe terminy tego warsztatu z kalendarza (ta sama nazwa) i ogólny zapis na najbliższy termin.
+        $terms = $site->isModuleEnabled('workshops') ? KreatywniWorkshop::upcomingFor((string) $item->title) : collect();
+        $signupUrl = KreatywniWorkshop::signupUrlFor($item->title.' — najbliższy termin');
+
         return view('templates.kreatywni.offer-item', [
             'item' => $item,
             'offer' => $offer,
@@ -48,6 +52,8 @@ class KreatywniOfferItemPageController extends Controller
             'orderLabel' => $texts->ordersOnline() ? (trim((string) $offer->button_label) ?: 'Zamów warsztaty') : $texts->get('orders_off_button'),
             'calendarUrl' => $calendarUrl,
             'related' => $related,
+            'terms' => $terms,
+            'signupUrl' => $signupUrl,
             'price' => trim((string) $item->price) !== '' ? trim((string) $item->price) : trim(trim((string) $offer->price).' '.trim((string) $offer->price_unit)),
         ]);
     }

@@ -88,6 +88,12 @@
             .kc-oi-text a { font-weight: 700; color: var(--kc-forest); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
             .kc-oi-text a:hover { text-decoration-color: var(--kc-lime); }
             .kc-oi-text a:focus-visible { outline: 3px solid var(--kc-forest); outline-offset: 2px; }
+            .kc-oi-terms { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+            .kc-oi-terms li { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; padding: 1rem 1.25rem; border-radius: 1.25rem; background: #fff; }
+            .kc-oi-term-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 4.25rem; padding: .5rem; border-radius: 1rem; background: var(--kc-sun); color: var(--kc-forest); font-weight: 700; line-height: 1.1; }
+            .kc-oi-term-date strong { display: block; font-size: 1.5rem; }
+            .kc-oi-term-info { display: flex; flex: 1 1 14rem; flex-direction: column; gap: .2rem; }
+            .kc-oi-term-info strong { color: var(--kc-forest); }
             .kc-oi-faq-wrap { max-width: 52rem; }
             .kc-oi-faq { display: grid; gap: .75rem; }
             .kc-oi-faq details { border-radius: 1rem; background: var(--kc-mint); }
@@ -135,6 +141,9 @@
                         {!! $kcDetails !!}
                     </div>
                     <div class="kc-oi-actions">
+                        @if ($signupUrl ?? null)
+                            <a href="{{ ($terms ?? collect())->isNotEmpty() ? '#kc-oi-terms' : $signupUrl }}" class="kc-btn">Zapisz się<span class="kc-sr"> na warsztat {{ $item->title }}</span> <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                        @endif
                         @if ($orderUrl)
                             <a href="{{ $orderUrl }}" class="kc-btn kc-btn-sun">{{ $orderLabel }}<span class="kc-sr"> — {{ $item->title }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                         @endif
@@ -148,6 +157,35 @@
                 </div>
             </div>
         </section>
+
+        @if (($terms ?? collect())->isNotEmpty())
+            <section class="kc-sec kc-sec-mint" aria-labelledby="kc-oi-terms">
+                <div class="kc-wrap">
+                    <h2 id="kc-oi-terms" class="kc-h2 kc-head">Najbliższe terminy</h2>
+                    <ul class="kc-oi-terms">
+                        @foreach ($terms as $kcT)
+                            @php $kcTStart = $kcT->startsLocal(); @endphp
+                            <li>
+                                <time datetime="{{ $kcT->starts_at->toIso8601String() }}" class="kc-oi-term-date">
+                                    <span aria-hidden="true"><strong>{{ $kcTStart->format('j') }}</strong> {{ $kcTStart->translatedFormat('M') }}</span>
+                                    <span class="kc-sr">{{ $kcTStart->translatedFormat('j F Y') }}</span>
+                                </time>
+                                <span class="kc-oi-term-info">
+                                    <strong>{{ $kcT->whenLabel() }}</strong>
+                                    @if ($kcT->place)<span>{{ $kcT->place }}</span>@endif
+                                </span>
+                                @if ($kcT->signupUrl())
+                                    <a href="{{ $kcT->signupUrl() }}" class="kc-btn">Zapisz się<span class="kc-sr"> — {{ $kcTStart->translatedFormat('j F Y') }}</span></a>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if ($signupUrl ?? null)
+                        <p class="kc-lead" style="margin-top: 1.25rem">Żaden termin nie pasuje? <a href="{{ $signupUrl }}" class="kc-oi-back" style="margin-top:0">Zapisz się na kolejny termin</a></p>
+                    @endif
+                </div>
+            </section>
+        @endif
 
         @if ($kcFaq !== [])
             <section class="kc-sec" aria-labelledby="kc-oi-faq">

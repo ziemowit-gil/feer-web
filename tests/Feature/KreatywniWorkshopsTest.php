@@ -332,4 +332,30 @@ class KreatywniWorkshopsTest extends TestCase
         $this->assertStringContainsString('Zapisy na warsztaty', $form);
         $this->assertMatchesRegularExpression('/value="Świece sojowe — [^"]*12[^"]*, Kraków"/u', $form);
     }
+
+    public function test_zapisy_na_podstronie_warsztatu_z_oferty(): void
+    {
+        $this->useTemplate();
+        $offer = \App\Models\KreatywniOffer::create(['name' => 'Warsztaty', 'items_style' => 'cards', 'order' => 1, 'is_active' => true]);
+        $offer->cards()->create(['title' => 'Świece sojowe', 'order' => 1, 'is_active' => true]);
+        $offer->cards()->create(['title' => 'Bombki', 'order' => 2, 'is_active' => true]);
+        $this->workshop('świece sojowe', '2026-12-16 17:00', null, ['place' => 'Pracownia']);
+        $this->workshop('Inny warsztat', '2026-12-17 17:00');
+        $this->workshop('Świece sojowe', '2026-11-01 17:00'); // miniony
+
+        // Bez formularza zapisów — bez przycisków.
+        $this->assertStringNotContainsString('Zapisz się', $this->get('/warsztat/swiece-sojowe')->assertOk()->getContent());
+
+        $this->seed(\Database\Seeders\KreatywniWorkshopSignupFormSeeder::class);
+        $page = $this->get('/warsztat/swiece-sojowe')->assertOk()->getContent();
+        $this->assertStringContainsString('Najbliższe terminy', $page);
+        $this->assertSame(1, substr_count($page, 'class="kc-oi-term-date"'), 'tylko przyszły termin tej nazwy');
+        $this->assertStringContainsString('href="#kc-oi-terms"', $page);
+        $this->assertStringContainsString('Zapisz się na kolejny termin', $page);
+
+        // Warsztat bez terminów: przycisk prowadzi prosto do formularza z „najbliższy termin”.
+        $bombki = $this->get('/warsztat/bombki')->assertOk()->getContent();
+        $this->assertStringNotContainsString('Najbliższe terminy', $bombki);
+        $this->assertStringContainsString('zapisy-na-warsztaty?warsztat_i_termin=Bombki', $bombki);
+    }
 }
