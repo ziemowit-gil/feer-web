@@ -11,6 +11,11 @@
 return [
     // Wyłącznik główny. Bez niego (albo bez tokenu) formularze działają jak
     // dotąd — zgłoszenie zapisuje się lokalnie i nigdzie nie leci.
+    // Czy integracja z SZO jest w ogóle dostępna na tej instalacji (np. strona innej organizacji: SZO_AVAILABLE=false).
+    // false = zakładka SZO w Ustawieniach pokazuje „Moduł wyłączony na tej instalacji”, a integracja nie działa
+    // niezależnie od ustawień w panelu.
+    'available' => (bool) env('SZO_AVAILABLE', true),
+
     'enabled' => env('SZO_ENABLED', false),
 
     // Adres bazowy SZO, bez ukośnika na końcu, np. https://szo.feer.org.pl

@@ -588,6 +588,12 @@ class SiteSettingController extends Controller
             unset($data['szo_token']);
         }
         $data['szo_enabled'] = $request->boolean('szo_enabled');
+        // Instalacja bez SZO (SZO_AVAILABLE=false): zakładki nie ma, więc zapis nie może zmienić pól SZO.
+        if (! config('szo.available', true)) {
+            foreach (['szo_api_url', 'szo_token', 'szo_enabled', 'szo_default_form', 'szo_donation_form', 'szo_timeout'] as $szoKey) {
+                unset($data[$szoKey]);
+            }
+        }
         if (blank($data['szo_timeout'] ?? null)) {
             $data['szo_timeout'] = null;
         }

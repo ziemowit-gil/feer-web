@@ -30,7 +30,8 @@ class SzoClient
 {
     public function enabled(): bool
     {
-        return (bool) config('szo.enabled')
+        return (bool) config('szo.available', true)
+            && (bool) config('szo.enabled')
             && filled(config('szo.url'))
             && filled(config('szo.token'));
     }

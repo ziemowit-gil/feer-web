@@ -3327,6 +3327,15 @@
 
         {{-- ===================== Zakładka: SZO ===================== --}}
         <div x-show="tab === 'szo'" x-cloak class="space-y-6">
+            @if (! config('szo.available', true))
+                {{-- SZO_AVAILABLE=false: instalacja bez integracji z SZO (np. strona innej organizacji). --}}
+                <section class="rounded-md bg-gray-50 p-5" role="status" aria-labelledby="szo-off">
+                    <h2 id="szo-off" class="flex items-center gap-2 text-base font-bold text-ink">
+                        <i class="fa-solid fa-ban" aria-hidden="true"></i> Moduł wyłączony na tej instalacji
+                    </h2>
+                    <p class="mt-2 text-sm text-ink">Integracja z systemem SZO nie jest dostępna w tym serwisie — formularze, darowizny i klauzule RODO działają bez niej.</p>
+                </section>
+            @else
             {{-- Stan integracji: skąd konfiguracja, zaległe wysyłki, co korzysta z SZO --}}
             @php
                 $szoActive = app(\App\Services\SzoClient::class)->enabled();
@@ -3469,6 +3478,7 @@
                 </div>
             </div>
 
+            @endif
         </div>
 
         <div x-show="tab === 'mail'" x-cloak class="space-y-6" x-data="{ transport: '{{ old('mail_transport', $settings->mail_transport ?: 'default') }}' }" data-cards="mail" data-cards-label="Karty sekcji Poczta">
