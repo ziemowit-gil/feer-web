@@ -234,4 +234,27 @@ class KreatywniDocumentsTest extends TestCase
         $this->assertStringNotContainsString('class="kc-mega-docs"', $this->get('/')->assertOk()->getContent());
         $this->get('/o-nas')->assertOk()->assertSee('Regulamin darowizn', false);
     }
+
+    public function test_strona_z_jednym_plikiem_otwiera_plik_z_menu(): void
+    {
+        $this->useTemplate();
+        $this->aboutPage();
+        NavItem::create(['label' => 'O nas', 'url' => '/o-nas', 'type' => 'link', 'location' => 'main', 'is_active' => true, 'order' => 1]);
+        $statut = Page::create(['title' => 'Statut', 'slug' => 'statut-fundacji', 'type' => 'standard', 'is_published' => true,
+            'content' => '<p>Statut fundacji do pobrania:</p><p><a href="https://example.org/storage/97/Statut-Fundacji.pdf">Statut (PDF)</a></p>']);
+        $dwa = Page::create(['title' => 'Polityki', 'slug' => 'polityki', 'type' => 'standard', 'is_published' => true,
+            'content' => '<a href="/storage/1/a.pdf">A</a> <a href="/storage/2/b.docx">B</a>']);
+        KreatywniDocument::create(['title' => 'Statut Fundacji', 'page_id' => $statut->id, 'order' => 1, 'is_active' => true]);
+        KreatywniDocument::create(['title' => 'Polityki', 'page_id' => $dwa->id, 'order' => 2, 'is_active' => true]);
+
+        $docs = collect(KreatywniDocument::forDisplay())->keyBy('title');
+        $this->assertSame('file', $docs['Statut Fundacji']['kind']);
+        $this->assertSame('https://example.org/storage/97/Statut-Fundacji.pdf', $docs['Statut Fundacji']['url']);
+        $this->assertSame('PDF', $docs['Statut Fundacji']['meta']);
+        $this->assertSame('page', $docs['Polityki']['kind'], 'dwa pliki — zostaje strona');
+
+        $home = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('href="https://example.org/storage/97/Statut-Fundacji.pdf"', $home);
+        $this->assertStringContainsString('fa-file-pdf', $home);
+    }
 }

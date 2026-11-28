@@ -89,6 +89,11 @@ class KreatywniDocument extends Model implements HasMedia
             return ['url' => $url, 'kind' => 'file', 'meta' => $this->fileMeta()];
         }
         if ($page = $this->livePage()) {
+            // Strona z jednym plikiem (link w treści albo załącznik) — od razu ten plik, bez strony pośredniej.
+            if ($single = self::singleFileOf($page)) {
+                return ['url' => $single['url'], 'kind' => 'file', 'meta' => $single['meta']];
+            }
+
             return ['url' => $page->publicUrl(), 'kind' => 'page', 'meta' => null];
         }
         if ($href = KreatywniTexts::href((string) $this->url)) {
@@ -96,6 +101,61 @@ class KreatywniDocument extends Model implements HasMedia
         }
 
         return null;
+    }
+
+    /** Rozszerzenia plików-dokumentów rozpoznawane w linkach w treści strony. */
+    private const FILE_EXTENSIONS = 'pdf|docx?|odt|rtf|xlsx?|ods|pptx?|odp|txt|zip';
+
+    /**
+     * Jedyny plik strony dokumentu: linki do plików w treści i załączniki strony; gdy jest dokładnie jeden, zwraca jego
+     * adres i opis („PDF, 1,2 MB”; rozmiar tylko dla plików z tego serwisu). Inaczej null — dokument prowadzi do strony.
+     *
+     * @return array{url: string, meta: ?string}|null
+     */
+    public static function singleFileOf(Page $page): ?array
+    {
+        $urls = [];
+        preg_match_all('#href\s*=\s*["\']([^"\']+\.(?:'.self::FILE_EXTENSIONS.'))(?:[?\#][^"\']*)?["\']#i', (string) $page->content, $m);
+        foreach ($m[1] as $href) {
+            $urls[html_entity_decode($href)] = null;
+        }
+        if (method_exists($page, 'attachments')) {
+            try {
+                foreach ($page->attachments()->with('media')->get() as $att) {
+                    $media = $att->getFirstMedia('file');
+                    if ($media) {
+                        $urls[$media->getUrl()] = trim(strtoupper(pathinfo((string) $media->file_name, PATHINFO_EXTENSION)).', '.str_replace('.', ',', (string) $media->human_readable_size), ', ');
+                    }
+                }
+            } catch (\Throwable) {
+                // Bez tabeli załączników — tylko linki z treści.
+            }
+        }
+        if (count($urls) !== 1) {
+            return null;
+        }
+        $url = (string) array_key_first($urls);
+
+        return ['url' => $url, 'meta' => $urls[$url] ?? self::localFileMeta($url)];
+    }
+
+    /** „PDF, 1,2 MB” dla pliku z dysku publicznego tego serwisu (/storage/…), inaczej sam typ. */
+    private static function localFileMeta(string $url): ?string
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $ext = strtoupper(pathinfo($path, PATHINFO_EXTENSION));
+        $host = parse_url($url, PHP_URL_HOST);
+        if (str_starts_with($path, '/storage/') && (! $host || $host === request()->getHost() || $host === parse_url((string) config('app.url'), PHP_URL_HOST))) {
+            $file = storage_path('app/public/'.rawurldecode(substr($path, strlen('/storage/'))));
+            if (is_file($file)) {
+                $bytes = (int) filesize($file);
+                $size = $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '').' MB' : max(1, (int) round($bytes / 1024)).' KB';
+
+                return $ext.', '.$size;
+            }
+        }
+
+        return $ext !== '' ? $ext : null;
     }
 
     /**
