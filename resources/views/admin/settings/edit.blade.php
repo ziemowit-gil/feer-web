@@ -3334,6 +3334,7 @@
                         <i class="fa-solid fa-ban" aria-hidden="true"></i> Moduł wyłączony na tej instalacji
                     </h2>
                     <p class="mt-2 text-sm text-ink">Integracja z systemem SZO nie jest dostępna w tym serwisie — formularze, darowizny i klauzule RODO działają bez niej.</p>
+                    <p class="mt-3 text-sm text-ink"><i class="fa-solid fa-life-ring mr-1" aria-hidden="true"></i>Pomoc techniczna: <a href="mailto:cmssupport@feer.org.pl" class="font-bold text-brand-dark underline underline-offset-2 hover:no-underline">cmssupport@feer.org.pl</a></p>
                 </section>
             @else
             {{-- Stan integracji: skąd konfiguracja, zaległe wysyłki, co korzysta z SZO --}}

@@ -24,6 +24,7 @@ class SzoUnavailableInstallationTest extends TestCase
         $this->assertFalse(app(SzoClient::class)->enabled());
         $this->actingAs($admin)->get(route('admin.ustawienia.edit'))->assertOk()
             ->assertSee('Moduł wyłączony na tej instalacji')
+            ->assertSee('mailto:cmssupport@feer.org.pl', false)
             ->assertDontSee('Integracja z SZO działa');
     }
 }
