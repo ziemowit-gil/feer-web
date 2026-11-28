@@ -291,6 +291,32 @@
         .feer-reveal { opacity: 0; transform: translateY(10px); }
         .feer-reveal.is-in { opacity: 1; transform: none; transition: opacity .5s ease, transform .5s ease; }
     }
+
+    /* „Ramka partnera” w wyglądzie FEER: zamiast pełnego pomarańczu z dużym znakiem w tle — płaska, jasna ramka (#FFF4E0)
+       z paskiem #EA8F00 po lewej (kolor partnerstw NGO z brandbooka) i małym kaflem z ikoną informacji.
+       Kontrast: tekst #1D1D1A 15,5:1, etykieta #7A4100 7,5:1, linki #1752BF 6,4:1, ikona na #EA8F00 6,8:1.
+       Ta sama klasa w treści, blokach i wstawkach — zmiana wyglądu bez zmiany HTML i bez builda CSS. */
+    html .partner-event-box, html .prose .partner-event-box {
+        position: relative; margin: 1.5rem 0; padding: 1.25rem 1.5rem 1.25rem 5rem;
+        background: #fff4e0; color: #1d1d1a; border-left: 6px solid #ea8f00; border-radius: .5rem;
+    }
+    html .partner-event-box::before {
+        content: ""; position: absolute; top: 1.25rem; left: 1.25rem; width: 2.5rem; height: 2.5rem; border-radius: .5rem;
+        background: #ea8f00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%231d1d1a' d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/%3E%3C/svg%3E") no-repeat center / 1.375rem;
+    }
+    html .partner-event-box a, html .prose .partner-event-box a { color: #1752bf; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    html .partner-event-box a:hover, html .prose .partner-event-box a:hover { color: #1d1d1a; }
+    html .partner-event-box > .partner-event-tag, html .prose .partner-event-box > .partner-event-tag {
+        margin: 0 0 .375rem; color: #7a4100; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    @media (max-width: 40rem) {
+        html .partner-event-box, html .prose .partner-event-box { padding: 4.25rem 1.25rem 1.25rem; }
+        html .partner-event-box::before { top: 1.25rem; left: 1.25rem; }
+    }
+    @media (forced-colors: active) {
+        html .partner-event-box, html .prose .partner-event-box { border: 2px solid CanvasText; border-left-width: 6px; }
+        html .partner-event-box::before { forced-color-adjust: none; background-color: CanvasText; }
+    }
 </style>
 <script>
     (function () {
