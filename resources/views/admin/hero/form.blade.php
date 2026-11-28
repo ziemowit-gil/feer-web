@@ -30,6 +30,17 @@
             </div>
         @endif
 
+        @if (\App\Models\HeroSlide::supportsKicker() && (\App\Models\SiteSetting::current()->site_template ?? null) === 'kreatywni')
+            <div>
+                <label for="kicker" class="mb-1 block text-sm font-bold">Napis odręczny nad tytułem <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                <input type="text" id="kicker" name="kicker" maxlength="120" value="{{ old('kicker', $heroSlide->kicker) }}" aria-describedby="kicker-help"
+                    placeholder="{{ \App\Support\KreatywniTexts::for()->get('hero_kicker') ?: $siteSettings->site_name }}"
+                    class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
+                <p id="kicker-help" class="mt-1 text-xs text-muted">Np. „Fundacja „Kreatywni na co dzień””. Puste pole = wspólny napis z Ustawienia → Szablon.</p>
+                @error('kicker') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+        @endif
+
         <div>
             <label for="title" class="mb-1 block text-sm font-bold">Tytuł</label>
             <input type="text" id="title" name="title" value="{{ old('title', $heroSlide->title) }}" required
@@ -39,8 +50,11 @@
 
         <div>
             <label for="text" class="mb-1 block text-sm font-bold">Opis</label>
-            <textarea id="text" name="text" rows="3"
+            <textarea id="text" name="text" rows="{{ (\App\Models\SiteSetting::current()->site_template ?? null) === 'kreatywni' ? 6 : 3 }}" @if ((\App\Models\SiteSetting::current()->site_template ?? null) === 'kreatywni') aria-describedby="text-help" @endif
                 class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('text', $heroSlide->text) }}</textarea>
+            @if ((\App\Models\SiteSetting::current()->site_template ?? null) === 'kreatywni')
+                <p id="text-help" class="mt-1 text-xs text-muted">Każdy wiersz to osobny akapit. Wiersz zaczynający się od „- ” to punkt z ptaszkiem (np. „- Materiały w cenie”), od „1. ” — punkt numerowany (jak w slajdzie „Naszą misją jest”).</p>
+            @endif
             @error('text') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 

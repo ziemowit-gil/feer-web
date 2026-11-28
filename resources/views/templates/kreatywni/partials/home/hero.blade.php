@@ -1,6 +1,6 @@
 {{--
     Slider na górze strony głównej. Gdy w panelu w Sliderach (slider „Strona główna”) są slajdy, slider składa się tylko
-    z nich: tytuł, tekst, dwa przyciski, obrazek, kolejność i terminy ustawia się w panelu. Bez slajdów w panelu (albo przy
+    z nich: napis nad tytułem (pusty = wspólny), tytuł, tekst, dwa przyciski, obrazek, kolejność i terminy ustawia się w panelu („Slider – Kreatywni”). Bez slajdów w panelu (albo przy
     wyłączonym module) slider domyślny z Ustawienia → Szablon: powitanie (napis, H1, tekst, hasła, dwa przyciski, obrazek;
     domyślnie logo), „Naszą misją jest” z punktami misji (gdy są) i zaproszenie na Facebooka i Instagram z dużymi
     przyciskami profili (gdy są w Ustawienia → Media i BIP). Tekst slajdu z panelu: każdy wiersz to akapit, wiersze od „- ”
@@ -69,7 +69,7 @@
                 <div @class(['kc-slide kc-hero-in', 'is-off' => $i > 0]) role="group" aria-roledescription="slajd" aria-label="{{ $i + 1 }} z {{ $kcCount }}"
                      :class="{ 'is-off': active !== {{ $i }} }" :inert="active !== {{ $i }}" @if ($i > 0) inert @endif>
                     <div>
-                        <p class="kc-eyebrow kc-hand">{{ $kcKicker }}</p>
+                        <p class="kc-eyebrow kc-hand">{{ trim((string) ($slide->kicker ?? '')) ?: $kcKicker }}</p>
                         @if ($i === 0)
                             <h1 id="kc-hero-title">{{ $slide->title }}</h1>
                         @else

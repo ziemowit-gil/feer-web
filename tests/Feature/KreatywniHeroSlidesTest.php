@@ -107,4 +107,28 @@ class KreatywniHeroSlidesTest extends TestCase
         $this->useTemplate(['disabled_modules' => array_values(array_unique([...($site->disabled_modules ?? []), 'hero']))]);
         $this->get('/')->assertOk()->assertDontSee('Aktualny slajd')->assertSee('Warsztaty kreatywne i twórcze');
     }
+
+    public function test_slider_kreatywni_w_menu_i_napis_nad_tytulem_slajdu(): void
+    {
+        $this->useTemplate();
+        $admin = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_ADMIN]);
+        $home = \App\Models\Slider::create(['site_id' => SiteSetting::current()->id, 'name' => 'Strona główna', 'is_home' => true]);
+        $this->slide(['slider_id' => $home->id, 'title' => 'Warsztaty', 'kicker' => 'Zimowe warsztaty', 'order' => 1]);
+        $this->slide(['slider_id' => $home->id, 'title' => 'Misja', 'order' => 2]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('<p class="kc-eyebrow kc-hand">Zimowe warsztaty</p>', $html);
+        $this->assertSame(1, substr_count($html, 'Zimowe warsztaty'), 'drugi slajd ma wspólny napis');
+
+        $this->actingAs($admin);
+        $panel = $this->get(route('admin.dashboard'))->getContent();
+        $this->assertStringContainsString('Slider – Kreatywni', $panel);
+        $this->assertStringContainsString(route('admin.slidery.show', $home), $panel);
+        $this->get('/')->assertOk()->assertSee('Edytuj slider (Slider – Kreatywni)');
+
+        $slide = HeroSlide::where('title', 'Misja')->first();
+        $this->get(route('admin.hero.edit', $slide))->assertOk()->assertSee('Napis odręczny nad tytułem')->assertSee('punkt z ptaszkiem');
+        $this->put(route('admin.hero.update', $slide), ['title' => 'Misja', 'kicker' => 'Fundacja', 'order' => 2, 'slider_id' => $home->id])->assertSessionHasNoErrors();
+        $this->assertSame('Fundacja', $slide->fresh()->kicker);
+    }
 }

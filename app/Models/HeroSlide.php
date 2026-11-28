@@ -11,7 +11,7 @@ class HeroSlide extends Model implements HasMedia
     use InteractsWithMedia;
     use \App\Models\Concerns\BelongsToSite;
 
-    protected $fillable = ['site_id', 'slider_id', 'title', 'text', 'button_label', 'button_url', 'button2_label', 'button2_url', 'image_alt', 'order', 'duration', 'starts_at', 'ends_at'];
+    protected $fillable = ['site_id', 'slider_id', 'title', 'text', 'button_label', 'button_url', 'button2_label', 'button2_url', 'image_alt', 'order', 'duration', 'starts_at', 'ends_at', 'kicker'];
 
     protected $casts = ['duration' => 'integer', 'starts_at' => 'datetime', 'ends_at' => 'datetime'];
 
@@ -47,6 +47,12 @@ class HeroSlide extends Model implements HasMedia
     }
 
     /** Czy jest już kolumna opisu zdjęcia (migracja 2026_11_23_130000). */
+    /** Czy jest kolumna napisu nad tytułem (migracja 2026_11_28_190000; push wdraża kod przed migracją). */
+    public static function supportsKicker(): bool
+    {
+        return once(fn () => \Illuminate\Support\Facades\Schema::hasColumn('hero_slides', 'kicker'));
+    }
+
     public static function supportsImageAlt(): bool
     {
         return once(fn () => \Illuminate\Support\Facades\Schema::hasColumn('hero_slides', 'image_alt'));

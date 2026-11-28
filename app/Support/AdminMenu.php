@@ -226,7 +226,7 @@ final class AdminMenu
 
             $this->section('homepage', 'Strona główna', [
                 $this->can('hero')          ? $this->item('hero', 'Slidery', 'admin.hero.index', 'fa-images', active: ['admin.hero.*', 'admin.slidery.*']) : null,
-                $this->can('gallery')       ? $this->item('gallery', 'Galeria', 'admin.galeria.index', 'fa-panorama', active: 'admin.galeria.*') : null,
+                $this->can('gallery')       ? $this->item('gallery', 'Galeria', 'admin.galeria.index', 'fa-images', active: 'admin.galeria.*') : null,
                 $this->can('feer_bands')    ? $this->item('feer-bands', 'FEER Paski', 'admin.feer-paski.index', 'fa-grip-lines', active: 'admin.feer-paski.*') : null,
                 $this->can('quick_actions') ? $this->item('quick-actions', 'Szybkie akcje', 'admin.szybkie-akcje.index', 'fa-bolt', active: 'admin.szybkie-akcje.*') : null,
                 $this->can('partners')      ? $this->item('partners', 'Partnerzy', 'admin.partnerzy.index', 'fa-handshake', active: 'admin.partnerzy.*') : null,
@@ -236,6 +236,9 @@ final class AdminMenu
                 // Szablon „kreatywni”: oferty z bloku sprzedażowego (mikro moduł).
                 \App\Models\SiteSetting::current()->site_template === 'kreatywni' && \App\Models\KreatywniOffer::supported() && $this->user->canAccessModule('pages')
                     ? $this->item('kreatywni-offers', 'Mikrooferta – Kreatywni', 'admin.kreatywni-oferty.index', 'fa-tags', active: 'admin.kreatywni-oferty.*') : null,
+                // Szablon „kreatywni”: slider strony głównej (slajdy z modułu Slidery) — skrót prosto do jego slajdów.
+                \App\Models\SiteSetting::current()->site_template === 'kreatywni' && $this->can('hero') && ($kcHomeSlider = self::kreatywniHomeSliderId()) !== null
+                    ? $this->item('kreatywni-slider', 'Slider – Kreatywni', 'admin.slidery.show', 'fa-images', active: fn () => request()->routeIs('admin.slidery.show') && (int) request()->route('slider')?->getKey() === $kcHomeSlider, params: [$kcHomeSlider]) : null,
                 // Szablon „kreatywni”: dokumenty fundacji na stronie „O nas” (mikro moduł).
                 \App\Models\SiteSetting::current()->site_template === 'kreatywni' && \App\Models\KreatywniDocument::supported() && $this->user->canAccessModule('pages')
                     ? $this->item('kreatywni-documents', 'Dokumenty – Kreatywni', 'admin.kreatywni-dokumenty.index', 'fa-folder-open', active: 'admin.kreatywni-dokumenty.*') : null,
@@ -793,6 +796,17 @@ final class AdminMenu
     private function bipEnabled(): bool
     {
         return $this->modules->get('bip') !== null ? $this->modules->isActive('bip') : $this->site->isModuleEnabled('bip');
+    }
+
+    /** Id slidera strony głównej bieżącej witryny (Slidery, „is_home”) albo null. */
+    public static function kreatywniHomeSliderId(): ?int
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('sliders')) {
+            return null;
+        }
+        $id = \App\Models\Slider::query()->where('site_id', \App\Models\SiteSetting::current()->getKey())->where('is_home', true)->orderBy('id')->value('id');
+
+        return $id !== null ? (int) $id : null;
     }
 
     private function can(string $module): bool

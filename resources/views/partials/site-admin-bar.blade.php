@@ -55,6 +55,11 @@
             && \Illuminate\Support\Facades\Route::has('admin.kreatywni-oferty.index') && \App\Models\KreatywniOffer::supported()) {
             $sabHere[] = ['label' => 'Zarządzaj ofertą warsztatów (Mikrooferta)', 'url' => route('admin.kreatywni-oferty.index'), 'icon' => 'fa-tags'];
         }
+        // Szablon „kreatywni”: slider strony głównej („Slider – Kreatywni”).
+        if ($sabHome && ($siteSettings->site_template ?? 'default') === 'kreatywni' && $siteSettings->isModuleEnabled('hero') && $sabUser->canAccessModule('hero')
+            && \Illuminate\Support\Facades\Route::has('admin.slidery.show') && ($sabSlider = \App\Support\AdminMenu::kreatywniHomeSliderId()) !== null) {
+            $sabHere[] = ['label' => 'Edytuj slider (Slider – Kreatywni)', 'url' => route('admin.slidery.show', $sabSlider), 'icon' => 'fa-images'];
+        }
         if (($sabHome || request()->routeIs('news.index')) && $siteSettings->isModuleEnabled('news') && $sabUser->canAccessModule('news')) {
             $sabHere[] = ['label' => 'Zarządzaj aktualnościami', 'url' => route('admin.newsy.index'), 'icon' => 'fa-newspaper'];
         }
