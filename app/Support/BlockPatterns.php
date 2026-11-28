@@ -159,6 +159,16 @@ class BlockPatterns
                 ],
             ],
             [
+                'key' => 'partner-centrum-obywatelskie', 'cat' => 'wydarzenia',
+                'title' => 'Materiał partnera: Centrum Obywatelskie',
+                'desc' => 'Pomarańczowa ramka partnera z wpisanym kontaktem: Centrum Obywatelskie – Reymonta 20, e-mail i telefon.',
+                'blocks' => [
+                    self::b('partnerevent', ['text' => 'Jeżeli masz pytania, skontaktuj się z <strong>Centrum Obywatelskim – Reymonta 20</strong>: '
+                        .'<a href="mailto:centrum@krafos.pl">centrum@krafos.pl</a> lub telefonicznie <a href="tel:+48669528381">669 528 381</a>.<br>'
+                        .'Nie jesteśmy organizatorem tego wydarzenia.']),
+                ],
+            ],
+            [
                 'key' => 'dostepnosc-wydarzenia', 'cat' => 'wydarzenia',
                 'title' => 'Dostępność wydarzenia',
                 'desc' => 'Opis dostępności miejsca, piktogramy udogodnień i kontakt w sprawie innych potrzeb.',

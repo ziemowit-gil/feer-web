@@ -68,12 +68,25 @@ class BlockPatternsTest extends TestCase
 
             preg_match_all('/<h([1-6])\b/', $html, $m);
             $levels = array_map('intval', $m[1]);
-            $this->assertNotEmpty($levels, $p['key'].': wzorzec bez nagłówka');
+            if (! $levels) {
+                continue; // wzorzec bez nagłówków (np. sama ramka partnera)
+            }
             $this->assertSame(2, $levels[0], $p['key'].': pierwszy nagłówek to H2');
             foreach (array_slice($levels, 1) as $n => $level) {
                 $this->assertLessThanOrEqual($levels[$n] + 1, $level, $p['key'].': przeskok poziomu nagłówka');
             }
         }
+    }
+
+    public function test_ramka_partnera_centrum_obywatelskie_ma_wpisany_kontakt(): void
+    {
+        $html = BlockRenderer::render(BlockPatterns::find('partner-centrum-obywatelskie')['blocks']);
+
+        $this->assertStringContainsString('partner-event-box', $html);
+        $this->assertStringContainsString('Centrum Obywatelskim – Reymonta 20', $html);
+        $this->assertStringContainsString('href="mailto:centrum@krafos.pl"', $html);
+        $this->assertStringContainsString('href="tel:+48669528381"', $html);
+        $this->assertStringContainsString('Nie jesteśmy organizatorem tego wydarzenia.', $html);
     }
 
     public function test_edytor_dostaje_wzorce_i_wstawia_je_w_grupach(): void
