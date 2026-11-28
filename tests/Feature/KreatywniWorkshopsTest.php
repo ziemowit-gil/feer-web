@@ -373,4 +373,21 @@ class KreatywniWorkshopsTest extends TestCase
         $this->assertStringContainsString('>Drugi dzień Bożego Narodzenia<', $page);
         $this->assertSame('2027-05-27', array_search('Boże Ciało', \App\Support\PolishHolidays::forYear(2027), true));
     }
+
+    public function test_formularz_zapisow_ma_pytanie_o_adres(): void
+    {
+        $this->useTemplate();
+        $this->seed(\Database\Seeders\KreatywniWorkshopSignupFormSeeder::class);
+        $form = \App\Models\FormDefinition::where('slug', 'zapisy-na-warsztaty')->firstOrFail();
+        $labels = array_column($form->fields, 'label');
+        $this->assertSame(['Warsztat i termin', 'Adres, pod którym realizujemy warsztaty'], array_slice($labels, 0, 2));
+        $this->get('/formularz/zapisy-na-warsztaty')->assertOk()->assertSee('Adres, pod którym realizujemy warsztaty');
+
+        // Istniejący formularz bez pytania — dopisanie raz, po „Warsztat i termin”.
+        $form->fields = array_values(array_filter($form->fields, fn ($f) => $f['uid'] !== 'kwzaddr1'));
+        $form->save();
+        $this->assertTrue(\Database\Seeders\KreatywniWorkshopSignupFormSeeder::addAddressField($form->fresh()));
+        $this->assertFalse(\Database\Seeders\KreatywniWorkshopSignupFormSeeder::addAddressField($form->fresh()));
+        $this->assertSame('kwzaddr1', $form->fresh()->fields[1]['uid']);
+    }
 }

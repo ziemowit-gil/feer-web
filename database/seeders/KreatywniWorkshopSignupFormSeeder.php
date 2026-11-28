@@ -22,6 +22,11 @@ class KreatywniWorkshopSignupFormSeeder extends Seeder
     /** Klucz pola z warsztatem i terminem (z nazwy pola „Warsztat i termin”) — parametr adresu przy „Zapisz się”. */
     public const TERM_KEY = 'warsztat_i_termin';
 
+    /** Pytanie o adres zajęć (dodane 28.11.2026 także do istniejących formularzy — addAddressField()). */
+    public const ADDRESS_LABEL = 'Adres, pod którym realizujemy warsztaty';
+
+    public const ADDRESS_HELP = 'Jeśli warsztaty mają się odbyć u Was, podaj adres. Przy zapisie na termin z kalendarza miejsce jest już podane w polu wyżej.';
+
     public function run(): void
     {
         $existing = FormDefinition::withTrashed()->where('slug', self::SLUG)->first();
@@ -53,6 +58,34 @@ class KreatywniWorkshopSignupFormSeeder extends Seeder
             .($notify !== '' ? ' (powiadomienia: '.$notify.')' : ' — uzupełnij e-mail powiadomień w panelu.'));
     }
 
+    /**
+     * Dopisuje pytanie o adres do istniejącego formularza (po polu „Warsztat i termin”), gdy go jeszcze nie ma.
+     * Zwraca true, gdy pole dodano.
+     */
+    public static function addAddressField(FormDefinition $form): bool
+    {
+        $fields = array_values((array) $form->fields);
+        foreach ($fields as $f) {
+            if (($f['uid'] ?? null) === 'kwzaddr1' || ($f['label'] ?? null) === self::ADDRESS_LABEL) {
+                return false;
+            }
+        }
+        $new = ['uid' => 'kwzaddr1', 'label' => self::ADDRESS_LABEL, 'type' => 'text', 'required' => false,
+            'placeholder' => 'ulica, numer, miejscowość', 'options' => null, 'help_text' => self::ADDRESS_HELP];
+        $at = 0;
+        foreach ($fields as $i => $f) {
+            if (($f['uid'] ?? null) === 'kwzterm1') {
+                $at = $i + 1;
+                break;
+            }
+        }
+        array_splice($fields, $at, 0, [$new]);
+        $form->fields = $fields;
+        $form->save();
+
+        return true;
+    }
+
     private function notifyEmail(): string
     {
         $env = trim((string) (getenv('NOTIFY_EMAIL') ?: ''));
@@ -79,6 +112,8 @@ class KreatywniWorkshopSignupFormSeeder extends Seeder
         return [
             $field('kwzterm1', 'Warsztat i termin', 'text', ['required' => true, 'placeholder' => 'np. Świece sojowe, 12 grudnia, 17:00',
                 'help_text' => 'Wpisujemy go sami po kliknięciu „Zapisz się” w kalendarzu warsztatów.']),
+            $field('kwzaddr1', self::ADDRESS_LABEL, 'text', ['placeholder' => 'ulica, numer, miejscowość',
+                'help_text' => self::ADDRESS_HELP]),
             $field('kwzname1', 'Imię i nazwisko', 'text', ['required' => true, 'placeholder' => 'np. Anna Kowalska']),
             $field('kwzmail1', 'Adres e-mail', 'email', ['required' => true, 'placeholder' => 'np. anna@poczta.pl']),
             $field('kwztel01', 'Numer telefonu', 'tel', ['required' => true, 'placeholder' => 'np. 600 100 200']),
