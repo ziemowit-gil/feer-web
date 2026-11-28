@@ -1,0 +1,111 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Page;
+use App\Models\SiteSetting;
+use App\Models\User;
+use App\Support\BlockPatterns;
+use App\Support\BlockRenderer;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Wzorce edytora blokowego (App\Support\BlockPatterns): gotowe układy bloków w grupach w zakładce „Wzorce”.
+ * Każdy wzorzec przechodzi normalizację bez strat i renderuje się z poprawną strukturą nagłówków.
+ */
+class BlockPatternsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        \Closure::bind(function () {
+            static::$cached = null;
+        }, null, SiteSetting::class)();
+    }
+
+    public function test_wzorce_maja_unikalne_klucze_i_znane_kategorie(): void
+    {
+        $patterns = BlockPatterns::all();
+        $keys = array_column($patterns, 'key');
+
+        $this->assertGreaterThanOrEqual(13, count($patterns));
+        $this->assertSame($keys, array_unique($keys));
+        foreach ($patterns as $p) {
+            $this->assertArrayHasKey($p['cat'], BlockPatterns::CATEGORIES, $p['key']);
+            $this->assertNotSame('', trim($p['title']), $p['key']);
+            $this->assertNotSame('', trim($p['desc']), $p['key']);
+        }
+        foreach (['kafelki-uslug', 'zespol', 'kontakt-biuro', 'pytania-i-kontakt', 'wydarzenie', 'material-w-wersjach', 'sekcja-z-przyciskami', 'zmiana-w-szkoleniach'] as $key) {
+            $this->assertContains($key, $keys);
+        }
+    }
+
+    public function test_bloki_wzorcow_przechodza_normalizacje_bez_strat(): void
+    {
+        foreach (BlockPatterns::all() as $p) {
+            $normalized = BlockRenderer::normalize($p['blocks']);
+            $this->assertSame($this->types($p['blocks']), $this->types($normalized), $p['key']);
+
+            // Elementy list (karty, osoby, pytania, piktogramy) nie znikają przy zapisie.
+            foreach ($p['blocks'] as $i => $b) {
+                if (isset($b['attrs']['items'])) {
+                    $this->assertCount(count($b['attrs']['items']), $normalized[$i]['attrs']['items'], $p['key'].': '.$b['type']);
+                }
+            }
+        }
+    }
+
+    public function test_wzorce_renderuja_sie_z_poprawna_struktura_naglowkow(): void
+    {
+        foreach (BlockPatterns::all() as $p) {
+            $html = BlockRenderer::render($p['blocks']);
+            $this->assertNotSame('', trim($html), $p['key']);
+            $this->assertStringNotContainsString('<h1', $html, $p['key']);
+
+            preg_match_all('/<h([1-6])\b/', $html, $m);
+            $levels = array_map('intval', $m[1]);
+            $this->assertNotEmpty($levels, $p['key'].': wzorzec bez nagłówka');
+            $this->assertSame(2, $levels[0], $p['key'].': pierwszy nagłówek to H2');
+            foreach (array_slice($levels, 1) as $n => $level) {
+                $this->assertLessThanOrEqual($levels[$n] + 1, $level, $p['key'].': przeskok poziomu nagłówka');
+            }
+        }
+    }
+
+    public function test_edytor_dostaje_wzorce_i_wstawia_je_w_grupach(): void
+    {
+        $page = Page::create(['title' => 'Strona', 'slug' => 'strona', 'content' => '<p>Treść</p>', 'is_published' => true]);
+
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]))
+            ->get(route('admin.podstrony.bloki.edit', $page))
+            ->assertOk()
+            ->assertSee('"patterns":{"categories":', false)
+            ->assertSee('"key":"kafelki-uslug"', false)
+            ->assertSee('"kontakt":"Kontakt i zesp', false);
+
+        $js = file_get_contents(resource_path('js/block-editor.js'));
+        $this->assertStringContainsString('(config.patterns || {}).items', $js);
+        $this->assertStringContainsString('const patternBlock = (spec) => block(spec.type', $js);
+        // Zakładka „Wzorce” pokazuje grupy z nagłówkami, jak lista bloków.
+        $this->assertStringContainsString("const catOf = (p) => (PATTERN_CATS[p.cat] ? p.cat : 'wstawki');", $js);
+        $this->assertStringContainsString('Brak wzorców pasujących do wyszukiwania.', $js);
+    }
+
+    /** @return list<string> typy bloków w kolejności, z zagnieżdżeniem */
+    private function types(array $blocks): array
+    {
+        $out = [];
+        foreach ($blocks as $b) {
+            $out[] = $b['type'];
+            foreach ($this->types($b['inner'] ?? []) as $t) {
+                $out[] = '  '.$t;
+            }
+        }
+
+        return $out;
+    }
+}

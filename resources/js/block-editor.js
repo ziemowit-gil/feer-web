@@ -412,24 +412,32 @@ function start(config) {
     const fmtWhen = (v) => { const [d, t] = String(v).split('T'); const [y, m, dd] = d.split('-'); return `${Number(dd)}.${m}.${y} ${t}`; };
 
     const PATTERNS = [
-        { title: 'Wezwanie do działania', desc: 'Nagłówek, krótki tekst i przycisk na jasnym tle.', build: () => [block('cta', { title: 'Dołącz do nas', text: 'Napisz w jednym, dwóch zdaniach, co zyska osoba, która kliknie przycisk.', label: 'Zgłoś się' })] },
-        { title: 'Tekst i zdjęcie obok siebie', desc: 'Dwie kolumny: treść i obraz.', build: () => [block('columns', {}, [block('column', {}, [block('heading', { text: 'Tytuł sekcji', level: 3 }), block('paragraph', { text: 'Treść sekcji…' })]), block('column', {}, [block('image')])])] },
-        { title: 'Pytania i odpowiedzi', desc: 'Nagłówek i trzy rozwijane pytania.', build: () => [block('faq', { title: 'Najczęstsze pytania', items: [1, 2, 3].map((n) => ({ q: 'Pytanie ' + n, a: 'Odpowiedź…' })) })] },
-        { title: 'Zakładki: dla kogo, program, zapisy', desc: 'Trzy zakładki z treścią — np. opis szkolenia.', build: () => [block('tabs', {}, ['Dla kogo', 'Program', 'Zapisy'].map((label) => block('tab', { label }, [block('paragraph')])))] },
-        { title: 'Dokumenty do pobrania', desc: 'Nagłówek i lista plików.', build: () => [block('heading', { text: 'Dokumenty do pobrania' }), block('file'), block('file')] },
-        { title: 'Kontakt w sprawie', desc: 'Nagłówek i osoba do kontaktu.', build: () => [block('heading', { text: 'Kontakt w sprawie', level: 3 }), block('paragraph', { text: 'Imię Nazwisko<br>tel. <a href="tel:+48000000000">000 000 000</a><br><a href="mailto:adres@feer.org.pl">adres@feer.org.pl</a>' })] },
+        { cat: 'sekcje', title: 'Wezwanie do działania', desc: 'Nagłówek, krótki tekst i przycisk na jasnym tle.', build: () => [block('cta', { title: 'Dołącz do nas', text: 'Napisz w jednym, dwóch zdaniach, co zyska osoba, która kliknie przycisk.', label: 'Zgłoś się' })] },
+        { cat: 'sekcje', title: 'Tekst i zdjęcie obok siebie', desc: 'Dwie kolumny: treść i obraz.', build: () => [block('columns', {}, [block('column', {}, [block('heading', { text: 'Tytuł sekcji', level: 3 }), block('paragraph', { text: 'Treść sekcji…' })]), block('column', {}, [block('image')])])] },
+        { cat: 'kontakt', title: 'Pytania i odpowiedzi', desc: 'Nagłówek i trzy rozwijane pytania.', build: () => [block('faq', { title: 'Najczęstsze pytania', items: [1, 2, 3].map((n) => ({ q: 'Pytanie ' + n, a: 'Odpowiedź…' })) })] },
+        { cat: 'oferta', title: 'Zakładki: dla kogo, program, zapisy', desc: 'Trzy zakładki z treścią — np. opis szkolenia.', build: () => [block('tabs', {}, ['Dla kogo', 'Program', 'Zapisy'].map((label) => block('tab', { label }, [block('paragraph')])))] },
+        { cat: 'materialy', title: 'Dokumenty do pobrania', desc: 'Nagłówek i lista plików.', build: () => [block('heading', { text: 'Dokumenty do pobrania' }), block('file'), block('file')] },
+        { cat: 'kontakt', title: 'Kontakt w sprawie', desc: 'Nagłówek i osoba do kontaktu.', build: () => [block('heading', { text: 'Kontakt w sprawie', level: 3 }), block('paragraph', { text: 'Imię Nazwisko<br>tel. <a href="tel:+48000000000">000 000 000</a><br><a href="mailto:adres@feer.org.pl">adres@feer.org.pl</a>' })] },
     ];
 
+    // Wzorce z serwera (App\Support\BlockPatterns): drzewa { type, attrs, inner } zamieniane na nowe bloki przy każdym wstawieniu.
+    // Typ nieznany tej wersji edytora (np. nowszy serwer przed buildem JS) — pomijamy cały wzorzec.
+    const PATTERN_CATS = (config.patterns || {}).categories || { sekcje: 'Sekcje i wezwania', oferta: 'Oferta i projekty', wydarzenia: 'Wydarzenia i dostępność', kontakt: 'Kontakt i zespół', materialy: 'Materiały i dokumenty', wstawki: 'Wstawki i treści serwisu' };
+    const patternBlock = (spec) => block(spec.type, spec.attrs || {}, Array.isArray(spec.inner) ? spec.inner.map(patternBlock) : undefined);
+    const knownSpec = (spec) => !!BLOCKS[spec?.type] && (!Array.isArray(spec.inner) || spec.inner.every(knownSpec));
+    ((config.patterns || {}).items || []).filter((p) => (p.blocks || []).length && p.blocks.every(knownSpec)).forEach((p) =>
+        PATTERNS.push({ cat: p.cat, title: p.title, desc: p.desc, build: () => p.blocks.map(patternBlock) }));
+
     // Banery i materiały (punkt „wzorce”): sekcja z banerem, lista banerów, materiały dla grupy.
-    PATTERNS.push({ title: 'Media społecznościowe', desc: 'Baner sekcji i przyciski do profili.', build: () => [block('banner', { title: 'Nasze media społecznościowe' }), block('buttons', { items: [{ label: 'Facebook', url: '', variant: 'brand', newTab: true }, { label: 'LinkedIn', url: '', variant: 'brand', newTab: true }, { label: 'YouTube', url: '', variant: 'brand', newTab: true }] })] });
-    PATTERNS.push({ title: 'Na skróty — banery', desc: (CI.bannerZones || []).length ? 'Nagłówek i zestaw banerów ze strefy modułu Banery.' : 'Nagłówek i trzy banery graficzne (1200 × 120 px).', build: () => [block('heading', { text: 'Na skróty' }), ...((CI.bannerZones || []).length ? [block('shortcode', { code: '[banery:' + CI.bannerZones[0].value + ']' })] : [block('imagebanner'), block('imagebanner'), block('imagebanner')])] });
-    PATTERNS.push({ title: 'Materiały dla grupy', desc: 'Baner sekcji i karty materiałów edukacyjnych.', build: () => [block('banner', { title: 'Materiały edukacyjne', size: 'small', tone: 'brand' }), block('materials')] });
+    PATTERNS.push({ cat: 'kontakt', title: 'Media społecznościowe', desc: 'Baner sekcji i przyciski do profili.', build: () => [block('banner', { title: 'Nasze media społecznościowe' }), block('buttons', { items: [{ label: 'Facebook', url: '', variant: 'brand', newTab: true }, { label: 'LinkedIn', url: '', variant: 'brand', newTab: true }, { label: 'YouTube', url: '', variant: 'brand', newTab: true }] })] });
+    PATTERNS.push({ cat: 'sekcje', title: 'Na skróty — banery', desc: (CI.bannerZones || []).length ? 'Nagłówek i zestaw banerów ze strefy modułu Banery.' : 'Nagłówek i trzy banery graficzne (1200 × 120 px).', build: () => [block('heading', { text: 'Na skróty' }), ...((CI.bannerZones || []).length ? [block('shortcode', { code: '[banery:' + CI.bannerZones[0].value + ']' })] : [block('imagebanner'), block('imagebanner'), block('imagebanner')])] });
+    PATTERNS.push({ cat: 'materialy', title: 'Materiały dla grupy', desc: 'Baner sekcji i karty materiałów edukacyjnych.', build: () => [block('banner', { title: 'Materiały edukacyjne', size: 'small', tone: 'brand' }), block('materials')] });
 
     // Wstawki HTML z klasycznego edytora (BIP, sekcje akcentu) i ramki z wydarzeniem — jako bloki „Własny HTML”.
-    PATTERNS.push({ title: 'Ramka partnera', desc: 'Pomarańczowa ramka z grafiką: nie jesteśmy organizatorem, pytania do organizatora.', build: () => [block('partnerevent')] });
-    (CI.snippets || []).filter((sn) => sn.key !== 'partnerEvent').forEach((sn) => PATTERNS.push({ title: sn.title, desc: sn.desc + ' (jak w klasycznym edytorze)', build: () => [block('html', { html: sn.html })] }));
-    (CI.schedules || []).forEach((sc) => PATTERNS.push({ title: 'Przycisk CTA do harmonogramu: ' + sc.title, desc: 'Przycisk prowadzący do strony harmonogramu.', build: () => [block('buttons', { items: [{ label: sc.title, url: sc.url, variant: 'brand', newTab: false }] })] }));
-    (CI.events || []).forEach((ev) => PATTERNS.push({ title: 'Ramka z wydarzeniem: ' + ev.title, desc: 'Termin, miejsce i przycisk do wydarzenia.', build: () => [block('html', { html: ev.html })] }));
+    PATTERNS.push({ cat: 'wydarzenia', title: 'Ramka partnera', desc: 'Pomarańczowa ramka z grafiką: nie jesteśmy organizatorem, pytania do organizatora.', build: () => [block('partnerevent')] });
+    (CI.snippets || []).filter((sn) => sn.key !== 'partnerEvent').forEach((sn) => PATTERNS.push({ cat: 'wstawki', title: sn.title, desc: sn.desc + ' (jak w klasycznym edytorze)', build: () => [block('html', { html: sn.html })] }));
+    (CI.schedules || []).forEach((sc) => PATTERNS.push({ cat: 'wstawki', title: 'Przycisk CTA do harmonogramu: ' + sc.title, desc: 'Przycisk prowadzący do strony harmonogramu.', build: () => [block('buttons', { items: [{ label: sc.title, url: sc.url, variant: 'brand', newTab: false }] })] }));
+    (CI.events || []).forEach((ev) => PATTERNS.push({ cat: 'wydarzenia', title: 'Ramka z wydarzeniem: ' + ev.title, desc: 'Termin, miejsce i przycisk do wydarzenia.', build: () => [block('html', { html: ev.html })] }));
 
     // ── Stan ───────────────────────────────────────────────────────────────
     const S = {
@@ -1418,7 +1426,8 @@ function start(config) {
 
     let inserterTab = 'blocks';
     function renderInserter(close) {
-        const search = h('input', { type: 'search', class: 'be-input', placeholder: 'Szukaj bloku', 'aria-label': 'Szukaj bloku' });
+        const searchLabel = inserterTab === 'patterns' ? 'Szukaj wzorca' : 'Szukaj bloku';
+        const search = h('input', { type: 'search', class: 'be-input', placeholder: searchLabel, 'aria-label': searchLabel });
         const results = h('div', { class: 'be-inserter-results' });
         const tabs = h('div', { class: 'be-tabs', role: 'tablist' },
             ...[['blocks', 'Bloki'], ['patterns', 'Wzorce']].map(([key, label]) => h('button', {
@@ -1431,8 +1440,15 @@ function start(config) {
         const draw = () => {
             const q = search.value.trim().toLowerCase();
             if (inserterTab === 'patterns') {
-                results.replaceChildren(...PATTERNS.filter((p) => (!q || (p.title + ' ' + p.desc).toLowerCase().includes(q)) && !(inContainer && p.build().some((x) => isWrapper(x.type))) && p.build().every(allowedDeep)).map((p) =>
-                    h('button', { type: 'button', class: 'be-pattern', onClick: () => insertFromPanel(p.build()) }, h('strong', {}, p.title), h('span', {}, p.desc))));
+                const shown = PATTERNS.filter((p) => (!q || (p.title + ' ' + p.desc).toLowerCase().includes(q)) && !(inContainer && p.build().some((x) => isWrapper(x.type))) && p.build().every(allowedDeep));
+                // Wzorce w grupach (jak bloki): kolejność kategorii z serwera, nieznana kategoria trafia do „Wstawek”.
+                const catOf = (p) => (PATTERN_CATS[p.cat] ? p.cat : 'wstawki');
+                const pgroups = Object.entries(PATTERN_CATS).map(([cat, label]) => {
+                    const items = shown.filter((p) => catOf(p) === cat);
+                    return items.length ? h('section', { class: 'be-inserter-group' }, h('h2', {}, label), ...items.map((p) =>
+                        h('button', { type: 'button', class: 'be-pattern', onClick: () => insertFromPanel(p.build()) }, h('strong', {}, p.title), h('span', {}, p.desc)))) : null;
+                }).filter(Boolean);
+                results.replaceChildren(...(pgroups.length ? pgroups : [h('p', { class: 'be-muted' }, 'Brak wzorców pasujących do wyszukiwania.')]));
                 return;
             }
             const groups = Object.entries(CATEGORIES).map(([cat, label]) => {

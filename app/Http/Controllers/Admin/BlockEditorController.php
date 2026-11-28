@@ -453,6 +453,8 @@ class BlockEditorController extends Controller
                 'materialTypes' => \App\Models\EducationalMaterial::TYPES,
                 // Blok „FAQ z modułu": kategorie istniejących pytań.
                 'faqCategories' => \App\Support\FaqSection::categoryOptions(),
+                // Zakładka „Wzorce": gotowe układy bloków (sekcje, oferta, wydarzenia, kontakt, materiały) w grupach.
+                'patterns' => \App\Support\BlockPatterns::forEditor(),
                 'urls' => [
                     'save' => $updateUrl,
                     'view' => $this->publicUrl($type, $record),
