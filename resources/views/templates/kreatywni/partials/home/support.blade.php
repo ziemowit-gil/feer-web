@@ -37,6 +37,9 @@
                 @endforeach
             </ul>
         @endif
+        @if ($siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show'))
+            <p class="kc-center" style="margin-top: 2rem"><a href="{{ route('support.show') }}" class="kc-btn">Wesprzyj nas <span aria-hidden="true">→</span></a></p>
+        @endif
     </div>
 </section>
 @endif

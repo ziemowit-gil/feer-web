@@ -22,6 +22,16 @@ class SupportController extends Controller
     {
         $settings = SiteSetting::current();
 
+        // Szablon „kreatywni”: własna, prosta strona na tekstach sekcji „Jak wesprzeć” (bez treści FEER).
+        if ($settings->site_template === 'kreatywni') {
+            $contactPage = Page::forCurrentSite()->where('type', 'contact')->where('is_published', true)->orderBy('id')->first();
+
+            return view('templates.kreatywni.support', [
+                'texts' => \App\Support\KreatywniTexts::for($settings),
+                'contactUrl' => $contactPage?->publicUrl(),
+            ]);
+        }
+
         // Liczby ze statystyk strony „O organizacji" (about_stats) — na wsparciu
         // pokazujemy do 6 kompletnych kafelków, żeby mocniej pokazać skalę działań.
         $pageTtl = $settings->cacheEnabled('pages') ? $settings->cacheTtl('page_item', 3600) : 0;
