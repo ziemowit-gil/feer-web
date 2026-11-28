@@ -63,4 +63,20 @@ class BlogEditorRoleTest extends BlogTestCase
         $this->assertNotNull($article->published_at);
         $this->get('/wiem')->assertOk()->assertSee('Pierwszy wpis');
     }
+
+    public function test_historia_wersji_wpisu_bloga(): void
+    {
+        $this->actingAs($this->admin());
+        $article = $this->article('Wpis', ['body' => '<p>Pierwsza treść.</p>']);
+        $article->update(['body' => '<p>Druga treść.</p>']);
+
+        $this->assertSame(2, $article->revisions()->count());
+        $this->assertSame(2, \App\Models\ContentRevision::query()->where('revisionable_type', $article->getMorphClass())->count(), 'wersje w głównej bazie');
+        $this->get(route('admin.wiem-feer.edit', $article))->assertOk()->assertSee(route('admin.historia.index', ['type' => 'blog_article', 'id' => $article->id]), false);
+        $this->get(route('admin.historia.index', ['type' => 'blog_article', 'id' => $article->id]))->assertOk()->assertSee('Wpis bloga');
+
+        $first = $article->revisions()->get()->last();
+        $this->post(route('admin.historia.restore', ['type' => 'blog_article', 'id' => $article->id, 'revision' => $first->id]))->assertRedirect();
+        $this->assertSame('<p>Pierwsza treść.</p>', $article->fresh()->body);
+    }
 }

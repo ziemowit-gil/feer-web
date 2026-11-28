@@ -19,6 +19,25 @@ class KreatywniOfferItem extends Model implements HasMedia
 {
     use InteractsWithMedia;
     use Concerns\LogsActivity;
+    use Concerns\HasRevisions;
+
+    /** Pola porównywane w historii wersji (Historia przy warsztacie). */
+    public function revisionFields(): array
+    {
+        return ['title', 'group', 'description', 'details', 'price', 'image_alt', 'meta_title', 'meta_description'];
+    }
+
+    /** Zapisywane w wersji i przywracane, ale bez porównania (lista pytań). */
+    public function revisionExtraFields(): array
+    {
+        return self::supportsFaq() ? ['faq'] : [];
+    }
+
+    /** @return array<string, string> */
+    public function revisionFieldLabels(): array
+    {
+        return ['title' => 'Nazwa warsztatu', 'group' => 'Grupa', 'description' => 'Krótki opis', 'details' => 'Opis na podstronie', 'price' => 'Cena', 'image_alt' => 'Opis grafiki'];
+    }
 
     protected $table = 'kreatywni_offer_items';
 

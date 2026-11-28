@@ -32,6 +32,10 @@ class RevisionController extends Controller
         'support'      => [SiteSetting::class, 'settings', 'admin.ustawienia.edit', 'Strona wsparcia'],
         // Blok wspólny z edytora blokowego (jedna treść na wielu stronach).
         'shared_block' => [ContentBlock::class, 'pages', 'admin.edytor-blokowy.edit', 'Blok wspólny'],
+        // Warsztat z oferty Kreatywnych (Mikrooferta) — panel oferty jest w grupie uprawnień „Strony”.
+        'offer_item'   => [\App\Models\KreatywniOfferItem::class, 'pages', 'admin.kreatywni-oferty.warsztaty.edit', 'Warsztat z oferty'],
+        // Wpis bloga (moduł Blog, osobna baza; wersje w głównej bazie).
+        'blog_article' => [\Modules\Blog\Models\BlogArticle::class, 'blog', 'admin.wiem-feer.edit', 'Wpis bloga'],
     ];
 
     /** Historia zmian danego rekordu — lista wersji z różnicami względem bieżącej. */
@@ -100,6 +104,7 @@ class RevisionController extends Controller
         return match ($type) {
             'support' => route($route, ['tab' => 'support']),
             'shared_block' => route($route, ['shared', $model->id]),
+            'offer_item' => route($route, [$model->kreatywni_offer_id, $model->id]),
             default => route($route, $model),
         };
     }
@@ -113,7 +118,10 @@ class RevisionController extends Controller
         // Ustawienia serwisu może zmieniać wyłącznie administrator (także przywracać ich wersje).
         abort_if($type === 'support' && ! auth()->user()->isAdmin(), 403);
 
+        abort_unless(class_exists($class), 404);
         $model = $class::findOrFail($id);
+        abort_if($model instanceof \App\Models\KreatywniOfferItem
+            && (int) $model->offer?->site_id !== (int) SiteSetting::current()->getKey(), 404);
         abort_if($model instanceof ContentBlock && (! $model->isShared() || (int) $model->site_id !== (int) SiteSetting::current()->id), 404);
 
         return $model;

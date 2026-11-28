@@ -38,7 +38,8 @@ trait HasRevisions
 
     public function revisions(): MorphMany
     {
-        return $this->morphMany(ContentRevision::class, 'revisionable')->latest();
+        // Przy kilku zapisach w tej samej sekundzie kolejność rozstrzyga numer wersji.
+        return $this->morphMany(ContentRevision::class, 'revisionable')->latest()->latest('id');
     }
 
     /** Pola zapisywane w migawce: porównywane + dodatkowe. @return array<int, string> */

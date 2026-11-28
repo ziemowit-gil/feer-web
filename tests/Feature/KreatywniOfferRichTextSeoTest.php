@@ -138,4 +138,30 @@ class KreatywniOfferRichTextSeoTest extends TestCase
         $item->update(['faq' => null]);
         $this->assertStringNotContainsString('FAQPage', $this->get('/warsztat/bombki')->getContent());
     }
+
+    public function test_historia_wersji_warsztatu(): void
+    {
+        $offer = $this->offer();
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
+        $this->post(route('admin.kreatywni-oferty.warsztaty.store', $offer), [
+            'title' => 'Bombki', 'description' => 'Pierwszy opis', 'is_active' => '1',
+            'faq' => [['q' => 'Ile trwa?', 'a' => '2 godziny']],
+        ])->assertSessionHasNoErrors();
+        $item = KreatywniOfferItem::firstOrFail();
+        $this->put(route('admin.kreatywni-oferty.warsztaty.update', [$offer, $item]), [
+            'title' => 'Bombki', 'description' => 'Drugi opis', 'is_active' => '1', 'faq' => [],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(2, $item->revisions()->count());
+        $this->get(route('admin.kreatywni-oferty.warsztaty.edit', [$offer, $item]))->assertOk()->assertSee('Historia wersji');
+        $this->get(route('admin.historia.index', ['type' => 'offer_item', 'id' => $item->id]))->assertOk()
+            ->assertSee('Warsztat z oferty')->assertSee('Krótki opis');
+
+        $first = $item->revisions()->get()->last();
+        $this->post(route('admin.historia.restore', ['type' => 'offer_item', 'id' => $item->id, 'revision' => $first->id]))
+            ->assertRedirect(route('admin.kreatywni-oferty.warsztaty.edit', [$offer->id, $item->id]));
+        $item->refresh();
+        $this->assertSame('Pierwszy opis', $item->description);
+        $this->assertSame('Ile trwa?', $item->faqItems()[0]['q'] ?? null, 'FAQ przywrócone razem z wersją');
+    }
 }

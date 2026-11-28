@@ -21,6 +21,11 @@
         <a href="{{ $backUrl }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand-dark underline underline-offset-4 hover:no-underline">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Wróć do oferty „{{ $offer->name }}”
         </a>
+        @if ($item->exists && method_exists($item, 'revisions'))
+            <a href="{{ route('admin.historia.index', ['type' => 'offer_item', 'id' => $item->id]) }}" class="ml-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand-dark underline underline-offset-4 hover:no-underline">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Historia wersji
+            </a>
+        @endif
 
         @if ($errors->any())
             <div role="alert" class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">

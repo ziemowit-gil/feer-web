@@ -129,6 +129,9 @@
         </p>
         <div class="flex flex-wrap items-center gap-2">
             @if ($article->exists)
+                <a href="{{ route('admin.historia.index', ['type' => 'blog_article', 'id' => $article->id]) }}" class="{{ $btnSecondary }}">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Historia
+                </a>
                 <a href="{{ $article->previewUrl() }}" target="_blank" rel="noopener" class="{{ $btnSecondary }}">
                     <i class="fa-solid fa-eye" aria-hidden="true"></i> Podgląd<span class="sr-only"> zapisanej wersji (otwiera się w nowej karcie)</span>
                 </a>

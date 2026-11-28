@@ -17,6 +17,39 @@ class BlogArticle extends Model
 {
     use HasPreviewLink;
 
+    use \App\Models\Concerns\HasRevisions;
+
+    /** Pola porównywane w historii wersji wpisu (Historia w edytorze wpisu). */
+    public function revisionFields(): array
+    {
+        return ['title', 'slug', 'excerpt', 'body', 'body_markdown', 'meta_title', 'meta_description'];
+    }
+
+    /** Zapisywane w wersji i przywracane bez porównania. */
+    public function revisionExtraFields(): array
+    {
+        return ['body_format'];
+    }
+
+    /** @return array<string, string> */
+    public function revisionFieldLabels(): array
+    {
+        return ['body' => 'Treść', 'body_markdown' => 'Treść (Markdown)'];
+    }
+
+    /**
+     * Wersje są w głównej bazie CMS (content_revisions), a wpis — w osobnej bazie bloga. Bez wskazania połączenia
+     * Eloquent szukałby tabeli wersji w bazie bloga (relacja dziedziczy połączenie rodzica).
+     */
+    public function revisions(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        $instance = (new \App\Models\ContentRevision)->setConnection(config('database.default'));
+
+        return (new \Illuminate\Database\Eloquent\Relations\MorphMany(
+            $instance->newQuery(), $this, 'revisionable_type', 'revisionable_id', $this->getKeyName()
+        ))->latest()->latest('id');
+    }
+
     protected $connection = 'blog';
 
     protected function previewRouteName(): string
