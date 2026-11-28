@@ -311,4 +311,25 @@ class KreatywniWorkshopsTest extends TestCase
         \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
         $this->get('/')->assertOk()->assertDontSee('kc-ws-home-title', false);
     }
+
+    public function test_zapisz_sie_przy_terminie_otwiera_formularz_z_terminem(): void
+    {
+        $this->useTemplate();
+        $this->calendarPage();
+        $this->workshop('Świece sojowe', '2026-12-12 17:00', '2026-12-12 19:00', ['place' => 'Kraków']);
+
+        // Bez formularza zapisów — tylko „Zapytaj o miejsce” (gdy jest kontakt), bez „Zapisz się”.
+        $this->assertStringNotContainsString('>Zapisz się<', $this->get('/kalendarz-warsztatow')->assertOk()->getContent());
+
+        $this->seed(\Database\Seeders\KreatywniWorkshopSignupFormSeeder::class);
+        \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
+        $page = $this->get('/kalendarz-warsztatow')->assertOk()->getContent();
+        $this->assertStringContainsString('>Zapisz się<', $page);
+        preg_match('#href="([^"]*formularz/zapisy-na-warsztaty\?[^"]+)"#', $page, $m);
+        $this->assertNotEmpty($m, 'link do formularza z terminem');
+
+        $form = $this->get(html_entity_decode($m[1]))->assertOk()->getContent();
+        $this->assertStringContainsString('Zapisy na warsztaty', $form);
+        $this->assertMatchesRegularExpression('/value="Świece sojowe — [^"]*12[^"]*, Kraków"/u', $form);
+    }
 }

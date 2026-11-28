@@ -207,6 +207,11 @@
                 $helpId    = $fid . '-help';
                 $errorId   = $fid . '-error';
                 $oldVal    = old("data.{$field['key']}");
+                // Wartość z adresu (?klucz_pola=…), np. „Zapisz się” przy terminie warsztatu wpisuje warsztat i termin.
+                if ($oldVal === null && in_array($type, ['text', 'textarea', 'select', 'radio', 'number'], true)) {
+                    $ffQuery = request()->query($field['key']);
+                    $oldVal = is_string($ffQuery) && trim($ffQuery) !== '' ? mb_substr(trim($ffQuery), 0, 300) : null;
+                }
 
                 $describedBy = array_filter([
                     ($field['help_text'] ?? null) ? $helpId  : null,

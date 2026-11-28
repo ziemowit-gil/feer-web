@@ -56,6 +56,24 @@ class KreatywniWorkshop extends Model implements HasMedia
         return $this->ends_at ?? $this->starts_at->copy()->timezone(self::TZ)->endOfDay()->utc();
     }
 
+    /**
+     * Adres zapisu na ten termin: formularz „Zapisy na warsztaty” (KreatywniWorkshopSignupFormSeeder) z wpisanym
+     * warsztatem, terminem i miejscem; null, gdy formularza nie ma, jest wyłączony albo moduł Formularze jest wyłączony.
+     */
+    public function signupUrl(): ?string
+    {
+        $active = once(fn () => \Illuminate\Support\Facades\Route::has('formularz.show')
+            && SiteSetting::current()->isModuleEnabled('forms')
+            && FormDefinition::query()->where('slug', \Database\Seeders\KreatywniWorkshopSignupFormSeeder::SLUG)->where('is_active', true)->exists());
+        if (! $active) {
+            return null;
+        }
+        $label = trim($this->title.' — '.$this->whenLabel().($this->place ? ', '.$this->place : ''));
+
+        return route('formularz.show', \Database\Seeders\KreatywniWorkshopSignupFormSeeder::SLUG)
+            .'?'.http_build_query([\Database\Seeders\KreatywniWorkshopSignupFormSeeder::TERM_KEY => $label]);
+    }
+
     public function isPast(?CarbonInterface $now = null): bool
     {
         return $this->endsMoment()->lt($now ?? now());

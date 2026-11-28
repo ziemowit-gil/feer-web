@@ -2,7 +2,7 @@
     „Wesprzyj nas” (/wsparcie, moduł Wsparcie) w szablonie „kreatywni” — zamiast ogólnej strony FEER. Treści z tych
     samych pól co sekcja „Jak wesprzeć” na stronie głównej (Ustawienia → Szablon → Jak wesprzeć: nagłówek, tekst,
     sposoby wsparcia „Tytuł | opis | adres”), KRS i konto z Ustawienia → Kontakt. Układ: kremowy pas nagłówka,
-    karty sposobów wsparcia, dane do wpłaty (1,5% i przelew), kontakt. Zmienne: $texts, $contactUrl.
+    karty sposobów wsparcia, dane fundacji (KRS, NIP) i przelew, kontakt. Zmienne: $texts, $contactUrl.
 --}}
 @extends('layouts.site')
 
@@ -78,17 +78,16 @@
                     <h2 id="kc-sup-pay" class="kc-h2 kc-head">Dane do wsparcia</h2>
                     <div class="kc-sup-pay">
                         @if ($kcKrs !== '')
-                            <div class="kc-card" x-data="{ copied: false }">
-                                <span class="kc-badge kc-badge-lime" aria-hidden="true"><i class="fa-solid fa-percent"></i></span>
-                                <h3>1,5% podatku</h3>
-                                <p>W zeznaniu PIT wpisz nasz numer KRS — to nic nie kosztuje, a pieniądze trafią na nasze zajęcia.</p>
+                            {{-- Dane z rejestru. Bez obietnicy 1,5% — tę część podatku dostają tylko organizacje ze statusem OPP. --}}
+                            <div class="kc-card">
+                                <span class="kc-badge kc-badge-lime" aria-hidden="true"><i class="fa-solid fa-landmark"></i></span>
+                                <h3>Dane fundacji</h3>
                                 <dl>
-                                    <div><dt>Numer KRS</dt><dd>{{ $kcKrs }}</dd>
-                                        <button type="button" class="kc-sup-copy" @click="navigator.clipboard?.writeText(@js($kcKrs)); copied = true; setTimeout(() => copied = false, 2500)">
-                                            <i class="fa-regular fa-copy" aria-hidden="true"></i> <span x-text="copied ? 'Skopiowano' : 'Kopiuj KRS'">Kopiuj KRS</span>
-                                        </button>
-                                        <span class="kc-sr" role="status" x-text="copied ? 'Numer KRS skopiowany' : ''"></span>
-                                    </div>
+                                    <div><dt>Nazwa</dt><dd>{{ $siteSettings->site_name }}</dd></div>
+                                    <div><dt>Numer KRS</dt><dd>{{ $kcKrs }}</dd></div>
+                                    @if (trim((string) $siteSettings->nip_number) !== '')
+                                        <div><dt>NIP</dt><dd>{{ trim((string) $siteSettings->nip_number) }}</dd></div>
+                                    @endif
                                 </dl>
                             </div>
                         @endif

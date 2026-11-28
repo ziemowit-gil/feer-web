@@ -32,7 +32,7 @@
         .kc-ws-meta i { flex: none; width: 1.1rem; margin-top: .2rem; color: var(--kc-green); text-align: center; }
         .kc-ws-desc p { margin: 0 0 .6rem; line-height: 1.65; }
         .kc-ws-desc p:last-child { margin-bottom: 0; }
-        .kc-ws-cta { margin-top: auto; padding-top: .5rem; }
+        .kc-ws-cta { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding-top: .5rem; }
         .kc-ws-empty { max-width: 44rem; padding: 2rem; border-radius: var(--kc-radius); background: #fff; }
         .kc-ws-empty p { margin: 0 0 1rem; line-height: 1.6; }
         .kc-ws-past { margin-top: 4rem; }

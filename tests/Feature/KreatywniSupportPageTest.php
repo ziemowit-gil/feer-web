@@ -20,7 +20,7 @@ class KreatywniSupportPageTest extends TestCase
     public function test_strona_wsparcia_kreatywnych(): void
     {
         \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
-        SiteSetting::current()->forceFill(['site_template' => 'kreatywni', 'krs_number' => '0000123456',
+        SiteSetting::current()->forceFill(['site_template' => 'kreatywni', 'krs_number' => '0000123456', 'nip_number' => '6762669006',
             'bank_account_number' => '12 3456 7890 1234 5678 9012 3456', 'contact_email' => 'fundacja@knc.org.pl'])->save();
         \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
 
@@ -29,6 +29,8 @@ class KreatywniSupportPageTest extends TestCase
         $this->assertStringContainsString('Jak możesz wesprzeć nasze działania?', $page);
         $this->assertStringContainsString('1,5% podatku', $page);
         $this->assertStringContainsString('0000123456', $page);
+        $this->assertStringContainsString('6762669006', $page);
+        $this->assertStringContainsString('Dane fundacji', $page);
         $this->assertStringContainsString('12 3456 7890 1234 5678 9012 3456', $page);
         $this->assertStringContainsString('mailto:fundacja@knc.org.pl', $page);
         $this->assertStringContainsString('href="'.url('/').'#oferta"', $page);

@@ -1,7 +1,7 @@
 {{--
     Karta terminu warsztatu (moduł „Warsztaty – Kreatywni”): grafika (opis z panelu albo z biblioteki, bez niego
     dekoracyjna), kafelek daty z pełną datą w <time>, nazwa, termin z godzinami, miejsce, liczba uczestników, opis
-    i „Zapytaj o miejsce”. Element <li> z id „warsztat-{id}” (cel linków z siatki miesiąca i strony głównej).
+    i przyciski „Zapisz się” (formularz „Zapisy na warsztaty” z wpisanym terminem, gdy jest aktywny) oraz „Zapytaj o miejsce”. Element <li> z id „warsztat-{id}” (cel linków z siatki miesiąca i strony głównej).
     Zmienne: $kcW (KreatywniWorkshop), $kcContact (adres kontaktu albo null), opcjonalnie $kcH (poziom nagłówka nazwy,
     domyślnie 3), $kcCompact (true = bez opisu i przycisku — strona główna), $kcLink (link w nazwie, np. do kalendarza).
 --}}
@@ -39,9 +39,15 @@
                 @endforeach
             </div>
         @endif
-        @if (! $kcCompact && $kcContact && ! $kcW->isPast())
+        @php $kcSignup = ! $kcCompact && ! $kcW->isPast() ? $kcW->signupUrl() : null; @endphp
+        @if ($kcSignup || (! $kcCompact && $kcContact && ! $kcW->isPast()))
             <div class="kc-ws-cta">
-                <a href="{{ $kcContact }}" class="kc-btn">Zapytaj o miejsce<span class="kc-sr"> — {{ $kcW->title }}, {{ $kcStart->translatedFormat('j F Y') }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                @if ($kcSignup)
+                    <a href="{{ $kcSignup }}" class="kc-btn">Zapisz się<span class="kc-sr"> — {{ $kcW->title }}, {{ $kcStart->translatedFormat('j F Y') }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                @endif
+                @if ($kcContact)
+                    <a href="{{ $kcContact }}" @class(['kc-btn', 'kc-btn-ghost' => (bool) $kcSignup])>Zapytaj o miejsce<span class="kc-sr"> — {{ $kcW->title }}, {{ $kcStart->translatedFormat('j F Y') }}</span>@unless ($kcSignup) <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>@endunless</a>
+                @endif
             </div>
         @endif
     </div>
