@@ -96,7 +96,7 @@ class KreatywniWorkshop extends Model implements HasMedia
         }
         $needle = mb_strtolower(trim($title));
 
-        return self::forCurrentSite()->upcoming()->orderBy('starts_at')->get()
+        return self::forCurrentSite()->where('is_active', true)->upcoming()->orderBy('starts_at')->get()
             ->filter(fn (self $w) => mb_strtolower(trim((string) $w->title)) === $needle)->take($limit)->values();
     }
 

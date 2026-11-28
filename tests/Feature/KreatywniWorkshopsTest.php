@@ -342,6 +342,7 @@ class KreatywniWorkshopsTest extends TestCase
         $this->workshop('świece sojowe', '2026-12-16 17:00', null, ['place' => 'Pracownia']);
         $this->workshop('Inny warsztat', '2026-12-17 17:00');
         $this->workshop('Świece sojowe', '2026-11-01 17:00'); // miniony
+        $this->workshop('Świece sojowe', '2026-12-20 17:00', null, ['is_active' => false]); // ukryty
 
         // Bez formularza zapisów — bez przycisków.
         $this->assertStringNotContainsString('Zapisz się', $this->get('/warsztat/swiece-sojowe')->assertOk()->getContent());
