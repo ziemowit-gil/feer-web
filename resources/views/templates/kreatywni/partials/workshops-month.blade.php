@@ -1,6 +1,7 @@
 {{--
     Siatka miesiąca strony „Kalendarz warsztatów” (szablon „kreatywni”): tabela pon.–niedz. z nagłówkami dni (skrót
-    widoczny, pełna nazwa dla czytników), dzisiejszy dzień oznaczony aria-current="date", terminy w kratkach (godzina +
+    widoczny, pełna nazwa dla czytników), dzisiejszy dzień oznaczony aria-current="date", święta ustawowo wolne
+    przekreślone z nazwą (App\Support\PolishHolidays), terminy w kratkach (godzina +
     nazwa; na telefonie sama godzina, nazwa dla czytników) jako linki do kart na tej stronie (#warsztat-{id}), gdy karta
     jest wyświetlona. Przejścia „poprzedni / następny miesiąc” przez ?miesiac=RRRR-MM (bez JavaScriptu), z kotwicą #kalendarz.
     Zmienne: $kcGridMonth (pierwszy dzień miesiąca, czas polski), $kcGridItems (terminy tego miesiąca), $kcAnchors (id kart
@@ -39,10 +40,13 @@
                     $kcOut = $kcDay->month !== $kcGridMonth->month;
                     $kcEvents = $kcOut ? collect() : ($kcByDay[$kcKey] ?? collect());
                     $kcIsToday = $kcKey === $kcToday;
-                    $kcTdClass = trim(($kcOut ? 'is-out ' : '').($kcIsToday ? 'is-today' : ''));
+                    // Święta ustawowo wolne — dzień przekreślony, z nazwą (widoczną i dla czytników).
+                    $kcHoliday = \App\Support\PolishHolidays::name($kcKey);
+                    $kcTdClass = trim(($kcOut ? 'is-out ' : '').($kcIsToday ? 'is-today ' : '').($kcHoliday ? 'is-holiday' : ''));
                 @endphp
                 <td{!! $kcTdClass !== '' ? ' class="'.$kcTdClass.'"' : '' !!}{!! $kcIsToday ? ' aria-current="date"' : '' !!}>
-                    <span class="kc-cal-day"><span aria-hidden="true">{{ $kcDay->day }}</span><span class="kc-sr">{{ $kcDay->translatedFormat('j F') }}{{ $kcIsToday ? ', dziś' : '' }}</span></span>
+                    <span class="kc-cal-day">@if ($kcHoliday)<s aria-hidden="true">{{ $kcDay->day }}</s>@else<span aria-hidden="true">{{ $kcDay->day }}</span>@endif<span class="kc-sr">{{ $kcDay->translatedFormat('j F') }}{{ $kcIsToday ? ', dziś' : '' }}{{ $kcHoliday ? ', święto: '.$kcHoliday.' (nieczynne)' : '' }}</span></span>
+                    @if ($kcHoliday && ! $kcOut)<span class="kc-cal-holiday" aria-hidden="true">{{ $kcHoliday }}</span>@endif
                     @if ($kcEvents->isNotEmpty())
                         <ul>
                             @foreach ($kcEvents as $kcEv)

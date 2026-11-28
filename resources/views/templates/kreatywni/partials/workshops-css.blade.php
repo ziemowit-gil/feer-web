@@ -54,6 +54,10 @@
         .kc-cal td.is-today { box-shadow: inset 0 0 0 3px var(--kc-lime); }
         .kc-cal-day { display: block; font-weight: 800; color: var(--kc-forest); }
         .kc-cal td.is-out .kc-cal-day { font-weight: 600; color: var(--kc-muted); }
+        /* Święta: dzień przekreślony, tło w paski, nazwa małym drukiem (kontrast ≥ 4,5:1 na kremie). */
+        .kc-cal td.is-holiday { background: repeating-linear-gradient(135deg, #f2f2eb 0 .5rem, #e9e9df .5rem 1rem); }
+        .kc-cal td.is-holiday .kc-cal-day s { text-decoration-thickness: 2px; text-decoration-color: #b42318; }
+        .kc-cal-holiday { display: block; margin-top: .15rem; font-size: .72rem; font-weight: 700; line-height: 1.2; color: #4a5a44; }
         .kc-cal ul { display: grid; gap: .25rem; margin: .3rem 0 0; padding: 0; list-style: none; }
         .kc-cal-ev { display: block; padding: .3rem .45rem; border-radius: .55rem; background: var(--kc-sun); color: var(--kc-forest); font-size: .8rem; font-weight: 700; line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; }
         a.kc-cal-ev:hover { text-decoration: underline; }
@@ -65,6 +69,7 @@
             .kc-cal { border-spacing: .15rem; }
             .kc-cal th { font-size: .72rem; }
             .kc-cal td { height: 3.4rem; padding: .25rem; border-radius: .5rem; }
+            .kc-cal-holiday { display: none; }
             .kc-cal-ev { padding: .15rem .2rem; font-size: .7rem; text-align: center; }
             .kc-cal-ev .kc-cal-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         }

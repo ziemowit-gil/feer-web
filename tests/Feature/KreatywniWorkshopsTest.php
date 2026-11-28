@@ -359,4 +359,18 @@ class KreatywniWorkshopsTest extends TestCase
         $this->assertStringNotContainsString('Najbliższe terminy', $bombki);
         $this->assertStringContainsString('zapisy-na-warsztaty?warsztat_i_termin=Bombki', $bombki);
     }
+
+    public function test_swieta_w_kalendarzu_sa_przekreslone(): void
+    {
+        $this->useTemplate();
+        $this->calendarPage();
+        $this->workshop('Bombki', '2026-12-12 11:00');
+
+        $page = $this->get('/kalendarz-warsztatow?miesiac=2026-12')->assertOk()->getContent();
+        $this->assertSame(3, substr_count($page, 'class="is-holiday"'), 'Wigilia i dwa dni Bożego Narodzenia');
+        $this->assertStringContainsString('<s aria-hidden="true">25</s>', $page);
+        $this->assertStringContainsString('25 grudnia, święto: Boże Narodzenie (nieczynne)', $page);
+        $this->assertStringContainsString('>Drugi dzień Bożego Narodzenia<', $page);
+        $this->assertSame('2027-05-27', array_search('Boże Ciało', \App\Support\PolishHolidays::forYear(2027), true));
+    }
 }
