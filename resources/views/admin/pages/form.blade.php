@@ -117,10 +117,13 @@
             {{-- ============ LEWA KOLUMNA: treść i zwijane sekcje ============ --}}
             <div class="min-w-0 space-y-6">
                 <div data-hide-for-link class="{{ $isLinkType ? 'hidden' : '' }}">
+                {{-- Nowa strona z edytorem blokowym: szablon wybiera się jako „Układ startowy” w polu Treść (bloki po zapisie). --}}
+                @unless (! $page->exists && ($blockFirst ?? false))
                 @include('admin.partials.template-panel', [
                     'templateType'   => 'page',
                     'templateFields' => ['content', 'meta_title', 'meta_description'],
                 ])
+                @endunless
                 </div>
 
                 <div class="space-y-5 p-6 rounded-md bg-white">
@@ -171,6 +174,7 @@
                             <input type="hidden" name="block_first" value="1">
                             <div class="rounded-md bg-brand-light p-4 text-sm text-ink" data-block-first>
                                 <p><i class="fa-solid fa-cubes mr-1 text-brand-dark" aria-hidden="true"></i><span class="font-bold">Treść dodasz w edytorze blokowym.</span> Uzupełnij tytuł i ustawienia, zapisz — strona otworzy się w edytorze blokowym.</p>
+                                @include('admin.pages.partials.start-layout')
                                 <a href="{{ request()->fullUrlWithQuery(['klasyczny' => 1]) }}" class="mt-1 inline-flex min-h-11 items-center font-bold text-brand-dark underline underline-offset-2 hover:text-ink">Wolę formularz klasyczny z polem treści</a>
                             </div>
                         @elseif ($page->hasLockedBlockContent())

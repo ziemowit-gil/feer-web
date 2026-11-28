@@ -30,6 +30,18 @@ class BlockPatterns
         return ['categories' => self::CATEGORIES, 'items' => self::all()];
     }
 
+    /** Wzorzec po kluczu (np. wybrany jako układ startowy nowej strony) albo null. */
+    public static function find(string $key): ?array
+    {
+        foreach (self::all() as $pattern) {
+            if ($pattern['key'] === $key) {
+                return $pattern;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * @return list<array{key: string, cat: string, title: string, desc: string, blocks: list<array<string, mixed>>}>
      */
