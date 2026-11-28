@@ -670,13 +670,56 @@ class PageController extends Controller
         // Formularz „najpierw ustawienia, treść w edytorze blokowym”: strona z treścią otwiera się od razu w edytorze blokowym.
         if ($request->boolean('block_first') && $request->user()->prefersBlockEditor()
             && PageTypeFields::hasFreeContent($page) && ! in_array($page->type, Page::NON_CONTENT_TYPES, true)) {
+            $layout = $this->applyStartLayout($request, $page);
+
             return redirect()->route('admin.podstrony.bloki.edit', $page)
-                ->with('status', 'Strona „' . $page->title . '” została utworzona' . ($request->boolean('draft') ? ' jako wersja robocza' : '') . ' — dodaj treść w edytorze blokowym.' . $notice);
+                ->with('status', 'Strona „' . $page->title . '” została utworzona' . ($request->boolean('draft') ? ' jako wersja robocza' : '')
+                    . ($layout ? ' z układem „' . $layout . '” — podmień teksty zastępcze w edytorze blokowym.' : ' — dodaj treść w edytorze blokowym.') . $notice);
         }
 
         return redirect()->route($route)
             ->with('status', $page->isAboutPerson() ? 'Osoba „' . $page->title . '” została dodana.' : 'Strona „' . $page->title . '” została utworzona' . ($request->boolean('draft') ? ' jako wersja robocza.' : '.') . $notice . ContentA11yChecker::saveNotice($page->content))
             ->with('reload_url', $page->publicUrl());
+    }
+
+    /**
+     * Układ startowy nowej strony (formularz „najpierw ustawienia”): wzorzec edytora blokowego (`wzor:klucz`)
+     * albo zapisany szablon stron (`szablon:ID`) staje się blokami strony, zanim otworzy się edytor blokowy.
+     * Szablon z klasycznego edytora (sam HTML) trafia jako blok „Własny HTML”. Zwraca nazwę układu albo null.
+     */
+    private function applyStartLayout(Request $request, Page $page): ?string
+    {
+        $choice = (string) $request->input('start_layout', '');
+        if (! preg_match('/^(wzor:[a-z0-9-]{1,60}|szablon:\d{1,10})$/', $choice)) {
+            return null;
+        }
+        [$kind, $ref] = explode(':', $choice, 2);
+
+        if ($kind === 'wzor') {
+            $pattern = \App\Support\BlockPatterns::find($ref);
+            [$name, $blocks, $meta] = $pattern ? [$pattern['title'], $pattern['blocks'], null] : [null, [], null];
+        } else {
+            $template = \App\Models\ContentTemplate::where('type', 'page')->find((int) $ref);
+            $data = (array) ($template?->data ?? []);
+            $blocks = is_array($data['blocks'] ?? null) ? $data['blocks']
+                : (trim((string) ($data['content'] ?? '')) !== '' ? [['type' => 'html', 'attrs' => ['html' => (string) $data['content']]]] : []);
+            [$name, $meta] = [$template?->name, $data['meta_description'] ?? null];
+        }
+
+        $blocks = \App\Support\EditorPermissions::enforceBlockTypes(
+            \App\Support\BlockRenderer::normalize($blocks), [], \App\Support\EditorPermissions::allowedBlockTypes($request->user())
+        );
+        if (! $name || ! $blocks) {
+            return null;
+        }
+
+        $attributes = ['blocks' => $blocks, 'content' => \App\Support\BlockRenderer::render($blocks)];
+        if (is_string($meta) && trim($meta) !== '' && blank($page->meta_description)) {
+            $attributes['meta_description'] = mb_substr(trim($meta), 0, 500);
+        }
+        $page->updateFromBlockEditor($attributes);
+
+        return $name;
     }
 
     /** Do czasu migracji (nowe kolumny) zapis strony nie może padać — pomijamy kolumny, których jeszcze nie ma w bazie. */
