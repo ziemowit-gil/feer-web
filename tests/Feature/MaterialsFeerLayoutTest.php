@@ -88,18 +88,15 @@ class MaterialsFeerLayoutTest extends TestCase
         $this->assertStringContainsString('Dzień dobry, dziękuję<span class="sr-only"> — obejrzyj nagranie', $html);
     }
 
-    public function test_naglowek_ze_skrotami_typow_i_formularz_filtrow(): void
+    public function test_naglowek_bez_statystyk_i_formularz_filtrow(): void
     {
         $this->seedMaterials();
 
         $html = $this->get('/materialy')->assertOk()->getContent();
 
         $this->assertStringContainsString('<h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>', $html);
-        // Skróty w nagłówku: liczba materiałów każdego typu jako link z filtrem.
-        $this->assertMatchesRegularExpression('~<span class="mat-stat-n">3</span> materiały w bazie</a>~u', $html);
-        $this->assertStringContainsString('href="' . route('materials.index', ['typ' => 'video']) . '#lista" class="mat-stat mat-stat--video"', $html);
-        $this->assertMatchesRegularExpression('~<span class="mat-stat-n">2</span> nagrania</a>~u', $html);
-        $this->assertMatchesRegularExpression('~<span class="mat-stat-n">1</span> plik PDF</a>~u', $html);
+        // Nagłówek bez statystyk i skrótów typów.
+        $this->assertStringNotContainsString('mat-stat', $html);
         // Formularz GET działa bez JavaScriptu; pola z etykietami, typ jako radio w fieldset z legendą.
         $this->assertMatchesRegularExpression('~<form method="GET" action="' . preg_quote(route('materials.index'), '~') . '#lista" role="search" aria-label="Filtry materiałów"~u', $html);
         $this->assertStringContainsString('<label for="material-search" class="mat-label">Szukaj w tytułach i opisach</label>', $html);
@@ -184,25 +181,6 @@ class MaterialsFeerLayoutTest extends TestCase
         $this->assertSame(1, substr_count($html, 'class="mat-download"'));
     }
 
-    public function test_komunikat_z_panelu_jako_jedna_linia_bez_bloku(): void
-    {
-        $this->seedMaterials();
-        $this->useTemplate('feer', ['materials_notice' => '<p>Sukcesywnie przenosimy karty pracy.</p>']);
-
-        $html = $this->get('/materialy')->assertOk()->getContent();
-
-        $this->assertMatchesRegularExpression('~<div class="mat-notice">\s*<i class="fa-solid fa-circle-info" aria-hidden="true"></i>\s*<div><p>Sukcesywnie przenosimy karty pracy\.</p></div>~u', $html);
-        $this->assertStringNotContainsString('mb-10 max-w-3xl rounded-md bg-gray-50 p-5', $html);
-    }
-
-    private function newsletterModule(bool $active): void
-    {
-        \Closure::bind(function () use ($active) {
-            $this->statuses->put('newsletter', $active ? 'active' : 'inactive');
-        }, app(\App\Modules\ModuleManager::class), \App\Modules\ModuleManager::class)();
-        $this->useTemplate('feer');
-    }
-
     public function test_zapis_przez_feerletter_gdy_modul_newslettera_wlaczony(): void
     {
         $this->seedMaterials();
@@ -236,5 +214,28 @@ class MaterialsFeerLayoutTest extends TestCase
         $this->useTemplate('ngo_mix');
 
         $this->get('/materialy')->assertOk()->assertSee('Webinar Office365')->assertDontSee('mat-card', false);
+    }
+
+    private function newsletterModule(bool $active): void
+    {
+        \Closure::bind(function () use ($active) {
+            $this->statuses->put('newsletter', $active ? 'active' : 'inactive');
+        }, app(\App\Modules\ModuleManager::class), \App\Modules\ModuleManager::class)();
+        $this->useTemplate('feer');
+    }
+
+    public function test_informacja_o_archiwum_w_kafelku_obok_wstepu(): void
+    {
+        $this->seedMaterials();
+        $this->useTemplate('feer', [
+            'materials_intro' => '<p>Wstęp.</p>',
+            'materials_notice' => '<p>Starsze są <a href="https://example.org">tutaj</a>.</p>',
+        ]);
+
+        $html = $this->get('/materialy')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<div class="mat-hero-intro"><p>Wstęp.</p></div>', $html);
+        $this->assertStringContainsString('<aside class="mat-hero-note" aria-labelledby="mat-note-h">', $html);
+        $this->assertStringContainsString('Szukasz starszych materiałów?</h2>', $html);
     }
 }

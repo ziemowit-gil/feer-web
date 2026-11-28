@@ -10,8 +10,8 @@
 @endsection
 
 {{--
-    Materiały edukacyjne w układzie FEER. Nagłówek na brand-light: H1, wstęp, komunikat z panelu i skróty do typów
-    (liczba materiałów każdego typu, link z filtrem). Pod nim po lewej formularz filtrów (GET: q, typ, dla, temat, sort —
+    Materiały edukacyjne w układzie FEER. Nagłówek na brand-light: H1 i wstęp, obok komunikat z panelu
+    (informacja o archiwum). Pod nim po lewej formularz filtrów (GET: q, typ, dla, temat, sort —
     adres da się udostępnić, działa bez JavaScriptu), po prawej liczba wyników (role="status") i karty w grupach docelowych.
     Wszystkie karty są w HTML-u, niepasujące mają `hidden`, więc skrypt filtruje na żywo i aktualizuje adres
     (history.replaceState); zmiana kolejności wysyła formularz. Style .mat-* w educational-materials/partials/styles.
@@ -46,28 +46,20 @@
         $actionPrimary = 'inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-bold text-white transition hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
     @endphp
 
+    {{-- Nagłówek: H1 i wstęp po lewej, informacja o archiwum jako osobny kafelek po prawej (bez statystyk). --}}
     <section class="mat-hero" aria-labelledby="mat-h1">
-        <div class="mx-auto max-w-6xl px-4">
-            <p class="mat-hero-eyebrow">Baza wiedzy</p>
-            <h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>
-            @if ($siteSettings->materials_intro)
-                <div class="mat-hero-intro">{!! $siteSettings->materials_intro !!}</div>
-            @endif
+        <div class="mx-auto max-w-6xl px-4 mat-hero-grid">
+            <div class="mat-hero-main">
+                <h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>
+                @if ($siteSettings->materials_intro)
+                    <div class="mat-hero-intro">{!! $siteSettings->materials_intro !!}</div>
+                @endif
+            </div>
             @if ($siteSettings->materials_notice)
-                {{-- Komunikat z panelu jako jedna spokojna linia, bez szarego bloku. --}}
-                <div class="mat-notice">
-                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                    <div>{!! $siteSettings->materials_notice !!}</div>
-                </div>
-            @endif
-            @if ($total > 0)
-                {{-- Skróty: liczba materiałów każdego typu jako link z filtrem (działa też bez JavaScriptu). --}}
-                <ul class="mat-stats" role="list" aria-label="Rodzaje materiałów">
-                    <li><a href="{{ route('materials.index') }}" class="mat-stat" data-material-shortcut=""><span class="mat-stat-n">{{ $total }}</span> {{ $plural($total) }} w bazie</a></li>
-                    @foreach ($typeCounts as $tKey => $n)
-                        <li><a href="{{ route('materials.index', ['typ' => $tKey]) }}#lista" class="mat-stat mat-stat--{{ $tKey }}" data-material-shortcut="{{ $tKey }}"><span class="mat-type-icon"><i class="fa-solid {{ ['video' => 'fa-video', 'pdf' => 'fa-file-pdf', 'scenariusz' => 'fa-chalkboard-user'][$tKey] }}" aria-hidden="true"></i></span><span class="mat-stat-n">{{ $n }}</span> {{ $typeCount($tKey, $n) }}</a></li>
-                    @endforeach
-                </ul>
+                <aside class="mat-hero-note" aria-labelledby="mat-note-h">
+                    <h2 id="mat-note-h" class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów?</h2>
+                    <div class="mat-hero-note-body">{!! $siteSettings->materials_notice !!}</div>
+                </aside>
             @endif
         </div>
     </section>
@@ -303,18 +295,7 @@
                 Object.entries(s).forEach(([k, v]) => { if (v) params.set(k, v); });
                 location.assign(form.getAttribute('action').split('#')[0] + (params.toString() ? '?' + params : '') + '#lista');
             });
-            // Skróty typów w nagłówku i „Wyczyść filtry” działają bez przeładowania.
-            document.querySelectorAll('[data-material-shortcut]').forEach((a) => a.addEventListener('click', function (e) {
-                const radio = form.querySelector('input[name="typ"][value="' + a.dataset.materialShortcut + '"]');
-                if (!radio) return;
-                e.preventDefault();
-                input.value = '';
-                form.querySelectorAll('select[data-material-filter]').forEach((sel) => { sel.value = ''; });
-                radio.checked = true;
-                apply(true);
-                document.getElementById('lista').scrollIntoView();
-                radio.focus();
-            }));
+            // „Wyczyść filtry” działa bez przeładowania.
             document.querySelectorAll('.mat-reset').forEach((a) => a.addEventListener('click', function (e) {
                 e.preventDefault();
                 input.value = '';
