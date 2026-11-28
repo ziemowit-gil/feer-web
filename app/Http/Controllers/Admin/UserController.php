@@ -89,6 +89,7 @@ class UserController extends Controller
             'extra_group_ids.*' => ['integer', Rule::exists(UserGroup::class, 'id')],
             'active_from' => ['nullable', 'date'],
             'active_until' => ['nullable', 'date', 'after:active_from'],
+            'blog_editor' => ['sometimes', 'boolean'],
         ], [
             'active_until.after' => 'Koniec ważności konta musi być późniejszy niż jego początek.',
             'name.regex' => 'Edytor BIP musi mieć podane imię i nazwisko (dwa wyrazy).',
@@ -96,6 +97,12 @@ class UserController extends Controller
 
         if (in_array($data['role'], [User::ROLE_ADMIN, User::ROLE_BIP_EDITOR], true)) {
             $data['user_group_id'] = null;
+        }
+        // „Także edytor bloga” (dodatek do roli); bez kolumny — pomijamy.
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'blog_editor')) {
+            $data['blog_editor'] = $request->boolean('blog_editor') && ! in_array($data['role'], [User::ROLE_ADMIN, User::ROLE_BLOG_EDITOR], true);
+        } else {
+            unset($data['blog_editor']);
         }
         if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'page_mounts')) {
             $data['page_mounts'] = in_array($data['role'], User::PAGE_MOUNT_ROLES, true)
@@ -144,6 +151,7 @@ class UserController extends Controller
             'extra_group_ids.*' => ['integer', Rule::exists(UserGroup::class, 'id')],
             'active_from' => ['nullable', 'date'],
             'active_until' => ['nullable', 'date', 'after:active_from'],
+            'blog_editor' => ['sometimes', 'boolean'],
         ], [
             'active_until.after' => 'Koniec ważności konta musi być późniejszy niż jego początek.',
             'name.regex' => 'Edytor BIP musi mieć podane imię i nazwisko (dwa wyrazy).',
@@ -151,6 +159,12 @@ class UserController extends Controller
 
         if (in_array($data['role'], [User::ROLE_ADMIN, User::ROLE_BIP_EDITOR], true)) {
             $data['user_group_id'] = null;
+        }
+        // „Także edytor bloga” (dodatek do roli); bez kolumny — pomijamy.
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'blog_editor')) {
+            $data['blog_editor'] = $request->boolean('blog_editor') && ! in_array($data['role'], [User::ROLE_ADMIN, User::ROLE_BLOG_EDITOR], true);
+        } else {
+            unset($data['blog_editor']);
         }
         if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'page_mounts')) {
             $data['page_mounts'] = in_array($data['role'], User::PAGE_MOUNT_ROLES, true)

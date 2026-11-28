@@ -173,7 +173,7 @@ class BlogEditorTest extends BlogTestCase
         $this->assertSame(1, substr_count($tablist, 'aria-selected="true"'));
         $this->assertMatchesRegularExpression('/id="tab-tresc"[^>]*aria-selected="true" tabindex="0"/', $html);
         $this->assertMatchesRegularExpression('/id="tab-seo"[^>]*aria-selected="false" tabindex="-1"/', $html);
-        $this->assertStringContainsString('Zapisz i zamknij', $html);
+        $this->assertStringContainsString('Opublikuj', $html); // nowy wpis: „Zapisz szkic” + „Opublikuj”
         $this->assertStringContainsString('Tak może wyglądać wynik w Google', $html);
     }
 

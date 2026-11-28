@@ -44,9 +44,12 @@
 @endsection
 
 @section('content')
+    @php $blogThemed = view()->exists('templates.'.($siteSettings->site_template ?? 'default').'.partials.blog-theme'); @endphp
+    @include('blog::partials.theme-open', ['blogHead' => ['eyebrow' => $filtered ? 'Wyniki wyszukiwania' : 'Z naszej pracowni', 'title' => $filtered ? 'Wyniki dla ' . implode(', ', $filterParts) : $blogName, 'lead' => $filtered ? null : \App\Support\BlogBrand::intro()]])
     <div class="mx-auto max-w-6xl px-4 py-10">
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="min-w-0">
+                @unless ($blogThemed)
                 <header class="mb-8">
                     @if (\App\Support\BlogBrand::isDefault())
                         <h1 class="text-5xl text-ink md:text-6xl" style="font-family:'Caveat',cursive;font-weight:700;line-height:1.1">{{ $blogName }}</h1>
@@ -56,6 +59,7 @@
                     <span class="mt-3 block h-1 w-14 bg-brand" aria-hidden="true"></span>
                     <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink">{{ \App\Support\BlogBrand::intro() }}</p>
                 </header>
+                @endunless
 
                 {{-- Slider bloga (Slidery → „Blog”) — tylko na pierwszej stronie listy, bez filtrów. --}}
                 @if (! $filtered && $articles->onFirstPage() && \Illuminate\Support\Facades\Schema::hasTable('sliders'))
@@ -139,4 +143,5 @@
             @include('blog::partials.sidebar')
         </div>
     </div>
+    @include('blog::partials.theme-close')
 @endsection

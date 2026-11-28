@@ -46,7 +46,21 @@
             </p>
             <p x-show="role === 'pr_editor'" x-cloak class="mt-1.5 rounded border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-800">
                 <i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>
-                Redaktor PR ma dostęp do: aktualności, blog Wiem FEER, landing pages, działania, ankiety.
+                Redaktor PR ma dostęp do: aktualności, blog, landing pages, działania, ankiety.
+            </p>
+            @if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'blog_editor'))
+                {{-- Blog jako dodatek do roli (np. koordynator, redaktor BIP). Admin i „Edytor bloga” mają blog i tak. --}}
+                <label x-show="! ['admin', 'blog_editor'].includes(role)" x-cloak class="mt-3 flex min-h-11 items-start gap-2 rounded-md bg-gray-50 px-3 py-2 text-sm text-ink">
+                    <input type="hidden" name="blog_editor" value="0">
+                    <input type="checkbox" name="blog_editor" value="1" @checked(old('blog_editor', $user->blog_editor ?? false))
+                        class="mt-0.5 rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                    <span><span class="font-bold">Także edytor bloga</span>
+                        <span class="block text-xs text-muted">Dodaje do tej roli pełny dostęp do bloga: wpisy, kategorie, autorzy i komentarze.</span></span>
+                </label>
+            @endif
+            <p x-show="role === 'blog_editor'" x-cloak class="mt-1.5 rounded-md bg-brand-light px-3 py-2 text-xs text-ink">
+                <i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>
+                Edytor bloga ma dostęp tylko do bloga: wpisy (także import z Worda), kategorie, autorzy i moderacja komentarzy, oraz do biblioteki mediów. Nie edytuje stron, aktualności ani ustawień.
             </p>
             <p x-show="role === 'bip_editor_plus'" x-cloak class="mt-1.5 rounded-md bg-brand-light px-3 py-2 text-xs text-ink">
                 <i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>

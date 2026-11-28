@@ -299,7 +299,8 @@ class BlogArticleController extends Controller
         $this->applyBody($data, $article);
 
         $data['slug'] = trim($data['slug'] ?? '');
-        $data['is_published'] = $request->boolean('is_published');
+        // „Opublikuj” w pasku formularza (publish_now) publikuje także bez zaznaczonego pola w zakładce Publikacja.
+        $data['is_published'] = $request->boolean('is_published') || $request->boolean('publish_now');
         $data['published_at'] = $data['published_at'] ?? ($data['is_published'] ? now() : null);
         $data['is_disabled'] = $request->boolean('is_disabled');
         $data['is_featured'] = $request->boolean('is_featured');

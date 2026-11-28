@@ -46,14 +46,18 @@
 @endsection
 
 @section('content')
+    @php $blogThemed = view()->exists('templates.'.($siteSettings->site_template ?? 'default').'.partials.blog-theme'); @endphp
+    @include('blog::partials.theme-open', ['blogHead' => ['eyebrow' => 'Autor', 'title' => $author->name, 'lead' => $author->role ?? null]])
     <div class="mx-auto max-w-6xl px-4 py-10">
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="min-w-0">
+                @unless ($blogThemed)
                 <header class="mb-8">
                     <p class="text-sm font-bold uppercase tracking-widest text-brand-dark">Autor {{ $blogName }}</p>
                     <h1 class="mt-2 text-3xl font-bold text-ink md:text-4xl">{{ $author->name }}</h1>
                     <span class="mt-3 block h-1 w-14 bg-brand" aria-hidden="true"></span>
                 </header>
+                @endunless
 
                 @if ($author->photoUrl() || $author->role || $author->bio || $author->linkList())
                     <section class="mb-10" aria-label="O autorze">
@@ -82,4 +86,5 @@
             @include('blog::partials.sidebar', ['q' => ''])
         </div>
     </div>
+    @include('blog::partials.theme-close')
 @endsection

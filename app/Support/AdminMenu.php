@@ -57,6 +57,7 @@ final class AdminMenu
         User::ROLE_BIP_EDITOR           => ['docs'],
         User::ROLE_NEWSLETTER_EDITOR    => ['comms'],
         User::ROLE_NEWSLETTER_PUBLISHER => ['comms'],
+        User::ROLE_BLOG_EDITOR          => ['content'],
     ];
 
     /**

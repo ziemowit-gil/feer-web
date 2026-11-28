@@ -71,6 +71,7 @@
 @endsection
 
 @section('content')
+    @include('blog::partials.theme-open', ['blogHead' => null])
     @if ($article->showsPlaceholder())
         @include('partials.unavailable-notice', ['entity' => $article, 'backUrl' => route('blog.index'), 'backLabel' => 'Wróć do wszystkich artykułów'])
     @else
@@ -396,4 +397,5 @@
         </div>
     </div>
     @endif
+    @include('blog::partials.theme-close')
 @endsection

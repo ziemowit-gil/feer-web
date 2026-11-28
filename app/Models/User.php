@@ -15,7 +15,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Revoltify\Subscriptionify\Concerns\InteractsWithSubscriptions;
 use Revoltify\Subscriptionify\Contracts\Subscribable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'user_group_id', 'microsoft_id', 'google_id', 'avatar', 'local_login_allowed', 'notifications_seen_at', 'notification_preferences', 'default_editor', 'admin_scheme', 'admin_nav_style', 'page_mounts', 'active_from', 'active_until', 'expiry_handled_at'])]
+#[Fillable(['name', 'email', 'password', 'role', 'user_group_id', 'microsoft_id', 'google_id', 'avatar', 'local_login_allowed', 'notifications_seen_at', 'notification_preferences', 'default_editor', 'admin_scheme', 'admin_nav_style', 'page_mounts', 'active_from', 'active_until', 'expiry_handled_at', 'blog_editor'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements Subscribable
 {
@@ -36,6 +36,8 @@ class User extends Authenticatable implements Subscribable
     public const ROLE_EDITOR         = 'editor';
     public const ROLE_NEWSLETTER_EDITOR    = 'newsletter_editor';
     public const ROLE_NEWSLETTER_PUBLISHER = 'newsletter_publisher';
+    /** Edytor bloga: tylko moduł Blog (wpisy, kategorie, autorzy, komentarze) i biblioteka mediów. */
+    public const ROLE_BLOG_EDITOR    = 'blog_editor';
 
     public const ROLES = [
         self::ROLE_ADMIN           => 'Administrator',
@@ -47,6 +49,7 @@ class User extends Authenticatable implements Subscribable
         self::ROLE_BIP_EDITOR      => 'Edytor BIP',
         self::ROLE_NEWSLETTER_EDITOR    => 'Redaktor newslettera',
         self::ROLE_NEWSLETTER_PUBLISHER => 'Wydawca newslettera',
+        self::ROLE_BLOG_EDITOR     => 'Edytor bloga',
         self::ROLE_EDITOR          => 'Edytor (grupy)',
     ];
 
@@ -107,6 +110,7 @@ class User extends Authenticatable implements Subscribable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'local_login_allowed' => 'boolean',
+            'blog_editor' => 'boolean',
             'is_super_admin' => 'boolean',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
@@ -431,6 +435,11 @@ class User extends Authenticatable implements Subscribable
             return true;
         }
 
+        // „Także edytor bloga” — blog jako dodatek do dowolnej roli (kolumna blog_editor; bez migracji = brak).
+        if ($module === 'blog' && (bool) $this->getAttribute('blog_editor')) {
+            return true;
+        }
+
         // Newsletter ma własne, drobniejsze uprawnienia — wejście do modułu daje każde z nich.
         if ($module === 'newsletter') {
             return $this->hasNewsletterPermission(\App\Support\NewsletterPermissions::VIEW);
@@ -442,6 +451,7 @@ class User extends Authenticatable implements Subscribable
             self::ROLE_PR_EDITOR       => in_array($module, ['news', 'blog', 'landing', 'projects', 'polls', 'podcasts'], true),
             self::ROLE_BIP_EDITOR_PLUS => in_array($module, ['bip', 'reports'], true),
             self::ROLE_BIP_EDITOR      => $module === 'bip',
+            self::ROLE_BLOG_EDITOR     => $module === 'blog',
             self::ROLE_EDITOR          => (bool) $this->permissionGroup()?->hasModule($module),
             default                    => false,
         };

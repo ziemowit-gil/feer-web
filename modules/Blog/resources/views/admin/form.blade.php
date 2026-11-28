@@ -120,7 +120,7 @@
     <div class="be-actions -mx-4 mb-4 flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 shadow-sm sm:-mx-6 sm:px-6">
         <p class="text-sm text-muted" id="be-status">
             @if ($article->exists)
-                <span class="font-bold text-ink">{{ $article->statusLabel() }}</span>
+                <span class="font-bold text-ink">{{ $article->statusLabel() }}</span>@unless ($article->is_published) <span>(niewidoczny na stronie)</span>@endunless
                 @if ($savedAt) · zapisano {{ $savedAt }} @endif
             @else
                 <span class="font-bold text-ink">Nowy artykuł</span> · jeszcze niezapisany
@@ -133,12 +133,40 @@
                     <i class="fa-solid fa-eye" aria-hidden="true"></i> Podgląd<span class="sr-only"> zapisanej wersji (otwiera się w nowej karcie)</span>
                 </a>
             @endif
-            <button type="submit" name="after_save" value="close" class="{{ $btnSecondary }}">Zapisz i zamknij</button>
-            <button type="submit" name="after_save" value="edit" class="{{ $btnPrimary }}">
-                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Zapisz
-            </button>
+            @if ($article->exists && $article->is_published)
+                <button type="submit" name="after_save" value="close" class="{{ $btnSecondary }}">Zapisz i zamknij</button>
+                <button type="submit" name="after_save" value="edit" class="{{ $btnPrimary }}">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Zapisz
+                </button>
+            @else
+                {{-- Szkic: „Opublikuj” zaznacza „Opublikowany” (zakładka Publikacja) i zapisuje; bez tego wpis zostaje szkicem. --}}
+                <button type="submit" name="after_save" value="edit" class="{{ $btnSecondary }}" aria-describedby="be-draft-hint">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Zapisz szkic
+                </button>
+                <button type="submit" name="after_save" value="close" data-publish-now class="{{ $btnPrimary }}">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Opublikuj
+                </button>
+                <span id="be-draft-hint" class="sr-only">Szkic widać tylko w panelu i przez link podglądu.</span>
+            @endif
         </div>
     </div>
+
+    {{-- ==================== SZKIC: wyraźna informacja i „Opublikuj teraz” ==================== --}}
+    @unless ($article->exists && $article->is_published)
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-amber-50 p-4 text-amber-900" role="note" aria-labelledby="be-draft-title">
+            <p class="flex items-start gap-3">
+                <i class="fa-solid fa-eye-slash mt-1 text-lg" aria-hidden="true"></i>
+                <span>
+                    <span id="be-draft-title" class="block text-base font-bold">{{ $article->exists ? 'To jest szkic — nie widać go na stronie' : 'Nowy wpis — po zapisaniu będzie szkicem' }}</span>
+                    <span class="block text-sm">Żeby wpis pojawił się na blogu, kliknij „Opublikuj”. Datę publikacji możesz ustawić w zakładce „Publikacja”.</span>
+                </span>
+            </p>
+            <button type="submit" name="after_save" value="close" data-publish-now
+                class="inline-flex min-h-12 items-center gap-2 rounded bg-brand-dark px-6 text-base font-bold text-white hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Opublikuj teraz
+            </button>
+        </div>
+    @endunless
 
     {{-- ==================== PODSUMOWANIE BŁĘDÓW ==================== --}}
     @if ($errorList->isNotEmpty())
@@ -1215,6 +1243,18 @@
         input.addEventListener('blur', function () { setTimeout(close, 100); });
     })();
 })();
+</script>
+<script>
+    // „Opublikuj” w pasku: zaznacza „Opublikowany” przed wysłaniem (pole jest w zakładce Publikacja).
+    document.querySelectorAll('[data-publish-now]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var box = document.getElementById('is_published');
+            if (box) box.checked = true;
+            var hidden = document.createElement('input');
+            hidden.type = 'hidden'; hidden.name = 'publish_now'; hidden.value = '1';
+            btn.form.appendChild(hidden);
+        });
+    });
 </script>
 @include('blog::admin.partials.docx-script')
 @endsection

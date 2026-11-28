@@ -66,4 +66,26 @@ class BlogKreatywniTest extends BlogTestCase
         $this->assertFalse(Edition::allows('newsletter'), 'wyjątek dotyczy tylko wymienionej funkcji');
         $this->get(route('admin.wiem-feer.create'))->assertOk()->assertDontSee('data-docx-locked="1"', false);
     }
+
+    public function test_motyw_kreatywni_na_stronach_bloga(): void
+    {
+        config(['blog.name' => 'Blog']);
+        $article = $this->article('Świece sojowe');
+        $this->get('/wiem')->assertOk()->assertDontSee('kc-blog', false);
+
+        SiteSetting::current()->forceFill(['site_template' => 'kreatywni'])->save();
+        \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
+
+        $list = $this->get('/wiem')->assertOk()->getContent();
+        $this->assertStringContainsString('class="kc kc-blog"', $list);
+        $this->assertStringContainsString('class="kc-page-head"', $list);
+        $this->assertStringContainsString('Z naszej pracowni', $list);
+        $this->assertSame(1, substr_count($list, '<h1'), 'jeden nagłówek H1');
+
+        $post = $this->get(route('blog.show', $article))->assertOk()->getContent();
+        $this->assertStringContainsString('class="kc kc-blog"', $post);
+        $this->assertSame(1, substr_count($post, '<h1'));
+
+        $this->assertSame(1, substr_count($this->get(route('blog.authors'))->assertOk()->getContent(), '<h1'));
+    }
 }

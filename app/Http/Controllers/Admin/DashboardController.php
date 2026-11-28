@@ -44,7 +44,8 @@ class DashboardController extends Controller
         }
 
         // Aktywna witryna bloga „Wiem FEER” ma własny pulpit.
-        if (BlogAdmin::isBlogSiteActive() && BlogAdmin::canAccess($user)) {
+        // Edytor bloga ma tylko blog — od razu jego pulpit.
+        if ((BlogAdmin::isBlogSiteActive() || $user->role === \App\Models\User::ROLE_BLOG_EDITOR) && BlogAdmin::canAccess($user)) {
             return redirect()->route('admin.wiem.dashboard');
         }
 
