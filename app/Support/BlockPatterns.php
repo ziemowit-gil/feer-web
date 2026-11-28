@@ -96,7 +96,7 @@ class BlockPatterns
                 'desc' => 'Czego się nauczysz, najważniejsze informacje w tabeli i zapisy.',
                 'blocks' => [
                     self::b('heading', ['text' => 'Czego się nauczysz', 'level' => 2]),
-                    self::b('list', ['items' => ['Pierwsza umiejętność lub temat', 'Druga umiejętność lub temat', 'Trzecia umiejętność lub temat']]),
+                    self::b('checklist', ['title' => '', 'level' => 3, 'items' => ['Pierwsza umiejętność lub temat', 'Druga umiejętność lub temat', 'Trzecia umiejętność lub temat']]),
                     self::b('heading', ['text' => 'Najważniejsze informacje', 'level' => 2]),
                     self::b('table', ['caption' => 'Informacje o szkoleniu', 'headerRow' => false, 'headerColumn' => true, 'rows' => [
                         ['Termin', 'np. 12 marca 2027, 10:00–14:00'],
@@ -257,14 +257,14 @@ class BlockPatterns
             [
                 'key' => 'liczby-i-efekty', 'cat' => 'sekcje',
                 'title' => 'Liczby i efekty',
-                'desc' => 'Nagłówek i cztery karty z liczbą i podpisem — np. efekty projektu albo roku.',
+                'desc' => 'Nagłówek i cztery duże liczby z podpisem — np. efekty projektu albo roku.',
                 'blocks' => [
                     self::b('heading', ['text' => 'Nasze działania w liczbach', 'level' => 2]),
-                    self::b('cards', ['level' => 3, 'columns' => 4, 'items' => [
-                        self::card('1200', 'osób na szkoleniach w 2026 roku'),
-                        self::card('85', 'audytów dostępności'),
-                        self::card('40', 'organizacji partnerskich'),
-                        self::card('15', 'lat działalności'),
+                    self::b('stats', ['title' => '', 'level' => 3, 'columns' => 4, 'items' => [
+                        ['value' => '1200', 'label' => 'osób na szkoleniach w 2026 roku'],
+                        ['value' => '85', 'label' => 'audytów dostępności'],
+                        ['value' => '40', 'label' => 'organizacji partnerskich'],
+                        ['value' => '15 lat', 'label' => 'działalności'],
                     ]]),
                 ],
             ],
@@ -281,14 +281,14 @@ class BlockPatterns
             [
                 'key' => 'krok-po-kroku', 'cat' => 'sekcje',
                 'title' => 'Krok po kroku',
-                'desc' => 'Jak skorzystać z oferty: numerowana lista kroków i przycisk na końcu.',
+                'desc' => 'Jak skorzystać z oferty: numerowane kroki z opisem i przycisk na końcu.',
                 'blocks' => [
                     self::b('heading', ['text' => 'Jak to działa', 'level' => 2]),
-                    self::b('list', ['ordered' => true, 'items' => [
-                        '<strong>Zgłoś się</strong> — wypełnij formularz albo zadzwoń.',
-                        '<strong>Porozmawiamy</strong> — ustalimy, czego potrzebujesz.',
-                        '<strong>Przygotujemy propozycję</strong> — termin, zakres i koszt.',
-                        '<strong>Działamy</strong> — realizujemy i podsumowujemy efekty.',
+                    self::b('steps', ['level' => 3, 'items' => [
+                        ['title' => 'Zgłoś się', 'text' => 'Wypełnij formularz albo zadzwoń.'],
+                        ['title' => 'Porozmawiamy', 'text' => 'Ustalimy, czego potrzebujesz.'],
+                        ['title' => 'Przygotujemy propozycję', 'text' => 'Termin, zakres i koszt.'],
+                        ['title' => 'Działamy', 'text' => 'Realizujemy i podsumowujemy efekty.'],
                     ]]),
                     self::b('buttons', ['items' => [['label' => 'Zgłoś się', 'url' => '', 'variant' => 'brand', 'newTab' => false]]]),
                 ],
@@ -299,7 +299,7 @@ class BlockPatterns
                 'desc' => 'Kto może się zgłosić, terminy w tabeli, regulamin i formularz do pobrania, przycisk zgłoszenia.',
                 'blocks' => [
                     self::b('heading', ['text' => 'Kto może się zgłosić', 'level' => 2]),
-                    self::b('list', ['items' => ['Pierwszy warunek udziału', 'Drugi warunek udziału', 'Trzeci warunek udziału']]),
+                    self::b('checklist', ['title' => '', 'level' => 3, 'items' => ['Pierwszy warunek udziału', 'Drugi warunek udziału', 'Trzeci warunek udziału']]),
                     self::b('heading', ['text' => 'Terminy i zasady', 'level' => 2]),
                     self::b('table', ['caption' => 'Najważniejsze informacje o naborze', 'headerRow' => false, 'headerColumn' => true, 'rows' => [
                         ['Zgłoszenia do', 'np. 31 stycznia 2027'],

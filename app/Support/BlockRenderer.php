@@ -50,7 +50,7 @@ class BlockRenderer
     public const TYPES = [
         'paragraph', 'heading', 'list', 'quote', 'image', 'gallery', 'buttons', 'callout', 'partnerevent',
         'columns', 'column', 'details', 'table', 'separator', 'embed', 'file', 'html', 'shortcode', 'subpages', 'newslist', 'banner', 'imagebanner', 'materials', 'phone',
-        'tabs', 'tab', 'faq', 'cta', 'people', 'cards', 'pictograms', 'faqmodule', 'logos', 'timeline',
+        'tabs', 'tab', 'faq', 'cta', 'people', 'cards', 'pictograms', 'faqmodule', 'logos', 'timeline', 'stats', 'steps', 'checklist',
     ];
 
     private const INLINE_TAGS = ['strong', 'b', 'em', 'i', 'a', 'br', 'code', 's', 'sub', 'sup', 'mark'];
@@ -337,6 +337,33 @@ class BlockRenderer
                     'url' => self::url(mb_substr((string) ($it['url'] ?? ''), 0, 2000)),
                 ], 'name'),
             ],
+            // Liczby: duża wartość i podpis; na stronie lista opisów (<dl>), więc czytnik ekranu odczyta „podpis: wartość”.
+            'stats' => [
+                'title' => $line('title', 200),
+                'level' => max(2, min(4, (int) ($a['level'] ?? 2))),
+                'columns' => max(2, min(4, (int) ($a['columns'] ?? 4))),
+                'items' => self::items($a, 12, fn ($it) => [
+                    'value' => self::line($it['value'] ?? '', 24),
+                    'label' => self::line($it['label'] ?? '', 160),
+                ], 'value'),
+            ],
+            // Kroki: numerowane etapy (np. „Jak się zapisać”) — <ol> z dużymi numerami, tytuł kroku jako nagłówek.
+            'steps' => [
+                'level' => max(2, min(4, (int) ($a['level'] ?? 3))),
+                'items' => self::items($a, 12, fn ($it) => [
+                    'title' => self::line($it['title'] ?? '', 200),
+                    'text' => self::line($it['text'] ?? '', 600),
+                ], 'title'),
+            ],
+            // Lista z ptaszkami: zalety, warunki, „czego się nauczysz” — <ul> z ikoną ptaszka (dekoracja w CSS).
+            'checklist' => [
+                'title' => $line('title', 200),
+                'level' => max(2, min(4, (int) ($a['level'] ?? 3))),
+                'items' => array_values(array_filter(array_map(
+                    fn ($it) => self::line(is_array($it) ? ($it['text'] ?? '') : (string) $it, 300),
+                    array_slice(is_array($a['items'] ?? null) ? $a['items'] : [], 0, 30)
+                ), fn ($t) => $t !== '')),
+            ],
             // Oś czasu: etapy projektu albo historia — lista uporządkowana (data, tytuł jako nagłówek, opis).
             'timeline' => [
                 'level' => max(2, min(4, (int) ($a['level'] ?? 3))),
@@ -563,6 +590,15 @@ class BlockRenderer
 
             case 'timeline':
                 return $this->renderTimeline($a);
+
+            case 'stats':
+                return $this->renderStats($a);
+
+            case 'steps':
+                return $this->renderSteps($a);
+
+            case 'checklist':
+                return $this->renderChecklist($a);
 
 
             case 'pictograms':
@@ -835,6 +871,54 @@ class BlockRenderer
             .'</li>', $a['items']);
 
         return '<ol class="content-timeline" role="list">'.implode('', $items).'</ol>';
+    }
+
+    /**
+     * Liczby: <dl> — w DOM najpierw podpis (dt), potem wartość (dd); wizualnie wartość na górze (CSS order).
+     *
+     * @param  array<string, mixed>  $a
+     */
+    private function renderStats(array $a): string
+    {
+        if ($a['items'] === []) {
+            return '';
+        }
+        $tag = 'h'.$a['level'];
+        $items = array_map(fn ($st) => '<div class="content-stat">'
+            .'<dt class="content-stat-label">'.e($st['label'] !== '' ? $st['label'] : $st['value']).'</dt>'
+            .'<dd class="content-stat-value">'.e($st['value']).'</dd></div>', $a['items']);
+
+        return '<div class="content-stats">'
+            .($a['title'] !== '' ? "<{$tag} class=\"content-stats-title\">".e($a['title'])."</{$tag}>" : '')
+            .'<dl class="content-stats-list content-stats--cols-'.$a['columns'].'">'.implode('', $items).'</dl></div>';
+    }
+
+    /** @param  array<string, mixed>  $a */
+    private function renderSteps(array $a): string
+    {
+        if ($a['items'] === []) {
+            return '';
+        }
+        $tag = 'h'.$a['level'];
+        $items = array_map(fn ($st) => '<li class="content-step">'
+            ."<{$tag} class=\"content-step-title\">".e($st['title'])."</{$tag}>"
+            .($st['text'] !== '' ? '<p class="content-step-text">'.e($st['text']).'</p>' : '')
+            .'</li>', $a['items']);
+
+        return '<ol class="content-steps">'.implode('', $items).'</ol>';
+    }
+
+    /** @param  array<string, mixed>  $a */
+    private function renderChecklist(array $a): string
+    {
+        if ($a['items'] === []) {
+            return '';
+        }
+        $tag = 'h'.$a['level'];
+
+        return '<div class="content-checklist">'
+            .($a['title'] !== '' ? "<{$tag} class=\"content-checklist-title\">".e($a['title'])."</{$tag}>" : '')
+            .'<ul class="content-checklist-list" role="list">'.implode('', array_map(fn ($t) => '<li>'.e($t).'</li>', $a['items'])).'</ul></div>';
     }
 
     /** @param  array<string, mixed>  $a */

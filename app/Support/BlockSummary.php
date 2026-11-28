@@ -43,6 +43,9 @@ class BlockSummary
         'faqmodule' => ['FAQ z modułu', 'fa-circle-question'],
         'logos' => ['Logotypy partnerów', 'fa-handshake'],
         'timeline' => ['Oś czasu', 'fa-timeline'],
+        'stats' => ['Liczby', 'fa-chart-simple'],
+        'steps' => ['Kroki', 'fa-list-ol'],
+        'checklist' => ['Lista z ptaszkami', 'fa-list-check'],
     ];
 
     /** Znaczniki, które szybka edycja zachowuje bez utraty informacji (zwykły tekst z podziałem wierszy). */
@@ -79,6 +82,9 @@ class BlockSummary
             'cards' => implode(' · ', array_map(fn ($c) => (string) ($c['title'] ?? ''), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
             'logos' => implode(' · ', array_map(fn ($l) => (string) ($l['name'] ?? ''), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
             'timeline' => implode(' · ', array_map(fn ($t) => trim(($t['date'] ?? '').' '.($t['title'] ?? '')), array_slice($a['items'] ?? [], 0, 3))).(count($a['items'] ?? []) > 3 ? ' …' : ''),
+            'stats' => implode(' · ', array_map(fn ($x) => trim(($x['value'] ?? '').' '.($x['label'] ?? '')), array_slice($a['items'] ?? [], 0, 3))).(count($a['items'] ?? []) > 3 ? ' …' : ''),
+            'steps' => implode(' · ', array_map(fn ($x) => (string) ($x['title'] ?? ''), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
+            'checklist' => implode(' · ', array_map(fn ($x) => is_array($x) ? (string) ($x['text'] ?? '') : (string) $x, array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
             'pictograms' => implode(' · ', array_map(fn ($it) => (string) (($it['label'] ?? '') ?: (AccessibilityPictograms::ALL[$it['key'] ?? ''] ?? '')), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
             'columns', 'callout' => count($inner).' '.self::plural(count($inner), 'element', 'elementy', 'elementów').': '
                 .implode(' · ', array_map(fn ($b) => self::describe($b)['label'], array_slice(self::flatten($inner), 0, 4))),

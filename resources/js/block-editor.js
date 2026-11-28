@@ -256,6 +256,9 @@ function start(config) {
         cards: { title: 'Siatka kart', icon: 'table-cells', cat: 'design', desc: 'Karty z grafiką, tytułem, krótkim opisem i linkiem — np. oferta, programy, obszary działania.', keywords: ['karty', 'siatka', 'kafelki', 'oferta', 'grid'], create: () => ({ level: 3, columns: 3, items: [1, 2, 3].map(() => ({ title: '', text: '', image: '', alt: '', url: '' })) }) },
         logos: { title: 'Logotypy partnerów', icon: 'handshake', cat: 'design', desc: 'Siatka logo partnerów i grantodawców — każde z nazwą (tekst alternatywny) i opcjonalnym linkiem.', keywords: ['logo', 'logotypy', 'partnerzy', 'sponsorzy', 'grantodawcy', 'finansowanie', 'patroni'], create: () => ({ title: '', level: 2, columns: 4, items: [1, 2, 3, 4].map(() => ({ name: '', image: '', url: '' })) }) },
         timeline: { title: 'Oś czasu', icon: 'timeline', cat: 'design', desc: 'Etapy projektu albo historia organizacji: data, tytuł i krótki opis, w kolejności.', keywords: ['oś czasu', 'historia', 'etapy', 'harmonogram', 'kalendarium', 'kamienie milowe', 'timeline'], create: () => ({ level: 3, items: [1, 2, 3].map(() => ({ date: '', title: '', text: '' })) }) },
+        stats: { title: 'Liczby', icon: 'chart-simple', cat: 'design', desc: 'Duże liczby z podpisem — efekty projektu, roku albo działalności (np. „1200 osób na szkoleniach”).', keywords: ['liczby', 'statystyki', 'efekty', 'wyniki', 'dane', 'w liczbach', 'stats'], create: () => ({ title: '', level: 2, columns: 4, items: [1, 2, 3, 4].map(() => ({ value: '', label: '' })) }) },
+        steps: { title: 'Kroki', icon: 'list-ol', cat: 'design', desc: 'Numerowane kroki z tytułem i opisem — np. „Jak się zapisać”, „Jak wygląda audyt”.', keywords: ['kroki', 'etapy', 'krok po kroku', 'jak to działa', 'instrukcja', 'proces'], create: () => ({ level: 3, items: [1, 2, 3].map(() => ({ title: '', text: '' })) }) },
+        checklist: { title: 'Lista z ptaszkami', icon: 'list-check', cat: 'text', desc: 'Punkty z ikoną ptaszka — zalety, warunki udziału, „czego się nauczysz”.', keywords: ['ptaszki', 'checklista', 'zalety', 'korzyści', 'warunki', 'lista', 'check'], create: () => ({ title: '', level: 3, items: ['', '', ''] }) },
         pictograms: { title: 'Piktogramy dostępności', icon: 'universal-access', cat: 'design', desc: 'Ikony udogodnień: audiodeskrypcja, napisy, pętla indukcyjna, PJM, ETR, miejsce wyciszenia… Z nazwami czytelnymi dla czytników ekranu.', keywords: ['piktogramy', 'ikony', 'dostępność', 'udogodnienia', 'pjm', 'audiodeskrypcja', 'napisy', 'pętla', 'etr', 'deklaracja'], create: () => ({ title: '', level: 2, labels: true, size: 'medium', items: [] }) },
         // Blok wspólny = wstawka [blok:ID]: jedna treść na wielu stronach, poprawka w jednym miejscu działa wszędzie.
         sharedblock: { as: 'shortcode', title: 'Blok wspólny', icon: 'link', cat: 'design', desc: 'Ta sama treść na wielu stronach (np. kontakt, numer konta, apel) — poprawka bloku wspólnego zmienia go wszędzie.', keywords: ['wspólny', 'powtarzalny', 'globalny', 'kontakt', 'numer konta', 'reużywalny'], hidden: !(CI.sharedBlocks || []).length || !!config.shared, create: () => ({ code: firstCode(CI.sharedBlocks, (v) => '[blok:' + v + ']') }) },
@@ -1553,6 +1556,8 @@ function start(config) {
                 case 'cards': if (a.items.some((c) => c.title.trim())) level = a.level; break;
                 case 'logos': if (a.title.trim() && a.items.some((l) => l.name.trim())) level = a.level; break;
                 case 'timeline': if (a.items.some((t) => t.title.trim())) level = a.level; break;
+                case 'stats': case 'checklist': if (a.title.trim() && a.items.some((x) => (typeof x === 'string' ? x : x.value).trim())) level = a.level; break;
+                case 'steps': if (a.items.some((x) => x.title.trim())) level = a.level; break;
             }
             if (level === null) return;
             while (stack.length && stack[stack.length - 1][0] >= level) stack.pop();
@@ -1703,6 +1708,21 @@ function start(config) {
                         if (!l.name.trim()) w.push(`Logo ${i + 1} nie ma nazwy — na stronie zostanie pominięte. Nazwa to tekst alternatywny logo.`);
                         else if (/^(logo|logotyp|grafika|obraz|img|image)[\s_-]*\d*(\.\w+)?$/i.test(l.name.trim())) w.push(`Nazwa logo ${i + 1} nic nie mówi — wpisz nazwę organizacji, np. „Miasto Kraków”.`);
                     });
+                    break;
+                case 'stats':
+                    if (a.title.trim() && a.items.some((x) => x.value.trim())) headingCheck(a.level);
+                    a.items.forEach((x, i) => {
+                        if (!x.value.trim()) w.push(`Liczba ${i + 1} nie ma wartości — na stronie zostanie pominięta.`);
+                        else if (!x.label.trim()) w.push(`Liczba ${i + 1} nie ma podpisu — sama wartość nic nie mówi. Dopisz, czego dotyczy.`);
+                    });
+                    break;
+                case 'steps':
+                    if (a.items.some((x) => x.title.trim())) headingCheck(a.level);
+                    a.items.forEach((x, i) => { if (!x.title.trim()) w.push(`Krok ${i + 1} nie ma tytułu — na stronie zostanie pominięty.`); });
+                    break;
+                case 'checklist':
+                    if (a.title.trim() && a.items.some((x) => x.trim())) headingCheck(a.level);
+                    if (!a.items.some((x) => x.trim())) w.push('Lista z ptaszkami jest pusta — nie pojawi się na stronie.');
                     break;
                 case 'timeline':
                     if (a.items.some((t) => t.title.trim())) headingCheck(a.level);
@@ -2127,6 +2147,9 @@ function start(config) {
         pictograms: (b) => pictogramsPreview(b),
         logos: (b) => logosPreview(b),
         timeline: (b) => timelinePreview(b),
+        stats: (b) => statsPreview(b),
+        steps: (b) => stepsPreview(b),
+        checklist: (b) => checklistPreview(b),
         table: (b) => tableEditor(b),
         separator: () => h('hr', {}),
         embed: (b) => embedEditor(b),
@@ -2410,6 +2433,30 @@ function start(config) {
             a.title.trim() ? h('h' + a.level, { class: 'content-logos-title' }, a.title) : null,
             h('ul', { class: `content-logos-list content-logos--cols-${a.columns}`, role: 'list' }, ...named.map((l) => h('li', { class: 'content-logo' },
                 l.image ? h('img', { class: 'content-logo-image', src: l.image, alt: l.name }) : h('span', { class: 'content-logo-name' }, l.name)))));
+    }
+    function statsPreview(b) {
+        const a = b.attrs;
+        const filled = a.items.filter((x) => x.value.trim());
+        if (!filled.length) return emptyTyped(b, 'chart-simple', BLOCKS.stats.title, 'Wpisz wartości i podpisy w panelu po prawej, np. „1200” i „osób na szkoleniach”.');
+        return h('div', { class: 'content-stats' },
+            a.title.trim() ? h('h' + a.level, { class: 'content-stats-title' }, a.title) : null,
+            h('dl', { class: `content-stats-list content-stats--cols-${a.columns}` }, ...filled.map((x) => h('div', { class: 'content-stat' },
+                h('dt', { class: 'content-stat-label' }, x.label || x.value), h('dd', { class: 'content-stat-value' }, x.value)))));
+    }
+    function stepsPreview(b) {
+        const a = b.attrs;
+        const titled = a.items.filter((x) => x.title.trim());
+        if (!titled.length) return emptyTyped(b, 'list-ol', BLOCKS.steps.title, 'Wpisz tytuły i opisy kroków w panelu po prawej. Numery dodają się same.');
+        return h('ol', { class: 'content-steps' }, ...titled.map((x) => h('li', { class: 'content-step' },
+            h('h' + a.level, { class: 'content-step-title' }, x.title), x.text ? h('p', { class: 'content-step-text' }, x.text) : null)));
+    }
+    function checklistPreview(b) {
+        const a = b.attrs;
+        const items = a.items.filter((x) => x.trim());
+        if (!items.length) return emptyTyped(b, 'list-check', BLOCKS.checklist.title, 'Wpisz punkty listy w panelu po prawej.');
+        return h('div', { class: 'content-checklist' },
+            a.title.trim() ? h('h' + a.level, { class: 'content-checklist-title' }, a.title) : null,
+            h('ul', { class: 'content-checklist-list', role: 'list' }, ...items.map((x) => h('li', {}, x))));
     }
     function timelinePreview(b) {
         const a = b.attrs;
@@ -3918,6 +3965,51 @@ function start(config) {
                     pushHistory(); a.items.push({ name: '', image: '', url: '' }); markDirty(); rerenderBlock(b.id);
                     renderSidebar({ focusKey: 'section:Logo ' + a.items.length }); announce('Dodano logo ' + a.items.length);
                 } }, icon('plus'), ' Dodaj logo')) : null);
+                break;
+            }
+            case 'stats': {
+                const stat = (x, i) => panelSection('Liczba ' + (i + 1),
+                    field('Wartość', textInput(x.value, (v) => { typingHistory(); x.value = v; markDirty(); rerenderBlock(b.id); scheduleWarnings(); }, { maxlength: 24 }), 'Krótko: „1200”, „85%”, „15 lat”.'),
+                    field('Podpis', textInput(x.label, (v) => { typingHistory(); x.label = v; markDirty(); rerenderBlock(b.id); scheduleWarnings(); }, { maxlength: 160 }), 'Czego dotyczy liczba, np. „osób na szkoleniach w 2026 roku”.'),
+                    itemButtons(b, a.items, i, 'Liczba', { afterRemove: (at, len) => 'section:Liczba ' + (Math.min(at, len - 1) + 1) }));
+                parts.push(panelSection('Układ',
+                    field('Nagłówek nad liczbami (opcjonalnie)', textInput(a.title, (v) => updateAttrs(b, { title: v }, { typing: true })), 'Np. „W liczbach” albo „Efekty projektu”.'),
+                    a.title.trim() ? field('Poziom nagłówka', select(a.level, HEADING_LEVELS, (v) => set({ level: Number(v) })), 'Nie pomijaj poziomów.') : null,
+                    field('Liczb w rzędzie', select(a.columns, [[2, '2'], [3, '3'], [4, '4']], (v) => set({ columns: Number(v) })), 'Na telefonie 2 w rzędzie.')),
+                ...a.items.map(stat),
+                a.items.length < 12 ? panelSection(null, h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: () => {
+                    pushHistory(); a.items.push({ value: '', label: '' }); markDirty(); rerenderBlock(b.id);
+                    renderSidebar({ focusKey: 'section:Liczba ' + a.items.length }); announce('Dodano liczbę ' + a.items.length);
+                } }, icon('plus'), ' Dodaj liczbę')) : null);
+                break;
+            }
+            case 'steps': {
+                const stepItem = (x, i) => panelSection('Krok ' + (i + 1),
+                    field('Tytuł', textInput(x.title, (v) => { typingHistory(); x.title = v; markDirty(); rerenderBlock(b.id); scheduleWarnings(); })),
+                    field('Opis (opcjonalnie)', textInput(x.text, (v) => { typingHistory(); x.text = v; markDirty(); rerenderBlock(b.id); }, { multiline: true, rows: 3, maxlength: 600 })),
+                    itemButtons(b, a.items, i, 'Krok', { afterRemove: (at, len) => 'section:Krok ' + (Math.min(at, len - 1) + 1) }));
+                parts.push(panelSection('Układ',
+                    field('Poziom nagłówków (tytuły kroków)', select(a.level, HEADING_LEVELS, (v) => set({ level: Number(v) })), 'Zwykle H3, gdy nad krokami jest nagłówek sekcji H2.'),
+                    h('p', { class: 'be-help' }, 'Numery dodają się same, w kolejności kroków — zmienisz ją strzałkami.')),
+                ...a.items.map(stepItem),
+                a.items.length < 12 ? panelSection(null, h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: () => {
+                    pushHistory(); a.items.push({ title: '', text: '' }); markDirty(); rerenderBlock(b.id);
+                    renderSidebar({ focusKey: 'section:Krok ' + a.items.length }); announce('Dodano krok ' + a.items.length);
+                } }, icon('plus'), ' Dodaj krok')) : null);
+                break;
+            }
+            case 'checklist': {
+                parts.push(panelSection('Ustawienia',
+                    field('Nagłówek nad listą (opcjonalnie)', textInput(a.title, (v) => updateAttrs(b, { title: v }, { typing: true })), 'Np. „Czego się nauczysz” albo „Kto może się zgłosić”.'),
+                    a.title.trim() ? field('Poziom nagłówka', select(a.level, HEADING_LEVELS, (v) => set({ level: Number(v) })), 'Nie pomijaj poziomów.') : null),
+                panelSection('Punkty',
+                    ...a.items.map((x, i) => h('div', { class: 'be-item' },
+                        field('Punkt ' + (i + 1), textInput(x, (v) => { typingHistory(); a.items[i] = v; markDirty(); rerenderBlock(b.id); scheduleWarnings(); }, { maxlength: 300 })),
+                        itemButtons(b, a.items, i, 'Punkt', { afterRemove: 'section:Punkty' }))),
+                    a.items.length < 30 ? h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: () => {
+                        pushHistory(); a.items.push(''); markDirty(); rerenderBlock(b.id);
+                        renderSidebar({ focusKey: 'section:Punkty' }); announce('Dodano punkt ' + a.items.length);
+                    } }, icon('plus'), ' Dodaj punkt') : null));
                 break;
             }
             case 'timeline': {
