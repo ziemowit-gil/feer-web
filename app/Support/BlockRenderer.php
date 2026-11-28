@@ -50,7 +50,7 @@ class BlockRenderer
     public const TYPES = [
         'paragraph', 'heading', 'list', 'quote', 'image', 'gallery', 'buttons', 'callout', 'partnerevent',
         'columns', 'column', 'details', 'table', 'separator', 'embed', 'file', 'html', 'shortcode', 'subpages', 'newslist', 'banner', 'imagebanner', 'materials', 'phone',
-        'tabs', 'tab', 'faq', 'cta', 'people', 'cards', 'pictograms', 'faqmodule',
+        'tabs', 'tab', 'faq', 'cta', 'people', 'cards', 'pictograms', 'faqmodule', 'logos', 'timeline',
     ];
 
     private const INLINE_TAGS = ['strong', 'b', 'em', 'i', 'a', 'br', 'code', 's', 'sub', 'sup', 'mark'];
@@ -326,6 +326,26 @@ class BlockRenderer
                     'url' => self::url(mb_substr((string) ($it['url'] ?? ''), 0, 2000)),
                 ], 'title'),
             ],
+            // Logotypy partnerów: każde logo z nazwą (tekst alternatywny, a bez grafiki — widoczny napis) i opcjonalnym linkiem.
+            'logos' => [
+                'title' => $line('title', 200),
+                'level' => max(2, min(4, (int) ($a['level'] ?? 2))),
+                'columns' => max(3, min(6, (int) ($a['columns'] ?? 4))),
+                'items' => self::items($a, 40, fn ($it) => [
+                    'name' => self::line($it['name'] ?? '', 160),
+                    'image' => self::url(mb_substr((string) ($it['image'] ?? ''), 0, 2000)),
+                    'url' => self::url(mb_substr((string) ($it['url'] ?? ''), 0, 2000)),
+                ], 'name'),
+            ],
+            // Oś czasu: etapy projektu albo historia — lista uporządkowana (data, tytuł jako nagłówek, opis).
+            'timeline' => [
+                'level' => max(2, min(4, (int) ($a['level'] ?? 3))),
+                'items' => self::items($a, 40, fn ($it) => [
+                    'date' => self::line($it['date'] ?? '', 80),
+                    'title' => self::line($it['title'] ?? '', 200),
+                    'text' => self::line($it['text'] ?? '', 1000),
+                ], 'title'),
+            ],
             'pictograms' => [
                 'title' => $line('title', 200),
                 'level' => max(2, min(4, (int) ($a['level'] ?? 2))),
@@ -537,6 +557,13 @@ class BlockRenderer
 
             case 'cards':
                 return $this->renderCards($a);
+
+            case 'logos':
+                return $this->renderLogos($a);
+
+            case 'timeline':
+                return $this->renderTimeline($a);
+
 
             case 'pictograms':
                 return AccessibilityPictograms::render($a['items'], $a['labels'], $a['size'], $a['title'], $a['level']);
@@ -763,6 +790,51 @@ class BlockRenderer
             .'</li>', $a['items']);
 
         return '<ul class="content-cards content-cards--cols-'.$a['columns'].'" role="list">'.implode('', $cards).'</ul>';
+    }
+
+    /**
+     * Logotypy partnerów: siatka płaskich kafli. Logo z linkiem — link z nazwą jako tekstem alternatywnym obrazka;
+     * bez grafiki — nazwa jako tekst (zawsze czytelna). Linki zewnętrzne otwierają się w tej samej karcie.
+     *
+     * @param  array<string, mixed>  $a
+     */
+    private function renderLogos(array $a): string
+    {
+        if ($a['items'] === []) {
+            return '';
+        }
+        $logos = array_map(function ($l) {
+            $inner = $l['image'] !== ''
+                ? '<img class="content-logo-image" src="'.e($l['image']).'" alt="'.e($l['name']).'" loading="lazy">'
+                : '<span class="content-logo-name">'.e($l['name']).'</span>';
+
+            return '<li class="content-logo">'.($l['url'] !== '' ? '<a class="content-logo-link" href="'.e($l['url']).'">'.$inner.'</a>' : $inner).'</li>';
+        }, $a['items']);
+        $tag = 'h'.$a['level'];
+
+        return '<div class="content-logos">'
+            .($a['title'] !== '' ? "<{$tag} class=\"content-logos-title\">".e($a['title'])."</{$tag}>" : '')
+            .'<ul class="content-logos-list content-logos--cols-'.$a['columns'].'" role="list">'.implode('', $logos).'</ul></div>';
+    }
+
+    /**
+     * Oś czasu: <ol> (kolejność ma znaczenie), w każdym etapie data, tytuł jako nagłówek i opis.
+     *
+     * @param  array<string, mixed>  $a
+     */
+    private function renderTimeline(array $a): string
+    {
+        if ($a['items'] === []) {
+            return '';
+        }
+        $tag = 'h'.$a['level'];
+        $items = array_map(fn ($t) => '<li class="content-timeline-item">'
+            .($t['date'] !== '' ? '<p class="content-timeline-date">'.e($t['date']).'</p>' : '')
+            ."<{$tag} class=\"content-timeline-title\">".e($t['title'])."</{$tag}>"
+            .($t['text'] !== '' ? '<p class="content-timeline-text">'.e($t['text']).'</p>' : '')
+            .'</li>', $a['items']);
+
+        return '<ol class="content-timeline" role="list">'.implode('', $items).'</ol>';
     }
 
     /** @param  array<string, mixed>  $a */

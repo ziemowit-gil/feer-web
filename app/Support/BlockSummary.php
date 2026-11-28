@@ -41,6 +41,8 @@ class BlockSummary
         'cards' => ['Siatka kart', 'fa-table-cells-large'],
         'pictograms' => ['Piktogramy dostępności', 'fa-universal-access'],
         'faqmodule' => ['FAQ z modułu', 'fa-circle-question'],
+        'logos' => ['Logotypy partnerów', 'fa-handshake'],
+        'timeline' => ['Oś czasu', 'fa-timeline'],
     ];
 
     /** Znaczniki, które szybka edycja zachowuje bez utraty informacji (zwykły tekst z podziałem wierszy). */
@@ -75,6 +77,8 @@ class BlockSummary
             'cta' => trim(($a['title'] ?? '').(($a['label'] ?? '') !== '' ? ' → '.$a['label'] : '')),
             'people' => implode(' · ', array_map(fn ($p) => (string) ($p['name'] ?? ''), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
             'cards' => implode(' · ', array_map(fn ($c) => (string) ($c['title'] ?? ''), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
+            'logos' => implode(' · ', array_map(fn ($l) => (string) ($l['name'] ?? ''), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
+            'timeline' => implode(' · ', array_map(fn ($t) => trim(($t['date'] ?? '').' '.($t['title'] ?? '')), array_slice($a['items'] ?? [], 0, 3))).(count($a['items'] ?? []) > 3 ? ' …' : ''),
             'pictograms' => implode(' · ', array_map(fn ($it) => (string) (($it['label'] ?? '') ?: (AccessibilityPictograms::ALL[$it['key'] ?? ''] ?? '')), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
             'columns', 'callout' => count($inner).' '.self::plural(count($inner), 'element', 'elementy', 'elementów').': '
                 .implode(' · ', array_map(fn ($b) => self::describe($b)['label'], array_slice(self::flatten($inner), 0, 4))),

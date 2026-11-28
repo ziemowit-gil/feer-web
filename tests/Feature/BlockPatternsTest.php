@@ -32,7 +32,7 @@ class BlockPatternsTest extends TestCase
         $patterns = BlockPatterns::all();
         $keys = array_column($patterns, 'key');
 
-        $this->assertGreaterThanOrEqual(23, count($patterns));
+        $this->assertGreaterThanOrEqual(25, count($patterns));
         $this->assertSame($keys, array_unique($keys));
         foreach ($patterns as $p) {
             $this->assertArrayHasKey($p['cat'], BlockPatterns::CATEGORIES, $p['key']);

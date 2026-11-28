@@ -254,6 +254,8 @@ function start(config) {
         cta: { title: 'Wezwanie do działania', icon: 'bullhorn', cat: 'design', desc: 'Nagłówek, krótki tekst i jeden wyraźny przycisk na jasnym tle (np. zapisy, apel o darowiznę).', keywords: ['cta', 'apel', 'zapisy', 'wezwanie', 'darowizna', 'przycisk'], create: () => ({ title: '', level: 2, text: '', label: '', url: '', newTab: false, tone: 'light' }) },
         people: { title: 'Zespół / osoby do kontaktu', icon: 'users', cat: 'design', desc: 'Karty osób: zdjęcie, imię i nazwisko, funkcja, krótki opis, e-mail i telefon.', keywords: ['zespół', 'osoby', 'kontakt', 'pracownicy', 'koordynator'], create: () => ({ level: 3, columns: 3, items: [{ name: '', role: '', photo: '', email: '', phone: '', bio: '' }] }) },
         cards: { title: 'Siatka kart', icon: 'table-cells', cat: 'design', desc: 'Karty z grafiką, tytułem, krótkim opisem i linkiem — np. oferta, programy, obszary działania.', keywords: ['karty', 'siatka', 'kafelki', 'oferta', 'grid'], create: () => ({ level: 3, columns: 3, items: [1, 2, 3].map(() => ({ title: '', text: '', image: '', alt: '', url: '' })) }) },
+        logos: { title: 'Logotypy partnerów', icon: 'handshake', cat: 'design', desc: 'Siatka logo partnerów i grantodawców — każde z nazwą (tekst alternatywny) i opcjonalnym linkiem.', keywords: ['logo', 'logotypy', 'partnerzy', 'sponsorzy', 'grantodawcy', 'finansowanie', 'patroni'], create: () => ({ title: '', level: 2, columns: 4, items: [1, 2, 3, 4].map(() => ({ name: '', image: '', url: '' })) }) },
+        timeline: { title: 'Oś czasu', icon: 'timeline', cat: 'design', desc: 'Etapy projektu albo historia organizacji: data, tytuł i krótki opis, w kolejności.', keywords: ['oś czasu', 'historia', 'etapy', 'harmonogram', 'kalendarium', 'kamienie milowe', 'timeline'], create: () => ({ level: 3, items: [1, 2, 3].map(() => ({ date: '', title: '', text: '' })) }) },
         pictograms: { title: 'Piktogramy dostępności', icon: 'universal-access', cat: 'design', desc: 'Ikony udogodnień: audiodeskrypcja, napisy, pętla indukcyjna, PJM, ETR, miejsce wyciszenia… Z nazwami czytelnymi dla czytników ekranu.', keywords: ['piktogramy', 'ikony', 'dostępność', 'udogodnienia', 'pjm', 'audiodeskrypcja', 'napisy', 'pętla', 'etr', 'deklaracja'], create: () => ({ title: '', level: 2, labels: true, size: 'medium', items: [] }) },
         // Blok wspólny = wstawka [blok:ID]: jedna treść na wielu stronach, poprawka w jednym miejscu działa wszędzie.
         sharedblock: { as: 'shortcode', title: 'Blok wspólny', icon: 'link', cat: 'design', desc: 'Ta sama treść na wielu stronach (np. kontakt, numer konta, apel) — poprawka bloku wspólnego zmienia go wszędzie.', keywords: ['wspólny', 'powtarzalny', 'globalny', 'kontakt', 'numer konta', 'reużywalny'], hidden: !(CI.sharedBlocks || []).length || !!config.shared, create: () => ({ code: firstCode(CI.sharedBlocks, (v) => '[blok:' + v + ']') }) },
@@ -1549,6 +1551,8 @@ function start(config) {
                 case 'faqmodule': level = a.level || 2; break; // sekcja zawsze ma nagłówek (domyślnie „Najczęstsze pytania”)
                 case 'people': if (a.items.some((p) => p.name.trim())) level = a.level; break;
                 case 'cards': if (a.items.some((c) => c.title.trim())) level = a.level; break;
+                case 'logos': if (a.title.trim() && a.items.some((l) => l.name.trim())) level = a.level; break;
+                case 'timeline': if (a.items.some((t) => t.title.trim())) level = a.level; break;
             }
             if (level === null) return;
             while (stack.length && stack[stack.length - 1][0] >= level) stack.pop();
@@ -1692,6 +1696,17 @@ function start(config) {
                         if (!c.title.trim()) w.push(`Karta ${i + 1} nie ma tytułu — na stronie zostanie pominięta.`);
                         if (c.alt && /^(zdjęcie|obraz|grafika|img|image|foto)[\s_-]*\d*(\.\w+)?$/i.test(c.alt.trim())) w.push(`Opis grafiki karty ${i + 1} nic nie mówi — opisz ją albo zostaw puste (grafika dekoracyjna).`);
                     });
+                    break;
+                case 'logos':
+                    if (a.title.trim() && a.items.some((l) => l.name.trim())) headingCheck(a.level);
+                    a.items.forEach((l, i) => {
+                        if (!l.name.trim()) w.push(`Logo ${i + 1} nie ma nazwy — na stronie zostanie pominięte. Nazwa to tekst alternatywny logo.`);
+                        else if (/^(logo|logotyp|grafika|obraz|img|image)[\s_-]*\d*(\.\w+)?$/i.test(l.name.trim())) w.push(`Nazwa logo ${i + 1} nic nie mówi — wpisz nazwę organizacji, np. „Miasto Kraków”.`);
+                    });
+                    break;
+                case 'timeline':
+                    if (a.items.some((t) => t.title.trim())) headingCheck(a.level);
+                    a.items.forEach((t, i) => { if (!t.title.trim()) w.push(`Etap ${i + 1} osi czasu nie ma tytułu — na stronie zostanie pominięty.`); });
                     break;
                 case 'pictograms':
                     if (a.title.trim()) headingCheck(a.level);
@@ -2110,6 +2125,8 @@ function start(config) {
         people: (b) => peoplePreview(b),
         cards: (b) => cardsPreview(b),
         pictograms: (b) => pictogramsPreview(b),
+        logos: (b) => logosPreview(b),
+        timeline: (b) => timelinePreview(b),
         table: (b) => tableEditor(b),
         separator: () => h('hr', {}),
         embed: (b) => embedEditor(b),
@@ -2383,6 +2400,25 @@ function start(config) {
                 h('h' + a.level, { class: 'content-card-title' }, c.url ? h('span', { class: 'content-card-link' }, c.title) : c.title),
                 c.text ? h('p', { class: 'content-card-text' }, c.text) : null),
             c.image ? h('img', { class: 'content-card-image', src: c.image, alt: '' }) : null)));
+    }
+
+    function logosPreview(b) {
+        const a = b.attrs;
+        const named = a.items.filter((l) => l.name.trim());
+        if (!named.length) return emptyTyped(b, 'handshake', BLOCKS.logos.title, 'Dodaj logo i nazwę każdej organizacji w panelu po prawej. Nazwa to tekst alternatywny — logo bez nazwy nie pojawi się na stronie.');
+        return h('div', { class: 'content-logos' },
+            a.title.trim() ? h('h' + a.level, { class: 'content-logos-title' }, a.title) : null,
+            h('ul', { class: `content-logos-list content-logos--cols-${a.columns}`, role: 'list' }, ...named.map((l) => h('li', { class: 'content-logo' },
+                l.image ? h('img', { class: 'content-logo-image', src: l.image, alt: l.name }) : h('span', { class: 'content-logo-name' }, l.name)))));
+    }
+    function timelinePreview(b) {
+        const a = b.attrs;
+        const titled = a.items.filter((t) => t.title.trim());
+        if (!titled.length) return emptyTyped(b, 'timeline', BLOCKS.timeline.title, 'Wpisz daty, tytuły i opisy etapów w panelu po prawej. Etap bez tytułu nie pojawi się na stronie.');
+        return h('ol', { class: 'content-timeline', role: 'list' }, ...titled.map((t) => h('li', { class: 'content-timeline-item' },
+            t.date ? h('p', { class: 'content-timeline-date' }, t.date) : null,
+            h('h' + a.level, { class: 'content-timeline-title' }, t.title),
+            t.text ? h('p', { class: 'content-timeline-text' }, t.text) : null)));
     }
 
     function tableEditor(b) {
@@ -3864,6 +3900,40 @@ function start(config) {
                     pushHistory(); a.items.push({ title: '', text: '', image: '', alt: '', url: '' }); markDirty(); rerenderBlock(b.id);
                     renderSidebar({ focusKey: 'section:Karta ' + a.items.length }); announce('Dodano kartę ' + a.items.length);
                 } }, icon('plus'), ' Dodaj kartę')) : null);
+                break;
+            }
+            case 'logos': {
+                const logo = (l, i) => panelSection('Logo ' + (i + 1),
+                    field('Nazwa organizacji', textInput(l.name, (v) => { typingHistory(); l.name = v; markDirty(); rerenderBlock(b.id); scheduleWarnings(); }), 'Wymagana. To tekst alternatywny logo, np. „Miasto Kraków”, a bez grafiki — napis w kaflu.'),
+                    mediaButtons(l.image, 'logo', (m) => { pushHistory(); l.image = m.url; if (!l.name && m.alt) l.name = m.alt; markDirty(); rerenderBlock(b.id); }, () => { pushHistory(); l.image = ''; markDirty(); rerenderBlock(b.id); }),
+                    field('Adres strony (opcjonalnie)', textInput(l.url, (v) => { typingHistory(); l.url = v.trim(); markDirty(); rerenderBlock(b.id); }, { type: 'url', placeholder: 'https://…' }), 'Z adresem cały kafel jest linkiem — jego nazwą jest nazwa organizacji.'),
+                    itemButtons(b, a.items, i, 'Logo', { afterRemove: (at, len) => 'section:Logo ' + (Math.min(at, len - 1) + 1) }));
+                parts.push(panelSection('Układ',
+                    field('Nagłówek nad logotypami (opcjonalnie)', textInput(a.title, (v) => updateAttrs(b, { title: v }, { typing: true })), 'Np. „Partnerzy” albo „Projekt finansują”.'),
+                    a.title.trim() ? field('Poziom nagłówka', select(a.level, HEADING_LEVELS, (v) => set({ level: Number(v) })), 'Nie pomijaj poziomów.') : null,
+                    field('Logo w rzędzie', select(a.columns, [[3, '3'], [4, '4'], [5, '5'], [6, '6']], (v) => set({ columns: Number(v) })), 'Na telefonie 2 w rzędzie, na tablecie 3.'),
+                    h('p', { class: 'be-help' }, 'Najlepiej logo w PNG lub SVG z przezroczystym tłem. Wymagane przez grantodawcę oznaczenia (np. „Zadanie finansowane ze środków…”) dopisz w akapicie pod blokiem.')),
+                ...a.items.map(logo),
+                a.items.length < 40 ? panelSection(null, h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: () => {
+                    pushHistory(); a.items.push({ name: '', image: '', url: '' }); markDirty(); rerenderBlock(b.id);
+                    renderSidebar({ focusKey: 'section:Logo ' + a.items.length }); announce('Dodano logo ' + a.items.length);
+                } }, icon('plus'), ' Dodaj logo')) : null);
+                break;
+            }
+            case 'timeline': {
+                const step = (t, i) => panelSection('Etap ' + (i + 1),
+                    field('Data lub okres', textInput(t.date, (v) => { typingHistory(); t.date = v; markDirty(); rerenderBlock(b.id); }, { maxlength: 80 }), 'Np. „2010”, „marzec 2027”, „I kwartał 2027”.'),
+                    field('Tytuł', textInput(t.title, (v) => { typingHistory(); t.title = v; markDirty(); rerenderBlock(b.id); scheduleWarnings(); })),
+                    field('Krótki opis (opcjonalnie)', textInput(t.text, (v) => { typingHistory(); t.text = v; markDirty(); rerenderBlock(b.id); }, { multiline: true, rows: 3, maxlength: 1000 })),
+                    itemButtons(b, a.items, i, 'Etap', { afterRemove: (at, len) => 'section:Etap ' + (Math.min(at, len - 1) + 1) }));
+                parts.push(panelSection('Układ',
+                    field('Poziom nagłówków (tytuły etapów)', select(a.level, HEADING_LEVELS, (v) => set({ level: Number(v) })), 'Zwykle H3, gdy nad osią jest nagłówek sekcji H2.'),
+                    h('p', { class: 'be-help' }, 'Etapy pokazują się w tej kolejności — zmienisz ją strzałkami przy etapie. Czytnik ekranu odczyta je jako listę numerowaną.')),
+                ...a.items.map(step),
+                a.items.length < 40 ? panelSection(null, h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: () => {
+                    pushHistory(); a.items.push({ date: '', title: '', text: '' }); markDirty(); rerenderBlock(b.id);
+                    renderSidebar({ focusKey: 'section:Etap ' + a.items.length }); announce('Dodano etap ' + a.items.length);
+                } }, icon('plus'), ' Dodaj etap')) : null);
                 break;
             }
             case 'pictograms': {

@@ -348,11 +348,13 @@ class BlockPatterns
             [
                 'key' => 'partnerzy-i-finansowanie', 'cat' => 'organizacja',
                 'title' => 'Partnerzy i finansowanie',
-                'desc' => 'Nagłówek, informacja o finansowaniu i pasek logotypów jako obraz z opisem.',
+                'desc' => 'Nagłówek, informacja o finansowaniu i siatka logotypów — każde z nazwą i linkiem.',
                 'blocks' => [
                     self::b('heading', ['text' => 'Partnerzy i finansowanie', 'level' => 2]),
-                    self::b('paragraph', ['text' => 'Zadanie publiczne finansowane ze środków (nazwa grantodawcy). Partnerzy: (nazwy organizacji).']),
-                    self::b('image', ['alt' => 'Logotypy: wpisz nazwy instytucji widocznych na grafice', 'width' => 'full']),
+                    self::b('paragraph', ['text' => 'Zadanie publiczne finansowane ze środków (nazwa grantodawcy).']),
+                    self::b('logos', ['title' => '', 'level' => 3, 'columns' => 4, 'items' => [
+                        self::logo('Nazwa grantodawcy'), self::logo('Nazwa partnera'), self::logo('Nazwa partnera'), self::logo('Nazwa patrona'),
+                    ]]),
                 ],
             ],
             [
@@ -387,6 +389,36 @@ class BlockPatterns
                     self::b('cta', ['title' => 'Aplikuj', 'level' => 2, 'text' => 'CV i kilka zdań o sobie wyślij do (data).', 'label' => 'Wyślij zgłoszenie e-mailem', 'url' => 'mailto:adres@feer.org.pl', 'tone' => 'gray']),
                 ],
             ],
+            [
+                'key' => 'historia-organizacji', 'cat' => 'organizacja',
+                'title' => 'Historia organizacji',
+                'desc' => 'Nagłówek, wstęp i oś czasu z najważniejszymi momentami.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Nasza historia', 'level' => 2]),
+                    self::b('paragraph', ['text' => 'Jednym zdaniem: od czego zaczęliśmy i dokąd zmierzamy.', 'lead' => true]),
+                    self::b('timeline', ['level' => 3, 'items' => [
+                        self::step('rok', 'Powstanie organizacji', 'Kto założył, z jakim celem.'),
+                        self::step('rok', 'Pierwszy duży projekt', 'Co zrobiliśmy i dla kogo.'),
+                        self::step('rok', 'Nowy obszar działania', 'Np. audyty dostępności, szkolenia online.'),
+                        self::step('dziś', 'Gdzie jesteśmy teraz', 'Ile osób, organizacji i projektów.'),
+                    ]]),
+                ],
+            ],
+            [
+                'key' => 'etapy-projektu', 'cat' => 'oferta',
+                'title' => 'Etapy projektu',
+                'desc' => 'Oś czasu z etapami projektu (okres, nazwa, opis) i przycisk do szczegółów.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Etapy projektu', 'level' => 2]),
+                    self::b('timeline', ['level' => 3, 'items' => [
+                        self::step('np. styczeń–luty 2027', 'Rekrutacja uczestników', 'Nabór zgłoszeń i wybór osób.'),
+                        self::step('np. marzec–czerwiec 2027', 'Szkolenia i warsztaty', 'Spotkania stacjonarne i online.'),
+                        self::step('np. lipiec–październik 2027', 'Wdrożenie', 'Uczestnicy stosują wiedzę w swoich organizacjach.'),
+                        self::step('np. listopad 2027', 'Podsumowanie', 'Raport z efektów i konferencja.'),
+                    ]]),
+                    self::b('buttons', ['items' => [['label' => 'Szczegóły projektu', 'url' => '', 'variant' => 'brand', 'newTab' => false]]]),
+                ],
+            ],
         ];
     }
 
@@ -394,6 +426,18 @@ class BlockPatterns
     private static function b(string $type, array $attrs = [], ?array $inner = null): array
     {
         return array_filter(['type' => $type, 'attrs' => $attrs, 'inner' => $inner], fn ($v) => $v !== null);
+    }
+
+    /** @return array<string, string> */
+    private static function logo(string $name): array
+    {
+        return ['name' => $name, 'image' => '', 'url' => ''];
+    }
+
+    /** @return array<string, string> */
+    private static function step(string $date, string $title, string $text): array
+    {
+        return ['date' => $date, 'title' => $title, 'text' => $text];
     }
 
     /** @return array<string, string> */

@@ -959,6 +959,49 @@ html.no-animations .nav-mega-panel { transition: none !important; }
 .prose .content-card:hover .content-card-link { color: var(--color-brand-dark); text-decoration: underline; }
 .prose .content-card-link:focus-visible { outline: none; }
 .prose .content-card-link:focus-visible::after { outline: 3px solid var(--color-brand-dark); outline-offset: -3px; }
+
+/* Blok „Logotypy partnerów”: płaskie, jasne kafle równej wysokości, logo wyśrodkowane (object-fit: contain, do 4rem wysokości).
+   Logo z linkiem — cały kafel klikalny (link z nazwą w alt obrazka), hover brand-light, fokus 3 px. Bez grafiki — nazwa tekstem. */
+.prose .content-logos { margin: 1.5rem 0; }
+.prose .content-logos-title { margin: 0 0 1rem; }
+.prose ul.content-logos-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.prose ul.content-logos-list.content-logos--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prose ul.content-logos-list.content-logos--cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.prose ul.content-logos-list.content-logos--cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 64rem) {
+    .prose ul.content-logos-list.content-logos--cols-5,
+    .prose ul.content-logos-list.content-logos--cols-6 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 48rem) {
+    .prose ul.content-logos-list[class] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 30rem) {
+    .prose ul.content-logos-list[class] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.prose .content-logo { position: relative; display: flex; align-items: center; justify-content: center; min-height: 6rem; margin: 0; padding: 1rem; border-radius: 0.5rem; background: #f9fafb; text-align: center; }
+.prose .content-logo-image { display: block; width: auto; max-width: 100%; max-height: 4rem; margin: 0; object-fit: contain; }
+.prose .content-logo-name { font-weight: 700; line-height: 1.3; color: var(--color-ink); }
+.prose .content-logo-link { display: flex; align-items: center; justify-content: center; color: var(--color-ink); text-decoration: none; }
+.prose .content-logo-link::after { content: ''; position: absolute; inset: 0; border-radius: 0.5rem; }
+.prose .content-logo:has(.content-logo-link):hover { background: var(--color-brand-light, #edf3ff); }
+.prose .content-logo:hover .content-logo-name { color: var(--color-brand-dark); text-decoration: underline; }
+.prose .content-logo-link:focus-visible { outline: none; }
+.prose .content-logo-link:focus-visible::after { outline: 3px solid var(--color-brand-dark); outline-offset: -3px; }
+@media (forced-colors: active) { .prose .content-logo { border: 1px solid CanvasText; } }
+
+/* Blok „Oś czasu”: lista uporządkowana z pionową linią (#CBD5E7) i znacznikiem w kolorze marki przy każdym etapie.
+   Data pogrubiona w brand-dark (≥ 6:1 na białym), tytuł etapu to nagłówek, opis zwykłym tekstem. */
+.prose ol.content-timeline { position: relative; list-style: none; margin: 1.5rem 0; padding: 0 0 0 2rem; }
+.prose ol.content-timeline::before { content: ''; position: absolute; top: 0.5rem; bottom: 0.5rem; left: 0.5rem; width: 2px; background: #cbd5e7; }
+.prose .content-timeline-item { position: relative; margin: 0 0 1.75rem; padding: 0; }
+.prose .content-timeline-item:last-child { margin-bottom: 0; }
+.prose .content-timeline-item::before { content: ''; position: absolute; top: 0.2rem; left: calc(-2rem + 1px); width: 1rem; height: 1rem; border: 3px solid #fff; border-radius: 9999px; background: var(--color-brand, #1e6dff); }
+.prose .content-timeline-date { margin: 0 0 0.25rem; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.02em; color: var(--color-brand-dark); }
+.prose .content-timeline-title { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.prose .content-timeline-text { margin: 0.375rem 0 0; }
+@media (forced-colors: active) {
+    .prose ol.content-timeline::before, .prose .content-timeline-item::before { background: CanvasText; forced-color-adjust: none; }
+}
 .prose .content-file-desc { font-size: 0.875rem; color: var(--color-muted); }
 
 /* Wymiary banerów: baner sekcji ma stałą wysokość 7rem (112 px; na telefonie 5rem), więc kilka pod rzędem jest równych —
