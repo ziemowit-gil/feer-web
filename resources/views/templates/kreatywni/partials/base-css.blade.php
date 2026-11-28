@@ -63,7 +63,7 @@
     /* ── Nagłówek ─────────────────────────────────────────────── */
     .kc-header { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .97); border-bottom: 1px solid var(--kc-line); }
     .kc-top { display: flex; align-items: center; gap: 1rem; min-height: 5rem; }
-    .kc-brand { display: flex; align-items: center; gap: .75rem; min-width: 0; color: var(--kc-forest); text-decoration: none; }
+    .kc-brand { display: flex; flex: none; align-items: center; gap: .75rem; color: var(--kc-forest); text-decoration: none; }
     .kc-brand img { display: block; width: 3.5rem; height: 3.5rem; flex: none; object-fit: contain; }
     .kc-brand-text { display: flex; flex-direction: column; line-height: 1.1; }
     .kc-brand-kind { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--kc-muted); }
@@ -122,8 +122,12 @@
     .kc-top { flex-wrap: nowrap; }
     .kc-brand-text, .kc-nav-link, .kc-net-pill, .kc-header .kc-btn { white-space: nowrap; }
     .kc-tools { flex: none; }
-    @media (max-width: 1439px) { .kc-header .kc-net-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; } .kc-header .kc-top .kc-net-pill { padding: .3rem; } }
-    @media (min-width: 1024px) and (max-width: 1199px) { .kc-nav-link { padding: .45rem .65rem; font-size: 1rem; } .kc-brand-name { font-size: 1.05rem; } .kc-header .kc-btn { padding: .5rem .9rem; } }
+    /* Belka: nazwa fundacji się nie zwęża (wcześniej menu najeżdżało na nią), profile social jako same znaki (nazwa serwisu
+       zostaje dla czytników ekranu) — z podpisami belka nie mieści pięciu pozycji menu. Węższe menu do 1365 px, a poniżej
+       1100 px menu mobilne. */
+    .kc-header .kc-top .kc-net-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .kc-header .kc-top .kc-net-pill { padding: .3rem; }
+    @media (min-width: 1100px) and (max-width: 1365px) { .kc-nav-link { padding: .45rem .6rem; font-size: 1rem; } .kc-brand-name { font-size: 1.05rem; } .kc-header .kc-btn { padding: .5rem .9rem; } }
     @media (max-width: 479px) { .kc-header .kc-top .kc-net-pill { display: none; } }
     @media (forced-colors: active) { .kc-net { border: 1px solid CanvasText; } }
     .kc-burger { display: none; }
@@ -134,12 +138,12 @@
     .kc-mnav ul ul { padding: 0 0 .25rem 1rem; }
     .kc-mnav ul ul a { font-size: .98rem; font-weight: 600; }
     .kc-mnav-social { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0 0 1.25rem; }
-    @media (max-width: 1023px) {
+    @media (max-width: 1099px) {
         .kc-nav, .kc-tools .kc-hide-sm { display: none; }
         .kc-tools { margin-left: auto; }
         .kc-burger { display: inline-flex; }
     }
-    @media (min-width: 1024px) { .kc-mnav { display: none !important; } }
+    @media (min-width: 1100px) { .kc-mnav { display: none !important; } }
     @media (max-width: 479px) { .kc-brand-kind { display: none; } .kc-brand-name { font-size: 1rem; } .kc-brand img { width: 3rem; height: 3rem; } }
     #a11y-panel { --a11y-bar-w: 76rem; }
 
