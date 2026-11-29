@@ -50,7 +50,7 @@ final class ContentPages
             return $page;
         }
         $langLabel = config('donations.locales.' . $locale, $locale);
-        $page = Page::query()->create([
+        $attributes = [
             'title' => '[Zbiórki online] ' . self::label($owner) . ' — ' . $langLabel,
             'slug' => 'zbiorki-online-' . Str::slug(str_replace(':', '-', $owner)) . '-' . $locale . '-' . Str::lower(Str::random(5)),
             'is_published' => false,
@@ -62,7 +62,10 @@ final class ContentPages
             'blocks' => [],
             'content' => '',
             'created_by' => auth()->id(),
-        ]);
+        ];
+        // Instalacje mają różne wersje tabeli `pages` — zapisujemy tylko istniejące kolumny (tytuł i adres są zawsze).
+        $columns = Schema::getColumnListing((new Page())->getTable());
+        $page = Page::query()->create(array_intersect_key($attributes, array_flip($columns)));
         ContentPage::query()->updateOrCreate(['owner_key' => $owner, 'locale' => $locale], ['page_id' => $page->id]);
 
         return $page;
