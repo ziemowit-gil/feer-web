@@ -1,136 +1,211 @@
-<title>Darowizny i zbiórki — instrukcja</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<title>Darowizny i zbiórki krok po kroku</title>
+<meta name="robots" content="noindex, nofollow">
 <style>
-  /* Układ: wąska kolumna lektury + spis treści po lewej na szerokich ekranach; kolory marki FEER (brandbook 2024). */
-  :root {
-    --bg: #F6F7FA; --surface: #FFFFFF; --fg: #1D1D1A; --muted: #4A4F5C; --line: #DCE1EA;
-    --accent: #1752BF; --accent-soft: #EAF1FF; --warm: #7A4100; --warm-soft: #FFF4E0;
-    --code-bg: #EEF1F6;
-    --font-display: "Montserrat", "Segoe UI", Arial, sans-serif;
-    --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --bg: #14161B; --surface: #1C1F26; --fg: #ECEEF2; --muted: #B4BAC6; --line: #2E333D;
-    --accent: #8DB4FF; --accent-soft: #1E2A44; --warm: #FFC56B; --warm-soft: #33270F; --code-bg: #232833; color-scheme: dark; } }
-  :root[data-theme="dark"] {
-    --bg: #14161B; --surface: #1C1F26; --fg: #ECEEF2; --muted: #B4BAC6; --line: #2E333D;
-    --accent: #8DB4FF; --accent-soft: #1E2A44; --warm: #FFC56B; --warm-soft: #33270F; --code-bg: #232833; color-scheme: dark; }
+  /* Wygląd jak instrukcja „Pliki w Nextcloud krok po kroku”: boczny spis rozdziałów, jedna kolumna treści, wersja do druku. */
+  :root { --blue:#1E6DFF; --blue-dark:#0A3C9C; --ink:#1D1D1A; --muted:#55554F; --line:#D6D6D1;
+    --soft:#EEF4FF; --warn:#FFF4E5; --warn-ink:#7A4100; --bg:#FFFFFF; --side:#F6F7F9; --code:#F1F1EE; --hover:#E4E9F2; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg);
+    font-size: 17px; line-height: 1.6; margin: 0; }
+  a { color: var(--blue-dark); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--ink); color: var(--bg); padding: 8px 14px; z-index: 10; }
+  .skip:focus { left: 8px; top: 8px; }
 
-  body { background: var(--bg); color: var(--fg); font: 17px/1.65 var(--font-body); }
-  .page { max-width: 76rem; margin: 0 auto; padding-block: 2.5rem 4rem;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-    display: grid; gap: 2.5rem; }
-  @media (min-width: 64rem) { .page { grid-template-columns: 15rem minmax(0, 1fr); } }
-  header.intro { grid-column: 1 / -1; }
-  .eyebrow { font: 700 .8rem/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 .75rem; }
-  h1 { font: 800 clamp(2rem, 1.4rem + 2.4vw, 3rem)/1.1 var(--font-display); margin: 0 0 1rem; text-wrap: balance; }
-  h2 { font: 800 1.6rem/1.2 var(--font-display); margin: 3rem 0 1rem; text-wrap: balance; scroll-margin-top: 1rem; }
-  h3 { font: 700 1.15rem/1.3 var(--font-display); margin: 2rem 0 .5rem; scroll-margin-top: 1rem; }
-  p, li { max-width: 68ch; }
-  p { margin: 0 0 1rem; }
-  .lead { font-size: 1.2rem; color: var(--muted); max-width: 60ch; }
-  a { color: var(--accent); font-weight: 600; }
-  a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  code, kbd { font: .88em var(--font-mono); background: var(--code-bg); padding: .1em .35em; border-radius: .25rem; overflow-wrap: anywhere; }
-  pre { font: .85rem/1.55 var(--font-mono); background: var(--code-bg); padding: 1rem; border-radius: .5rem; overflow-x: auto; margin: 0 0 1.25rem; }
-  pre code { background: none; padding: 0; }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { background: var(--side); border-right: 1px solid var(--line); position: sticky; top: 0;
+    height: 100vh; overflow-y: auto; padding: 24px 18px; }
+  .sidebar .brand { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 0 4px; }
+  .sidebar .by { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .sidebar ol { list-style: none; padding: 0; margin: 0 0 18px; }
+  .sidebar li { margin: 0; }
+  .sidebar li a { display: block; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: var(--ink);
+    font-size: 15px; line-height: 1.35; }
+  .sidebar li a:hover { background: var(--hover); }
+  .sidebar li a.active { background: var(--blue-dark); color: var(--bg); font-weight: 600; }
+  .sidebar li.sep { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 14px 10px 4px; }
+  .sidebar .pdf { display: block; text-align: center; background: var(--ink); color: var(--bg); text-decoration: none;
+    font-weight: 600; padding: 10px; border-radius: 6px; }
+  main { padding: 40px 48px 80px; max-width: 920px; min-width: 0; }
+  .menu-toggle { display: none; }
 
-  nav.toc { position: relative; }
-  @media (min-width: 64rem) { nav.toc > div { position: sticky; top: 1.5rem; } }
-  nav.toc p { font: 700 .8rem/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .75rem; }
-  nav.toc ol { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .15rem; font-size: .95rem; }
-  nav.toc a { display: block; padding: .3rem .5rem; border-radius: .35rem; color: var(--fg); font-weight: 600; text-decoration: none; }
-  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
-  main { min-width: 0; }
-
-  .facts { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 1.5rem 0 0; padding: 0; list-style: none; }
-  .facts li { background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: .9rem 1rem; max-width: none; }
-  .facts strong { display: block; font-family: var(--font-display); }
-  .part { font: 800 .85rem/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); background: var(--warm-soft);
-    display: inline-block; padding: .45rem .7rem; border-radius: .35rem; margin: 3rem 0 0; }
-
-  figure { margin: 1.25rem 0 1.75rem; }
-  figure img { display: block; width: 100%; height: auto; border-radius: .5rem; border: 1px solid var(--line); background: var(--surface); }
-  figure.narrow img { max-width: 24rem; }
-  figure.half img { max-width: 36rem; }
-  figcaption { font-size: .92rem; color: var(--muted); margin-top: .5rem; max-width: 68ch; }
-  .shots { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); align-items: start; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 27px; color: var(--blue-dark); margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 20px; margin: 26px 0 8px; }
+  p { margin: 0 0 12px; }
+  ol, ul { margin: 0 0 14px; padding-left: 26px; }
+  li { margin-bottom: 6px; }
+  .lead { font-size: 20px; max-width: 640px; }
+  .meta { color: var(--muted); }
+  .part-title { margin: 72px 0 0; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--warn-ink);
+    background: var(--warn); display: inline-block; padding: 6px 12px; border-radius: 6px; }
+  .tip, .warn, .note { padding: 14px 18px; margin: 14px 0 18px; border-radius: 8px; break-inside: avoid; }
+  .tip { background: var(--soft); }
+  .warn { background: var(--warn); }
+  .tip p:last-child, .warn p:last-child { margin-bottom: 0; }
+  .box-title { display: block; font-weight: 700; margin-bottom: 4px; }
+  figure { margin: 16px 0 22px; break-inside: avoid; }
+  figure img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+  figure.narrow img { max-width: 340px; }
+  figure.half img { max-width: 520px; }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+  .shots { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; margin: 16px 0 22px; }
   .shots figure { margin: 0; min-width: 0; }
+  .table-wrap { overflow-x: auto; margin: 8px 0 18px; }
+  table { width: 100%; border-collapse: collapse; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: .86em; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 0 0 18px; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding-left: 30px; position: relative; }
+  .checklist li::before { content: "☐"; position: absolute; left: 0; top: -2px; font-size: 20px; color: var(--blue-dark); }
+  .facts { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 18px 0 0; }
+  .facts li { background: var(--side); border-radius: 8px; padding: 12px 14px; margin: 0; }
+  .facts strong { display: block; }
+  .cover-print, .toc-print { display: none; }
 
-  ol.steps { padding-left: 1.4rem; }
-  ol.steps li { margin-bottom: .5rem; }
-  .note { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: .9rem 1.1rem; border-radius: .35rem; margin: 1.25rem 0; max-width: 68ch; }
-  .note.warn { background: var(--warm-soft); border-left-color: var(--warm); }
-  .note p:last-child { margin-bottom: 0; }
+  @media (max-width: 900px) {
+    .layout { display: block; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+    .sidebar nav { display: none; }
+    .sidebar.open nav { display: block; margin-top: 12px; }
+    .menu-toggle { display: inline-block; margin-top: 8px; font: inherit; font-weight: 600; background: var(--ink); color: var(--bg);
+      border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    main { padding: 24px 16px 60px; }
+    h1 { font-size: 30px; }
+    h2 { font-size: 23px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-  .table-wrap { overflow-x: auto; margin: 0 0 1.5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
-  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-  th, td { text-align: left; vertical-align: top; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
-  th { font: 700 .8rem/1.3 var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
-  tr:last-child td { border-bottom: 0; }
-  td code { white-space: nowrap; }
-  .checklist { list-style: none; padding: 0; display: grid; gap: .5rem; }
-  .checklist li { padding-left: 1.9rem; position: relative; }
-  .checklist li::before { content: "☐"; position: absolute; left: 0; top: -.05rem; font-size: 1.2rem; color: var(--accent); }
-  footer { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
-  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  @media print {
+    body { font-size: 11pt; }
+    .layout { display: block; }
+    .sidebar, .skip, .web-only { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .cover-print { display: flex; flex-direction: column; justify-content: space-between; height: 255mm; break-after: page; }
+    .cover-print .bar { height: 6mm; width: 40mm; background: var(--blue); margin-bottom: 10mm; }
+    .cover-print h1 { font-size: 30pt; }
+    .cover-print .lead { font-size: 14pt; }
+    .cover-print .meta { border-top: 1px solid var(--line); padding-top: 4mm; color: var(--ink); }
+    .toc-print { display: block; break-after: page; }
+    .toc-print ol { font-size: 12pt; }
+    .web-head { display: none; }
+    h2 { font-size: 17pt; margin: 9mm 0 3mm; break-after: avoid; border-top: 0; padding-top: 0; }
+    h2.newpage { break-before: page; margin-top: 0; }
+    .part-title { margin-top: 0; break-before: page; break-after: avoid; }
+    h3 { font-size: 12.5pt; break-after: avoid; }
+    figure { margin: 3mm auto 5mm; max-width: 150mm; }
+    .shots { display: block; }
+    .shots figure { margin: 3mm auto 5mm; }
+    figcaption { font-size: 9.5pt; }
+    pre { white-space: pre-wrap; font-size: 8.5pt; }
+    a { color: var(--ink); text-decoration: none; }
+  }
 </style>
 
-<div class="page">
-  <header class="intro">
-    <p class="eyebrow">weCMS · moduł licencjonowany · wersja 1.0</p>
-    <h1>Darowizny i zbiórki</h1>
-    <p class="lead">Instrukcja dla redakcji i administratorów oraz opis techniczny modułu: zbiórki online przez PayU, Tpay i Przelewy24, wpłaty co miesiąc z samoobsługą darczyńcy, przelewy z kodem QR, strony w edytorze blokowym i testowy dostawca płatności.</p>
-    <ul class="facts">
-      <li><strong>Panel</strong>Komunikacja → Zbiórki i darowizny → Zbiórki online (<code>/admin/zbiorki-online</code>)</li>
-      <li><strong>Strona zbiórki</strong><code>/wesprzyj/adres-kampanii</code>, opcjonalnie też <code>/wsparcie</code></li>
-      <li><strong>Języki formularza</strong>polski, angielski, ukraiński — wszystkie teksty do edycji</li>
-      <li><strong>Dostępność</strong>WCAG 2.2 AA: klawiatura, komunikaty dla czytników, kontrast ≥ 4,5:1</li>
-    </ul>
-  </header>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<div class="layout">
 
-  <nav class="toc" aria-label="Spis treści">
-    <div>
-      <p>Instrukcja</p>
-      <ol>
-        <li><a href="#start">Włączenie i licencja</a></li>
-        <li><a href="#pulpit">Pulpit modułu</a></li>
-        <li><a href="#bramki">Bramki płatności</a></li>
-        <li><a href="#kampania">Nowa kampania</a></li>
-        <li><a href="#bloki">Treść w edytorze blokowym</a></li>
-        <li><a href="#darczynca">Co widzi darczyńca</a></li>
-        <li><a href="#wsparcie">Strona „Wesprzyj nas”</a></li>
-        <li><a href="#wplaty">Wpłaty, audyt, eksport</a></li>
-        <li><a href="#cykliczne">Wpłaty co miesiąc</a></li>
-        <li><a href="#teksty">Teksty i języki</a></li>
-        <li><a href="#dostep">Dostęp użytkowników</a></li>
-        <li><a href="#test">Testowanie bez pieniędzy</a></li>
-        <li><a href="#lista">Przed startem zbiórki</a></li>
-      </ol>
-      <p>Część techniczna</p>
-      <ol>
-        <li><a href="#t-architektura">Architektura</a></li>
-        <li><a href="#t-licencja">Licencja</a></li>
-        <li><a href="#t-bramki">Adaptery bramek</a></li>
-        <li><a href="#t-idempotencja">Webhooki i idempotencja</a></li>
-        <li><a href="#t-statusy">Statusy i audyt</a></li>
-        <li><a href="#t-cykliczne">Harmonogram</a></li>
-        <li><a href="#t-wychodzacy">Webhook wychodzący</a></li>
-        <li><a href="#t-bloki">Strony z bloków</a></li>
-        <li><a href="#t-wdrozenie">Wdrożenie</a></li>
-        <li><a href="#t-testy">Testy</a></li>
-        <li><a href="#t-uwagi">Ograniczenia</a></li>
-      </ol>
-    </div>
+<aside class="sidebar" id="sidebar">
+  <p class="brand">Darowizny i zbiórki<br>krok po kroku</p>
+  <p class="by">Autor: Ziemowit Gil</p>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="spis">Spis treści</button>
+  <nav id="spis" aria-label="Rozdziały">
+    <ol>
+      <li><a href="#start">1. Włączenie modułu i licencja</a></li>
+      <li><a href="#pulpit">2. Pulpit modułu</a></li>
+      <li><a href="#bramki">3. Bramki płatności</a></li>
+      <li><a href="#kampania">4. Nowa kampania</a></li>
+      <li><a href="#bloki">5. Treść strony w edytorze blokowym</a></li>
+      <li><a href="#darczynca">6. Co widzi darczyńca</a></li>
+      <li><a href="#wsparcie">7. Strona „Wesprzyj nas” (/wsparcie)</a></li>
+      <li><a href="#wplaty">8. Wpłaty, audyt i eksport</a></li>
+      <li><a href="#cykliczne">9. Wpłaty co miesiąc i samoobsługa darczyńcy</a></li>
+      <li><a href="#teksty">10. Teksty i języki</a></li>
+      <li><a href="#dostep">11. Dostęp użytkowników</a></li>
+      <li><a href="#test">12. Testowanie bez pieniędzy</a></li>
+      <li><a href="#lista">13. Przed startem zbiórki</a></li>
+      <li class="sep" aria-hidden="true">Część techniczna</li>
+      <li><a href="#t-architektura">14. Architektura</a></li>
+      <li><a href="#t-licencja">15. Licencja (DonationLicenseService)</a></li>
+      <li><a href="#t-bramki">16. Adaptery bramek</a></li>
+      <li><a href="#t-idempotencja">17. Webhooki i idempotencja</a></li>
+      <li><a href="#t-statusy">18. Statusy i audyt</a></li>
+      <li><a href="#t-cykliczne">19. Harmonogram</a></li>
+      <li><a href="#t-wychodzacy">20. Webhook wychodzący (Mautic, CRM)</a></li>
+      <li><a href="#t-bloki">21. Strony z edytora blokowego</a></li>
+      <li><a href="#t-wdrozenie">22. Wdrożenie</a></li>
+      <li><a href="#t-testy">23. Testy</a></li>
+      <li><a href="#t-uwagi">24. Ograniczenia i rzeczy do zrobienia</a></li>
+    </ol>
+    <a class="pdf" href="wecms-darowizny-instrukcja.pdf">Pobierz PDF</a>
   </nav>
+</aside>
 
-  <main>
-    <span class="part">Część 1 · Instrukcja</span>
+<main id="tresc">
 
-    <h2 id="start">Włączenie modułu i licencja</h2>
+<div class="cover-print">
+  <div>
+    <div class="bar" aria-hidden="true"></div>
+    <h1>Darowizny i zbiórki<br>krok po kroku</h1>
+    <p class="lead">Instrukcja modułu weCMS do zbiórek online: kampanie, bramki PayU, Tpay i Przelewy24, wpłaty co miesiąc, przelewy z kodem QR, strony w edytorze blokowym i testowanie bez pieniędzy. Na końcu część techniczna dla administratora serwisu.</p>
+  </div>
+  <div class="meta">
+    <p><strong>Autor:</strong> Ziemowit Gil</p>
+    <p><strong>Data:</strong> listopad 2026 · moduł weCMS „Darowizny i zbiórki” 1.0</p>
+    <p>Wersja online z klikalnym spisem treści: ziemowitgil.pl/instrukcje</p>
+  </div>
+</div>
+
+<nav class="toc-print" aria-label="Spis treści do druku">
+  <h2>Spis treści</h2>
+  <ol>
+    <li>Włączenie modułu i licencja</li>
+    <li>Pulpit modułu</li>
+    <li>Bramki płatności</li>
+    <li>Nowa kampania</li>
+    <li>Treść strony w edytorze blokowym</li>
+    <li>Co widzi darczyńca</li>
+    <li>Strona „Wesprzyj nas” (/wsparcie)</li>
+    <li>Wpłaty, audyt i eksport</li>
+    <li>Wpłaty co miesiąc i samoobsługa darczyńcy</li>
+    <li>Teksty i języki</li>
+    <li>Dostęp użytkowników</li>
+    <li>Testowanie bez pieniędzy</li>
+    <li>Przed startem zbiórki</li>
+    <li>Architektura</li>
+    <li>Licencja (DonationLicenseService)</li>
+    <li>Adaptery bramek</li>
+    <li>Webhooki i idempotencja</li>
+    <li>Statusy i audyt</li>
+    <li>Harmonogram</li>
+    <li>Webhook wychodzący (Mautic, CRM)</li>
+    <li>Strony z edytora blokowego</li>
+    <li>Wdrożenie</li>
+    <li>Testy</li>
+    <li>Ograniczenia i rzeczy do zrobienia</li>
+  </ol>
+</nav>
+
+<header class="web-head">
+  <h1>Darowizny i zbiórki krok po kroku</h1>
+  <p class="lead">Instrukcja modułu weCMS do zbiórek online: kampanie, bramki PayU, Tpay i Przelewy24, wpłaty co miesiąc, przelewy z kodem QR, strony w edytorze blokowym i testowanie bez pieniędzy. Na końcu część techniczna dla administratora serwisu.</p>
+  <p class="meta">Autor: Ziemowit Gil · listopad 2026</p>
+  <ul class="facts">
+    <li><strong>Panel</strong>Komunikacja → Zbiórki i darowizny → Zbiórki online</li>
+    <li><strong>Strona zbiórki</strong><code>/wesprzyj/adres-kampanii</code>, opcjonalnie <code>/wsparcie</code></li>
+    <li><strong>Języki</strong>polski, angielski, ukraiński</li>
+    <li><strong>Dostępność</strong>WCAG 2.2 AA</li>
+  </ul>
+</header>
+
+    
+
+    <h2 id="start" class="newpage">1. Włączenie modułu i licencja</h2>
     <p>Moduł nie jest wbudowany w CMS. Administrator włącza go w <strong>System → Instalacja modułów</strong> (najpierw „Zainstaluj”, potem „Aktywuj”) albo poleceniami opisanymi w <a href="#t-wdrozenie">części technicznej</a>. Po aktywacji w menu pojawia się <strong>Zbiórki online</strong>.</p>
     <p>Moduł ma osobną licencję w dwóch planach:</p>
     <div class="table-wrap"><table>
@@ -144,19 +219,19 @@
       <img src="img/15-licencja-plan.jpg" alt="Sekcja Licencja modułu: stan aktywna, plan PRO, domena, ostatnia weryfikacja; pod spodem formularz „Plan licencji ustawiany w panelu” z polami Plan, Ważny do i Notatka oraz przyciskiem Zapisz plan." loading="lazy">
       <figcaption>Ustawienia i licencja. Stan licencji, plan, domena i formularz planu ustawianego w panelu (widoczny tylko tam, gdzie go włączono).</figcaption>
     </figure>
-    <div class="note">
-      <p><strong>Wpłaty nigdy nie są blokowane przez licencję.</strong> Gdy serwer licencji nie odpowiada, moduł przez 14 dni działa w ostatnio potwierdzonym planie. Gdy licencja wygaśnie, zablokowane są tylko zmiany kampanii w panelu. Trwające zbiórki dalej przyjmują wpłaty.</p>
+    <div class="tip">
+      <p><span class="box-title">Wpłaty nigdy nie są blokowane przez licencję.</span>Gdy serwer licencji nie odpowiada, moduł przez 14 dni działa w ostatnio potwierdzonym planie. Gdy licencja wygaśnie, zablokowane są tylko zmiany kampanii w panelu. Trwające zbiórki dalej przyjmują wpłaty.</p>
     </div>
     <p>Na feer.org.pl moduł zawsze działa w planie PRO i nie sprawdza licencji. Na knc.org.pl ma plan PRO ważny do 30 czerwca 2027 r. Administrator instalacji, na której włączono taką możliwość, może ustawić plan i datę ważności w samym panelu (Ustawienia i licencja → „Plan licencji ustawiany w panelu”).</p>
 
-    <h2 id="pulpit">Pulpit modułu</h2>
+    <h2 id="pulpit">2. Pulpit modułu</h2>
     <p>Pulpit pokazuje wpłaty w bieżącym miesiącu, łączną kwotę, aktywne wpłaty co miesiąc i rzeczy, które wymagają uwagi (nieudane obciążenia, wpłaty bez odpowiedzi operatora dłużej niż godzinę). Obok: stan licencji, bramek i lista kampanii. Wpłaty testowe nie wliczają się do tych liczb.</p>
     <figure>
       <img src="img/01-pulpit.jpg" alt="Pulpit Darowizny i zbiórki: cztery kafelki z liczbami, tabela ostatnich wpłat z datą, darczyńcą, kampanią, kwotą i statusem Opłacona, po prawej Licencja PRO, stan bramek i lista kampanii." loading="lazy">
       <figcaption>Pulpit. Zakładki u góry prowadzą do wszystkich części modułu.</figcaption>
     </figure>
 
-    <h2 id="bramki">Bramki płatności</h2>
+    <h2 id="bramki">3. Bramki płatności</h2>
     <p>Każdy operator (PayU, Tpay, Przelewy24) ma osobne klucze <strong>sandbox</strong> (do testów u operatora) i <strong>produkcyjne</strong>. Przełącznik „Sandbox / Produkcja” wybiera, których kluczy używać. Hasła i klucze tajne są szyfrowane i nie wracają do przeglądarki: puste pole przy zapisie oznacza „bez zmian”.</p>
     <ol class="steps">
       <li>Wpisz dane z panelu operatora (PayU: POS ID, drugi klucz, client_id i client_secret; Tpay: ID sprzedawcy, Client ID, Client secret, kod bezpieczeństwa; Przelewy24: ID sprzedawcy, ID sklepu, CRC, klucz do raportów).</li>
@@ -169,7 +244,7 @@
       <figcaption>Bramki płatności. Na górze testowy dostawca płatności, niżej operatorzy z kluczami sandbox i produkcyjnymi.</figcaption>
     </figure>
 
-    <h2 id="kampania">Nowa kampania</h2>
+    <h2 id="kampania">4. Nowa kampania</h2>
     <p>Zakładka <strong>Kampanie → Nowa kampania</strong>. Formularz jest podzielony na sekcje; sekcje, które nie dotyczą wybranego rodzaju, chowają się same.</p>
     <h3>Podstawowe</h3>
     <ul>
@@ -198,7 +273,7 @@
       <li><strong>Środki zebrane poza CMS</strong> (pod formularzem, po zapisaniu kampanii): dolicz wpłaty z wplacam.ngo.pl, Pomagam.pl albo przelewów ręcznie lub z pliku CSV (<code>data;kwota;liczba wpłat;identyfikator;opis</code>). Ten sam identyfikator nie zostanie doliczony dwa razy.</li>
     </ul>
 
-    <h2 id="bloki">Treść strony w edytorze blokowym</h2>
+    <h2 id="bloki">5. Treść strony w edytorze blokowym</h2>
     <p>W sekcji „Treść strony zbiórki” są przyciski <strong>Edytuj bloki — Polski / English / Українська</strong>. Otwierają ten sam edytor blokowy, którego używasz przy stronach CMS, ze wszystkimi blokami: tekst, zdjęcia, liczby, kroki, oś czasu, logotypy partnerów. Bloki zastępują pole „Opis zbiórki” w danym języku. Formularz wpłat, pasek postępu i przelewy zostają na swoim miejscu.</p>
     <div class="shots">
       <figure>
@@ -211,9 +286,9 @@
       </figure>
     </div>
     <p>Tak samo edytujesz <strong>stronę po płatności</strong> i <strong>stronę zarządzania wpłatami cyklicznymi</strong>: Ustawienia i licencja → Strony modułu.</p>
-    <div class="note warn"><p>Treść leży w nieopublikowanych Stronach CMS z tytułem „[Zbiórki online] …”. Nie usuwaj ich z listy Stron i nie publikuj ich. Moduł pokazuje je sam. Edytor blokowy wymaga dostępu do Stron.</p></div>
+    <div class="warn"><p>Treść leży w nieopublikowanych Stronach CMS z tytułem „[Zbiórki online] …”. Nie usuwaj ich z listy Stron i nie publikuj ich. Moduł pokazuje je sam. Edytor blokowy wymaga dostępu do Stron.</p></div>
 
-    <h2 id="darczynca">Co widzi darczyńca</h2>
+    <h2 id="darczynca">6. Co widzi darczyńca</h2>
     <p>Strona zbiórki: tytuł, wstęp, pasek postępu z liczbą darczyńców, treść z edytora blokowego, lista ostatnich wpłat i formularz. Na górze przełącznik języka.</p>
     <figure>
       <img src="img/07-strona-zbiorki.jpg" alt="Publiczna strona zbiórki Kalendarz 2027: pasek postępu „Zebrano 780 zł z 20 000 zł (3%)”, 13 osób wsparło, blok liczb, lista ostatnich wpłat; po prawej formularz z wyborem Jednorazowo/Co miesiąc, kafelkami 30, 60, 120, 250 zł, polem Inna kwota i opisem wpływu." loading="lazy">
@@ -255,7 +330,7 @@
       </figure>
     </div>
 
-    <h2 id="wsparcie">Strona „Wesprzyj nas” (/wsparcie)</h2>
+    <h2 id="wsparcie">7. Strona „Wesprzyj nas” (/wsparcie)</h2>
     <p>W <strong>Ustawienia i licencja → Strony modułu</strong> wybierz kampanię w polu „Strona Wesprzyj nas (/wsparcie) pokazuje kampanię”. Od tej chwili <code>/wsparcie</code> wygląda jak strona tej kampanii (z treścią z edytora blokowego i formularzem). Puste pole przywraca dotychczasową stronę.</p>
     <div class="shots">
       <figure>
@@ -268,7 +343,7 @@
       </figure>
     </div>
 
-    <h2 id="wplaty">Wpłaty, audyt i eksport</h2>
+    <h2 id="wplaty">8. Wpłaty, audyt i eksport</h2>
     <p>Zakładka <strong>Wpłaty</strong> ma filtry: tekst (e-mail, numer), status, bramka, kampania, częstotliwość i daty. Wpłaty testowe są ukryte, dopóki nie zaznaczysz „Pokaż wpłaty testowe”. Przyciski <strong>Eksport CSV</strong> (UTF-8 z BOM, otwiera się poprawnie w Excelu) i <strong>Eksport XLSX</strong> (PRO) zapisują to, co widać po filtrach.</p>
     <figure>
       <img src="img/12-lista-wplat.jpg" alt="Lista wpłat z filtrami, przyciskami Eksport CSV i Eksport XLSX, podsumowaniem „Wyników: 5” i tabelą, w której pierwsza wpłata ma oznaczenie TEST." loading="lazy">
@@ -286,7 +361,7 @@
       </figure>
     </div>
 
-    <h2 id="cykliczne">Wpłaty co miesiąc i samoobsługa darczyńcy</h2>
+    <h2 id="cykliczne">9. Wpłaty co miesiąc i samoobsługa darczyńcy</h2>
     <p>Wpłata co miesiąc zapisuje kartę u operatora przy pierwszej płatności. Kolejne obciążenia moduł wykonuje sam. Gdy obciążenie się nie uda, ponawia je po 1, 3 i 7 dniach, a potem wstrzymuje wpłatę i wysyła darczyńcy e-mail z linkiem do zmiany karty. Na 30 dni przed wygaśnięciem karty darczyńca dostaje przypomnienie.</p>
     <p>Darczyńca zarządza wpłatą sam na <code>/wesprzyj/moje-wplaty</code>: podaje e-mail, dostaje jednorazowy link ważny 2 godziny i może anulować wpłatę, zmienić kwotę albo kartę. Strona zawsze odpowiada tak samo, więc nie zdradza, czy adres jest w bazie. Wpłaty co miesiąc widać też w panelu (zakładka Wpłaty cykliczne), gdzie można je anulować.</p>
     <figure class="half">
@@ -294,7 +369,7 @@
       <figcaption>Samoobsługa darczyńcy.</figcaption>
     </figure>
 
-    <h2 id="teksty">Teksty i języki</h2>
+    <h2 id="teksty">10. Teksty i języki</h2>
     <p>Zakładka <strong>Teksty</strong> zawiera wszystko, co widzi darczyńca: etykiety formularza, komunikaty błędów, zgody RODO, e-maile i szablon potwierdzenia PDF, w trzech językach i w grupach. Puste pole oznacza tekst domyślny (widać go jako podpowiedź). Słowa z dwukropkiem, np. <code>:amount</code>, to zmienne — nie tłumacz ich.</p>
     <figure>
       <img src="img/18-teksty.jpg" alt="Ekran Teksty: po lewej grupy (Formularz, Tryb testowy, Kreator 3 kroków, Opisy wpływu, Zgody i RODO…), po prawej grupa E-maile z polami polskim, angielskim i ukraińskim dla tematu i treści maila z podziękowaniem." loading="lazy">
@@ -302,14 +377,14 @@
     </figure>
     <p>Dane organizacji do maili i PDF (nazwa, adres, KRS, NIP) oraz adres powiadomień o nowych wpłatach są w Ustawienia i licencja.</p>
 
-    <h2 id="dostep">Dostęp użytkowników</h2>
+    <h2 id="dostep">11. Dostęp użytkowników</h2>
     <p>Administratorzy mają dostęp zawsze. Każdemu innemu użytkownikowi, niezależnie od roli, administrator może włączyć dostęp w <strong>Ustawienia i licencja → Dostęp użytkowników</strong>. Dostęp obejmuje cały moduł, łącznie z danymi darczyńców i eksportem. Nadawać i odbierać go może tylko administrator; on też jedyny zmienia plan licencji.</p>
     <figure>
       <img src="img/16-dostep-uzytkownikow.jpg" alt="Sekcja Dostęp użytkowników z listą osób (imię, rola, e-mail) i polami wyboru oraz przyciskiem Zapisz dostęp." loading="lazy">
       <figcaption>Nadawanie dostępu wybranym osobom.</figcaption>
     </figure>
 
-    <h2 id="test">Testowanie bez pieniędzy</h2>
+    <h2 id="test">12. Testowanie bez pieniędzy</h2>
     <p>W <strong>Bramki płatności</strong> włącz <strong>Testowy dostawca płatności</strong>. W formularzu pojawi się „Płatność testowa” i komunikat o trybie testowym.</p>
     <ul>
       <li>Zwykła płatność otwiera symulator: „Zapłać (sukces)” albo „Odrzuć płatność”.</li>
@@ -319,7 +394,7 @@
       <li>Przycisk <strong>Usuń dane testowe</strong> kasuje wszystkie wpłaty testowe.</li>
     </ul>
 
-    <h2 id="lista">Przed startem zbiórki</h2>
+    <h2 id="lista">13. Przed startem zbiórki</h2>
     <ul class="checklist">
       <li>Dane organizacji (nazwa, adres, KRS, NIP) uzupełnione w Ustawieniach.</li>
       <li>Klucze produkcyjne wpisane, „Testuj połączenie z API” bez błędu, tryb przełączony na „Produkcja”.</li>
@@ -329,9 +404,9 @@
       <li>Regulamin i polityka prywatności: adres w Teksty → Zgody i RODO prowadzi do właściwej strony.</li>
     </ul>
 
-    <span class="part">Część 2 · Opis techniczny</span>
+    <p class="part-title" id="techniczna">Część techniczna</p>
 
-    <h2 id="t-architektura">Architektura</h2>
+    <h2 id="t-architektura">14. Architektura</h2>
     <p>Cały kod jest w <code>modules/Donations</code> (przestrzeń <code>Modules\Donations</code>). ModuleManager wykrywa moduł po <code>module.json</code> (identyfikator <code>donations_module</code>, <code>built_in: false</code>, <code>migrations: true</code>) i rejestruje <code>DonationsServiceProvider</code> dopiero po aktywacji. Provider ładuje konfigurację, widoki (<code>donations::</code>), tłumaczenia, migracje, trasy i harmonogram.</p>
 <pre><code>modules/Donations/
   module.json
@@ -368,7 +443,7 @@
       </tbody>
     </table></div>
 
-    <h2 id="t-licencja">Licencja (DonationLicenseService)</h2>
+    <h2 id="t-licencja">15. Licencja (DonationLicenseService)</h2>
     <p>Kolejność rozstrzygania planu:</p>
     <ol class="steps">
       <li><code>always_pro_hosts</code> (feer.org.pl z subdomenami): PRO bez żadnego zapytania.</li>
@@ -388,7 +463,7 @@
       </tbody>
     </table></div>
 
-    <h2 id="t-bramki">Adaptery bramek</h2>
+    <h2 id="t-bramki">16. Adaptery bramek</h2>
     <p>Każdy operator implementuje <code>PaymentGatewayInterface</code>: <code>createPayment</code>, <code>parseWebhook</code> (weryfikuje podpis, rzuca <code>InvalidSignatureException</code>), <code>confirm</code>, <code>chargeRecurring</code>, <code>fetchStatus</code>, <code>testConnection</code>, <code>acknowledge</code>. Adaptery nie zapisują nic w bazie.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Operator</th><th scope="col">API</th><th scope="col">Podpis powiadomienia</th><th scope="col">Cykliczne</th></tr></thead>
@@ -401,7 +476,7 @@
     </table></div>
     <p>Adres powiadomień: <code>https://domena/api/donations/webhook/{payu|tpay|p24}</code>. Trasa jest poza grupą <code>web</code> (bez sesji i CSRF); zabezpieczeniem jest podpis.</p>
 
-    <h2 id="t-idempotencja">Webhooki i idempotencja</h2>
+    <h2 id="t-idempotencja">17. Webhooki i idempotencja</h2>
     <ol class="steps">
       <li><strong>Unikalne zdarzenie</strong>: <code>dn_webhook_events (gateway, event_key)</code>, np. <code>orderId:STATUS</code>. Powtórzone, już przetworzone powiadomienie dostaje od razu odpowiedź „OK”.</li>
       <li><strong>Blokada atomowa</strong>: <code>Cache::lock("donations:webhook:{gateway}:{transakcja}", 15)</code>; równoległe powiadomienia czekają do 10 s, potem dostają 503 (operator ponowi).</li>
@@ -409,10 +484,10 @@
     </ol>
     <p>Dodatkowo: odrzucenie przy niezgodnej kwocie, 409 przy identyfikatorze przypisanym do innej wpłaty, zapis odrzuconych podpisów z nagłówkami.</p>
 
-    <h2 id="t-statusy">Statusy i audyt</h2>
+    <h2 id="t-statusy">18. Statusy i audyt</h2>
     <p><code>pending → completed | failed | cancelled</code>, <code>failed/cancelled → completed</code> (spóźnione potwierdzenie), <code>completed → refunded</code>. Spóźnione „pending” po opłaceniu jest pomijane i odnotowane w historii. Każda zmiana trafia do <code>dn_payment_events</code> ze źródłem: <code>system</code>, <code>gateway</code>, <code>webhook</code>, <code>admin</code>, <code>test</code>.</p>
 
-    <h2 id="t-cykliczne">Harmonogram</h2>
+    <h2 id="t-cykliczne">19. Harmonogram</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Polecenie</th><th scope="col">Kiedy</th><th scope="col">Co robi</th></tr></thead>
       <tbody>
@@ -423,7 +498,7 @@
     </table></div>
     <p>Wymaga działającego <code>php artisan schedule:run</code> w cronie. Webhooki wychodzące idą przez kolejkę (<code>SendOutgoingWebhook</code>, 5 prób).</p>
 
-    <h2 id="t-wychodzacy">Webhook wychodzący (Mautic, CRM)</h2>
+    <h2 id="t-wychodzacy">20. Webhook wychodzący (Mautic, CRM)</h2>
     <p>Po zmianie statusu na „opłacona” (bez wpłat testowych, plan PRO) moduł wysyła JSON na adres z Ustawień. Nagłówek <code>X-Donations-Signature: sha256=&lt;HMAC-SHA256 treści z sekretem&gt;</code>, zdarzenie w <code>X-Donations-Event</code>.</p>
 <pre><code>{
   "event": "donation.completed",
@@ -439,10 +514,10 @@
 $expected = 'sha256=' . hash_hmac('sha256', file_get_contents('php://input'), $secret);
 hash_equals($expected, $_SERVER['HTTP_X_DONATIONS_SIGNATURE'] ?? '') or http_response_code(401);</code></pre>
 
-    <h2 id="t-bloki">Strony z edytora blokowego</h2>
+    <h2 id="t-bloki">21. Strony z edytora blokowego</h2>
     <p><code>ContentPages</code> wiąże właściciela (<code>campaign:{id}</code>, <code>thanks</code>, <code>manage</code>) i język ze Stroną CMS (<code>dn_content_pages</code>). Przycisk „Edytuj bloki” (<code>/admin/zbiorki-online/tresc/{owner}/{locale}</code>) zakłada przy pierwszym wejściu nieopublikowaną, systemową Stronę (poza menu i mapą strony, tylko kolumny istniejące w danej instalacji) i przekierowuje do <code>admin.podstrony.bloki.edit</code>. Strona publiczna renderuje <code>pages.content</code> przez <code>ShortcodeParser</code>; brak treści w danym języku oznacza wersję polską, a brak polskiej — pole „Opis zbiórki”.</p>
 
-    <h2 id="t-wdrozenie">Wdrożenie</h2>
+    <h2 id="t-wdrozenie">22. Wdrożenie</h2>
 <pre><code># kod: git pull (main) albo rsync katalogu modules/Donations
 php84 artisan module:install donations_module    # migracje dn_* z katalogu modułu
 php84 artisan module:activate donations_module
@@ -452,7 +527,7 @@ php84 artisan view:clear
 php84 artisan migrate --path=modules/Donations/database/migrations --force</code></pre>
     <p>Wymagany cron z <code>schedule:run</code> i działająca kolejka (albo <code>QUEUE_CONNECTION=sync</code>). Style formularza publicznego są w samym widoku, więc moduł nie wymaga builda CSS ani JS. Wycofanie: <code>module:deactivate donations_module</code> (dane zostają w tabelach <code>dn_*</code>).</p>
 
-    <h2 id="t-testy">Testy</h2>
+    <h2 id="t-testy">23. Testy</h2>
 <pre><code>php artisan test tests/Feature/Donations</code></pre>
     <ul>
       <li><code>DonationLicenseServiceTest</code>: weryfikacja i domena, cache, karencja przy braku sieci i błędzie 5xx, wygaśnięcie karencji bez blokady wpłat, licencja domeny knc do 30.06.2027, feer.org.pl bez zapytań.</li>
@@ -461,7 +536,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li><code>DonationAccessTest</code>, <code>DonationPagesAndTestModeTest</code>: dostęp użytkowników, plan w panelu, bloki w językach, /wsparcie, testowy dostawca.</li>
     </ul>
 
-    <h2 id="t-uwagi">Ograniczenia i rzeczy do zrobienia</h2>
+    <h2 id="t-uwagi">24. Ograniczenia i rzeczy do zrobienia</h2>
     <ul>
       <li>Serwer licencji modułów (<code>…/api/v1/modules/donations/check</code>) nie jest jeszcze zbudowany. Do tego czasu licencje działają przez <code>always_pro_hosts</code>, <code>host_grants</code> albo plan w panelu.</li>
       <li>Płatności cykliczne u operatorów wymagają włączenia usługi w umowie (PayU: płatności cykliczne / tokenizacja, Przelewy24: karty cykliczne, Tpay: płatności kartą z zapisem). Sandboxy operatorów nie zawsze je udostępniają.</li>
@@ -469,9 +544,35 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li>Edytor blokowy wymaga dostępu do Stron, więc osoba z samym dostępem do modułu nie zmieni bloków.</li>
       <li>Część klas Tailwind w panelu modułu nie trafiła do zbudowanego CSS do czasu następnego builda (np. siatka filtrów wpłat ma wtedy mniej kolumn). Formularz publiczny i wiersze kafelków mają własne style i nie zależą od builda.</li>
     </ul>
-  </main>
-
-  <footer>
-    Zrzuty ekranu z lokalnej instalacji z przykładowymi danymi i testowym dostawcą płatności (29.11.2026). Moduł: <code>modules/Donations</code>, wersja 1.0.0.
-  </footer>
+  
+<p class="meta" style="margin-top:48px">Zrzuty ekranu z lokalnej instalacji z przykładowymi danymi i testowym dostawcą płatności (29.11.2026).</p>
+</main>
 </div>
+
+<script>
+(function () {
+  var sidebar = document.getElementById('sidebar');
+  var toggle = sidebar.querySelector('.menu-toggle');
+  toggle.addEventListener('click', function () {
+    var open = sidebar.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  var links = Array.prototype.slice.call(sidebar.querySelectorAll('nav a[href^="#"]'));
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 900px)').matches) { sidebar.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+    });
+  });
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function update() {
+    var current = 0;
+    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) {
+      a.classList.toggle('active', i === current);
+      if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
