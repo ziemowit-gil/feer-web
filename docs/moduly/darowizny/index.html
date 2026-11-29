@@ -143,7 +143,7 @@
       <li><a href="#slownik">23. Słownik pojęć</a></li>
       <li class="sep" aria-hidden="true">Część techniczna</li>
       <li><a href="#t-architektura">24. Architektura</a></li>
-      <li><a href="#t-zmiany">25. Co moduł zmienia względem oryginalnego weCMS</a></li>
+      <li><a href="#t-zmiany">25. Co moduł zmienia względem wersji bez modułu</a></li>
       <li><a href="#t-licencja">26. Licencja (DonationLicenseService)</a></li>
       <li><a href="#t-bramki">27. Adaptery bramek</a></li>
       <li><a href="#t-idempotencja">28. Webhooki i idempotencja</a></li>
@@ -203,7 +203,7 @@
     <li>Zapytanie o ofertę dla NGO</li>
     <li>Słownik pojęć</li>
     <li>Architektura</li>
-    <li>Co moduł zmienia względem oryginalnego weCMS</li>
+    <li>Co moduł zmienia względem wersji bez modułu</li>
     <li>Licencja (DonationLicenseService)</li>
     <li>Adaptery bramek</li>
     <li>Webhooki i idempotencja</li>
@@ -230,6 +230,7 @@
     <div><dt>Dostępność</dt><dd>WCAG 2.2 AA: klawiatura, czytniki ekranu, kontrast</dd></div>
   </dl>
 </header>
+
 
 
 
@@ -274,7 +275,7 @@
       <li>Wpłaty cykliczne, przypomnienia o kartach i maile idą w tle, przez harmonogram zadań i kolejkę na serwerze. Strona nie zwalnia przez to w zauważalny sposób.</li>
       <li>Wyłączenie modułu da się cofnąć. Panel i „Wesprzyj nas” wracają wtedy do stanu sprzed instalacji, a dane zbiórek zostają w bazie.</li>
     </ul>
-    <p>Pełna lista zmienionych plików i tabel jest w rozdziale <a href="#t-zmiany">Co moduł zmienia względem oryginalnego weCMS</a>.</p>
+    <p>Pełna lista zmienionych plików i tabel jest w rozdziale <a href="#t-zmiany">Co moduł zmienia względem wersji bez modułu</a>.</p>
     <h3>Dlaczego wdraża go producent</h3>
     <p>Pierwszą instalację i konfigurację robi producent, na podstawie odrębnej umowy. Organizacja dostaje działający, sprawdzony moduł i od pierwszego dnia zajmuje się zbiórką. Powodów jest kilka.</p>
     <ul>
@@ -826,7 +827,7 @@ Dziękuję i pozdrawiam
   Support/SupportPage.php       /wsparcie
   resources/views, resources/lang/{pl,en,uk}/public.php</code></pre>
     <p>Maile składa <code>MailTemplates::make()</code>: temat i treść z Teksty (<code>email.*_subject</code>, <code>email.*_body</code>), treść HTML czyszczona białą listą (<code>p, h2, h3, ul, ol, li, strong, em, u, br, a, blockquote</code>; w linku tylko <code>href</code> z http(s), mailto, tel albo <code>:zmienna</code> i <code>data-button</code>), zmienne podstawiane po czyszczeniu przez <code>e()</code>, style dopisywane do znaczników (klienty poczty ignorują <code>&lt;style&gt;</code>), wersja tekstowa z HTML-a. Treść bez znaczników to stary format (akapity z <code>nl2br</code>). Wygląd: <code>dn_settings.mail_logo|mail_accent|mail_footer</code>. Panel: <code>Admin\MailController</code> (trasy <code>mails.*</code>, uprawnienie <code>texts.manage</code>, wygląd: <code>settings.manage</code>).</p>
-    <p>Moduł korzysta z mechanizmów CMS: <code>layouts.site</code>, <code>admin.layout</code>, biblioteka plików (<code>admin.multimedia.images</code>), edytor blokowy, mailer, kolejka, DomPDF i bacon-qr-code. Zmiany w samym CMS opisuje rozdział <a href="#t-zmiany">Co moduł zmienia względem oryginalnego weCMS</a>.</p>
+    <p>Moduł korzysta z mechanizmów CMS: <code>layouts.site</code>, <code>admin.layout</code>, biblioteka plików (<code>admin.multimedia.images</code>), edytor blokowy, mailer, kolejka, DomPDF i bacon-qr-code. Zmiany w samym CMS opisuje rozdział <a href="#t-zmiany">Co moduł zmienia względem wersji bez modułu</a>.</p>
     <h3>Tabele</h3>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Tabela</th><th scope="col">Zawartość</th></tr></thead>
@@ -865,8 +866,8 @@ Dziękuję i pozdrawiam
       </tbody>
     </table></div>
 
-    <h2 id="t-zmiany">25. Co moduł zmienia względem oryginalnego weCMS</h2>
-    <p>Poniżej pełna lista zmian w bazie, na stronie i w plikach CMS. Gdy moduł jest wyłączony, zmiany w plikach CMS nic nie robią i CMS działa jak oryginał.</p>
+    <h2 id="t-zmiany">25. Co moduł zmienia względem wersji bez modułu</h2>
+    <p>Poniżej pełna lista zmian w bazie, na stronie i w plikach CMS. Gdy moduł jest wyłączony, zmiany w plikach CMS nic nie robią i weCMS działa jak wersja bez modułu.</p>
     <h3>Baza danych</h3>
     <p>Moduł nie zmienia struktury istniejących tabel CMS. Dodaje 14 własnych tabel z przedrostkiem <code>dn_</code> (przedrostek jest potrzebny, bo CMS ma już własne tabele <code>campaigns</code> i <code>donations</code>; te zostają nietknięte razem z danymi dawnych zbiórek):</p>
     <div class="table-wrap"><table>
@@ -901,7 +902,7 @@ Dziękuję i pozdrawiam
       <li>bloki <code>[zbiorka…]</code> pokazują formularz, pasek i przelew tam, gdzie redakcja je wstawi.</li>
     </ul>
     <p>Szablon witryny może kierować swoje przyciski „Wesprzyj” do zbiórki przez <code>SupportPage::donateUrl()</code>. To zmiana w samym szablonie, opcjonalna.</p>
-    <h3>Pliki CMS różniące się od oryginału</h3>
+    <h3>Pliki CMS różniące się od wersji bez modułu</h3>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Plik</th><th scope="col">Zmiana</th></tr></thead>
       <tbody>
@@ -923,12 +924,12 @@ Dziękuję i pozdrawiam
     <h3>Wpływ na działanie CMS</h3>
     <ul>
       <li>Wydajność: Pasek zbiórki jest wstawiany do HTML-a tylko przy włączonym pasku i tylko w odpowiedziach HTML (bez panelu, bez stron modułu). Ochrona stron technicznych dodaje jedno zapytanie przy zapisie Strony. Lista Stron i drzewo pytają moduł o identyfikatory stron technicznych raz na żądanie.</li>
-      <li>Aktualizacje weCMS: 13 plików z tabeli wyżej różni się od oryginału. Aktualizacja CMS, która je nadpisze bez tych zmian, wyłączy bloki w „Wstaw”, grupę „Strony techniczne” i zastąpienie „Wesprzyj nas”; same wpłaty i panel modułu działają dalej. Po aktualizacji trzeba też przebudować JS (<code>npm run build</code>).</li>
+      <li>Aktualizacje weCMS: 13 plików z tabeli wyżej różni się od wersji bez modułu. Aktualizacja CMS, która je nadpisze bez tych zmian, wyłączy bloki w „Wstaw”, grupę „Strony techniczne” i zastąpienie „Wesprzyj nas”; same wpłaty i panel modułu działają dalej. Po aktualizacji trzeba też przebudować JS (<code>npm run build</code>).</li>
       <li>Bezpieczeństwo: Adres powiadomień operatorów jest publiczny, ale przyjmuje tylko wiadomości z poprawnym podpisem i każdą księguje raz. Treści z edytora maili i bloków przechodzą przez białą listę HTML. Klucze bramek są w bazie zaszyfrowane kluczem aplikacji.</li>
       <li>Kopie zapasowe i RODO: Tabele <code>dn_*</code> zawierają dane osobowe darczyńców, więc obejmują je kopie bazy i zasady przechowywania danych organizacji.</li>
       <li>Serwer: Moduł wymaga działającego <code>schedule:run</code> (wpłaty cykliczne, przypomnienia, sprawdzanie licencji) i kolejki (maile, webhook wychodzący).</li>
     </ul>
-    <p>Pozostały kod jest w katalogu <code>modules/Donations</code>. Po wyłączeniu modułu (<code>module:deactivate donations_module</code>) tabele <code>dn_*</code> i strony techniczne zostają w bazie, menu i <code>/wsparcie</code> wracają do stanu oryginalnego, a strony techniczne wracają do zwykłego drzewa Stron jako szkice.</p>
+    <p>Pozostały kod jest w katalogu <code>modules/Donations</code>. Po wyłączeniu modułu (<code>module:deactivate donations_module</code>) tabele <code>dn_*</code> i strony techniczne zostają w bazie, menu i <code>/wsparcie</code> wyglądają jak w wersji bez modułu, a strony techniczne wracają do zwykłego drzewa Stron jako szkice.</p>
 
     <h2 id="t-licencja">26. Licencja (DonationLicenseService)</h2>
     <p>Kolejność rozstrzygania planu:</p>
@@ -1014,7 +1015,7 @@ templates/&lt;szablon&gt;/donations/sections/form.blade.php   jedna sekcja (intr
 templates/&lt;szablon&gt;/donations/campaign-bar.blade.php    pasek zbiórki
 templates/&lt;szablon&gt;/donations/thanks.blade.php, manage.blade.php, manage-request.blade.php
 templates/&lt;szablon&gt;/donations/layout.blade.php          własny układ nadrzędny zamiast layouts.site</code></pre>
-    <p>Zmienne sekcji (tytuł, kafelki kwot, funkcje <code>$t</code>, <code>$aria</code>, <code>$err</code>) liczy <code>Support\CampaignViewData</code>, więc nadpisana sekcja dostaje te same dane co oryginalna. Motyw „auto” dobiera kolory do szablonu (FEER, Kreatywni, neutralny).</p>
+    <p>Zmienne sekcji (tytuł, kafelki kwot, funkcje <code>$t</code>, <code>$aria</code>, <code>$err</code>) liczy <code>Support\CampaignViewData</code>, więc nadpisana sekcja dostaje te same dane co sekcja z modułu. Motyw „auto” dobiera kolory do szablonu (FEER, Kreatywni, neutralny).</p>
     <h3>Punkty rozszerzeń rdzenia</h3>
     <ul>
       <li><code>ShortcodeParser::extend($wzorzec, $funkcja)</code>: moduł rejestruje wstawki <code>[zbiorka…]</code> (<code>Support\ModuleBlocks</code>);</li>
@@ -1058,6 +1059,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li>Część klas Tailwind w panelu modułu nie trafiła do zbudowanego CSS do czasu następnego budowania CSS (np. siatka filtrów wpłat ma wtedy mniej kolumn). Formularz publiczny i wiersze kafelków mają własne style i nie zależą od budowania CSS.</li>
     </ul>
   
+
 
 
 
