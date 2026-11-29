@@ -16,6 +16,27 @@
         </dl>
         <p class="mt-2 text-sm text-muted">{{ $licenseState['message'] }}</p>
         <p class="mt-2 text-xs text-muted">Brak połączenia z serwerem licencji nie wyłącza modułu: przez {{ config('donations.license.grace_days') }} dni od ostatniej udanej weryfikacji działa pełny plan, a trwające zbiórki przyjmują wpłaty zawsze.</p>
+        @if ($isAdmin && $panelOverride)
+            <form method="POST" action="{{ route('admin.donations_module.settings.plan') }}" class="mt-4 space-y-3 rounded-md bg-gray-50 p-4" aria-labelledby="plan-h">
+                @csrf @method('PUT')
+                <h3 id="plan-h" class="font-bold">Plan licencji ustawiany w panelu</h3>
+                <p class="text-xs text-muted" id="plan-help">Ma pierwszeństwo przed kluczem i licencją domeny. Po dacie ważności moduł wraca do klucza (wpłaty w zbiórkach działają dalej). „Według klucza” wyłącza ustawienie ręczne.</p>
+                <div class="grid gap-3 sm:grid-cols-3">
+                    <div><label for="manual_plan" class="{{ $lbl }}">Plan</label>
+                        <select id="manual_plan" name="manual_plan" class="{{ $inp }}" aria-describedby="plan-help">
+                            <option value="" @selected(! $settings['manual_plan'])>Według klucza / licencji domeny</option>
+                            <option value="basic" @selected($settings['manual_plan'] === 'basic')>Basic</option>
+                            <option value="pro" @selected($settings['manual_plan'] === 'pro')>PRO</option>
+                        </select></div>
+                    <div><label for="manual_expires_at" class="{{ $lbl }}">Ważny do (włącznie)</label>
+                        <input id="manual_expires_at" type="date" name="manual_expires_at" value="{{ $settings['manual_expires_at'] }}" class="{{ $inp }}" aria-describedby="exp-help">
+                        <p id="exp-help" class="mt-1 text-xs text-muted">Puste = bez daty końca.</p></div>
+                    <div><label for="manual_note" class="{{ $lbl }}">Notatka (np. umowa)</label>
+                        <input id="manual_note" name="manual_note" maxlength="160" value="{{ $settings['manual_note'] }}" class="{{ $inp }}"></div>
+                </div>
+                <button class="rounded bg-brand-dark px-4 py-2 text-sm font-bold text-white hover:bg-ink" type="submit">Zapisz plan</button>
+            </form>
+        @endif
         <form method="POST" action="{{ route('admin.donations_module.settings.license') }}" class="mt-3">@csrf<button class="rounded bg-gray-100 px-4 py-2 text-sm font-bold hover:bg-brand-light" type="submit"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Sprawdź licencję teraz</button></form>
         <details class="mt-3 text-sm"><summary class="cursor-pointer font-bold text-brand-dark">Co jest w planach basic i PRO</summary>
             <ul class="mt-2 list-disc pl-5 text-muted">

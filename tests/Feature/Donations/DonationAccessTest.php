@@ -52,4 +52,33 @@ class DonationAccessTest extends TestCase
         $this->assertTrue(ModuleAccess::allows($user));
         $this->assertTrue(ModuleAccess::allows($this->admin()));
     }
+
+    public function test_admin_sets_plan_and_expiry_in_panel_when_allowed(): void
+    {
+        config(['donations.license.forced_plan' => null, 'app.url' => 'https://inna-fundacja.example.org', 'donations.license.check_url' => 'https://license.test/x']);
+        \Illuminate\Support\Facades\Http::fake();
+        $admin = $this->admin();
+        $license = app(\Modules\Donations\Services\DonationLicenseService::class);
+
+        // Domyślnie wyłączone — bez formularza i z 403.
+        $this->actingAs($admin)->get(route('admin.donations_module.settings.edit'))->assertDontSee('Plan licencji ustawiany w panelu');
+        $this->actingAs($admin)->put(route('admin.donations_module.settings.plan'), ['manual_plan' => 'pro'])->assertForbidden();
+
+        config(['donations.license.panel_override' => true]);
+        $this->actingAs($admin)->get(route('admin.donations_module.settings.edit'))->assertSee('Plan licencji ustawiany w panelu');
+        $this->actingAs($admin)->put(route('admin.donations_module.settings.plan'), ['manual_plan' => 'basic', 'manual_expires_at' => now()->addMonth()->toDateString(), 'manual_note' => 'umowa 1/2026'])->assertSessionHas('status');
+        $license->forget();
+        $this->assertSame('basic', $license->plan());
+        $this->assertStringContainsString('umowa 1/2026', $license->state()['message']);
+
+        // Osoba z dostępem do modułu (nie administrator) nie zmieni planu.
+        $user = User::factory()->create(['role' => User::ROLE_COORDINATOR]);
+        ModuleAccess::sync([$user->id], $admin);
+        $this->actingAs($user)->put(route('admin.donations_module.settings.plan'), ['manual_plan' => 'pro'])->assertForbidden();
+
+        // Po dacie ważności — z powrotem według klucza.
+        $this->travel(2)->months();
+        $license->forget();
+        $this->assertSame('missing', $license->state(refresh: true)['status']);
+    }
 }

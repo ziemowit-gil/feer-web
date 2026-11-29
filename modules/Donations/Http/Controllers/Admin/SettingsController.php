@@ -23,11 +23,31 @@ class SettingsController extends AdminController
             'host' => $this->license->host(),
             'features' => $this->license->features(),
             'isAdmin' => (bool) auth()->user()?->isAdmin(),
+            'panelOverride' => $this->license->panelOverrideAllowed(),
             'users' => auth()->user()?->isAdmin()
                 ? User::query()->where('role', '!=', User::ROLE_ADMIN)->orderBy('name')->get(['id', 'name', 'email', 'role'])
                 : collect(),
             'granted' => UserAccess::query()->pluck('user_id')->all(),
         ]);
+    }
+
+    /** Plan i data ważności ustawiane ręcznie (tylko gdy DONATIONS_LICENSE_PANEL=true). */
+    public function plan(Request $request): RedirectResponse
+    {
+        abort_unless($this->license->panelOverrideAllowed(), 403, 'Ręczne ustawianie planu jest wyłączone na tej instalacji (DONATIONS_LICENSE_PANEL).');
+        $data = $request->validate([
+            'manual_plan' => ['nullable', 'in:basic,pro'],
+            'manual_expires_at' => ['nullable', 'date_format:Y-m-d'],
+            'manual_note' => ['nullable', 'string', 'max:160'],
+        ]);
+        Settings::setMany([
+            'manual_plan' => $data['manual_plan'] ?? '',
+            'manual_expires_at' => filled($data['manual_plan'] ?? null) ? ($data['manual_expires_at'] ?? null) : null,
+            'manual_note' => $data['manual_note'] ?? '',
+        ]);
+        $state = $this->license->state(refresh: true);
+
+        return back()->with('status', 'Plan licencji zapisany. Stan: ' . $state['message']);
     }
 
     /** Dostęp do modułu dla wybranych użytkowników (niezależnie od roli). */

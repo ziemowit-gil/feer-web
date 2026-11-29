@@ -61,6 +61,7 @@ Route::middleware('web')->group(function (): void {
             Route::put('ustawienia', [Admin\SettingsController::class, 'update'])->name('settings.update');
             Route::post('ustawienia/licencja', [Admin\SettingsController::class, 'checkLicense'])->name('settings.license');
             // Nadawanie dostępu — tylko administrator (osoba z dostępem nie nadaje go dalej).
+            Route::put('ustawienia/plan', [Admin\SettingsController::class, 'plan'])->name('settings.plan')->middleware('admin');
             Route::put('ustawienia/dostep', [Admin\SettingsController::class, 'access'])->name('settings.access')->middleware('admin');
         });
 });

@@ -23,6 +23,9 @@ return [
         'host_grants' => [
             'knc.org.pl' => ['plan' => 'pro', 'expires_at' => '2027-06-30', 'note' => 'Fundacja „Kreatywni na co dzień”'],
         ],
+        // Ręczne ustawianie planu i daty ważności w panelu (Ustawienia modułu → Plan licencji). Tylko na instalacjach,
+        // którymi zarządza dostawca — inaczej każdy administrator mógłby sam włączyć sobie plan pro.
+        'panel_override' => (bool) env('DONATIONS_LICENSE_PANEL', false),
         // Plan wymuszony (basic|pro) — do testów i demo; nie działa w produkcji bez klucza.
         'forced_plan' => env('DONATIONS_PLAN'),
     ],

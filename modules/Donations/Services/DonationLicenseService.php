@@ -192,6 +192,9 @@ final class DonationLicenseService
                 return $this->result(self::STATUS_VALID, 'pro', 'Instalacja FEER — pełny plan bez klucza.');
             }
         }
+        if ($manual = $this->manualState()) {
+            return $manual;
+        }
         foreach ((array) config('donations.license.host_grants', []) as $grantHost => $grant) {
             $host = $this->host();
             if ($host !== $grantHost && ! str_ends_with($host, '.' . $grantHost)) {
@@ -212,6 +215,28 @@ final class DonationLicenseService
         }
 
         return null;
+    }
+
+    public function panelOverrideAllowed(): bool
+    {
+        return (bool) config('donations.license.panel_override', false);
+    }
+
+    /** Plan ustawiony ręcznie w panelu (gdy dozwolone) — ma pierwszeństwo przed kluczem i licencją domeny. */
+    private function manualState(): ?array
+    {
+        $plan = Settings::get('manual_plan');
+        if (! $this->panelOverrideAllowed() || ! in_array($plan, ['basic', 'pro'], true)) {
+            return null;
+        }
+        $expires = Settings::get('manual_expires_at') ?: null;
+        if ($expires && CarbonImmutable::parse($expires)->endOfDay()->isPast()) {
+            return null; // wygasło — dalej licencja domeny albo klucz
+        }
+        Settings::setMany(['license_last_verified_at' => now()->toIso8601String(), 'license_last_plan' => $plan, 'license_expires_at' => $expires]);
+        $note = trim((string) Settings::get('manual_note'));
+
+        return $this->result(self::STATUS_VALID, $plan, 'Plan ustawiony w panelu' . ($expires ? ', ważny do ' . CarbonImmutable::parse($expires)->format('d.m.Y') : ', bez daty końca') . ($note !== '' ? ' (' . $note . ')' : '') . '.', $expires);
     }
 
     private function result(string $status, ?string $plan, string $message, ?string $expires = null): array

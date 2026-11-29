@@ -30,6 +30,9 @@ final class Settings
         'webhook_secret' => '',
         'webhook_enabled' => false,
         'manage_link_in_footer' => true,
+        'manual_plan' => '',
+        'manual_expires_at' => null,
+        'manual_note' => '',
     ];
 
     public static function all(): array
