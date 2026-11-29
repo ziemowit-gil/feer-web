@@ -368,8 +368,12 @@
         <tr><td>Przelew z kodem QR i BLIK na telefon</td><td><code>[zbiorka-przelew]</code></td><td>numer konta z przyciskiem kopiowania i kod QR</td></tr>
         <tr><td>Przycisk „Wesprzyj zbiórkę”</td><td><code>[zbiorka-przycisk]</code></td><td>przycisk prowadzący do strony zbiórki</td></tr>
         <tr><td>Sekcja zbiórki: pasek i przycisk</td><td>nagłówek i dwie wstawki</td><td>gotowa sekcja, np. na stronę główną</td></tr>
+        <tr><td>Status wpłaty</td><td><code>[zbiorka-status]</code></td><td>„Dziękujemy”, „Czekamy na potwierdzenie” albo „Płatność nieudana” z przyciskiem ponowienia; tylko na stronie po płatności</td></tr>
+        <tr><td>Metody płatności</td><td><code>[zbiorka-metody]</code></td><td>lista włączonych operatorów płatności</td></tr>
+        <tr><td>Zarządzanie wpłatami cyklicznymi</td><td><code>[zbiorka-moje-wplaty]</code></td><td>formularz „podaj e-mail, wyślemy link” do zmiany lub anulowania wpłaty co miesiąc</td></tr>
       </tbody>
     </table></div>
+    <p>Trzy ostatnie bloki służą do składania stron płatności. Strona po płatności domyślnie zaczyna się od statusu wpłaty, a pod nim jest treść z edytora blokowego. Gdy wstawisz w tę treść blok „Status wpłaty”, domyślny komunikat znika i status pokazuje się tam, gdzie stoi blok, np. pod Twoim nagłówkiem albo zdjęciem. Poza stroną po płatności ten blok nic nie pokazuje.</p>
     <p>Wstawka bez adresu pokazuje bieżącą zbiórkę (na jej stronie), a gdzie indziej zbiórkę z /wsparcie albo najnowszą aktywną. Konkretną zbiórkę wskazujesz adresem po dwukropku, np. <code>[zbiorka-pasek:kalendarz-2027]</code>. Dla każdej aktywnej kampanii w grupie „Zbiórki online” jest też gotowy blok z jej formularzem. Blok zbiórki, która nie przyjmuje wpłat albo nie istnieje, nie pokazuje nic.</p>
 
         <h2 id="darczynca">10. Co widzi darczyńca</h2>
@@ -441,22 +445,20 @@
       <li><strong>która zbiórka:</strong> konkretna albo ta sama co na /wsparcie.</li>
     </ul>
     <p>Pasek działa z każdym szablonem witryny i ma kolory motywu zbiórki. Nie pokazuje się w panelu, na stronach samej zbiórki ani wtedy, gdy zbiórka nie przyjmuje wpłat. Tekst przycisku i opis dla czytników ekranu zmienisz w Teksty → Pasek zbiórki.</p>
-    <p>Te same ustawienia administrator zmienia prosto na stronie głównej: po zalogowaniu na górze strony jest rozwijany panel „Pasek zbiórki” z polami Pokazuj pasek, Gdzie, Na których stronach i Która zbiórka. Panel widzą tylko osoby z dostępem do ustawień modułu, także gdy pasek jest wyłączony. Goście go nie widzą.</p>
+    <p>Te same ustawienia administrator zmienia prosto na stronie głównej: po zalogowaniu klika <strong>Edytuj stronę</strong> w prawym dolnym rogu i w menu ma pola Pokazuj pasek, Gdzie, Na których stronach i Która zbiórka. Przycisk widzą tylko osoby z dostępem do ustawień modułu, także gdy pasek jest wyłączony. Goście go nie widzą.</p>
 
     <h2 id="edycja-ze-strony">13. Edycja ze strony</h2>
-    <p>Po zalogowaniu każdą część strony zbiórki edytujesz prosto z niej. Na górze strony jest pasek „Edytuj stronę zbiórki” z odnośnikami do kampanii, układu, treści w edytorze blokowym, wyglądu, tekstów i wpłat tej kampanii. Nad każdą sekcją jest ramka z odnośnikami do miejsca, w którym ją zmienisz:</p>
-    <div class="table-wrap"><table>
-      <thead><tr><th scope="col">Sekcja</th><th scope="col">Odnośniki</th></tr></thead>
-      <tbody>
-        <tr><td>Tytuł, wstęp i zdjęcie</td><td>dane kampanii</td></tr>
-        <tr><td>Pasek postępu</td><td>cel i termin, środki spoza CMS</td></tr>
-        <tr><td>Treść</td><td>edytor blokowy w języku, który oglądasz</td></tr>
-        <tr><td>Ostatnie wpłaty</td><td>ustawienia listy w kampanii</td></tr>
-        <tr><td>Formularz wpłaty</td><td>kwoty i kafelki, teksty formularza, bramki płatności</td></tr>
-        <tr><td>Przelew i BLIK</td><td>rachunki bankowe, ustawienia przelewu w kampanii</td></tr>
-      </tbody>
-    </table></div>
-    <p>Odnośniki są też przy blokach zbiórki na innych stronach oraz na stronie po płatności i stronie samoobsługi. Każda osoba widzi tylko odnośniki, na które pozwala jej rola: Redakcja zobaczy treść i teksty, ale nie bramki ani rachunki. Goście nie widzą żadnych ramek.</p>
+    <p>Po zalogowaniu na każdej stronie modułu jest jeden przycisk <strong>Edytuj stronę</strong> w prawym dolnym rogu. Nie ma ramek ani pasków przy poszczególnych sekcjach i blokach. Goście przycisku nie widzą.</p>
+    <h3>Strona zbiórki: edycja na żywo</h3>
+    <p>Na stronie zbiórki przycisk włącza edycję na żywo. Na górze pojawia się pasek „Edycja na żywo” z odnośnikami do kampanii, układu, treści w edytorze blokowym, wyglądu, tekstów i wpłat tej kampanii oraz przyciskiem <strong>Zakończ edycję</strong> (działa też klawisz Esc).</p>
+    <ul>
+      <li><strong>Tytuł, wstęp i opis</strong> zmieniasz prosto na stronie: klikasz tekst i piszesz. Zmiana zapisuje się, gdy wyjdziesz z pola. Puste pole podpowiada, co w nie wpisać.</li>
+      <li><strong>Sekcje</strong> mają nad sobą małe przyciski: w górę, w dół, ukryj albo pokaż. Ukryta sekcja zostaje widoczna w trybie edycji, wyszarzona, żeby dało się ją przywrócić. Przestawianie sekcji wymaga planu PRO (kreator układów).</li>
+      <li>Przycisk <strong>⋯</strong> przy sekcji otwiera odnośniki do pełnych ustawień tej części: kwot i kafelków, tekstów formularza, bramek, rachunków bankowych, środków spoza CMS.</li>
+    </ul>
+    <p>Komunikat „Zapisano” odczytują też czytniki ekranu. Edycja na żywo jest dla osób z uprawnieniem do kampanii (administrator, koordynator, redakcja), a menu ⋯ pokazuje tylko to, na co pozwala rola: Redakcja zobaczy treść i teksty, ale nie bramki ani rachunki.</p>
+    <h3>Pozostałe strony</h3>
+    <p>Na stronie po płatności i stronie samoobsługi przycisk otwiera menu z odnośnikami do treści strony w edytorze blokowym i do tekstów. Na stronie głównej w tym samym menu są ustawienia paska zbiórki (rozdział <a href="#pasek">Pasek zbiórki na stronie głównej</a>). Bloki zbiórki wstawione na zwykłych stronach edytujesz razem ze stroną, w edytorze blokowym.</p>
 
         <h2 id="wplaty">14. Wpłaty, audyt i eksport</h2>
     <p>Zakładka <strong>Wpłaty</strong> ma filtry: tekst (e-mail, numer), status, bramka, kampania, częstotliwość i daty. Wpłaty testowe są ukryte, dopóki nie zaznaczysz „Pokaż wpłaty testowe”. Przyciski <strong>Eksport CSV</strong> (UTF-8 z BOM, otwiera się poprawnie w Excelu) i <strong>Eksport XLSX</strong> (PRO) zapisują to, co widać po filtrach.</p>
@@ -490,6 +492,7 @@
       <img src="img/18-teksty.jpg" alt="Ekran Teksty: po lewej grupy (Formularz, Tryb testowy, Kreator 3 kroków, Opisy wpływu, Zgody i RODO…), po prawej grupa E-maile z polami polskim, angielskim i ukraińskim dla tematu i treści maila z podziękowaniem." loading="lazy">
       <figcaption>Teksty modułu. Szablon PDF jest w grupie „Potwierdzenie PDF” i zawiera podstawę prawną odliczenia PIT/CIT.</figcaption>
     </figure>
+    <p>Gdy zbiórki prowadzisz tylko po polsku, zaznacz w Ustawienia i licencja → Języki pole <strong>Tylko wersja polska</strong>. Znika wtedy przełącznik języka na stronie zbiórki, a w panelu pola angielskie i ukraińskie. Wpisane wcześniej tłumaczenia zostają w bazie i wrócą po odznaczeniu pola.</p>
     <p>Dane organizacji do maili i PDF (nazwa, adres, KRS, NIP) oraz adres powiadomień o nowych wpłatach są w Ustawienia i licencja.</p>
 
     <h2 id="zmienne">17. Wykaz zmiennych</h2>
@@ -790,6 +793,8 @@ hash_equals($expected, $_SERVER['HTTP_X_DONATIONS_SIGNATURE'] ?? '') or http_res
 
     <h2 id="t-bloki">28. Strony z edytora blokowego</h2>
     <p><code>ContentPages</code> wiąże właściciela (<code>campaign:{id}</code>, <code>thanks</code>, <code>manage</code>) i język ze Stroną CMS (<code>dn_content_pages</code>). Przycisk „Edytuj bloki” (<code>/admin/zbiorki-online/tresc/{owner}/{locale}</code>) zakłada przy pierwszym wejściu nieopublikowaną, systemową Stronę (poza menu i mapą strony, tylko kolumny istniejące w danej instalacji) i przekierowuje do <code>admin.podstrony.bloki.edit</code>. Strona publiczna renderuje <code>pages.content</code> przez <code>ShortcodeParser</code>; brak treści w danym języku oznacza wersję polską, a gdy nie ma też polskiej, strona pokazuje pole „Opis zbiórki”.</p>
+    <p>Bloki stron płatności renderuje <code>ModuleBlocks::systemBlock()</code>. <code>[zbiorka-status]</code> korzysta z <code>ModuleBlocks::$payment</code>, ustawianego w <code>DonationController::return</code>, i z sekcji <code>public/sections/status</code>; gdy treść strony po płatności zawiera <code>dn-block--status</code>, widok <code>thanks</code> pomija domyślny status. <code>[zbiorka-moje-wplaty]</code> używa sekcji <code>public/sections/manage-form</code>.</p>
+    <p>Edycja ze strony: przycisk „Edytuj stronę” to <code>public/_edit</code>, a na stronie zbiórki edytor na żywo <code>public/_live</code> (Alpine, <code>contenteditable</code>, zapis przez <code>PATCH kampanie/{id}/na-zywo</code> i <code>…/na-zywo/uklad</code>). <code>FrontEdit::claimButton()</code> pilnuje, żeby na jedno żądanie przypadał jeden przycisk; odnośniki w menu filtruje <code>FrontEdit::forSection()</code> według uprawnień roli.</p>
 
 <h2 id="t-szablony">29. Szablony witryny i nadpisywanie widoków</h2>
     <p>Każdy widok strony publicznej modułu można zastąpić w szablonie witryny, bez zmian w kodzie modułu. Moduł szuka najpierw widoku w <code>resources/views/templates/&lt;szablon&gt;/donations/</code>, a gdy go nie ma, używa własnego (<code>Layouts::view()</code>):</p>
