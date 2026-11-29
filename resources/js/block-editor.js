@@ -189,7 +189,11 @@ function start(config) {
     }
 
     // ── Definicje bloków ───────────────────────────────────────────────────
-    const CATEGORIES = { text: 'Tekst', media: 'Multimedia', design: 'Układ i wyróżnienia', modules: 'Moduły (jak w klasycznym edytorze)', widgets: 'Zaawansowane' };
+    // Bloki dokładane przez moduły (App\Support\EditorBlocks::extend, np. „Zbiórki online”): własna grupa w „Wstaw”,
+    // zapis jako shortcode z podglądem na żywo. Na stronach samego modułu (first) ich grupa jest na górze.
+    const MB = config.moduleBlocks || {};
+    const CORE_CATS = { text: 'Tekst', media: 'Multimedia', design: 'Układ i wyróżnienia', modules: 'Moduły (jak w klasycznym edytorze)', widgets: 'Zaawansowane' };
+    const CATEGORIES = MB.first ? { ...(MB.categories || {}), ...CORE_CATS } : { ...CORE_CATS, ...(MB.categories || {}) };
     // Elementy z menu „Wstaw” klasycznego edytora (App\Support\ClassicInserts) — w edytorze blokowym to bloki „Shortcode”
     // z wybranym modułem albo wzorce HTML, więc oba edytory pozwalają wstawić to samo.
     const CI = config.classic || {};
@@ -251,6 +255,10 @@ function start(config) {
         tenders: { as: 'shortcode', title: 'Zapytania ofertowe', icon: 'file-signature', cat: 'modules', desc: 'Lista zapytań ofertowych z filtrem.', keywords: ['zapytania', 'oferty', 'przetargi'], create: () => ({ code: '[zapytania-ofertowe]' }) },
         html: { title: 'Własny HTML', icon: 'file-code', cat: 'widgets', desc: 'Kod HTML (np. treść z klasycznego edytora).', keywords: ['kod', 'klasyczny', 'classic'], create: () => ({ html: '' }) },
     };
+
+    (MB.items || []).forEach((it) => {
+        BLOCKS['mod_' + it.key] = { as: 'shortcode', title: it.title, icon: it.icon || 'puzzle-piece', cat: it.cat, desc: it.desc || '', keywords: it.keywords || [], create: () => ({ code: it.code }) };
+    });
 
     function block(type, attrs = {}, inner) {
         let def = BLOCKS[type];
@@ -2477,6 +2485,7 @@ function start(config) {
     }
     // Rodzaj modułu po prefiksie shortcode'u: [etykieta, ikona, gdzie się go edytuje].
     const SC_KINDS = [
+        ...(MB.kinds || []).map((k) => [new RegExp(k.re), k.label, k.icon || 'puzzle-piece', k.where || 'module']),
         [/^\[formularz:/, 'Formularz', 'rectangle-list', 'module Formularze'],
         [/^\[kafelki-zestaw:/, 'Zestaw kafelków', 'grip', 'kreatorze kafelków (przycisk „Edytuj zestaw”)'],
         [/^\[kafelki:/, 'Siatka kafelków', 'table-cells-large', 'stronie typu „Siatka kafelków”'],
@@ -2492,6 +2501,8 @@ function start(config) {
 
     // Dlaczego moduł nic nie pokazuje — podpowiedź zależna od rodzaju.
     const emptyMessage = (code) => {
+        const mk = (MB.kinds || []).find((k) => k.empty && new RegExp(k.re).test(code));
+        if (mk) return mk.empty;
         if (/^\[kafelki:/.test(code)) return 'Siatka kafelków nic nie pokazuje — strona-siatka nie istnieje, nie jest opublikowana albo nie ma kafelków z nazwą i adresem.';
         if (/^\[kafelki-zestaw:/.test(code)) return 'Zestaw kafelków jest pusty albo został usunięty — otwórz „Edytuj zestaw” lub wybierz inny.';
         if (/^\[formularz:/.test(code)) return 'Formularz nie istnieje albo jest wyłączony — sprawdź go w module Formularze.';
@@ -2550,6 +2561,7 @@ function start(config) {
             ['Paski FEER', (CI.bands || []).map((o) => ['[pasek:' + o.value + ']', o.label])],
             ['Strefy banerów', (CI.bannerZones || []).map((o) => ['[banery:' + o.value + ']', o.label + ' (' + o.count + ')'])],
             ['Banery z modułu', (CI.banners || []).map((o) => ['[baner:' + o.value + ']', o.label])],
+            ...(MB.groups || []).map((g) => [g.label, (g.items || []).map((i) => [i.code, i.title])]),
             ['Listy', [['[klauzule-rodo]', 'Klauzule RODO'], ['[klauzule-rodo:en]', 'Klauzule RODO (wersje angielskie)'], ['[nabory]', 'Lista naborów'], ['[zapytania-ofertowe]', 'Zapytania ofertowe']]],
         ].filter(([, opts]) => opts.length);
         const nameOf = (code) => { for (const [, opts] of groups) { const o = opts.find(([v]) => v === code); if (o) return o[1]; } return null; };

@@ -451,6 +451,8 @@ class BlockEditorController extends Controller
                 'newsCategories' => NewsList::categoryOptions(),
                 'materialGroups' => \App\Models\EducationalMaterial::TARGET_GROUPS,
                 'materialTypes' => \App\Models\EducationalMaterial::TYPES,
+                // Bloki modułów (np. „Zbiórki online”) jako osobna grupa w „Wstaw”.
+                'moduleBlocks' => \App\Support\EditorBlocks::forEditor($record),
                 'urls' => [
                     'save' => $updateUrl,
                     'view' => $this->publicUrl($type, $record),
