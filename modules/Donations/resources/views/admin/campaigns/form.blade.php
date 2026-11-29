@@ -104,17 +104,17 @@
                 <legend class="{{ $lbl }}">Kafelki kwot z opisami wpływu {!! $pro('impact') ? '' : $proBadge !!}</legend>
                 <p class="mb-3 text-xs text-muted">Po kliknięciu kafelka formularz pokazuje opis, np. „50 zł = godzina wsparcia specjalistycznego”. @unless ($pro('impact')) W planie basic kafelki działają bez opisów i grafik. @endunless</p>
                 <template x-for="(tier, i) in tiers" :key="i">
-                    <div class="mb-3 grid gap-3 rounded-md bg-gray-50 p-3 md:grid-cols-12">
-                        <div class="md:col-span-2"><label :for="'tier-amount-' + i" class="{{ $lbl }}">Kwota</label><input :id="'tier-amount-' + i" :name="'tiers[' + i + '][amount]'" x-model="tier.amount" inputmode="decimal" class="{{ $inp }}"></div>
-                        <div class="md:col-span-2"><label :for="'tier-freq-' + i" class="{{ $lbl }}">Dla</label>
+                    <div class="dn-tier-row mb-3 rounded-md bg-gray-50 p-3">
+                        <div><label :for="'tier-amount-' + i" class="{{ $lbl }}">Kwota</label><input :id="'tier-amount-' + i" :name="'tiers[' + i + '][amount]'" x-model="tier.amount" inputmode="decimal" class="{{ $inp }}"></div>
+                        <div><label :for="'tier-freq-' + i" class="{{ $lbl }}">Dla</label>
                             <select :id="'tier-freq-' + i" :name="'tiers[' + i + '][frequency]'" x-model="tier.frequency" class="{{ $inp }}"><option value="any">obu</option><option value="one_time">jednorazowych</option><option value="monthly">miesięcznych</option></select></div>
-                        <div class="space-y-1 md:col-span-5">
+                        <div class="space-y-1">
                             @foreach (config('donations.locales') as $code => $langLabel)
                                 <label class="block text-xs font-bold" :for="'tier-desc-{{ $code }}-' + i">Opis wpływu — {{ $langLabel }}</label>
                                 <input :id="'tier-desc-{{ $code }}-' + i" :name="'tiers[' + i + '][description][{{ $code }}]'" x-model="tier.description['{{ $code }}']" class="{{ $inp }} text-sm" lang="{{ $code }}" @disabled(! $pro('impact'))>
                             @endforeach
                         </div>
-                        <div class="space-y-2 md:col-span-3">
+                        <div class="space-y-2">
                             <div><label :for="'tier-icon-' + i" class="{{ $lbl }}">Ikona (Font Awesome)</label><input :id="'tier-icon-' + i" :name="'tiers[' + i + '][icon]'" x-model="tier.icon" placeholder="fa-heart" class="{{ $inp }}" @disabled(! $pro('impact'))></div>
                             <div><label :for="'tier-img-' + i" class="{{ $lbl }}">Grafika (adres)</label><input :id="'tier-img-' + i" :name="'tiers[' + i + '][image_url]'" x-model="tier.image_url" class="{{ $inp }}" @disabled(! $pro('impact'))></div>
                             <label class="inline-flex items-center gap-2 text-sm"><input type="radio" name="default_tier" :value="i" x-model.number="def" class="border-gray-500 text-brand-dark focus:ring-brand-dark"> Domyślnie wybrany</label>
@@ -234,4 +234,9 @@
         @endif
     @endif
     @include('donations::admin.partials.image-picker-script')
+    <style>
+        /* Bez zależności od zbudowanego CSS: wiersz kafelka w 4 kolumnach od 48 rem. */
+        .dn-tier-row { display: grid; gap: .75rem; }
+        @media (min-width: 48rem) { .dn-tier-row { grid-template-columns: 7rem 10rem minmax(0, 1fr) 14rem; align-items: start; } }
+    </style>
 @endsection

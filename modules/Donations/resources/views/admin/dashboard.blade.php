@@ -26,14 +26,14 @@
             <div class="mb-3 flex items-center justify-between"><h2 id="dn-recent" class="text-lg font-bold">Ostatnie wpłaty</h2>
                 <a href="{{ route('admin.donations_module.payments.index') }}" class="text-sm font-bold text-brand-dark underline">Wszystkie wpłaty</a></div>
             <table class="w-full text-left text-sm">
-                <thead class="text-xs uppercase text-muted"><tr><th class="py-2">Data</th><th class="py-2">Darczyńca</th><th class="py-2">Kampania</th><th class="py-2 text-right">Kwota</th><th class="py-2">Status</th></tr></thead>
+                <thead class="text-xs uppercase text-muted"><tr><th class="py-2">Data</th><th class="py-2">Darczyńca</th><th class="py-2">Kampania</th><th class="py-2 pr-4 text-right">Kwota</th><th class="py-2">Status</th></tr></thead>
                 <tbody>
                 @forelse ($recent as $p)
                     <tr class="border-t border-gray-100">
                         <td class="py-2 whitespace-nowrap"><a class="font-bold text-brand-dark hover:underline" href="{{ route('admin.donations_module.payments.show', $p) }}">{{ $p->created_at->format('d.m H:i') }}</a></td>
                         <td class="py-2">{{ $p->snapshot('email') }}</td>
                         <td class="py-2">{{ $p->campaign?->tr('title', 'pl') ?? '—' }}</td>
-                        <td class="py-2 text-right whitespace-nowrap">{{ $M($p->amount, $p->currency) }}@if ($p->frequency === 'monthly') <span class="text-xs text-muted">/mies.</span>@endif</td>
+                        <td class="py-2 pr-4 text-right whitespace-nowrap">{{ $M($p->amount, $p->currency) }}@if ($p->frequency === 'monthly') <span class="text-xs text-muted">/mies.</span>@endif</td>
                         <td class="py-2">@include('donations::admin.partials.status', ['status' => $p->status, 'label' => \Modules\Donations\Models\Payment::STATUSES[$p->status] ?? $p->status])</td>
                     </tr>
                 @empty
