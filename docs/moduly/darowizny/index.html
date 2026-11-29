@@ -878,7 +878,8 @@ php84 artisan view:clear
 
 # przy aktualizacji aktywnego modułu (nowe migracje)
 php84 artisan migrate --path=modules/Donations/database/migrations --force</code></pre>
-    <p>Wymagany cron z <code>schedule:run</code> i działająca kolejka (albo <code>QUEUE_CONNECTION=sync</code>). Style formularza publicznego są w samym widoku, więc moduł nie wymaga builda CSS ani JS. Wycofanie: <code>module:deactivate donations_module</code> (dane zostają w tabelach <code>dn_*</code>).</p>
+    <p>Wymagany cron z <code>schedule:run</code> i działająca kolejka (albo <code>QUEUE_CONNECTION=sync</code>). Strony publiczne modułu mają style w samych widokach i nie wymagają builda CSS. Moduł potrzebuje wersji CMS z punktami rozszerzeń z rozdziału 30: <code>ShortcodeParser::extend</code>, <code>BlockPatterns::extend</code>, <code>EditorBlocks</code> i <code>TechnicalPages</code>. Bloki „Zbiórki online” w panelu „Wstaw” wymagają też zbudowanego JS edytora blokowego (<code>npm run build</code>; <code>deploy.sh</code> robi to sam). Na starszej wersji CMS moduł działa, ale bez bloków w „Wstaw” i bez grupy „Strony techniczne”.</p>
+    <p>Wycofanie: <code>module:deactivate donations_module</code>. Dane zostają w tabelach <code>dn_*</code>, a strony techniczne wracają do zwykłego drzewa Stron jako szkice.</p>
 
     <h2 id="t-testy">32. Testy</h2>
 <pre><code>php artisan test tests/Feature/Donations</code></pre>
@@ -886,7 +887,10 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li><code>DonationLicenseServiceTest</code>: weryfikacja i domena, cache, karencja przy braku sieci i błędzie 5xx, wygaśnięcie karencji bez blokady wpłat, licencja przypisana do domeny z datą ważności, domeny z planem PRO na stałe bez zapytań.</li>
       <li><code>DonationWebhookTest</code>: SHA-384 i verify P24, MD5/SHA-256 PayU, JWS Tpay z własnym CA (także obcy klucz i certyfikat spoza domeny), trzykrotne powiadomienie księgowane raz, niezgodna kwota, zdublowany identyfikator, zwrot.</li>
       <li><code>DonationFlowTest</code>: formularz w trzech językach, walidacja z tekstami z panelu, rejestracja P24, BLIK Level 0, ponowienia obciążeń, samoobsługa z podpisanym linkiem, eksport CSV/XLSX, środki zewnętrzne, QR ZBP, ekrany panelu.</li>
-      <li><code>DonationAccessTest</code>, <code>DonationPagesAndTestModeTest</code>: dostęp użytkowników, plan w panelu, bloki w językach, /wsparcie, testowy dostawca.</li>
+      <li><code>DonationAccessTest</code>: dostęp użytkowników i role w module, plan licencji w panelu.</li>
+      <li><code>DonationPagesAndTestModeTest</code>: strony modułu w edytorze blokowym w językach, /wsparcie, testowy dostawca płatności.</li>
+      <li><code>DonationThemesTest</code>, <code>DonationLayoutsTest</code>: motywy, kreator układów, edycja na żywo, tryb „tylko polski”.</li>
+      <li><code>DonationBlocksAndBarTest</code>: bloki i wzorce „Zbiórki online” (także „Wesprzyj nas” i „Pomóż nam działać”), bloki stron płatności, pasek zbiórki i przycisk „Edytuj pasek darowizn”, jeden przycisk edycji na stronę, zakładka „Strony techniczne” i ich ochrona.</li>
     </ul>
 
     <h2 id="t-uwagi">33. Ograniczenia i rzeczy do zrobienia</h2>
