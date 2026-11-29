@@ -91,7 +91,7 @@ final class CampaignBar
             'current' => self::campaign(),
         ])->render();
 
-        // Jeden przycisk „Edytuj stronę”; ustawienia paska są w jego menu.
-        return view('donations::public._edit', ['links' => [], 'label' => 'pasek zbiórki', 'panel' => $panel])->render();
+        // Jeden przycisk na stronie głównej: „Edytuj pasek darowizn”, ustawienia paska w jego menu.
+        return view('donations::public._edit', ['links' => [], 'label' => 'pasek darowizn', 'panel' => $panel, 'buttonLabel' => 'Edytuj pasek darowizn'])->render();
     }
 }

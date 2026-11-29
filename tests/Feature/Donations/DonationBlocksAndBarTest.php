@@ -89,7 +89,7 @@ class DonationBlocksAndBarTest extends TestCase
 
         // Gość nie widzi panelu, administrator widzi go nawet przy wyłączonym pasku.
         $this->get('/')->assertDontSee('Pasek zbiórki:');
-        $this->actingAs($admin)->get('/')->assertSee('Edytuj stronę')->assertSee('Pasek zbiórki: wyłączony')->assertDontSee('dn-bar__inner', false);
+        $this->actingAs($admin)->get('/')->assertSee('Edytuj pasek darowizn')->assertSee('Pasek zbiórki: wyłączony')->assertDontSee('dn-bar__inner', false);
 
         $this->actingAs($admin)->from('/')->put(route('admin.donations_module.settings.bar'), [
             'bar_enabled' => 1, 'bar_position' => 'bottom', 'bar_scope' => 'all', 'bar_campaign_id' => $c->id,
@@ -253,5 +253,21 @@ class DonationBlocksAndBarTest extends TestCase
         $own = ContentPages::ensure('campaign:' . $c->id, 'pl');
         ContentPages::forgetCampaign($c);
         $this->assertNull(\App\Models\Page::query()->find($own->id));
+    }
+
+    public function test_encouragement_patterns_wesprzyj_nas_and_pomoz_nam_dzialac(): void
+    {
+        $this->campaign();
+        $items = collect(BlockPatterns::forEditor()['items'])->where('cat', 'zbiorki');
+        foreach (['Wesprzyj nas', 'Pomóż nam działać'] as $title) {
+            $p = $items->firstWhere('title', $title);
+            $this->assertNotNull($p, $title);
+            // Wzorzec przechodzi przez renderer bloków bez utraty bloków (wszystkie typy są znane).
+            $blocks = \App\Support\BlockRenderer::normalize($p['blocks']);
+            $this->assertCount(count($p['blocks']), $blocks, $title);
+            $html = ShortcodeParser::render(\App\Support\BlockRenderer::render($blocks));
+            $this->assertStringContainsString($title, $html);
+            $this->assertStringContainsString(route('donations.show', 'pomoc'), $html);
+        }
     }
 }

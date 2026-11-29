@@ -2,14 +2,15 @@
     Jeden przycisk „Edytuj stronę” na stronę (strona po płatności, samoobsługa, strona główna z paskiem).
     Pływa w prawym dolnym rogu i otwiera krótką listę odnośników; widzą go tylko osoby z rolą w module.
     Na stronie zbiórki jest zamiast niego edytor na żywo (_live), który używa tego samego wyglądu.
-    Parametry: $links (list<label,url>), $label, opcjonalnie $panel (dodatkowy HTML w menu, np. ustawienia paska).
+    Parametry: $links (list<label,url>), $label, opcjonalnie $panel (dodatkowy HTML w menu, np. ustawienia paska)
+    i $buttonLabel (napis przycisku, domyślnie „Edytuj stronę”).
 --}}
 @php
     $dnEditShown = \Modules\Donations\Support\FrontEdit::claimButton();
 @endphp
 @if ($dnEditShown && (! empty($links) || ! empty($panel)))
     <details class="dn-editfab" @if (session('dn_bar_status')) open @endif>
-        <summary><span aria-hidden="true">✎</span> Edytuj stronę</summary>
+        <summary><span aria-hidden="true">✎</span> {{ $buttonLabel ?? 'Edytuj stronę' }}</summary>
         <div class="dn-editfab__menu" role="group" aria-label="Edycja: {{ $label }}">
             @if (! empty($links))
                 <ul>@foreach ($links as $l)<li><a href="{{ $l['url'] }}">{{ $l['label'] }}</a></li>@endforeach</ul>

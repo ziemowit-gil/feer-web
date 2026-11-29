@@ -221,6 +221,20 @@ final class ModuleBlocks
             ['key' => 'zbiorka-status', 'title' => 'Status wpłaty (strona po płatności)', 'desc' => 'Komunikat „Dziękujemy” / „Czekamy na potwierdzenie” / „Płatność nieudana”. Wstaw w treść strony po płatności, żeby ustawić go w innym miejscu niż domyślnie.', 'blocks' => [$code('[zbiorka-status]')]],
             ['key' => 'zbiorka-metody', 'title' => 'Metody płatności', 'desc' => 'Lista włączonych operatorów płatności (BLIK, przelew, karta).', 'blocks' => [$code('[zbiorka-metody]')]],
             ['key' => 'zbiorka-moje-wplaty', 'title' => 'Zarządzanie wpłatami cyklicznymi', 'desc' => 'Formularz „Podaj e-mail, wyślemy link” do anulowania lub zmiany wpłaty co miesiąc.', 'blocks' => [$code('[zbiorka-moje-wplaty]')]],
+            // Bloki zachęcające do wsparcia: gotowe sekcje z tekstem do podmiany, paskiem, przyciskiem i przelewem.
+            ['key' => 'zbiorka-wesprzyj-nas', 'title' => 'Wesprzyj nas', 'desc' => 'Krótka zachęta: nagłówek, dwa zdania, pasek postępu zbiórki i przycisk „Wesprzyj”. Na stronę główną, do aktualności albo na koniec strony.', 'blocks' => [
+                ['type' => 'heading', 'attrs' => ['text' => 'Wesprzyj nas', 'level' => 2]],
+                ['type' => 'paragraph', 'attrs' => ['text' => 'Dzięki wpłatom możemy prowadzić zajęcia i pomagać osobom, z którymi pracujemy. Możesz wpłacić raz albo co miesiąc.']],
+                $code('[zbiorka-pasek]'), $code('[zbiorka-przycisk]'),
+            ]],
+            ['key' => 'zbiorka-pomoz-nam-dzialac', 'title' => 'Pomóż nam działać', 'desc' => 'Dłuższa zachęta: na co idą wpłaty (lista do uzupełnienia), przycisk „Wesprzyj” i numer konta z kodem QR dla osób, które wolą przelew.', 'blocks' => [
+                ['type' => 'heading', 'attrs' => ['text' => 'Pomóż nam działać', 'level' => 2]],
+                ['type' => 'paragraph', 'attrs' => ['text' => 'Na co przeznaczamy wpłaty:']],
+                ['type' => 'checklist', 'attrs' => ['title' => '', 'level' => 3, 'items' => ['Materiały i pomoce do zajęć', 'Dojazd do osób, które nie mogą przyjechać do nas', 'Szkolenia dla zespołu i wolontariuszy']]],
+                $code('[zbiorka-przycisk]'),
+                ['type' => 'paragraph', 'attrs' => ['text' => 'Wolisz zwykły przelew? Numer konta i kod QR do zeskanowania w aplikacji banku są poniżej.']],
+                $code('[zbiorka-przelew]'),
+            ]],
             ['key' => 'zbiorka-sekcja', 'title' => 'Sekcja zbiórki: pasek i przycisk', 'desc' => 'Nagłówek, pasek postępu i przycisk, np. na stronę główną albo do aktualności.', 'blocks' => [
                 ['type' => 'heading', 'attrs' => ['text' => 'Wesprzyj naszą zbiórkę', 'level' => 2]],
                 $code('[zbiorka-pasek]'), $code('[zbiorka-przycisk]'),
