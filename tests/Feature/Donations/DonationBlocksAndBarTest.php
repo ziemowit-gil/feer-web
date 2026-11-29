@@ -191,4 +191,29 @@ class DonationBlocksAndBarTest extends TestCase
         $html = $this->actingAs($admin)->postJson(route('admin.edytor-blokowy.shortcode'), ['code' => '[zbiorka-przycisk]', 'page_id' => $own->id])->assertOk()->json('html');
         $this->assertStringContainsString(route('donations.show', $c), $html);
     }
+
+    public function test_module_pages_are_grouped_as_technical_pages_in_pages_tree(): void
+    {
+        $c = $this->campaign();
+        $admin = $this->admin();
+        $normal = \App\Models\Page::query()->create(['title' => 'O fundacji', 'slug' => 'o-fundacji', 'is_published' => true, 'content' => '<p>x</p>']);
+        $thanks = ContentPages::ensure('thanks', 'pl');
+        ContentPages::ensure('campaign:' . $c->id, 'pl');
+
+        $groups = \App\Support\TechnicalPages::groups();
+        $this->assertSame('Zbiórki online', $groups[0]['label']);
+        $this->assertContains($thanks->id, $groups[0]['ids']);
+        $this->assertNotContains($normal->id, \App\Support\TechnicalPages::ids());
+
+        $html = $this->actingAs($admin)->get(route('admin.podstrony.index', ['wybrana' => $normal->id]))->assertOk()->getContent();
+        $tech = strpos($html, 'data-tree-technical');
+        $this->assertNotFalse($tech);
+        $this->assertStringContainsString('Strony techniczne', $html);
+        // Strona modułu jest tylko w grupie technicznej, strona serwisu — w drzewie nad nią.
+        $this->assertGreaterThan($tech, strpos($html, e($thanks->title)));
+        $this->assertLessThan($tech, strpos($html, 'O fundacji'));
+
+        // Wybrana strona techniczna: grupa rozwinięta, kolejność liczona wśród stron technicznych.
+        $this->actingAs($admin)->get(route('admin.podstrony.index', ['wybrana' => $thanks->id]))->assertOk()->assertSee('wśród stron technicznych', false);
+    }
 }

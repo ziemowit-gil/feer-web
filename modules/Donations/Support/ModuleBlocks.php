@@ -41,6 +41,13 @@ final class ModuleBlocks
         if (class_exists(\App\Support\BlockPatterns::class) && method_exists(\App\Support\BlockPatterns::class, 'extend')) {
             \App\Support\BlockPatterns::extend('zbiorki', 'Zbiórki online', fn () => self::patterns());
         }
+        // Strony modułu (treść zbiórek, strona po płatności, samoobsługa) w grupie „Strony techniczne” w Stronach.
+        if (class_exists(\App\Support\TechnicalPages::class)) {
+            \App\Support\TechnicalPages::extend(fn () => [
+                'label' => 'Zbiórki online',
+                'ids' => Schema::hasTable('dn_content_pages') ? \Modules\Donations\Models\ContentPage::query()->pluck('page_id')->all() : [],
+            ]);
+        }
         // Osobne bloki „Zbiórki online” w panelu „Wstaw” edytora blokowego.
         if (class_exists(\App\Support\EditorBlocks::class)) {
             \App\Support\EditorBlocks::extend(fn ($record) => self::editorBlocks($record));
