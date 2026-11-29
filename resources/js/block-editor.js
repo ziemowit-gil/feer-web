@@ -2661,9 +2661,8 @@ function start(config) {
                     h('div', { class: 'be-sc-actions' },
                         editButton(code),
                         btn('Zmień moduł', 'arrows-rotate', () => { choosing = true; draw(); root.querySelector('select, [data-sc-first]')?.focus(); }, 'be-btn--secondary', { 'data-sc-change': '' }))),
-                diagView(code),
-                status,
-                preview);
+                // diagView() zwraca null, gdy dla kodu nie ma diagnozy (np. bloki modułów) — bez tego w bloku pojawiało się „null”.
+                ...[diagView(code), status, preview].filter(Boolean));
         };
 
         const drawChooser = () => {
