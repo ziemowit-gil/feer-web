@@ -235,6 +235,14 @@
         <li>każdą zmianę bramek i maili sprawdź najpierw w trybie testowym (rozdział <a href="#test">Testowanie bez pieniędzy</a>).</li>
       </ul>
       <p>Moduł wymaga <strong>osobnej licencji</strong>. Licencja weCMS go nie obejmuje (rozdział <a href="#start">Włączenie modułu i licencja</a>). Każde wdrożenie jest dostosowywane do serwisu: wygląd, operator płatności, teksty i maile. Wiąże się to z <strong>opłatą wdrożeniową</strong>, osobną od licencji.</p>
+      <p><strong>Zamówienie i pierwsza konfiguracja.</strong> Zamówienie modułu wymaga odrębnej umowy i faktury. Instalację i pierwszą konfigurację przeprowadza producent, a dopiero potem moduł przejmuje organizacja. Powody są praktyczne:</p>
+      <ul>
+        <li>instalacja dodaje tabele do bazy i zmienia działanie strony „Wesprzyj nas”, więc trzeba ją zrobić na kopii zapasowej i sprawdzić, czy reszta serwisu działa jak przedtem;</li>
+        <li>klucze operatora płatności, adres powiadomień i podpisy muszą być ustawione bezbłędnie, bo inaczej wpłaty nie zostaną zaksięgowane albo darczyńca zapłaci, a zbiórka tego nie pokaże;</li>
+        <li>licencja jest przypisywana do domeny serwisu, a na serwerze musi działać harmonogram zadań i kolejka (wpłaty cykliczne, przypomnienia o kartach, maile);</li>
+        <li>wygląd, teksty i maile trzeba dopasować do szablonu i stylu serwisu, a całą ścieżkę wpłaty przejść w trybie testowym przed pierwszą prawdziwą wpłatą.</li>
+      </ul>
+      <p>Po pierwszej konfiguracji administrator i osoby z rolami w module prowadzą zbiórki samodzielnie, według tej instrukcji.</p>
     </div>
 
 
@@ -249,11 +257,11 @@
     
 
     <h2 id="zanim" class="newpage">1. Zanim włączysz moduł</h2>
-    <p>Moduł włącza administrator CMS. Zanim to zrobisz, przygotuj rzeczy z tabeli. Umowa z operatorem i regulamin zwykle zajmują kilka dni, więc od nich zacznij.</p>
+    <p>Moduł instaluje i po raz pierwszy konfiguruje producent, na podstawie odrębnej umowy (zobacz uwagę na początku instrukcji). Zanim to nastąpi, przygotuj rzeczy z tabeli. Umowa z operatorem i regulamin zwykle zajmują kilka dni, więc od nich zacznij.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Co przygotować</th><th scope="col">Po co</th><th scope="col">Gdzie dalej</th></tr></thead>
       <tbody>
-        <tr><td>Konto administratora w CMS</td><td>tylko administrator instaluje moduł, ustawia licencję i nadaje dostęp innym osobom</td><td><a href="#dostep">Dostęp użytkowników</a></td></tr>
+        <tr><td>Konto administratora w CMS</td><td>administrator przejmuje moduł po pierwszej konfiguracji: ustawia licencję i nadaje dostęp innym osobom</td><td><a href="#dostep">Dostęp użytkowników</a></td></tr>
         <tr><td>Licencja modułu (basic albo PRO) i ustalone wdrożenie</td><td>bez ważnej licencji nie założysz kampanii; licencja jest osobna od licencji weCMS i może być przypisana do domeny serwisu; wdrożenie (dostosowanie do serwisu) jest płatne osobno</td><td><a href="#start">Włączenie i licencja</a></td></tr>
         <tr><td>Umowa z operatorem płatności (PayU, Tpay albo Przelewy24)</td><td>bez niej nie przyjmiesz wpłat online; do testów wystarczą klucze sandbox albo testowy dostawca płatności</td><td><a href="#oferta-ngo">Zapytanie o ofertę dla NGO</a></td></tr>
         <tr><td>Dane organizacji: nazwa, adres, KRS, NIP</td><td>trafiają do e-maili z podziękowaniem i do potwierdzenia PDF</td><td><a href="#teksty">Teksty i języki</a></td></tr>
@@ -281,7 +289,7 @@
     </ul>
 
     <h2 id="start">3. Włączenie modułu i licencja</h2>
-    <p>Moduł nie jest wbudowany w CMS. Administrator włącza go w <strong>System → Instalacja modułów</strong> (najpierw „Zainstaluj”, potem „Aktywuj”) albo poleceniami opisanymi w <a href="#t-wdrozenie">części technicznej</a>. Po aktywacji w menu pojawia się <strong>Zbiórki online</strong>.</p>
+    <p>Moduł nie jest wbudowany w CMS. Pierwszą instalację i konfigurację robi producent. Technicznie moduł włącza się w <strong>System → Instalacja modułów</strong> (najpierw „Zainstaluj”, potem „Aktywuj”) albo poleceniami opisanymi w <a href="#t-wdrozenie">części technicznej</a>. Po aktywacji w menu pojawia się <strong>Zbiórki online</strong>.</p>
     <p>Moduł ma osobną licencję, niezależną od licencji weCMS. Wdrożenie modułu w serwisie jest każdorazowo dostosowywane i płatne osobno (opłata wdrożeniowa). Licencja ma dwa plany:</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Plan</th><th scope="col">Co obejmuje</th></tr></thead>
