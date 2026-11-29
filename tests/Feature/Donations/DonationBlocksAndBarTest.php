@@ -166,4 +166,29 @@ class DonationBlocksAndBarTest extends TestCase
         $this->assertStringContainsString(route('admin.donations_module.content.edit', ['thanks', 'pl']), $html);
         $this->get(route('donations.manage.request'))->assertSee('dn-editfab', false);
     }
+
+    public function test_editor_has_dedicated_donation_blocks_on_module_pages(): void
+    {
+        $c = $this->campaign();
+        $admin = $this->admin();
+        $thanks = ContentPages::ensure('thanks', 'pl');
+        $cfg = \App\Support\EditorBlocks::forEditor($thanks);
+        $this->assertSame('Zbiórki online', $cfg['categories']['mod_zbiorki']);
+        $this->assertTrue($cfg['first']);
+        $this->assertSame('[zbiorka-status]', $cfg['items'][0]['code']); // po płatności status na początku
+        $this->assertSame('mod_zbiorki', $cfg['items'][0]['cat']);
+        // Zwykła strona: ta sama grupa, ale nie na górze.
+        $this->assertFalse(\App\Support\EditorBlocks::forEditor(null)['first']);
+
+        $this->actingAs($admin)->get(route('admin.podstrony.bloki.edit', $thanks))->assertOk()
+            ->assertSee('moduleBlocks', false)->assertSee('zbiorki_status', false);
+
+        // Podgląd w edytorze: status pokazuje przykładową udaną wpłatę, pasek na stronie treści kampanii — tę kampanię.
+        $html = $this->actingAs($admin)->postJson(route('admin.edytor-blokowy.shortcode'), ['code' => '[zbiorka-status]', 'page_id' => $thanks->id])->assertOk()->json('html');
+        $this->assertStringContainsString('dn-alert--ok', $html);
+        $other = \Modules\Donations\Models\Campaign::query()->create(['slug' => 'inna', 'status' => 'active', 'title' => ['pl' => 'Inna zbiórka'], 'currency' => 'PLN']);
+        $own = ContentPages::ensure('campaign:' . $c->id, 'pl');
+        $html = $this->actingAs($admin)->postJson(route('admin.edytor-blokowy.shortcode'), ['code' => '[zbiorka-przycisk]', 'page_id' => $own->id])->assertOk()->json('html');
+        $this->assertStringContainsString(route('donations.show', $c), $html);
+    }
 }

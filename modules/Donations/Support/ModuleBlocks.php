@@ -41,6 +41,54 @@ final class ModuleBlocks
         if (class_exists(\App\Support\BlockPatterns::class) && method_exists(\App\Support\BlockPatterns::class, 'extend')) {
             \App\Support\BlockPatterns::extend('zbiorki', 'Zbiórki online', fn () => self::patterns());
         }
+        // Osobne bloki „Zbiórki online” w panelu „Wstaw” edytora blokowego.
+        if (class_exists(\App\Support\EditorBlocks::class)) {
+            \App\Support\EditorBlocks::extend(fn ($record) => self::editorBlocks($record));
+        }
+    }
+
+    /** Właściciel strony modułu (campaign:ID, thanks, manage) dla Strony z edytora; null = zwykła strona. */
+    public static function ownerOf(mixed $pageOrId): ?string
+    {
+        $id = is_object($pageOrId) ? ($pageOrId->id ?? null) : $pageOrId;
+        if (! $id || ! Schema::hasTable('dn_content_pages')) {
+            return null;
+        }
+
+        return \Modules\Donations\Models\ContentPage::query()->where('page_id', (int) $id)->value('owner_key');
+    }
+
+    /** Grupa bloków dla EditorBlocks: na stronach modułu na górze i z blokami pasującymi do strony. */
+    public static function editorBlocks(mixed $record): ?array
+    {
+        $owner = $record instanceof \App\Models\Page ? self::ownerOf($record) : null;
+        $all = [
+            'formularz' => ['Formularz wpłaty', 'hand-holding-heart', 'Kwoty, metoda płatności i zgody. Na stronie zbiórki: ta zbiórka; gdzie indziej: zbiórka z /wsparcie albo najnowsza aktywna.', '[zbiorka]', ['wpłata', 'darowizna', 'formularz', 'zbiórka']],
+            'pasek' => ['Pasek postępu', 'chart-simple', 'Zebrana kwota, cel, liczba darczyńców i data końca.', '[zbiorka-pasek]', ['postęp', 'cel', 'kwota', 'zebrano']],
+            'wplaty' => ['Ostatnie wpłaty', 'list-ul', 'Ostatnie wpłaty osób, które się na to zgodziły.', '[zbiorka-wplaty]', ['wpłaty', 'darczyńcy', 'lista']],
+            'przelew' => ['Przelew i kod QR', 'qrcode', 'Numer konta z przyciskiem kopiowania i kod QR do przelewu z telefonu.', '[zbiorka-przelew]', ['przelew', 'konto', 'qr', 'blik']],
+            'przycisk' => ['Przycisk „Wesprzyj”', 'hand-pointer', 'Przycisk prowadzący do strony zbiórki.', '[zbiorka-przycisk]', ['przycisk', 'wesprzyj', 'cta']],
+            'status' => ['Status wpłaty', 'circle-check', 'Komunikat „Dziękujemy”, „Czekamy na potwierdzenie” albo „Płatność nieudana”. Działa na stronie po płatności; wstawiony zastępuje domyślny komunikat.', '[zbiorka-status]', ['status', 'podziękowanie', 'płatność']],
+            'metody' => ['Metody płatności', 'credit-card', 'Lista włączonych operatorów płatności.', '[zbiorka-metody]', ['metody', 'blik', 'karta', 'operator']],
+            'moje' => ['Wpłaty cykliczne: link do zarządzania', 'envelope', 'Formularz „podaj e-mail, wyślemy link” do zmiany lub anulowania wpłaty co miesiąc.', '[zbiorka-moje-wplaty]', ['cykliczne', 'co miesiąc', 'anuluj', 'samoobsługa']],
+        ];
+        // Kolejność według strony: po płatności najpierw status, w samoobsłudze formularz linku.
+        $order = match (true) {
+            $owner === 'thanks' => ['status', 'przycisk', 'pasek', 'metody', 'moje', 'przelew', 'wplaty', 'formularz'],
+            $owner === 'manage' => ['moje', 'metody', 'przycisk', 'pasek', 'przelew', 'wplaty', 'formularz', 'status'],
+            default => ['formularz', 'pasek', 'przycisk', 'przelew', 'wplaty', 'metody', 'moje', 'status'],
+        };
+        $items = [];
+        foreach ($order as $k) {
+            [$title, $icon, $desc, $code, $kw] = $all[$k];
+            $items[] = ['key' => $k, 'title' => $title, 'icon' => $icon, 'desc' => $desc, 'code' => $code, 'keywords' => $kw];
+        }
+
+        return [
+            'key' => 'zbiorki', 'label' => 'Zbiórki online', 'first' => $owner !== null, 'items' => $items,
+            'kind' => ['re' => '^\\[zbiorka', 'label' => 'Zbiórka online', 'icon' => 'hand-holding-heart', 'where' => 'module Zbiórki online (kampania, teksty, bramki)',
+                'empty' => 'Blok nic nie pokazuje: nie ma aktywnej zbiórki przyjmującej wpłaty (albo wskazany adres zbiórki nie istnieje).'],
+        ];
     }
 
     public static function render(string $content): string
@@ -71,6 +119,13 @@ final class ModuleBlocks
         }
         if ($slug !== '') {
             return Campaign::query()->where('slug', $slug)->where('status', '!=', 'draft')->first();
+        }
+
+        if (! self::$current && ($owner = self::ownerOf(request()->input('page_id'))) && str_starts_with($owner, 'campaign:')) {
+            $own = Campaign::query()->find((int) substr($owner, 9));
+            if ($own) {
+                return $own;
+            }
         }
 
         return self::$current ?? SupportPage::campaign()
@@ -120,6 +175,11 @@ final class ModuleBlocks
         $t = fn (string $k, array $r = []) => Texts::get($k, $r, $locale);
         if ($kind === 'status') {
             $payment = self::$payment;
+            if (! $payment && request()->routeIs('admin.edytor-blokowy.shortcode')) {
+                // Podgląd w edytorze: przykładowa udana wpłata (nie zapisujemy jej).
+                $payment = new \Modules\Donations\Models\Payment(['amount' => 5000, 'currency' => 'PLN', 'status' => 'completed', 'donor_snapshot' => ['email' => 'darczynca@example.org']]);
+                $payment->setRelation('campaign', self::campaign());
+            }
             if (! $payment) {
                 return ''; // poza stroną po płatności nie ma czego pokazać
             }

@@ -455,6 +455,8 @@ class BlockEditorController extends Controller
                 'faqCategories' => \App\Support\FaqSection::categoryOptions(),
                 // Zakładka „Wzorce": gotowe układy bloków (sekcje, oferta, wydarzenia, kontakt, materiały) w grupach.
                 'patterns' => \App\Support\BlockPatterns::forEditor(),
+                // Bloki modułów (np. „Zbiórki online”) jako osobna grupa w „Wstaw”.
+                'moduleBlocks' => \App\Support\EditorBlocks::forEditor($record),
                 'urls' => [
                     'save' => $updateUrl,
                     'view' => $this->publicUrl($type, $record),
