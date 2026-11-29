@@ -28,8 +28,13 @@ class DonationController extends Controller
     public const MIN_AMOUNT = 5;
     public const MAX_AMOUNT = 50000;
 
-    public function show(Przelewy24Client $przelewy24): View
+    public function show(Przelewy24Client $przelewy24): View|RedirectResponse
     {
+        // Moduł „Darowizny i zbiórki” zastępuje stary formularz (P24 → SZO), gdy jest aktywny.
+        if ($moduleUrl = self::moduleUrl()) {
+            return redirect()->to($moduleUrl);
+        }
+
         $recent = Donation::forCurrentSite()->paid()->latest('paid_at')->limit(6)->get();
 
         return view('donation.show', [
@@ -44,6 +49,10 @@ class DonationController extends Controller
 
     public function store(Request $request, DonationService $donations): RedirectResponse
     {
+        if ($moduleUrl = self::moduleUrl()) {
+            return redirect()->to($moduleUrl);
+        }
+
         $data = $request->validate([
             'amount' => ['required'],
             'amount_other' => ['nullable', 'required_if:amount,other', 'numeric', 'min:' . self::MIN_AMOUNT, 'max:' . self::MAX_AMOUNT],
@@ -102,6 +111,17 @@ class DonationController extends Controller
      * zwykle po kilku sekundach, więc strona mówi o tym wprost zamiast
      * udawać, że płatność się nie udała.
      */
+    /** Adres zbiórki modułu, gdy moduł zastępuje stare darowizny; null = stary formularz działa jak dotąd. */
+    private static function moduleUrl(): ?string
+    {
+        if (! class_exists(\Modules\Donations\Support\SupportPage::class) || ! \Modules\Donations\Support\SupportPage::replacesCore()) {
+            return null;
+        }
+        $campaign = \Modules\Donations\Support\SupportPage::campaign();
+
+        return $campaign ? route('donations.show', $campaign) : null;
+    }
+
     public function thanks(Donation $donation): View
     {
         abort_unless($donation->site_id === SiteSetting::current()->id, 404);

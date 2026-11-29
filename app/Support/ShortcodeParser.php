@@ -30,6 +30,19 @@ use Illuminate\Support\Facades\View;
  */
 class ShortcodeParser
 {
+    /**
+     * Wstawki dodane przez moduły (np. Darowizny i zbiórki): [wzorzec wykrywania, funkcja content → content].
+     *
+     * @var list<array{0: string, 1: callable(string): string}>
+     */
+    protected static array $extensions = [];
+
+    /** Rejestruje wstawkę modułu; $detect to wyrażenie regularne do has() (np. wyłączenia edycji inline). */
+    public static function extend(string $detect, callable $renderer): void
+    {
+        static::$extensions[] = [$detect, $renderer];
+    }
+
     /** Parsuje shortcody w $content i zwraca gotowy HTML. */
     public static function render(?string $content): string
     {
@@ -130,6 +143,10 @@ class ShortcodeParser
             $content,
         );
 
+        foreach (static::$extensions as [, $renderer]) {
+            $content = (string) $renderer($content);
+        }
+
         return $content;
     }
 
@@ -153,7 +170,19 @@ class ShortcodeParser
 
     public static function has(?string $content): bool
     {
-        return filled($content) && (bool) preg_match(self::DETECT_PATTERN, $content);
+        if (blank($content)) {
+            return false;
+        }
+        if (preg_match(self::DETECT_PATTERN, $content)) {
+            return true;
+        }
+        foreach (static::$extensions as [$detect]) {
+            if (preg_match($detect, $content)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Filtry list naborów / zapytań: wartość parametru ?status= => etykieta. */
