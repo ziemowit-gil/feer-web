@@ -347,16 +347,18 @@
       </figure>
     </div>
     <p>Tak samo edytujesz <strong>stronę po płatności</strong> i <strong>stronę zarządzania wpłatami cyklicznymi</strong>: Ustawienia i licencja → Strony modułu.</p>
-    <div class="warn"><p>Treść leży w nieopublikowanych Stronach CMS z tytułem „[Zbiórki online] …”. Nie usuwaj ich i nie publikuj ich. Moduł pokazuje je sam. Edytor blokowy wymaga dostępu do Stron.</p></div>
+    <p>Treść leży w nieopublikowanych Stronach CMS z tytułem „[Zbiórki online] …”. Moduł pokazuje je sam, a CMS chroni je przed publikacją i usunięciem (niżej). Edytor blokowy wymaga dostępu do Stron.</p>
     <h3>Strony techniczne w drzewie Stron</h3>
     <div class="tip"><p><span class="box-title">Funkcja CMS, wymagana przez moduł</span>Grupę „Strony techniczne” dodaje CMS, a moduł „Darowizny i zbiórki” z niej korzysta. Bez niej strony modułu trafiłyby do drzewa jako zwykłe strony serwisu i łatwo byłoby je przenieść, opublikować albo usunąć. Moduł wymaga więc wersji CMS z tą funkcją.</p></div>
-    <p>W panelu <strong>Treści → Strony</strong> drzewo pokazuje strony modułu osobno, na dole, w grupie <strong>Strony techniczne → Zbiórki online</strong>: treść każdej zbiórki w każdym języku, stronę po płatności i stronę zarządzania wpłatami cyklicznymi. Grupa jest zwinięta, dopóki nie wybierzesz w niej strony. Liczba obok nazwy mówi, ile stron w niej jest.</p>
+    <p>W panelu <strong>Treści → Strony</strong> jest zakładka <strong>Strony techniczne</strong> z liczbą stron, obok „Strony Nawigator” i „Strony lista”. Pokazuje treść każdej zbiórki w każdym języku, stronę po płatności i stronę zarządzania wpłatami cyklicznymi. W Nawigatorze te same strony są na dole drzewa, w zwijanej grupie „Strony techniczne → Zbiórki online”. Na zwykłej liście Stron ich nie ma, ale wyszukiwarka je znajduje.</p>
+    <p>Strony techniczne są chronione:</p>
     <ul>
-      <li>Kliknięcie strony otwiera jej kartę, tak jak przy zwykłej stronie: stamtąd przejdziesz do edytora blokowego.</li>
-      <li>Stron technicznych nie przeciągniesz w drzewie i nie przeniesiesz pod inne strony. Nie są też na liście „Przenieś pod”.</li>
-      <li>Grupa jest widoczna tylko przy włączonym module. Po wyłączeniu modułu strony wracają do zwykłego drzewa (jako szkice), a dane zostają.</li>
-      <li>Wyszukiwanie i widok listy Stron nadal je znajdują.</li>
+      <li>nie da się ich opublikować ani usunąć, także operacją zbiorczą na liście Stron;</li>
+      <li>nie zmienisz ich tytułu, adresu, miejsca w drzewie ani ustawień menu; nie da się ich przeciągnąć ani przenieść pod inną stronę;</li>
+      <li>przycisk „Edytuj” otwiera od razu edytor blokowy, bez formularza ustawień, a w edytorze nie ma panelu publikacji;</li>
+      <li>opcja „Ukryj szkice” w drzewie ich nie chowa, choć zawsze są szkicami.</li>
     </ul>
+    <p>Treść (bloki) edytujesz normalnie. Próba zmiany czegoś innego kończy się komunikatem, że to strona techniczna modułu. Strony kampanii usuwa sam moduł, razem z kampanią. Po wyłączeniu modułu zakładka znika, a strony wracają do zwykłego drzewa jako szkice, bez ochrony.</p>
     <p>Z tej samej grupy mogą korzystać inne moduły: każdy dostaje w niej własną podgrupę.</p>
 
 <h2 id="uklad">8. Układ strony zbiórki (kreator układów)</h2>
@@ -371,7 +373,7 @@
     <p>Zapisany układ zostaje na stronie także po wygaśnięciu planu PRO. Zmienić go wtedy nie można.</p>
 
     <h2 id="bloki-zbiorki">9. Bloki zbiórki na innych stronach</h2>
-    <p>Gdy moduł jest włączony, panel <strong>Wstaw</strong> edytora blokowego (przycisk + w lewym górnym rogu) ma grupę <strong>Zbiórki online</strong> z osobnymi blokami. Wstawiasz je jak akapit czy obraz, a na płótnie od razu widać podgląd. Na stronach modułu (treść zbiórki, strona po płatności, samoobsługa) ta grupa jest na samej górze, a jej kolejność pasuje do strony: po płatności pierwszy jest „Status wpłaty”, w samoobsłudze formularz linku do wpłat cyklicznych. Te same bloki (i gotowa sekcja z paskiem i przyciskiem) są też w zakładce „Wzorce”. Działają na każdej stronie, w aktualności i w treści samej zbiórki:</p>
+    <p>Gdy moduł jest włączony, panel <strong>Wstaw</strong> edytora blokowego (przycisk + w lewym górnym rogu) ma grupę <strong>Zbiórki online</strong> z osobnymi blokami. Wstawiasz je jak akapit czy obraz, a na płótnie od razu widać podgląd. Na stronach modułu (treść zbiórki, strona po płatności, samoobsługa) ta grupa jest na samej górze, a jej kolejność pasuje do strony: po płatności pierwszy jest „Status wpłaty”, w samoobsłudze formularz linku do wpłat cyklicznych. Te same bloki są też w zakładce „Wzorce”, razem z gotowymi sekcjami zachęcającymi do wsparcia: „Wesprzyj nas” (nagłówek, dwa zdania, pasek postępu i przycisk) i „Pomóż nam działać” (na co idą wpłaty, przycisk i numer konta z kodem QR). Teksty w nich są przykładowe, podmień je na własne. Działają na każdej stronie, w aktualności i w treści samej zbiórki:</p>
     <figure>
       <img src="img/24-wstaw-zbiorki.jpg" alt="Edytor blokowy strony po płatności. Po lewej panel Wstaw z grupą Zbiórki online na górze: Status wpłaty, Przycisk Wesprzyj, Pasek postępu, Metody płatności, Wpłaty cykliczne: link do zarządzania, Przelew i kod QR, Ostatnie wpłaty, Formularz wpłaty. Na płótnie wstawiony blok Status wpłaty z podglądem „Dziękujemy za wsparcie!”." loading="lazy">
       <figcaption>Strona po płatności w edytorze blokowym. Grupa „Zbiórki online” jest na górze panelu „Wstaw”, a wstawiony blok od razu pokazuje podgląd.</figcaption>
@@ -462,7 +464,7 @@
       <li><strong>która zbiórka:</strong> konkretna albo ta sama co na /wsparcie.</li>
     </ul>
     <p>Pasek działa z każdym szablonem witryny i ma kolory motywu zbiórki. Nie pokazuje się w panelu, na stronach samej zbiórki ani wtedy, gdy zbiórka nie przyjmuje wpłat. Tekst przycisku i opis dla czytników ekranu zmienisz w Teksty → Pasek zbiórki.</p>
-    <p>Te same ustawienia administrator zmienia prosto na stronie głównej: po zalogowaniu klika <strong>Edytuj stronę</strong> w prawym dolnym rogu i w menu ma pola Pokazuj pasek, Gdzie, Na których stronach i Która zbiórka. Przycisk widzą tylko osoby z dostępem do ustawień modułu, także gdy pasek jest wyłączony. Goście go nie widzą.</p>
+    <p>Te same ustawienia administrator zmienia prosto na stronie głównej: po zalogowaniu klika <strong>Edytuj pasek darowizn</strong> w prawym dolnym rogu i w menu ma pola Pokazuj pasek, Gdzie, Na których stronach i Która zbiórka. Przycisk widzą tylko osoby z dostępem do ustawień modułu, także gdy pasek jest wyłączony. Goście go nie widzą.</p>
 
     <h2 id="edycja-ze-strony">13. Edycja ze strony</h2>
     <p>Po zalogowaniu na każdej stronie modułu jest jeden przycisk <strong>Edytuj stronę</strong> w prawym dolnym rogu. Goście go nie widzą.</p>
@@ -475,7 +477,7 @@
     </ul>
     <p>Komunikat „Zapisano” odczytują też czytniki ekranu. Edycja na żywo jest dla osób z uprawnieniem do kampanii (administrator, koordynator, redakcja), a menu ⋯ pokazuje tylko to, na co pozwala rola: Redakcja zobaczy treść i teksty, ale nie bramki ani rachunki.</p>
     <h3>Pozostałe strony</h3>
-    <p>Na stronie po płatności i stronie samoobsługi przycisk otwiera menu z odnośnikami do treści strony w edytorze blokowym i do tekstów. Na stronie głównej w tym samym menu są ustawienia paska zbiórki (rozdział <a href="#pasek">Pasek zbiórki na stronie głównej</a>). Bloki zbiórki wstawione na zwykłych stronach edytujesz razem ze stroną, w edytorze blokowym.</p>
+    <p>Na stronie po płatności i stronie samoobsługi przycisk otwiera menu z odnośnikami do treści strony w edytorze blokowym i do tekstów. Na stronie głównej przycisk nazywa się „Edytuj pasek darowizn” i otwiera ustawienia paska zbiórki (rozdział <a href="#pasek">Pasek zbiórki na stronie głównej</a>). Bloki zbiórki wstawione na zwykłych stronach edytujesz razem ze stroną, w edytorze blokowym.</p>
 
         <h2 id="wplaty">14. Wpłaty, audyt i eksport</h2>
     <p>Zakładka <strong>Wpłaty</strong> ma filtry: tekst (e-mail, numer), status, bramka, kampania, częstotliwość i daty. Wpłaty testowe są ukryte, dopóki nie zaznaczysz „Pokaż wpłaty testowe”. Przyciski <strong>Eksport CSV</strong> (UTF-8 z BOM, otwiera się poprawnie w Excelu) i <strong>Eksport XLSX</strong> (PRO) zapisują to, co widać po filtrach.</p>
@@ -703,7 +705,7 @@ Dziękuję i pozdrawiam
         <tr><th scope="row">Blok i wstawka</th><td>Blok to element edytora blokowego. Bloki „Zbiórki online” zapisują się jako wstawki w nawiasach kwadratowych, np. <code>[zbiorka-pasek]</code>, które strona zamienia na gotowy element.</td></tr>
         <tr><th scope="row">Wzorzec</th><td>Gotowy zestaw bloków (np. nagłówek, pasek postępu i przycisk) wstawiany jednym kliknięciem z zakładki „Wzorce”.</td></tr>
         <tr><th scope="row">Strony modułu</th><td>Treść strony zbiórki, strona po płatności i strona samoobsługi. To nieopublikowane Strony CMS edytowane w edytorze blokowym; moduł pokazuje je sam.</td></tr>
-        <tr><th scope="row">Strony techniczne</th><td>Grupa w drzewie Stron, w której CMS zbiera strony modułów, osobno od stron serwisu. Funkcja CMS wymagana przez moduł.</td></tr>
+        <tr><th scope="row">Strony techniczne</th><td>Strony modułów zebrane przez CMS w osobnej zakładce i grupie w drzewie Stron. Edytuje się w nich tylko treść; publikacja, ustawienia i usuwanie są zablokowane. Funkcja CMS wymagana przez moduł.</td></tr>
         <tr><th scope="row">Pasek zbiórki</th><td>Wąski pasek z tytułem zbiórki, postępem i przyciskiem „Wesprzyj”, wyświetlany na stronie głównej albo na wszystkich stronach serwisu.</td></tr>
         <tr><th scope="row">Rola w module</th><td>Zakres tego, co dana osoba może robić w module: koordynator zbiórek, redakcja, księgowość, podgląd. Nadaje ją administrator, niezależnie od roli w CMS.</td></tr>
         <tr><th scope="row">Potwierdzenie PDF</th><td>Dokument dla darczyńcy z danymi wpłaty i podstawą prawną odliczenia od podatku. Wysyłany e-mailem i dostępny w panelu (PRO).</td></tr>
@@ -862,7 +864,7 @@ templates/&lt;szablon&gt;/donations/layout.blade.php          własny układ nad
     <ul>
       <li><code>ShortcodeParser::extend($wzorzec, $funkcja)</code>: moduł rejestruje wstawki <code>[zbiorka…]</code> (<code>Support\ModuleBlocks</code>);</li>
       <li><code>BlockPatterns::extend($grupa, $nazwa, $wzorce)</code>: grupa „Zbiórki online” w zakładce „Wzorce” edytora blokowego;</li>
-      <li><code>TechnicalPages::extend($dostawca)</code>: funkcja rdzenia CMS (nie modułu), wymagana dla stron modułu. Dostawca zwraca <code>['label' =&gt; 'Zbiórki online', 'ids' =&gt; [...]]</code> (identyfikatory Stron z <code>dn_content_pages</code>). <code>Admin\PageController::tree()</code> wyjmuje te Strony z drzewa serwisu, z poziomu głównego i z listy „Przenieś pod” i pokazuje je w grupie „Strony techniczne” (<code>admin/pages/tree</code>, bez przeciągania). Ten sam moduł zarejestrowany dwa razy daje jedną podgrupę;</li>
+      <li><code>TechnicalPages::extend($dostawca)</code>: funkcja rdzenia CMS (nie modułu), wymagana dla stron modułu. Dostawca zwraca <code>['label' =&gt; 'Zbiórki online', 'ids' =&gt; [...]]</code> (identyfikatory Stron z <code>dn_content_pages</code>). <code>Admin\PageController::tree()</code> wyjmuje te Strony z drzewa serwisu, z poziomu głównego i z listy „Przenieś pod” i pokazuje je w grupie „Strony techniczne” (<code>admin/pages/tree</code>, bez przeciągania); zakładka to <code>?grupa=techniczne</code> w liście Stron. Ochrona działa na poziomie modelu (<code>Page::saving</code> i <code>Page::deleting</code>): bez publikacji, zmian pól z <code>TechnicalPages::LOCKED_ATTRIBUTES</code> i usuwania; panel dostaje komunikat (przekierowanie albo 422). Moduł omija ją przez <code>TechnicalPages::withoutProtection()</code> (usuwanie stron kampanii). Operacje zbiorcze pomijają te strony, <code>edit()</code> przekierowuje do edytora blokowego, a edytor dostaje <code>settings: null</code>;</li>
       <li><code>EditorBlocks::extend($dostawca)</code>: grupa „Zbiórki online” w panelu „Wstaw” (<code>ModuleBlocks::editorBlocks()</code>). Dostawca dostaje edytowaną Stronę i zwraca bloki z kodem wstawki; edytor zapisuje je jako blok „Shortcode” z podglądem. Na stronach modułu grupa ma <code>first</code> i jest na górze. Podgląd w edytorze (<code>admin.edytor-blokowy.shortcode</code>) przekazuje <code>page_id</code>: bloki strony kampanii pokazują tę kampanię, a „Status wpłaty” przykładową udaną wpłatę;</li>
       <li>middleware <code>InjectCampaignBar</code> dopinany do grupy <code>web</code> wstawia pasek zbiórki do gotowego HTML-a (za <code>&lt;main&gt;</code>, przed <code>&lt;/main&gt;</code> albo przed <code>&lt;/body&gt;</code>);</li>
       <li><code>SupportPage::replacesCore()</code> i <code>SupportPage::campaign()</code>: <code>SupportController</code> i stary <code>DonationController</code> oddają stronę modułowi; <code>AdminMenu</code> chowa stare pozycje „Zbiórki” i „Wpłaty”.</li>
