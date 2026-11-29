@@ -143,17 +143,18 @@
       <li><a href="#slownik">23. Słownik pojęć</a></li>
       <li class="sep" aria-hidden="true">Część techniczna</li>
       <li><a href="#t-architektura">24. Architektura</a></li>
-      <li><a href="#t-licencja">25. Licencja (DonationLicenseService)</a></li>
-      <li><a href="#t-bramki">26. Adaptery bramek</a></li>
-      <li><a href="#t-idempotencja">27. Webhooki i idempotencja</a></li>
-      <li><a href="#t-statusy">28. Statusy i audyt</a></li>
-      <li><a href="#t-cykliczne">29. Harmonogram</a></li>
-      <li><a href="#t-wychodzacy">30. Webhook wychodzący (Mautic, CRM)</a></li>
-      <li><a href="#t-bloki">31. Strony z edytora blokowego</a></li>
-      <li><a href="#t-szablony">32. Szablony witryny i nadpisywanie widoków</a></li>
-      <li><a href="#t-wdrozenie">33. Wdrożenie</a></li>
-      <li><a href="#t-testy">34. Testy</a></li>
-      <li><a href="#t-uwagi">35. Ograniczenia i rzeczy do zrobienia</a></li>
+      <li><a href="#t-zmiany">25. Co moduł zmienia względem oryginalnego weCMS</a></li>
+      <li><a href="#t-licencja">26. Licencja (DonationLicenseService)</a></li>
+      <li><a href="#t-bramki">27. Adaptery bramek</a></li>
+      <li><a href="#t-idempotencja">28. Webhooki i idempotencja</a></li>
+      <li><a href="#t-statusy">29. Statusy i audyt</a></li>
+      <li><a href="#t-cykliczne">30. Harmonogram</a></li>
+      <li><a href="#t-wychodzacy">31. Webhook wychodzący (Mautic, CRM)</a></li>
+      <li><a href="#t-bloki">32. Strony z edytora blokowego</a></li>
+      <li><a href="#t-szablony">33. Szablony witryny i nadpisywanie widoków</a></li>
+      <li><a href="#t-wdrozenie">34. Wdrożenie</a></li>
+      <li><a href="#t-testy">35. Testy</a></li>
+      <li><a href="#t-uwagi">36. Ograniczenia i rzeczy do zrobienia</a></li>
     </ol>
     <a class="pdf" href="wecms-darowizny-instrukcja.pdf">Pobierz PDF</a>
   </nav>
@@ -202,6 +203,7 @@
     <li>Zapytanie o ofertę dla NGO</li>
     <li>Słownik pojęć</li>
     <li>Architektura</li>
+    <li>Co moduł zmienia względem oryginalnego weCMS</li>
     <li>Licencja (DonationLicenseService)</li>
     <li>Adaptery bramek</li>
     <li>Webhooki i idempotencja</li>
@@ -229,6 +231,8 @@
   </dl>
 </header>
 
+
+
     <div class="warn" role="note">
       <p><span class="box-title">Ważne: to duży moduł z osobną licencją</span>Moduł „Darowizny i zbiórki” działa z weCMS, ale jest tak zwanym dużym modułem, czyli takim, który zastępuje albo rozbudowuje funkcję wbudowaną w CMS. Ma też sporo funkcji (rozdział <a href="#o-module">O module</a>) i obsługuje prawdziwe płatności, więc nieumiejętna obsługa może coś popsuć: na przykład przełączenie bramki na produkcję bez płatności testowej albo wyłączenie modułu w trakcie zbiórki.</p>
       <ul>
@@ -240,7 +244,11 @@
     </div>
 
     <h2 id="o-module" class="newpage">1. O module</h2>
-    <p>Duży moduł zastępuje albo rozbudowuje funkcję wbudowaną w CMS. „Darowizny i zbiórki” zastępuje wbudowane zbiórki i darowizny (stronę „Wesprzyj nas” oraz dotychczasowe „Zbiórki” i „Wpłaty” w panelu), a rozbudowuje edytor blokowy, Strony i stronę główną.</p>
+    <div class="tip"><p><span class="box-title">W skrócie</span>To duży moduł, bo nie dokłada jednego drobiazgu do strony, tylko przejmuje całą część serwisu: zbieranie pieniędzy. Ma własne dane (zbiórki, wpłaty, darczyńców), zastępuje stronę „Wesprzyj nas” i łączy się z operatorem płatności, czyli z prawdziwymi pieniędzmi.</p>
+    <p>Dlatego warto, żeby pierwszy raz uruchomił go producent. Zna wszystkie miejsca, których moduł dotyka, ustawia go raz, porządnie, i sprawdza płatnością testową, zanim wpłaci pierwszy darczyńca. Organizacja nie ryzykuje zgubionych wpłat ani zepsutej strony i może od razu zająć się samą zbiórką.</p></div>
+    <h3>Mały i duży moduł</h3>
+    <p>Moduły weCMS dzielą się na małe i duże. <strong>Mały moduł</strong> wprowadza drobne zmiany i działa na typach treści, które CMS już ma, na przykład dokłada nowy blok albo widok istniejących stron. <strong>Duży moduł</strong> zastępuje albo rozbudowuje funkcję wbudowaną w CMS i ma własne dane.</p>
+    <p>„Darowizny i zbiórki” jest dużym modułem. Zastępuje wbudowane zbiórki i darowizny (stronę „Wesprzyj nas” oraz dotychczasowe „Zbiórki” i „Wpłaty” w panelu), a rozbudowuje edytor blokowy, Strony i stronę główną.</p>
     <h3>Co potrafi</h3>
     <ul>
       <li><strong>Zbiórki z własną stroną.</strong> Każda zbiórka ma adres, cel i termin, pasek postępu i licznik darczyńców. Możesz prowadzić kilka naraz.</li>
@@ -256,6 +264,16 @@
       <li><strong>Dostępność.</strong> Formularz i strony zbiórki spełniają WCAG 2.2 AA: działają z klawiatury i czytnikiem ekranu.</li>
       <li><strong>Połączenie z innymi systemami.</strong> Po każdej wpłacie moduł może powiadomić CRM albo system mailingowy.</li>
     </ul>
+    <h3>Jaki ma wpływ na CMS</h3>
+    <ul>
+      <li><strong>Panel wygląda inaczej.</strong> W menu jest sekcja „Zbiórki online”, a stare „Zbiórki” i „Wpłaty” znikają. W Stronach pojawia się zakładka „Strony techniczne”, a w edytorze blokowym grupa bloków „Zbiórki online”.</li>
+      <li><strong>Strona „Wesprzyj nas” działa inaczej.</strong> Pokazuje zbiórkę z modułu, a stary formularz darowizny przekierowuje do niej. Na stronie głównej może się pojawić pasek zbiórki.</li>
+      <li><strong>W bazie przybywa danych.</strong> Moduł ma własne tabele (kampanie, wpłaty, darczyńcy), więc kopia zapasowa bazy jest większa i zawiera dane osobowe darczyńców.</li>
+      <li><strong>Aktualizacje CMS trzeba robić ostrożniej.</strong> Moduł korzysta z kilku miejsc w kodzie CMS. Przy aktualizacji weCMS producent sprawdza, czy moduł dalej działa.</li>
+      <li><strong>Serwer ma więcej pracy w tle.</strong> Wpłaty cykliczne, przypomnienia o kartach i maile idą przez harmonogram zadań i kolejkę. Sama strona nie zwalnia w zauważalny sposób.</li>
+      <li><strong>Wyłączenie jest odwracalne.</strong> Po wyłączeniu modułu panel i „Wesprzyj nas” wracają do stanu sprzed instalacji, a dane zbiórek zostają w bazie na wypadek ponownego włączenia.</li>
+    </ul>
+    <p>Szczegóły techniczne, w tym pełna lista zmienionych plików i tabel, są w rozdziale <a href="#t-zmiany">Co moduł zmienia względem oryginalnego weCMS</a>.</p>
     <h3>Dlaczego wdraża go producent</h3>
     <p>Pierwszą instalację i konfigurację robi producent, na podstawie odrębnej umowy. Organizacja dostaje działający, sprawdzony moduł i od pierwszego dnia zajmuje się zbiórką, a nie techniką. Ma to kilka powodów.</p>
     <ul>
@@ -761,7 +779,7 @@ Dziękuję i pozdrawiam
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Pojęcie</th><th scope="col">Znaczenie</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Duży moduł</th><td>Moduł, który zastępuje albo rozbudowuje funkcję wbudowaną w CMS. „Darowizny i zbiórki” zastępuje wbudowane zbiórki i darowizny oraz rozbudowuje edytor blokowy i Strony. Wymaga osobnej licencji, a wdrożenie i pierwszą konfigurację robi producent.</td></tr>
+        <tr><th scope="row">Duży moduł</th><td>Moduł, który zastępuje albo rozbudowuje funkcję wbudowaną w CMS. Mały moduł to drobna zmiana działająca na typach treści, które CMS już ma. „Darowizny i zbiórki” zastępuje wbudowane zbiórki i darowizny oraz rozbudowuje edytor blokowy i Strony. Wymaga osobnej licencji, a wdrożenie i pierwszą konfigurację robi producent.</td></tr>
         <tr><th scope="row">Kampania (zbiórka)</th><td>Jedna zbiórka z własnym adresem <code>/wesprzyj/…</code>, celem, terminem, kwotami i treścią. Moduł może prowadzić kilka kampanii naraz.</td></tr>
         <tr><th scope="row">Darczyńca</th><td>Osoba, która wpłaca. Nie potrzebuje konta w serwisie.</td></tr>
         <tr><th scope="row">Operator płatności (bramka)</th><td>Firma, która przyjmuje płatność: PayU, Tpay albo Przelewy24. Z operatorem podpisujesz umowę, a od niego dostajesz klucze do wpisania w module.</td></tr>
@@ -816,7 +834,7 @@ Dziękuję i pozdrawiam
   Support/SupportPage.php       /wsparcie
   resources/views, resources/lang/{pl,en,uk}/public.php</code></pre>
     <p>Maile składa <code>MailTemplates::make()</code>: temat i treść z Teksty (<code>email.*_subject</code>, <code>email.*_body</code>), treść HTML czyszczona białą listą (<code>p, h2, h3, ul, ol, li, strong, em, u, br, a, blockquote</code>; w linku tylko <code>href</code> z http(s), mailto, tel albo <code>:zmienna</code> i <code>data-button</code>), zmienne podstawiane po czyszczeniu przez <code>e()</code>, style dopisywane do znaczników (klienty poczty ignorują <code>&lt;style&gt;</code>), wersja tekstowa z HTML-a. Treść bez znaczników to stary format (akapity z <code>nl2br</code>). Wygląd: <code>dn_settings.mail_logo|mail_accent|mail_footer</code>. Panel: <code>Admin\MailController</code> (trasy <code>mails.*</code>, uprawnienie <code>texts.manage</code>, wygląd: <code>settings.manage</code>).</p>
-    <p>Zmiany w rdzeniu ograniczają się do dwóch miejsc: pozycja „Zbiórki online” w <code>app/Support/AdminMenu.php</code> (sekcja <code>donations_module</code>, widoczna dla administratora i osób z dostępem) oraz jedno wywołanie <code>SupportPage::response()</code> na początku <code>SupportController::index()</code>. Reszta korzysta z mechanizmów CMS: <code>layouts.site</code>, <code>admin.layout</code>, biblioteka plików (<code>admin.multimedia.images</code>), edytor blokowy, mailer, kolejka, DomPDF i bacon-qr-code.</p>
+    <p>Moduł korzysta z mechanizmów CMS: <code>layouts.site</code>, <code>admin.layout</code>, biblioteka plików (<code>admin.multimedia.images</code>), edytor blokowy, mailer, kolejka, DomPDF i bacon-qr-code. Zmiany w samym CMS opisuje rozdział <a href="#t-zmiany">Co moduł zmienia względem oryginalnego weCMS</a>.</p>
     <h3>Tabele</h3>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Tabela</th><th scope="col">Zawartość</th></tr></thead>
@@ -855,7 +873,72 @@ Dziękuję i pozdrawiam
       </tbody>
     </table></div>
 
-    <h2 id="t-licencja">25. Licencja (DonationLicenseService)</h2>
+    <h2 id="t-zmiany">25. Co moduł zmienia względem oryginalnego weCMS</h2>
+    <p>Moduł jest dużym modułem, więc zmienia bazę, stronę i kilka plików CMS. Poniżej pełna lista. Wszystkie zmiany w plikach CMS są bezczynne, gdy moduł jest wyłączony: CMS działa wtedy tak jak oryginał.</p>
+    <h3>Baza danych</h3>
+    <p>Moduł nie zmienia struktury istniejących tabel CMS. Dodaje 14 własnych tabel z przedrostkiem <code>dn_</code> (przedrostek jest potrzebny, bo CMS ma już własne tabele <code>campaigns</code> i <code>donations</code>; te zostają nietknięte razem z danymi dawnych zbiórek):</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Tabela</th><th scope="col">Co przechowuje</th></tr></thead>
+      <tbody>
+        <tr><td><code>dn_campaigns</code></td><td>kampanie: tytuły w językach, cel, termin, kwoty, motyw, układ strony</td></tr>
+        <tr><td><code>dn_impact_tiers</code></td><td>kafelki kwot z opisem wpływu</td></tr>
+        <tr><td><code>dn_payments</code></td><td>wpłaty (jednorazowe i kolejne cykliczne), status, operator, flaga testowa</td></tr>
+        <tr><td><code>dn_payment_events</code></td><td>historia zmian statusu każdej wpłaty (audyt)</td></tr>
+        <tr><td><code>dn_subscriptions</code></td><td>wpłaty cykliczne: kwota, karta, następne obciążenie</td></tr>
+        <tr><td><code>dn_donors</code></td><td>darczyńcy (e-mail, imię, język) do samoobsługi i wpłat cyklicznych</td></tr>
+        <tr><td><code>dn_webhook_events</code></td><td>odebrane powiadomienia operatorów (ochrona przed podwójnym zaksięgowaniem)</td></tr>
+        <tr><td><code>dn_gateways</code></td><td>konfiguracja bramek PayU, Tpay, Przelewy24 (klucze zaszyfrowane)</td></tr>
+        <tr><td><code>dn_bank_accounts</code></td><td>rachunki do przelewu tradycyjnego i kodu QR</td></tr>
+        <tr><td><code>dn_external_contributions</code></td><td>środki zebrane poza CMS, doliczane do paska</td></tr>
+        <tr><td><code>dn_settings</code></td><td>ustawienia modułu (licencja, dane organizacji, motyw, pasek, wygląd maili)</td></tr>
+        <tr><td><code>dn_texts</code></td><td>teksty zmienione w panelu (formularz, maile, PDF) we wszystkich językach</td></tr>
+        <tr><td><code>dn_content_pages</code></td><td>powiązanie stron modułu (treść zbiórki, po płatności, samoobsługa) ze Stronami CMS</td></tr>
+        <tr><td><code>dn_user_access</code></td><td>dostęp użytkowników do modułu i ich role</td></tr>
+      </tbody>
+    </table></div>
+    <p>W tabelach CMS moduł dopisuje tylko wiersze:</p>
+    <ul>
+      <li><code>plugins</code>: stan modułu <code>donations_module</code> (zainstalowany, aktywny);</li>
+      <li><code>pages</code>: strony techniczne z tytułem „[Zbiórki online] …”, zakładane przy pierwszym otwarciu „Edytuj bloki”, zawsze nieopublikowane. Strony zbiórki usuwa moduł razem z kampanią.</li>
+    </ul>
+    <h3>Na stronie publicznej</h3>
+    <ul>
+      <li>nowe adresy: <code>/wesprzyj/{adres-kampanii}</code>, <code>/wesprzyj/moje-wplaty</code>, <code>/wesprzyj/platnosc/{uuid}</code> (strona po płatności) i <code>/api/donations/webhook/{payu|tpay|p24}</code> (powiadomienia operatorów);</li>
+      <li><code>/wsparcie</code> pokazuje zbiórkę modułu, a <code>/wsparcie/darowizna</code> przekierowuje do niej (w Ustawieniach modułu można to wyłączyć);</li>
+      <li>middleware <code>InjectCampaignBar</code>, dopięty do grupy <code>web</code>, wstawia pasek zbiórki do gotowego HTML-a strony, gdy pasek jest włączony;</li>
+      <li>bloki <code>[zbiorka…]</code> pokazują formularz, pasek i przelew tam, gdzie redakcja je wstawi.</li>
+    </ul>
+    <p>Szablon witryny może kierować swoje przyciski „Wesprzyj” do zbiórki przez <code>SupportPage::donateUrl()</code>. To zmiana w samym szablonie, opcjonalna.</p>
+    <h3>Pliki CMS różniące się od oryginału</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Plik</th><th scope="col">Zmiana</th></tr></thead>
+      <tbody>
+        <tr><td><code>app/Support/AdminMenu.php</code></td><td>sekcja „Zbiórki online” w menu panelu; ukrywa stare „Zbiórki” i „Wpłaty”, gdy moduł jest aktywny</td></tr>
+        <tr><td><code>app/Http/Controllers/SupportController.php</code></td><td>jedno wywołanie <code>SupportPage::response()</code>: /wsparcie pokazuje zbiórkę modułu</td></tr>
+        <tr><td><code>app/Http/Controllers/DonationController.php</code></td><td>stary formularz /wsparcie/darowizna przekierowuje do zbiórki modułu</td></tr>
+        <tr><td><code>app/Support/ShortcodeParser.php</code></td><td><code>extend()</code>: moduł dokłada wstawki <code>[zbiorka…]</code></td></tr>
+        <tr><td><code>app/Support/BlockPatterns.php</code></td><td><code>extend()</code>: grupa „Zbiórki online” w zakładce „Wzorce”</td></tr>
+        <tr><td><code>app/Support/EditorBlocks.php</code></td><td>nowy plik: rejestr bloków modułów do panelu „Wstaw”</td></tr>
+        <tr><td><code>app/Support/TechnicalPages.php</code></td><td>nowy plik: rejestr stron technicznych i ich ochrona przed publikacją, zmianą ustawień i usunięciem</td></tr>
+        <tr><td><code>app/Http/Controllers/Admin/BlockEditorController.php</code></td><td>przekazuje bloki modułów do edytora; przy stronie technicznej edytor bez panelu ustawień</td></tr>
+        <tr><td><code>app/Http/Controllers/Admin/PageController.php</code></td><td>grupa i zakładka „Strony techniczne”, lista bez nich, operacje zbiorcze je pomijają, „Edytuj” otwiera edytor blokowy</td></tr>
+        <tr><td><code>resources/js/block-editor.js</code></td><td>grupa bloków modułów w „Wstaw” (wymaga <code>npm run build</code>)</td></tr>
+        <tr><td><code>resources/views/admin/pages/tree.blade.php</code></td><td>grupa „Strony techniczne” w drzewie Stron</td></tr>
+        <tr><td><code>resources/views/admin/pages/index.blade.php</code></td><td>opis nad listą w zakładce „Strony techniczne”</td></tr>
+        <tr><td><code>resources/views/admin/partials/content-nav-tabs.blade.php</code></td><td>zakładka „Strony techniczne” obok „Strony Nawigator” i „Strony lista”</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Wpływ na działanie CMS</h3>
+    <ul>
+      <li><strong>Wydajność.</strong> Pasek zbiórki jest wstawiany do HTML-a tylko przy włączonym pasku i tylko w odpowiedziach HTML (bez panelu, bez stron modułu). Ochrona stron technicznych dodaje jedno zapytanie przy zapisie Strony. Lista Stron i drzewo pytają moduł o identyfikatory stron technicznych raz na żądanie.</li>
+      <li><strong>Aktualizacje weCMS.</strong> 13 plików z tabeli wyżej różni się od oryginału. Aktualizacja CMS, która je nadpisze bez tych zmian, wyłączy bloki w „Wstaw”, grupę „Strony techniczne” i zastąpienie „Wesprzyj nas”; same wpłaty i panel modułu działają dalej. Po aktualizacji trzeba też przebudować JS (<code>npm run build</code>).</li>
+      <li><strong>Bezpieczeństwo.</strong> Adres powiadomień operatorów jest publiczny, ale przyjmuje tylko wiadomości z poprawnym podpisem i każdą księguje raz. Treści z edytora maili i bloków przechodzą przez białą listę HTML. Klucze bramek są w bazie zaszyfrowane kluczem aplikacji.</li>
+      <li><strong>Kopie zapasowe i RODO.</strong> Tabele <code>dn_*</code> zawierają dane osobowe darczyńców, więc obejmują je kopie bazy i zasady przechowywania danych organizacji.</li>
+      <li><strong>Serwer.</strong> Moduł wymaga działającego <code>schedule:run</code> (wpłaty cykliczne, przypomnienia, sprawdzanie licencji) i kolejki (maile, webhook wychodzący).</li>
+    </ul>
+    <p>Pozostały kod jest w katalogu <code>modules/Donations</code>. Po wyłączeniu modułu (<code>module:deactivate donations_module</code>) tabele <code>dn_*</code> i strony techniczne zostają w bazie, menu i <code>/wsparcie</code> wracają do stanu oryginalnego, a strony techniczne wracają do zwykłego drzewa Stron jako szkice.</p>
+
+    <h2 id="t-licencja">26. Licencja (DonationLicenseService)</h2>
     <p>Kolejność rozstrzygania planu:</p>
     <ol class="steps">
       <li><code>always_pro_hosts</code>: domeny (z subdomenami), które mają plan PRO na stałe, bez zapytania do serwera licencji.</li>
@@ -875,7 +958,7 @@ Dziękuję i pozdrawiam
       </tbody>
     </table></div>
 
-    <h2 id="t-bramki">26. Adaptery bramek</h2>
+    <h2 id="t-bramki">27. Adaptery bramek</h2>
     <p>Każdy operator implementuje <code>PaymentGatewayInterface</code>: <code>createPayment</code>, <code>parseWebhook</code> (weryfikuje podpis, rzuca <code>InvalidSignatureException</code>), <code>confirm</code>, <code>chargeRecurring</code>, <code>fetchStatus</code>, <code>testConnection</code>, <code>acknowledge</code>. Adaptery nie zapisują nic w bazie.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Operator</th><th scope="col">API</th><th scope="col">Podpis powiadomienia</th><th scope="col">Cykliczne</th></tr></thead>
@@ -888,7 +971,7 @@ Dziękuję i pozdrawiam
     </table></div>
     <p>Adres powiadomień: <code>https://domena/api/donations/webhook/{payu|tpay|p24}</code>. Trasa jest poza grupą <code>web</code> (bez sesji i CSRF); zabezpieczeniem jest podpis.</p>
 
-    <h2 id="t-idempotencja">27. Webhooki i idempotencja</h2>
+    <h2 id="t-idempotencja">28. Webhooki i idempotencja</h2>
     <ol class="steps">
       <li><strong>Unikalne zdarzenie</strong>: <code>dn_webhook_events (gateway, event_key)</code>, np. <code>orderId:STATUS</code>. Powtórzone, już przetworzone powiadomienie dostaje od razu odpowiedź „OK”.</li>
       <li><strong>Blokada atomowa</strong>: <code>Cache::lock("donations:webhook:{gateway}:{transakcja}", 15)</code>; równoległe powiadomienia czekają do 10 s, potem dostają 503 (operator ponowi).</li>
@@ -896,10 +979,10 @@ Dziękuję i pozdrawiam
     </ol>
     <p>Powiadomienie z inną kwotą niż we wpłacie jest odrzucane. Identyfikator transakcji przypisany już do innej wpłaty daje odpowiedź 409. Powiadomienia z błędnym podpisem zostają zapisane razem z nagłówkami.</p>
 
-    <h2 id="t-statusy">28. Statusy i audyt</h2>
+    <h2 id="t-statusy">29. Statusy i audyt</h2>
     <p><code>pending → completed | failed | cancelled</code>, <code>failed/cancelled → completed</code> (spóźnione potwierdzenie), <code>completed → refunded</code>. Spóźnione „pending” po opłaceniu jest pomijane i odnotowane w historii. Każda zmiana trafia do <code>dn_payment_events</code> ze źródłem: <code>system</code>, <code>gateway</code>, <code>webhook</code>, <code>admin</code>, <code>test</code>.</p>
 
-    <h2 id="t-cykliczne">29. Harmonogram</h2>
+    <h2 id="t-cykliczne">30. Harmonogram</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Polecenie</th><th scope="col">Kiedy</th><th scope="col">Co robi</th></tr></thead>
       <tbody>
@@ -910,7 +993,7 @@ Dziękuję i pozdrawiam
     </table></div>
     <p>Wymaga działającego <code>php artisan schedule:run</code> w cronie. Webhooki wychodzące idą przez kolejkę (<code>SendOutgoingWebhook</code>, 5 prób).</p>
 
-    <h2 id="t-wychodzacy">30. Webhook wychodzący (Mautic, CRM)</h2>
+    <h2 id="t-wychodzacy">31. Webhook wychodzący (Mautic, CRM)</h2>
     <p>Po zmianie statusu na „opłacona” (bez wpłat testowych, plan PRO) moduł wysyła JSON na adres z Ustawień. Nagłówek <code>X-Donations-Signature: sha256=&lt;HMAC-SHA256 treści z sekretem&gt;</code>, zdarzenie w <code>X-Donations-Event</code>.</p>
 <pre><code>{
   "event": "donation.completed",
@@ -926,12 +1009,12 @@ Dziękuję i pozdrawiam
 $expected = 'sha256=' . hash_hmac('sha256', file_get_contents('php://input'), $secret);
 hash_equals($expected, $_SERVER['HTTP_X_DONATIONS_SIGNATURE'] ?? '') or http_response_code(401);</code></pre>
 
-    <h2 id="t-bloki">31. Strony z edytora blokowego</h2>
+    <h2 id="t-bloki">32. Strony z edytora blokowego</h2>
     <p><code>ContentPages</code> wiąże właściciela (<code>campaign:{id}</code>, <code>thanks</code>, <code>manage</code>) i język ze Stroną CMS (<code>dn_content_pages</code>). Przycisk „Edytuj bloki” (<code>/admin/zbiorki-online/tresc/{owner}/{locale}</code>) zakłada przy pierwszym wejściu nieopublikowaną, systemową Stronę (poza menu i mapą strony, tylko kolumny istniejące w danej instalacji) i przekierowuje do <code>admin.podstrony.bloki.edit</code>. Strona publiczna renderuje <code>pages.content</code> przez <code>ShortcodeParser</code>; brak treści w danym języku oznacza wersję polską, a gdy nie ma też polskiej, strona pokazuje pole „Opis zbiórki”.</p>
     <p>Bloki stron płatności renderuje <code>ModuleBlocks::systemBlock()</code>. <code>[zbiorka-status]</code> korzysta z <code>ModuleBlocks::$payment</code>, ustawianego w <code>DonationController::return</code>, i z sekcji <code>public/sections/status</code>; gdy treść strony po płatności zawiera <code>dn-block--status</code>, widok <code>thanks</code> pomija domyślny status. <code>[zbiorka-moje-wplaty]</code> używa sekcji <code>public/sections/manage-form</code>.</p>
     <p>Edycja ze strony: przycisk „Edytuj stronę” to <code>public/_edit</code>, a na stronie zbiórki edytor na żywo <code>public/_live</code> (Alpine, <code>contenteditable</code>, zapis przez <code>PATCH kampanie/{id}/na-zywo</code> i <code>…/na-zywo/uklad</code>). <code>FrontEdit::claimButton()</code> pilnuje, żeby na jedno żądanie przypadał jeden przycisk; odnośniki w menu filtruje <code>FrontEdit::forSection()</code> według uprawnień roli.</p>
 
-<h2 id="t-szablony">32. Szablony witryny i nadpisywanie widoków</h2>
+<h2 id="t-szablony">33. Szablony witryny i nadpisywanie widoków</h2>
     <p>Każdy widok strony publicznej modułu można zastąpić w szablonie witryny, bez zmian w kodzie modułu. Moduł szuka najpierw widoku w <code>resources/views/templates/&lt;szablon&gt;/donations/</code>, a gdy go nie ma, używa własnego (<code>Layouts::view()</code>):</p>
 <pre><code>templates/&lt;szablon&gt;/donations/campaign.blade.php        cała strona zbiórki
 templates/&lt;szablon&gt;/donations/layout-render.blade.php   składanie strony z sekcji
@@ -950,7 +1033,7 @@ templates/&lt;szablon&gt;/donations/layout.blade.php          własny układ nad
       <li><code>SupportPage::replacesCore()</code> i <code>SupportPage::campaign()</code>: <code>SupportController</code> i stary <code>DonationController</code> oddają stronę modułowi; <code>AdminMenu</code> chowa stare pozycje „Zbiórki” i „Wpłaty”.</li>
     </ul>
 
-        <h2 id="t-wdrozenie">33. Wdrożenie</h2>
+        <h2 id="t-wdrozenie">34. Wdrożenie</h2>
 <pre><code># kod: git pull (main) albo rsync katalogu modules/Donations
 php84 artisan module:install donations_module    # migracje dn_* z katalogu modułu
 php84 artisan module:activate donations_module
@@ -961,7 +1044,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
     <p>Wymagany cron z <code>schedule:run</code> i działająca kolejka (albo <code>QUEUE_CONNECTION=sync</code>). Strony publiczne modułu mają style w samych widokach i nie wymagają builda CSS. Moduł potrzebuje wersji CMS z punktami rozszerzeń z rozdziału <a href="#t-szablony">Szablony witryny i nadpisywanie widoków</a>: <code>ShortcodeParser::extend</code>, <code>BlockPatterns::extend</code>, <code>EditorBlocks</code> i <code>TechnicalPages</code>. Bloki „Zbiórki online” w panelu „Wstaw” wymagają też zbudowanego JS edytora blokowego (<code>npm run build</code>; <code>deploy.sh</code> robi to sam). Na starszej wersji CMS moduł działa, ale bez bloków w „Wstaw” i bez grupy „Strony techniczne”.</p>
     <p>Wycofanie: <code>module:deactivate donations_module</code>. Dane zostają w tabelach <code>dn_*</code>, a strony techniczne wracają do zwykłego drzewa Stron jako szkice.</p>
 
-    <h2 id="t-testy">34. Testy</h2>
+    <h2 id="t-testy">35. Testy</h2>
 <pre><code>php artisan test tests/Feature/Donations</code></pre>
     <ul>
       <li><code>DonationLicenseServiceTest</code>: weryfikacja i domena, cache, karencja przy braku sieci i błędzie 5xx, wygaśnięcie karencji bez blokady wpłat, licencja przypisana do domeny z datą ważności, domeny z planem PRO na stałe bez zapytań.</li>
@@ -974,7 +1057,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li><code>DonationMailEditorTest</code>: edytor maili (biała lista HTML, zmienne bez wstrzykiwania znaczników, przywracanie domyślnego tekstu, podgląd i mail testowy bez zapisu, wygląd tylko dla administratora, wysyłka podziękowania z treścią z edytora).</li>
     </ul>
 
-    <h2 id="t-uwagi">35. Ograniczenia i rzeczy do zrobienia</h2>
+    <h2 id="t-uwagi">36. Ograniczenia i rzeczy do zrobienia</h2>
     <ul>
       <li>Serwer licencji modułów (<code>…/api/v1/modules/donations/check</code>) nie jest jeszcze zbudowany. Do tego czasu licencje działają przez <code>always_pro_hosts</code>, <code>host_grants</code> albo plan w panelu.</li>
       <li>Płatności cykliczne u operatorów wymagają włączenia usługi w umowie (PayU: płatności cykliczne / tokenizacja, Przelewy24: karty cykliczne, Tpay: płatności kartą z zapisem). Sandboxy operatorów nie zawsze je udostępniają.</li>
@@ -983,6 +1066,8 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li>Część klas Tailwind w panelu modułu nie trafiła do zbudowanego CSS do czasu następnego builda (np. siatka filtrów wpłat ma wtedy mniej kolumn). Formularz publiczny i wiersze kafelków mają własne style i nie zależą od builda.</li>
     </ul>
   
+
+
 
 
 
