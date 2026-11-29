@@ -128,19 +128,20 @@
       <li><a href="#teksty">10. Teksty i języki</a></li>
       <li><a href="#dostep">11. Dostęp użytkowników</a></li>
       <li><a href="#test">12. Testowanie bez pieniędzy</a></li>
-      <li><a href="#lista">13. Przed startem zbiórki</a></li>
+      <li><a href="#oferta-ngo">13. Zapytanie o ofertę dla NGO</a></li>
+      <li><a href="#lista">14. Przed startem zbiórki</a></li>
       <li class="sep" aria-hidden="true">Część techniczna</li>
-      <li><a href="#t-architektura">14. Architektura</a></li>
-      <li><a href="#t-licencja">15. Licencja (DonationLicenseService)</a></li>
-      <li><a href="#t-bramki">16. Adaptery bramek</a></li>
-      <li><a href="#t-idempotencja">17. Webhooki i idempotencja</a></li>
-      <li><a href="#t-statusy">18. Statusy i audyt</a></li>
-      <li><a href="#t-cykliczne">19. Harmonogram</a></li>
-      <li><a href="#t-wychodzacy">20. Webhook wychodzący (Mautic, CRM)</a></li>
-      <li><a href="#t-bloki">21. Strony z edytora blokowego</a></li>
-      <li><a href="#t-wdrozenie">22. Wdrożenie</a></li>
-      <li><a href="#t-testy">23. Testy</a></li>
-      <li><a href="#t-uwagi">24. Ograniczenia i rzeczy do zrobienia</a></li>
+      <li><a href="#t-architektura">15. Architektura</a></li>
+      <li><a href="#t-licencja">16. Licencja (DonationLicenseService)</a></li>
+      <li><a href="#t-bramki">17. Adaptery bramek</a></li>
+      <li><a href="#t-idempotencja">18. Webhooki i idempotencja</a></li>
+      <li><a href="#t-statusy">19. Statusy i audyt</a></li>
+      <li><a href="#t-cykliczne">20. Harmonogram</a></li>
+      <li><a href="#t-wychodzacy">21. Webhook wychodzący (Mautic, CRM)</a></li>
+      <li><a href="#t-bloki">22. Strony z edytora blokowego</a></li>
+      <li><a href="#t-wdrozenie">23. Wdrożenie</a></li>
+      <li><a href="#t-testy">24. Testy</a></li>
+      <li><a href="#t-uwagi">25. Ograniczenia i rzeczy do zrobienia</a></li>
     </ol>
     <a class="pdf" href="wecms-darowizny-instrukcja.pdf">Pobierz PDF</a>
   </nav>
@@ -176,6 +177,7 @@
     <li>Teksty i języki</li>
     <li>Dostęp użytkowników</li>
     <li>Testowanie bez pieniędzy</li>
+    <li>Zapytanie o ofertę dla NGO</li>
     <li>Przed startem zbiórki</li>
     <li>Architektura</li>
     <li>Licencja (DonationLicenseService)</li>
@@ -202,6 +204,7 @@
     <li><strong>Dostępność</strong>WCAG 2.2 AA</li>
   </ul>
 </header>
+
 
     
 
@@ -274,7 +277,7 @@
     </ul>
 
     <h2 id="bloki">5. Treść strony w edytorze blokowym</h2>
-    <p>W sekcji „Treść strony zbiórki” są przyciski <strong>Edytuj bloki — Polski / English / Українська</strong>. Otwierają ten sam edytor blokowy, którego używasz przy stronach CMS, ze wszystkimi blokami: tekst, zdjęcia, liczby, kroki, oś czasu, logotypy partnerów. Bloki zastępują pole „Opis zbiórki” w danym języku. Formularz wpłat, pasek postępu i przelewy zostają na swoim miejscu.</p>
+    <p>W sekcji „Treść strony zbiórki” są przyciski <strong>Edytuj bloki</strong>, osobno dla języka polskiego, angielskiego i ukraińskiego. Otwierają ten sam edytor blokowy, którego używasz przy stronach CMS, ze wszystkimi blokami: tekst, zdjęcia, liczby, kroki, oś czasu, logotypy partnerów. Bloki zastępują pole „Opis zbiórki” w danym języku. Formularz wpłat, pasek postępu i przelewy zostają na swoim miejscu.</p>
     <div class="shots">
       <figure>
         <img src="img/04-kampania-tresc-bloki.jpg" alt="Sekcja Treść strony zbiórki z trzema przyciskami Edytuj bloki dla języka polskiego, angielskiego i ukraińskiego, każdy z dopiskiem „pusto”, a pod nimi pola Wstęp i Opis zbiórki." loading="lazy">
@@ -370,7 +373,7 @@
     </figure>
 
     <h2 id="teksty">10. Teksty i języki</h2>
-    <p>Zakładka <strong>Teksty</strong> zawiera wszystko, co widzi darczyńca: etykiety formularza, komunikaty błędów, zgody RODO, e-maile i szablon potwierdzenia PDF, w trzech językach i w grupach. Puste pole oznacza tekst domyślny (widać go jako podpowiedź). Słowa z dwukropkiem, np. <code>:amount</code>, to zmienne — nie tłumacz ich.</p>
+    <p>Zakładka <strong>Teksty</strong> zawiera wszystko, co widzi darczyńca: etykiety formularza, komunikaty błędów, zgody RODO, e-maile i szablon potwierdzenia PDF, w trzech językach i w grupach. Puste pole oznacza tekst domyślny (widać go jako podpowiedź). Słowa z dwukropkiem, np. <code>:amount</code>, to zmienne. Zostaw je bez tłumaczenia.</p>
     <figure>
       <img src="img/18-teksty.jpg" alt="Ekran Teksty: po lewej grupy (Formularz, Tryb testowy, Kreator 3 kroków, Opisy wpływu, Zgody i RODO…), po prawej grupa E-maile z polami polskim, angielskim i ukraińskim dla tematu i treści maila z podziękowaniem." loading="lazy">
       <figcaption>Teksty modułu. Szablon PDF jest w grupie „Potwierdzenie PDF” i zawiera podstawę prawną odliczenia PIT/CIT.</figcaption>
@@ -394,7 +397,50 @@
       <li>Przycisk <strong>Usuń dane testowe</strong> kasuje wszystkie wpłaty testowe.</li>
     </ul>
 
-    <h2 id="lista">13. Przed startem zbiórki</h2>
+    <h2 id="oferta-ngo">13. Zapytanie o ofertę dla NGO</h2>
+    <p>Zanim podpiszesz umowę z operatorem, zapytaj o warunki dla organizacji pozarządowych. Operatorzy często mają stawki negocjowane indywidualnie, a płatności cykliczne kartą i BLIK wpisywany na stronie zwykle trzeba włączyć osobno w umowie. Wyślij to samo pytanie do dwóch lub trzech operatorów i porównaj odpowiedzi.</p>
+    <h3>Gdzie szukać ofert</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Operator</th><th scope="col">Strona z ofertą</th><th scope="col">Co sprawdzić w odpowiedzi</th></tr></thead>
+      <tbody>
+        <tr><td>PayU</td><td><a href="https://poland.payu.com/branze/fundacje-stowarzyszenia-i-ngo/">PayU dla fundacji, stowarzyszeń i NGO</a><br><a href="https://poland.payu.com/commercial-offer/">Oferta handlowa PayU</a></td><td>płatności cykliczne (tokenizacja kart), Apple Pay i Google Pay, opłata aktywacyjna</td></tr>
+        <tr><td>Tpay</td><td><a href="https://tpay.com/oferta">Oferta i tabela opłat Tpay</a><br><a href="https://tpay.com/kontakt">Kontakt z Tpay</a></td><td>BLIK Level 0 (kod BLIK na stronie zbiórki), płatności kartą z zapisem karty</td></tr>
+        <tr><td>Przelewy24</td><td><a href="https://www.przelewy24.pl/bramka-platnicza">Bramka płatnicza Przelewy24</a></td><td>karty cykliczne (usługa „card recurring”), dostęp do API REST i sandboxa</td></tr>
+        <tr><td>wplacam.ngo.pl</td><td><a href="https://wplacam.ngo.pl/">wplacam.ngo.pl</a></td><td>serwis dla stowarzyszeń i fundacji z gotowym formularzem; w module działa jako widżet osadzony na stronie albo zbiórka zewnętrzna</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Przykładowy e-mail</h3>
+    <p>Uzupełnij pola w nawiasach kwadratowych. Wyślij z adresu organizacji, nie z prywatnego.</p>
+<pre><code>Temat: Oferta płatności online dla organizacji pozarządowej, [nazwa organizacji]
+
+Dzień dobry,
+
+reprezentuję [nazwa organizacji], [fundację / stowarzyszenie] wpisaną do KRS pod numerem [numer KRS], NIP [NIP]
+[, posiadającą status organizacji pożytku publicznego]. Planujemy przyjmować darowizny online na naszej stronie
+[adres strony], przez własny system CMS zintegrowany z Państwa API REST.
+
+Proszę o ofertę dla organizacji pozarządowej i odpowiedź na pytania:
+
+1. Prowizje i opłaty dla NGO: BLIK, szybkie przelewy, karty, Apple Pay i Google Pay. Czy jest stawka preferencyjna
+   dla fundacji i stowarzyszeń? Czy są opłaty aktywacyjne, miesięczne albo minimalne?
+2. Płatności cykliczne (comiesięczne darowizny kartą): czy usługa jest dostępna, na jakich warunkach i czy wymaga
+   osobnego aneksu?
+3. [Tylko Tpay] BLIK Level 0 (wpisanie kodu BLIK na naszej stronie): warunki uruchomienia.
+4. Środowisko testowe (sandbox) i dokumentacja API: jak uzyskać dostęp?
+5. Wypłaty: jak często środki trafiają na nasz rachunek i czy przelew jest bezpłatny?
+6. Zwroty: czy można je zlecać w panelu i czy są płatne?
+7. Jakie dokumenty są potrzebne do podpisania umowy (np. odpis z KRS, statut, pełnomocnictwo)
+   i ile trwa uruchomienie?
+
+Spodziewana skala: około [kwota] zł miesięcznie, średnia darowizna [kwota] zł, [liczba] wpłat cyklicznych.
+
+Dziękuję i pozdrawiam
+[imię i nazwisko], [funkcja]
+[nazwa organizacji]
+[telefon], [e-mail]</code></pre>
+    <div class="tip"><p><span class="box-title">Po podpisaniu umowy</span>Wpisz klucze z panelu operatora w <a href="#bramki">Bramkach płatności</a>: najpierw sandbox i test połączenia, potem produkcja. Adresu powiadomień nie trzeba podawać operatorowi, moduł przekazuje go sam.</p></div>
+
+    <h2 id="lista">14. Przed startem zbiórki</h2>
     <ul class="checklist">
       <li>Dane organizacji (nazwa, adres, KRS, NIP) uzupełnione w Ustawieniach.</li>
       <li>Klucze produkcyjne wpisane, „Testuj połączenie z API” bez błędu, tryb przełączony na „Produkcja”.</li>
@@ -406,7 +452,7 @@
 
     <p class="part-title" id="techniczna">Część techniczna</p>
 
-    <h2 id="t-architektura">14. Architektura</h2>
+    <h2 id="t-architektura">15. Architektura</h2>
     <p>Cały kod jest w <code>modules/Donations</code> (przestrzeń <code>Modules\Donations</code>). ModuleManager wykrywa moduł po <code>module.json</code> (identyfikator <code>donations_module</code>, <code>built_in: false</code>, <code>migrations: true</code>) i rejestruje <code>DonationsServiceProvider</code> dopiero po aktywacji. Provider ładuje konfigurację, widoki (<code>donations::</code>), tłumaczenia, migracje, trasy i harmonogram.</p>
 <pre><code>modules/Donations/
   module.json
@@ -443,7 +489,7 @@
       </tbody>
     </table></div>
 
-    <h2 id="t-licencja">15. Licencja (DonationLicenseService)</h2>
+    <h2 id="t-licencja">16. Licencja (DonationLicenseService)</h2>
     <p>Kolejność rozstrzygania planu:</p>
     <ol class="steps">
       <li><code>always_pro_hosts</code> (feer.org.pl z subdomenami): PRO bez żadnego zapytania.</li>
@@ -463,7 +509,7 @@
       </tbody>
     </table></div>
 
-    <h2 id="t-bramki">16. Adaptery bramek</h2>
+    <h2 id="t-bramki">17. Adaptery bramek</h2>
     <p>Każdy operator implementuje <code>PaymentGatewayInterface</code>: <code>createPayment</code>, <code>parseWebhook</code> (weryfikuje podpis, rzuca <code>InvalidSignatureException</code>), <code>confirm</code>, <code>chargeRecurring</code>, <code>fetchStatus</code>, <code>testConnection</code>, <code>acknowledge</code>. Adaptery nie zapisują nic w bazie.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Operator</th><th scope="col">API</th><th scope="col">Podpis powiadomienia</th><th scope="col">Cykliczne</th></tr></thead>
@@ -476,7 +522,7 @@
     </table></div>
     <p>Adres powiadomień: <code>https://domena/api/donations/webhook/{payu|tpay|p24}</code>. Trasa jest poza grupą <code>web</code> (bez sesji i CSRF); zabezpieczeniem jest podpis.</p>
 
-    <h2 id="t-idempotencja">17. Webhooki i idempotencja</h2>
+    <h2 id="t-idempotencja">18. Webhooki i idempotencja</h2>
     <ol class="steps">
       <li><strong>Unikalne zdarzenie</strong>: <code>dn_webhook_events (gateway, event_key)</code>, np. <code>orderId:STATUS</code>. Powtórzone, już przetworzone powiadomienie dostaje od razu odpowiedź „OK”.</li>
       <li><strong>Blokada atomowa</strong>: <code>Cache::lock("donations:webhook:{gateway}:{transakcja}", 15)</code>; równoległe powiadomienia czekają do 10 s, potem dostają 503 (operator ponowi).</li>
@@ -484,10 +530,10 @@
     </ol>
     <p>Dodatkowo: odrzucenie przy niezgodnej kwocie, 409 przy identyfikatorze przypisanym do innej wpłaty, zapis odrzuconych podpisów z nagłówkami.</p>
 
-    <h2 id="t-statusy">18. Statusy i audyt</h2>
+    <h2 id="t-statusy">19. Statusy i audyt</h2>
     <p><code>pending → completed | failed | cancelled</code>, <code>failed/cancelled → completed</code> (spóźnione potwierdzenie), <code>completed → refunded</code>. Spóźnione „pending” po opłaceniu jest pomijane i odnotowane w historii. Każda zmiana trafia do <code>dn_payment_events</code> ze źródłem: <code>system</code>, <code>gateway</code>, <code>webhook</code>, <code>admin</code>, <code>test</code>.</p>
 
-    <h2 id="t-cykliczne">19. Harmonogram</h2>
+    <h2 id="t-cykliczne">20. Harmonogram</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Polecenie</th><th scope="col">Kiedy</th><th scope="col">Co robi</th></tr></thead>
       <tbody>
@@ -498,7 +544,7 @@
     </table></div>
     <p>Wymaga działającego <code>php artisan schedule:run</code> w cronie. Webhooki wychodzące idą przez kolejkę (<code>SendOutgoingWebhook</code>, 5 prób).</p>
 
-    <h2 id="t-wychodzacy">20. Webhook wychodzący (Mautic, CRM)</h2>
+    <h2 id="t-wychodzacy">21. Webhook wychodzący (Mautic, CRM)</h2>
     <p>Po zmianie statusu na „opłacona” (bez wpłat testowych, plan PRO) moduł wysyła JSON na adres z Ustawień. Nagłówek <code>X-Donations-Signature: sha256=&lt;HMAC-SHA256 treści z sekretem&gt;</code>, zdarzenie w <code>X-Donations-Event</code>.</p>
 <pre><code>{
   "event": "donation.completed",
@@ -514,10 +560,10 @@
 $expected = 'sha256=' . hash_hmac('sha256', file_get_contents('php://input'), $secret);
 hash_equals($expected, $_SERVER['HTTP_X_DONATIONS_SIGNATURE'] ?? '') or http_response_code(401);</code></pre>
 
-    <h2 id="t-bloki">21. Strony z edytora blokowego</h2>
-    <p><code>ContentPages</code> wiąże właściciela (<code>campaign:{id}</code>, <code>thanks</code>, <code>manage</code>) i język ze Stroną CMS (<code>dn_content_pages</code>). Przycisk „Edytuj bloki” (<code>/admin/zbiorki-online/tresc/{owner}/{locale}</code>) zakłada przy pierwszym wejściu nieopublikowaną, systemową Stronę (poza menu i mapą strony, tylko kolumny istniejące w danej instalacji) i przekierowuje do <code>admin.podstrony.bloki.edit</code>. Strona publiczna renderuje <code>pages.content</code> przez <code>ShortcodeParser</code>; brak treści w danym języku oznacza wersję polską, a brak polskiej — pole „Opis zbiórki”.</p>
+    <h2 id="t-bloki">22. Strony z edytora blokowego</h2>
+    <p><code>ContentPages</code> wiąże właściciela (<code>campaign:{id}</code>, <code>thanks</code>, <code>manage</code>) i język ze Stroną CMS (<code>dn_content_pages</code>). Przycisk „Edytuj bloki” (<code>/admin/zbiorki-online/tresc/{owner}/{locale}</code>) zakłada przy pierwszym wejściu nieopublikowaną, systemową Stronę (poza menu i mapą strony, tylko kolumny istniejące w danej instalacji) i przekierowuje do <code>admin.podstrony.bloki.edit</code>. Strona publiczna renderuje <code>pages.content</code> przez <code>ShortcodeParser</code>; brak treści w danym języku oznacza wersję polską, a gdy nie ma też polskiej, strona pokazuje pole „Opis zbiórki”.</p>
 
-    <h2 id="t-wdrozenie">22. Wdrożenie</h2>
+    <h2 id="t-wdrozenie">23. Wdrożenie</h2>
 <pre><code># kod: git pull (main) albo rsync katalogu modules/Donations
 php84 artisan module:install donations_module    # migracje dn_* z katalogu modułu
 php84 artisan module:activate donations_module
@@ -527,7 +573,7 @@ php84 artisan view:clear
 php84 artisan migrate --path=modules/Donations/database/migrations --force</code></pre>
     <p>Wymagany cron z <code>schedule:run</code> i działająca kolejka (albo <code>QUEUE_CONNECTION=sync</code>). Style formularza publicznego są w samym widoku, więc moduł nie wymaga builda CSS ani JS. Wycofanie: <code>module:deactivate donations_module</code> (dane zostają w tabelach <code>dn_*</code>).</p>
 
-    <h2 id="t-testy">23. Testy</h2>
+    <h2 id="t-testy">24. Testy</h2>
 <pre><code>php artisan test tests/Feature/Donations</code></pre>
     <ul>
       <li><code>DonationLicenseServiceTest</code>: weryfikacja i domena, cache, karencja przy braku sieci i błędzie 5xx, wygaśnięcie karencji bez blokady wpłat, licencja domeny knc do 30.06.2027, feer.org.pl bez zapytań.</li>
@@ -536,7 +582,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li><code>DonationAccessTest</code>, <code>DonationPagesAndTestModeTest</code>: dostęp użytkowników, plan w panelu, bloki w językach, /wsparcie, testowy dostawca.</li>
     </ul>
 
-    <h2 id="t-uwagi">24. Ograniczenia i rzeczy do zrobienia</h2>
+    <h2 id="t-uwagi">25. Ograniczenia i rzeczy do zrobienia</h2>
     <ul>
       <li>Serwer licencji modułów (<code>…/api/v1/modules/donations/check</code>) nie jest jeszcze zbudowany. Do tego czasu licencje działają przez <code>always_pro_hosts</code>, <code>host_grants</code> albo plan w panelu.</li>
       <li>Płatności cykliczne u operatorów wymagają włączenia usługi w umowie (PayU: płatności cykliczne / tokenizacja, Przelewy24: karty cykliczne, Tpay: płatności kartą z zapisem). Sandboxy operatorów nie zawsze je udostępniają.</li>
@@ -545,6 +591,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li>Część klas Tailwind w panelu modułu nie trafiła do zbudowanego CSS do czasu następnego builda (np. siatka filtrów wpłat ma wtedy mniej kolumn). Formularz publiczny i wiersze kafelków mają własne style i nie zależą od builda.</li>
     </ul>
   
+
 <p class="meta" style="margin-top:48px">Zrzuty ekranu z lokalnej instalacji z przykładowymi danymi i testowym dostawcą płatności (29.11.2026).</p>
 </main>
 </div>
