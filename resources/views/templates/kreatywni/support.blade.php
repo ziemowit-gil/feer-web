@@ -15,6 +15,8 @@
 
 @php
     $kcWays = $texts->rows('support_items', 3);
+    // Moduł „Darowizny i zbiórki”: kafelek „Darowizna” bez własnego linku prowadzi do zbiórki online.
+    $kcDonateUrl = class_exists(\Modules\Donations\Support\SupportPage::class) ? \Modules\Donations\Support\SupportPage::donateUrl() : null;
     $kcIcons = ['fa-solid fa-percent', 'fa-solid fa-hand-holding-heart', 'fa-solid fa-palette', 'fa-solid fa-handshake', 'fa-solid fa-gift', 'fa-solid fa-heart'];
     $kcKrs = trim((string) $siteSettings->krs_number);
     $kcAccount = trim((string) $siteSettings->bank_account_number);
@@ -60,7 +62,7 @@
                     <h2 id="kc-sup-ways" class="kc-h2 kc-head">Sposoby wsparcia</h2>
                     <ul class="kc-grid kc-grid-3">
                         @foreach ($kcWays as $i => [$title, $text, $link])
-                            @php $kcLink = $kcHref($link); @endphp
+                            @php $kcLink = $kcHref($link) ?: ($kcDonateUrl && str_contains(mb_strtolower($title), 'darowizn') ? $kcDonateUrl : null); @endphp
                             <li class="kc-card kc-support-card" style="background: var(--kc-cream)">
                                 <span class="kc-badge kc-badge-lime" aria-hidden="true"><i class="{{ $kcIcons[$i % count($kcIcons)] }}"></i></span>
                                 <h3>@if ($kcLink)<a href="{{ $kcLink }}">{{ $title }}</a>@else{{ $title }}@endif</h3>
@@ -95,6 +97,7 @@
                             <div class="kc-card" x-data="{ copied: false }">
                                 <span class="kc-badge kc-badge-lime" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>
                                 <h3>Darowizna przelewem</h3>
+                                @if ($kcDonateUrl)<p><a href="{{ $kcDonateUrl }}" class="kc-btn"><i class="fa-solid fa-heart" aria-hidden="true"></i> Wpłać online (BLIK, karta, przelew)</a></p>@endif
                                 <p>Darowiznę na fundację możesz odliczyć od podatku.</p>
                                 <dl>
                                     <div><dt>Odbiorca</dt><dd>{{ $siteSettings->site_name }}</dd></div>
