@@ -56,6 +56,7 @@
                     @foreach (\Modules\Donations\Services\Themes::choices() as $tk => $tl)@continue($tk === 'auto')<option value="{{ $tk }}" @selected(old('theme', $campaign->theme) === $tk)>{{ $tl }}</option>@endforeach
                 </select>
                 <p id="theme-help" class="mt-1 text-xs text-muted">Motywy i własny kolor ustawisz w Ustawienia i licencja → Wygląd stron modułu.</p></div>
+            @include('donations::admin.partials.layout-builder', ['name' => 'layout_config', 'value' => $campaign->layout_config, 'allowNull' => true, 'enabled' => \Modules\Donations\Services\Layouts::builderEnabled() && $canManage])
             <div class="grid gap-4 sm:grid-cols-2">
                 <div><label for="payment_mode" class="{{ $lbl }}">Sposób przyjmowania wpłat</label>
                     <select id="payment_mode" name="payment_mode" x-model="mode" class="{{ $inp }}">@foreach (\Modules\Donations\Models\Campaign::PAYMENT_MODES as $k => $v)<option value="{{ $k }}" @selected(old('payment_mode', $campaign->payment_mode) === $k)>{{ $v }}</option>@endforeach</select></div>

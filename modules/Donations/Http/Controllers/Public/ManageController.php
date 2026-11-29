@@ -30,7 +30,7 @@ class ManageController extends Controller
     {
         Locale::remember($request->query('lang'));
 
-        return view('donations::public.manage-request', ['locale' => Locale::current()]);
+        return view(\Modules\Donations\Services\Layouts::view('manage-request'), ['locale' => Locale::current()]);
     }
 
     public function sendLink(Request $request, Notifier $notifier): RedirectResponse
@@ -55,7 +55,7 @@ class ManageController extends Controller
 
     private function page(Donor $donor): View
     {
-        return view('donations::public.manage', [
+        return view(\Modules\Donations\Services\Layouts::view('manage'), [
             'donor' => $donor,
             'subscriptions' => $donor->subscriptions()->with('campaign')->latest()->get(),
             'locale' => Locale::current(),

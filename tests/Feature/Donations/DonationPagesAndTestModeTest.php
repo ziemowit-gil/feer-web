@@ -79,8 +79,21 @@ class DonationPagesAndTestModeTest extends TestCase
         Settings::set('test_mode', true);
         $this->get('/wsparcie')->assertOk()->assertSee('Pomoc dla Ani')->assertSee(route('donations.store', $c), false);
 
+        // Bez wybranej kampanii: automatycznie najnowsza aktywna.
         Settings::set('support_campaign_id', null);
+        $this->get('/wsparcie')->assertOk()->assertSee(route('donations.store', $c), false);
+
+        // „Nie zastępuj” — dotychczasowa strona i stary formularz.
+        Settings::set('support_campaign_id', 'off');
         $this->get('/wsparcie')->assertOk()->assertDontSee(route('donations.store', $c), false);
+        $this->assertFalse(\Modules\Donations\Support\SupportPage::replacesCore());
+
+        // Stary formularz /wsparcie/darowizna przekierowuje do zbiórki modułu.
+        Settings::set('support_campaign_id', null);
+        $res = $this->get('/wsparcie/darowizna');
+        if ($res->status() !== 404) {
+            $res->assertRedirect(route('donations.show', $c));
+        }
     }
 
     public function test_test_provider_simulates_payment_without_touching_totals(): void

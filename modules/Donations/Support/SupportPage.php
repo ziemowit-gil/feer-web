@@ -17,22 +17,42 @@ use Modules\Donations\Services\Settings;
  */
 final class SupportPage
 {
-    public static function response(Request $request): mixed
+    /**
+     * Czy moduł zastępuje stronę „Wesprzyj nas” i stary formularz darowizn rdzenia. Domyślnie tak, gdy moduł
+     * jest aktywny; w Ustawieniach modułu → Strony modułu można wybrać „Nie zastępuj strony /wsparcie”.
+     */
+    public static function replacesCore(): bool
     {
         try {
-            if (! app(ModuleManager::class)->isActive('donations_module') || ! app()->getProviders(\Modules\Donations\Providers\DonationsServiceProvider::class)) {
-                return null;
-            }
-            $id = (int) Settings::get('support_campaign_id');
-            $campaign = $id ? Campaign::query()->find($id) : null;
-            if (! $campaign || $campaign->status === 'draft') {
-                return null;
-            }
+            return app(ModuleManager::class)->isActive('donations_module')
+                && app()->getProviders(\Modules\Donations\Providers\DonationsServiceProvider::class)
+                && (string) Settings::get('support_campaign_id') !== 'off';
         } catch (\Throwable) {
-            return null; // brak tabel modułu itp. — zostaje strona rdzenia
+            return false;
         }
+    }
 
-        return app(DonationController::class)->page($request, $campaign, url('/wsparcie'));
+    /** Kampania dla /wsparcie: wybrana w ustawieniach albo najnowsza aktywna i otwarta. */
+    public static function campaign(): ?Campaign
+    {
+        if (! self::replacesCore()) {
+            return null;
+        }
+        try {
+            $id = (int) Settings::get('support_campaign_id');
+            $chosen = $id ? Campaign::query()->whereIn('status', ['active', 'ended'])->find($id) : null;
+
+            return $chosen ?? Campaign::query()->active()->latest('id')->get()->first(fn (Campaign $c) => $c->isOpen());
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function response(Request $request): mixed
+    {
+        $campaign = self::campaign();
+
+        return $campaign ? app(DonationController::class)->page($request, $campaign, url('/wsparcie')) : null;
     }
 
     /**

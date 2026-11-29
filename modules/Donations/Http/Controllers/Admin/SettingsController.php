@@ -93,10 +93,18 @@ class SettingsController extends AdminController
             'org_email' => ['nullable', 'email', 'max:190'],
             'notify_email' => ['nullable', 'email', 'max:190'],
             'webhook_url' => ['nullable', 'url:https', 'max:500'],
-            'support_campaign_id' => ['nullable', 'integer', 'exists:dn_campaigns,id'],
+            'support_campaign_id' => ['nullable', function ($attr, $value, $fail) {
+                if ($value !== 'off' && ! \Modules\Donations\Models\Campaign::query()->whereKey((int) $value)->exists()) {
+                    $fail('Wybierz kampanię z listy.');
+                }
+            }],
             'theme' => ['nullable', 'in:' . implode(',', array_keys(\Modules\Donations\Services\Themes::choices()))],
             'theme_color' => ['nullable', 'required_if:theme,custom', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'theme_radius' => ['nullable', 'in:0,.375rem,.5rem,.75rem,1rem'],
+            'layout_default' => ['nullable', 'string', 'max:2000'],
+            'bar_position' => ['nullable', 'in:top,bottom,sticky'],
+            'bar_scope' => ['nullable', 'in:home,all'],
+            'bar_campaign_id' => ['nullable', 'integer', 'exists:dn_campaigns,id'],
         ], [
             'theme_color.required_if' => 'Przy motywie „Własny kolor” podaj kolor, np. #1752BF.',
             'theme_color.regex' => 'Kolor podaj w zapisie #RRGGBB, np. #1752BF.',
@@ -124,7 +132,14 @@ class SettingsController extends AdminController
             'theme' => $data['theme'] ?? 'auto',
             'theme_color' => strtoupper((string) ($data['theme_color'] ?? '')),
             'theme_radius' => $data['theme_radius'] ?? '.5rem',
+            'bar_enabled' => $request->boolean('bar_enabled'),
+            'bar_position' => $data['bar_position'] ?? 'top',
+            'bar_scope' => $data['bar_scope'] ?? 'home',
+            'bar_campaign_id' => $data['bar_campaign_id'] ?? null,
         ]);
+        if (\Modules\Donations\Services\Layouts::builderEnabled() && filled($data['layout_default'] ?? null)) {
+            Settings::set('layout_default', \Modules\Donations\Services\Layouts::normalize($data['layout_default']));
+        }
         if ($request->boolean('regenerate_secret')) {
             Settings::set('webhook_secret', Str::random(40));
         }

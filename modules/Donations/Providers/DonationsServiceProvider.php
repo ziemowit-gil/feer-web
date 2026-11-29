@@ -36,6 +36,12 @@ final class DonationsServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
         $this->loadRoutesFrom(__DIR__ . '/../routes/api.php');
 
+        // Bloki modułu w edytorze blokowym i wstawki [zbiorka…] na stronach CMS.
+        \Modules\Donations\Support\ModuleBlocks::register();
+
+        // Pasek zbiórki na stronie głównej / wszystkich stronach (Ustawienia modułu → Pasek zbiórki).
+        $this->app['router']->pushMiddlewareToGroup('web', \Modules\Donations\Http\Middleware\InjectCampaignBar::class);
+
         if ($this->app->runningInConsole()) {
             $this->commands([ChargeRecurringDonations::class, NotifyExpiringCards::class, CheckDonationsLicense::class]);
 

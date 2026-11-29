@@ -41,7 +41,7 @@
         <details class="mt-3 text-sm"><summary class="cursor-pointer font-bold text-brand-dark">Co jest w planach basic i PRO</summary>
             <ul class="mt-2 list-disc pl-5 text-muted">
                 <li><strong>Basic:</strong> wpłaty jednorazowe, 1 aktywna bramka, widżet wplacam.ngo.pl, przelewy z QR, lista ostatnich wpłat, cegiełki, eksport CSV.</li>
-                <li><strong>PRO:</strong> wszystko z basic + 3 bramki, wpłaty cykliczne z samoobsługą, BLIK Level 0, kreator 3 kroków, opisy wpływu, potwierdzenia PDF, webhooki wychodzące, eksport XLSX.</li>
+                <li><strong>PRO:</strong> wszystko z basic + 3 bramki, wpłaty cykliczne z samoobsługą, BLIK Level 0, kreator 3 kroków, opisy wpływu, potwierdzenia PDF, webhooki wychodzące, eksport XLSX, kreator układów stron.</li>
             </ul></details>
     </section>
 
@@ -151,14 +151,35 @@
             .dn-theme-swatch span { flex: 1; height: 100%; }
         </style>
 
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="layout-h">
+            <h2 id="layout-h" class="text-lg font-bold">Domyślny układ stron zbiórek</h2>
+            <p class="text-sm text-muted">Układ dla kampanii, które nie mają własnego. Każda kampania może go zmienić w swoim formularzu.</p>
+            @include('donations::admin.partials.layout-builder', ['name' => 'layout_default', 'value' => $settings['layout_default'], 'allowNull' => false, 'enabled' => \Modules\Donations\Services\Layouts::builderEnabled()])
+        </section>
+
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="bar-h">
+            <h2 id="bar-h" class="text-lg font-bold">Pasek zbiórki na stronie</h2>
+            <label class="inline-flex items-center gap-2 text-sm"><input type="hidden" name="bar_enabled" value="0"><input type="checkbox" name="bar_enabled" value="1" class="{{ $chk }}" @checked(old('bar_enabled', $settings['bar_enabled']))> Pokazuj pasek z postępem zbiórki i przyciskiem „Wesprzyj”</label>
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div><label for="bar_position" class="{{ $lbl }}">Gdzie</label>
+                    <select id="bar_position" name="bar_position" class="{{ $inp }}">@foreach (\Modules\Donations\Support\CampaignBar::POSITIONS as $pk => $pl)<option value="{{ $pk }}" @selected(old('bar_position', $settings['bar_position']) === $pk)>{{ $pl }}</option>@endforeach</select></div>
+                <div><label for="bar_scope" class="{{ $lbl }}">Na których stronach</label>
+                    <select id="bar_scope" name="bar_scope" class="{{ $inp }}">@foreach (\Modules\Donations\Support\CampaignBar::SCOPES as $sk => $sl)<option value="{{ $sk }}" @selected(old('bar_scope', $settings['bar_scope']) === $sk)>{{ $sl }}</option>@endforeach</select></div>
+                <div><label for="bar_campaign_id" class="{{ $lbl }}">Która zbiórka</label>
+                    <select id="bar_campaign_id" name="bar_campaign_id" class="{{ $inp }}"><option value="">Jak na stronie /wsparcie (albo najnowsza aktywna)</option>@foreach ($campaigns as $c)<option value="{{ $c->id }}" @selected((string) old('bar_campaign_id', $settings['bar_campaign_id']) === (string) $c->id)>{{ $c->tr('title', 'pl') }}</option>@endforeach</select></div>
+            </div>
+            <p class="text-xs text-muted">Pasek pojawia się tylko, gdy zbiórka przyjmuje wpłaty. Nie ma go w panelu ani na stronach samej zbiórki. Na telefonie układa się w kilka wierszy.</p>
+        </section>
+
         <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="pages-h">
             <h2 id="pages-h" class="text-lg font-bold">Strony modułu</h2>
             <div><label for="support_campaign_id" class="{{ $lbl }}">Strona „Wesprzyj nas” (/wsparcie) pokazuje kampanię</label>
                 <select id="support_campaign_id" name="support_campaign_id" class="{{ $inp }} max-w-xl" aria-describedby="support-help">
-                    <option value="">— nie zmieniaj strony /wsparcie —</option>
-                    @foreach ($campaigns as $c)<option value="{{ $c->id }}" @selected((int) old('support_campaign_id', $settings['support_campaign_id']) === $c->id)>{{ $c->tr('title', 'pl') }} ({{ \Modules\Donations\Models\Campaign::STATUSES[$c->status] }})</option>@endforeach
+                    <option value="" @selected(! old('support_campaign_id', $settings['support_campaign_id']))>Automatycznie: najnowsza aktywna zbiórka</option>
+                    @foreach ($campaigns as $c)<option value="{{ $c->id }}" @selected((string) old('support_campaign_id', $settings['support_campaign_id']) === (string) $c->id)>{{ $c->tr('title', 'pl') }} ({{ \Modules\Donations\Models\Campaign::STATUSES[$c->status] }})</option>@endforeach
+                    <option value="off" @selected(old('support_campaign_id', $settings['support_campaign_id']) === 'off')>Nie zastępuj strony /wsparcie ani starego formularza darowizn</option>
                 </select>
-                <p id="support-help" class="mt-1 text-xs text-muted">Po wybraniu /wsparcie wygląda jak strona tej kampanii: treść z edytora blokowego, formularz wpłat, pasek postępu, przelewy. Treść ułożysz w kampanii → „Edytuj bloki”. Puste = dotychczasowa strona „Wesprzyj nas”.</p></div>
+                <p id="support-help" class="mt-1 text-xs text-muted">Aktywny moduł zastępuje stronę „Wesprzyj nas” (/wsparcie) i stary formularz darowizn (/wsparcie/darowizna): pokazują zbiórkę modułu z treścią z edytora blokowego i formularzem wpłat. Bez aktywnej zbiórki zostaje dotychczasowa strona.</p></div>
             <div class="grid gap-4 lg:grid-cols-2">
                 @include('donations::admin.partials.block-content', ['owner' => 'thanks', 'title' => 'Strona po płatności', 'help' => 'Bloki pod komunikatem o statusie wpłaty (np. „Co dalej”, zachęta do newslettera, udostępnienie zbiórki).'])
                 @include('donations::admin.partials.block-content', ['owner' => 'manage', 'title' => 'Zarządzanie wpłatami cyklicznymi', 'help' => 'Bloki na stronie /wesprzyj/moje-wplaty i na liście wpłat darczyńcy (np. pytania i odpowiedzi, kontakt).'])

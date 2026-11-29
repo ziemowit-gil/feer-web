@@ -28,7 +28,7 @@ class Campaign extends Model
 
     protected $casts = [
         'title' => 'array', 'lead' => 'array', 'body' => 'array', 'thank_you' => 'array', 'image_alt' => 'array',
-        'reward_description' => 'array', 'gateways' => 'array', 'bank_account_ids' => 'array',
+        'reward_description' => 'array', 'gateways' => 'array', 'bank_account_ids' => 'array', 'layout_config' => 'array',
         'starts_at' => 'datetime', 'ends_at' => 'datetime',
         'allow_one_time' => 'boolean', 'allow_recurring' => 'boolean', 'allow_custom_amount' => 'boolean',
         'offline_enabled' => 'boolean', 'ticker_enabled' => 'boolean', 'show_donors_count' => 'boolean', 'rewards_enabled' => 'boolean',

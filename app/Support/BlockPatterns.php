@@ -25,10 +25,19 @@ class BlockPatterns
         'wstawki' => 'Wstawki i treści serwisu',
     ];
 
+    /** Grupy i wzorce dodane przez moduły (np. Darowizny i zbiórki). @var array<string, array{label: string, items: callable(): list<array>}> */
+    protected static array $extra = [];
+
+    /** Rejestruje grupę wzorców modułu; $items wywoływane leniwie (np. lista kampanii z bazy). */
+    public static function extend(string $category, string $label, callable $items): void
+    {
+        static::$extra[$category] = ['label' => $label, 'items' => $items];
+    }
+
     /** @return array{categories: array<string, string>, items: list<array<string, mixed>>} */
     public static function forEditor(): array
     {
-        return ['categories' => self::CATEGORIES, 'items' => self::all()];
+        return ['categories' => self::CATEGORIES + array_map(fn ($e) => $e['label'], static::$extra), 'items' => self::all()];
     }
 
     /** Wzorzec po kluczu (np. wybrany jako układ startowy nowej strony) albo null. */
@@ -47,6 +56,19 @@ class BlockPatterns
      * @return list<array{key: string, cat: string, title: string, desc: string, blocks: list<array<string, mixed>>}>
      */
     public static function all(): array
+    {
+        $extra = [];
+        foreach (static::$extra as $category => $e) {
+            foreach ((array) rescue(fn () => ($e['items'])(), [], false) as $item) {
+                $extra[] = ['cat' => $category] + $item;
+            }
+        }
+
+        return array_merge(self::builtIn(), $extra);
+    }
+
+    /** @return list<array{key: string, cat: string, title: string, desc: string, blocks: list<array<string, mixed>>}> */
+    private static function builtIn(): array
     {
         return [
             [

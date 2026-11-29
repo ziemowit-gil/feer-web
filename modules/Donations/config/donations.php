@@ -34,7 +34,7 @@ return [
     'plans' => [
         'basic' => ['one_time', 'embed', 'offline', 'csv_export', 'ticker', 'goal_campaigns', 'rewards'],
         'pro' => ['one_time', 'embed', 'offline', 'csv_export', 'ticker', 'goal_campaigns', 'rewards',
-            'multi_gateway', 'recurring', 'blik_level0', 'multistep', 'impact', 'pdf', 'outgoing_webhooks', 'xlsx_export'],
+            'multi_gateway', 'recurring', 'blik_level0', 'multistep', 'impact', 'pdf', 'outgoing_webhooks', 'xlsx_export', 'layout_builder'],
     ],
 
     // Ile bramek może być jednocześnie włączonych w planie bez `multi_gateway`.

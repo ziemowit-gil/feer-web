@@ -3,6 +3,9 @@
 @section('content')
     @include('donations::admin.partials.nav')
     @include('donations::admin.partials.license-banner')
+    @if (\Illuminate\Support\Facades\Route::has('admin.darowizny.index') && auth()->user()?->isAdmin())
+        <p class="mb-4 rounded-md bg-white px-4 py-3 text-sm text-muted">Moduł zastępuje stare zbiórki i wpłaty z rdzenia CMS (Przelewy24 → SZO), więc ich pozycje zniknęły z menu. Dane zostały: <a class="font-bold text-brand-dark underline" href="{{ route('admin.darowizny.index') }}">stare wpłaty</a>@if (\Illuminate\Support\Facades\Route::has('admin.kampanie.index')), <a class="font-bold text-brand-dark underline" href="{{ route('admin.kampanie.index') }}">stare zbiórki</a>@endif.</p>
+    @endif
     @php $M = fn ($v, $c = 'PLN') => \Modules\Donations\Services\Money::format((int) $v, $c);
         $dnCan = fn (string $a) => \Modules\Donations\Services\ModuleAccess::can(auth()->user(), $a); @endphp
 

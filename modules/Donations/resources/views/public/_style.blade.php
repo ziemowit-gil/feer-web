@@ -8,6 +8,14 @@
     .dn-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
     .dn-grid { display: grid; gap: 2rem; }
     @media (min-width: 64rem) { .dn-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+    .dn-block { margin: 1.5rem 0; }
+    .dn-block-title { font-weight: 800; margin: 0 0 .5rem; }
+    .dn-grid--left { }
+    @media (min-width: 64rem) { .dn-grid--left { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+    .dn-single { max-width: 46rem; margin: 0 auto; }
+    .dn-sec + .dn-sec { margin-top: 1.5rem; }
+    .dn-hero { background: var(--dn-light); border-radius: var(--dn-radius); padding: clamp(1.25rem, 3vw, 2.5rem); margin: 0 0 2rem; }
+    .dn-hero .dn-hero-img { max-height: 22rem; }
     .dn h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); line-height: 1.2; margin: 0 0 .75rem; font-weight: 800; }
     .dn h2 { font-size: 1.375rem; line-height: 1.3; margin: 0 0 .75rem; font-weight: 800; }
     .dn h3 { font-size: 1.125rem; margin: 0 0 .5rem; font-weight: 700; }

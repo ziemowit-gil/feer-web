@@ -36,9 +36,20 @@ class DonationController extends Controller
     /** Strona kampanii; $baseUrl = adres, pod którym ją pokazujemy (np. /wsparcie zamiast /wesprzyj/{slug}). */
     public function page(Request $request, Campaign $campaign, ?string $baseUrl = null): View
     {
-        $preview = $request->boolean('podglad') && $request->user()?->isAdmin();
-        abort_if($campaign->status === 'draft' && ! $preview, 404);
+        \Modules\Donations\Support\ModuleBlocks::$current = $campaign;
+        $data = $this->pageData($request, $campaign, $baseUrl);
+        abort_if($campaign->status === 'draft' && ! $data['preview'], 404);
         Locale::remember($request->query('lang'));
+        $data['dnLayout'] = \Modules\Donations\Services\Layouts::resolve($campaign);
+        $data['dnMaster'] = \Modules\Donations\Services\Layouts::master($data['dnLayout']);
+
+        return view(\Modules\Donations\Services\Layouts::view('campaign'), $data);
+    }
+
+    /** Dane strony zbiórki — też dla bloków modułu na innych stronach (Support\ModuleBlocks). */
+    public function pageData(Request $request, Campaign $campaign, ?string $baseUrl = null, bool $withBlocks = true): array
+    {
+        $preview = $request->boolean('podglad') && $request->user()?->isAdmin();
 
         $gateways = $this->gateways->enabled();
         if ($campaign->gateways) {
@@ -59,7 +70,7 @@ class DonationController extends Controller
 
         $recurringGateways = collect(array_keys($gateways))->filter(fn ($code) => $this->gateways->make($code)->supports('recurring'))->values()->all();
 
-        return view('donations::public.campaign', [
+        return [
             'campaign' => $campaign->load('impactTiers'),
             'gateways' => $gateways,
             'recurringGateways' => $recurringGateways,
@@ -69,10 +80,11 @@ class DonationController extends Controller
             'locale' => Locale::current(),
             'orgName' => Settings::orgName(),
             'preview' => $preview,
-            'blocksHtml' => \Modules\Donations\Services\ContentPages::html('campaign:' . $campaign->id),
+            // Bloki modułu liczą dane bez treści strony (inaczej blok w treści renderowałby treść w nieskończoność).
+            'blocksHtml' => $withBlocks ? \Modules\Donations\Services\ContentPages::html('campaign:' . $campaign->id) : null,
             'baseUrl' => $baseUrl ?? route('donations.show', $campaign),
             'testMode' => isset($gateways['test']),
-        ]);
+        ];
     }
 
     public function store(DonationRequest $request, Campaign $campaign): RedirectResponse|JsonResponse
@@ -120,7 +132,7 @@ class DonationController extends Controller
         $payment = Payment::query()->with('campaign')->where('uuid', $uuid)->firstOrFail();
         $this->refreshFromGateway($payment);
 
-        return view('donations::public.thanks', [
+        return view(\Modules\Donations\Services\Layouts::view('thanks'), [
             'payment' => $payment,
             'campaign' => $payment->campaign,
             'amount' => Money::format($payment->amount, $payment->currency),

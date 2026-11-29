@@ -330,11 +330,12 @@ final class AdminMenu
                     children: [
                         $this->child('Strefy bannerów', 'admin.strefy-bannerow.index', 'admin.strefy-bannerow.*'),
                     ]) : null,
-                $this->enabled('campaigns') ? $this->item('campaigns', 'Zbiórki', 'admin.kampanie.index', 'fa-hand-holding-heart', active: ['admin.kampanie.*', 'admin.zbiorki-teksty.*'],
+                // Moduł „Darowizny i zbiórki” zastępuje stare zbiórki i wpłaty rdzenia — wtedy ich pozycje są ukryte (dane zostają).
+                $this->enabled('campaigns') && ! $this->modules->isActive('donations_module') ? $this->item('campaigns', 'Zbiórki', 'admin.kampanie.index', 'fa-hand-holding-heart', active: ['admin.kampanie.*', 'admin.zbiorki-teksty.*'],
                     children: [
                         $this->child('Teksty i podziękowania', 'admin.zbiorki-teksty.edit', 'admin.zbiorki-teksty.*'),
                     ]) : null,
-                $this->enabled('donations') ? $this->item('donations', 'Wpłaty', 'admin.darowizny.index', 'fa-receipt', active: 'admin.darowizny.*') : null,
+                $this->enabled('donations') && ! $this->modules->isActive('donations_module') ? $this->item('donations', 'Wpłaty', 'admin.darowizny.index', 'fa-receipt', active: 'admin.darowizny.*') : null,
             ]) : null,
 
             // Moduł licencjonowany „Darowizny i zbiórki” (modules/Donations): administrator albo osoba z dostępem

@@ -125,27 +125,31 @@
       <li><a href="#bramki">5. Bramki płatności</a></li>
       <li><a href="#kampania">6. Nowa kampania</a></li>
       <li><a href="#bloki">7. Treść strony w edytorze blokowym</a></li>
-      <li><a href="#darczynca">8. Co widzi darczyńca</a></li>
-      <li><a href="#wsparcie">9. Strona „Wesprzyj nas” (/wsparcie)</a></li>
-      <li><a href="#wplaty">10. Wpłaty, audyt i eksport</a></li>
-      <li><a href="#cykliczne">11. Wpłaty co miesiąc i samoobsługa darczyńcy</a></li>
-      <li><a href="#teksty">12. Teksty i języki</a></li>
-      <li><a href="#zmienne">13. Wykaz zmiennych</a></li>
-      <li><a href="#dostep">14. Dostęp użytkowników i role</a></li>
-      <li><a href="#test">15. Testowanie bez pieniędzy</a></li>
-      <li><a href="#oferta-ngo">16. Zapytanie o ofertę dla NGO</a></li>
+      <li><a href="#uklad">8. Układ strony zbiórki (kreator układów)</a></li>
+      <li><a href="#bloki-zbiorki">9. Bloki zbiórki na innych stronach</a></li>
+      <li><a href="#darczynca">10. Co widzi darczyńca</a></li>
+      <li><a href="#wsparcie">11. Strona „Wesprzyj nas” (/wsparcie)</a></li>
+      <li><a href="#pasek">12. Pasek zbiórki na stronie głównej</a></li>
+      <li><a href="#wplaty">13. Wpłaty, audyt i eksport</a></li>
+      <li><a href="#cykliczne">14. Wpłaty co miesiąc i samoobsługa darczyńcy</a></li>
+      <li><a href="#teksty">15. Teksty i języki</a></li>
+      <li><a href="#zmienne">16. Wykaz zmiennych</a></li>
+      <li><a href="#dostep">17. Dostęp użytkowników i role</a></li>
+      <li><a href="#test">18. Testowanie bez pieniędzy</a></li>
+      <li><a href="#oferta-ngo">19. Zapytanie o ofertę dla NGO</a></li>
       <li class="sep" aria-hidden="true">Część techniczna</li>
-      <li><a href="#t-architektura">17. Architektura</a></li>
-      <li><a href="#t-licencja">18. Licencja (DonationLicenseService)</a></li>
-      <li><a href="#t-bramki">19. Adaptery bramek</a></li>
-      <li><a href="#t-idempotencja">20. Webhooki i idempotencja</a></li>
-      <li><a href="#t-statusy">21. Statusy i audyt</a></li>
-      <li><a href="#t-cykliczne">22. Harmonogram</a></li>
-      <li><a href="#t-wychodzacy">23. Webhook wychodzący (Mautic, CRM)</a></li>
-      <li><a href="#t-bloki">24. Strony z edytora blokowego</a></li>
-      <li><a href="#t-wdrozenie">25. Wdrożenie</a></li>
-      <li><a href="#t-testy">26. Testy</a></li>
-      <li><a href="#t-uwagi">27. Ograniczenia i rzeczy do zrobienia</a></li>
+      <li><a href="#t-architektura">20. Architektura</a></li>
+      <li><a href="#t-licencja">21. Licencja (DonationLicenseService)</a></li>
+      <li><a href="#t-bramki">22. Adaptery bramek</a></li>
+      <li><a href="#t-idempotencja">23. Webhooki i idempotencja</a></li>
+      <li><a href="#t-statusy">24. Statusy i audyt</a></li>
+      <li><a href="#t-cykliczne">25. Harmonogram</a></li>
+      <li><a href="#t-wychodzacy">26. Webhook wychodzący (Mautic, CRM)</a></li>
+      <li><a href="#t-bloki">27. Strony z edytora blokowego</a></li>
+      <li><a href="#t-szablony">28. Szablony witryny i nadpisywanie widoków</a></li>
+      <li><a href="#t-wdrozenie">29. Wdrożenie</a></li>
+      <li><a href="#t-testy">30. Testy</a></li>
+      <li><a href="#t-uwagi">31. Ograniczenia i rzeczy do zrobienia</a></li>
     </ol>
     <a class="pdf" href="wecms-darowizny-instrukcja.pdf">Pobierz PDF</a>
   </nav>
@@ -158,7 +162,7 @@
     <div class="bar" aria-hidden="true"></div>
     <h1>Darowizny i zbiórki<br>krok po kroku</h1>
     <p class="lead">Moduł weCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
-    <p>Rozdziały od 1 do 16 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 17, jest dla administratora serwisu.</p>
+    <p>Rozdziały od 1 do 19 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 20, jest dla administratora serwisu.</p>
   </div>
   <div class="meta">
     <p><strong>Autor:</strong> Ziemowit Gil</p>
@@ -177,8 +181,11 @@
     <li>Bramki płatności</li>
     <li>Nowa kampania</li>
     <li>Treść strony w edytorze blokowym</li>
+    <li>Układ strony zbiórki (kreator układów)</li>
+    <li>Bloki zbiórki na innych stronach</li>
     <li>Co widzi darczyńca</li>
     <li>Strona „Wesprzyj nas” (/wsparcie)</li>
+    <li>Pasek zbiórki na stronie głównej</li>
     <li>Wpłaty, audyt i eksport</li>
     <li>Wpłaty co miesiąc i samoobsługa darczyńcy</li>
     <li>Teksty i języki</li>
@@ -194,6 +201,7 @@
     <li>Harmonogram</li>
     <li>Webhook wychodzący (Mautic, CRM)</li>
     <li>Strony z edytora blokowego</li>
+    <li>Szablony witryny i nadpisywanie widoków</li>
     <li>Wdrożenie</li>
     <li>Testy</li>
     <li>Ograniczenia i rzeczy do zrobienia</li>
@@ -203,7 +211,7 @@
 <header class="web-head">
   <h1>Darowizny i zbiórki krok po kroku</h1>
   <p class="lead">Moduł weCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
-  <p>Rozdziały od 1 do 16 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 17, jest dla administratora serwisu.</p>
+  <p>Rozdziały od 1 do 19 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 20, jest dla administratora serwisu.</p>
   <p class="meta">Autor: Ziemowit Gil · listopad 2026</p>
   <dl class="facts">
     <div><dt>Gdzie w panelu</dt><dd>Komunikacja → Zbiórki i darowizny → Zbiórki online</dd></div>
@@ -212,6 +220,7 @@
     <div><dt>Dostępność</dt><dd>WCAG 2.2 AA: klawiatura, czytniki ekranu, kontrast</dd></div>
   </dl>
 </header>
+
 
 
 
@@ -258,7 +267,7 @@
       <thead><tr><th scope="col">Plan</th><th scope="col">Co obejmuje</th></tr></thead>
       <tbody>
         <tr><td><strong>Basic</strong></td><td>wpłaty jednorazowe, 1 włączona bramka, widżet wplacam.ngo.pl, przelewy z kodem QR, lista ostatnich wpłat, cegiełki, eksport CSV</td></tr>
-        <tr><td><strong>PRO</strong></td><td>wszystko z basic + 3 bramki, wpłaty co miesiąc z samoobsługą, BLIK wpisywany na stronie, kreator w 3 krokach, opisy wpływu przy kwotach, potwierdzenia PDF, webhooki wychodzące, eksport XLSX</td></tr>
+        <tr><td><strong>PRO</strong></td><td>wszystko z basic + 3 bramki, wpłaty co miesiąc z samoobsługą, BLIK wpisywany na stronie, kreator w 3 krokach, opisy wpływu przy kwotach, potwierdzenia PDF, webhooki wychodzące, eksport XLSX, kreator układów stron</td></tr>
       </tbody>
     </table></div>
     <figure>
@@ -334,7 +343,33 @@
     <p>Tak samo edytujesz <strong>stronę po płatności</strong> i <strong>stronę zarządzania wpłatami cyklicznymi</strong>: Ustawienia i licencja → Strony modułu.</p>
     <div class="warn"><p>Treść leży w nieopublikowanych Stronach CMS z tytułem „[Zbiórki online] …”. Nie usuwaj ich z listy Stron i nie publikuj ich. Moduł pokazuje je sam. Edytor blokowy wymaga dostępu do Stron.</p></div>
 
-    <h2 id="darczynca">8. Co widzi darczyńca</h2>
+<h2 id="uklad">8. Układ strony zbiórki (kreator układów)</h2>
+    <p>Kreator układów jest w planie PRO. Otwierasz go w formularzu kampanii (pod motywem wyglądu) albo w <strong>Ustawienia i licencja → Domyślny układ stron zbiórek</strong>, który obowiązuje kampanie bez własnego układu. W planie basic każda strona ma układ standardowy: treść po lewej, formularz po prawej.</p>
+    <p>Strona zbiórki składa się z sześciu sekcji: tytuł ze wstępem i zdjęciem, pasek postępu, treść (bloki albo opis), ostatnie wpłaty, formularz wpłaty oraz przelew z kodem QR. W kreatorze:</p>
+    <ol class="steps">
+      <li>wybierz gotowy układ: Standardowy, Najpierw formularz, Z banerem, Historia potem wpłata, Szybka wpłata, Minimalny albo Cała strona z bloków;</li>
+      <li>zmień rodzaj układu, jeśli trzeba: dwie kolumny z formularzem po prawej albo po lewej, baner z tytułem i paskiem nad kolumnami, jedna kolumna, wersja minimalna bez nagłówka i stopki serwisu;</li>
+      <li>przyciskami przy sekcjach zmień kolejność, przenieś sekcję do drugiej kolumny albo ją ukryj. Pod listą jest podgląd schematu strony.</li>
+    </ol>
+    <p>Formularza nie da się ukryć, z jednym wyjątkiem: w układzie „Cała strona z bloków” stronę układasz w edytorze blokowym tak jak zwykłą stronę CMS, a formularz, pasek i przelew wstawiasz tam blokami z grupy „Zbiórki online”. Kolejność sekcji na ekranie jest taka sama jak w kodzie strony, więc czytnik ekranu czyta stronę w tej samej kolejności, w jakiej ją widać.</p>
+    <p>Zapisany układ zostaje na stronie także po wygaśnięciu planu PRO. Zmienić go wtedy nie można.</p>
+
+    <h2 id="bloki-zbiorki">9. Bloki zbiórki na innych stronach</h2>
+    <p>Gdy moduł jest włączony, edytor blokowy ma w zakładce „Wzorce” grupę <strong>Zbiórki online</strong>. Bloki działają na każdej stronie, w aktualności i w treści samej zbiórki:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Blok</th><th scope="col">Wstawka</th><th scope="col">Co pokazuje</th></tr></thead>
+      <tbody>
+        <tr><td>Formularz wpłaty</td><td><code>[zbiorka]</code></td><td>pełny formularz z kwotami, metodą płatności i zgodami</td></tr>
+        <tr><td>Pasek postępu zbiórki</td><td><code>[zbiorka-pasek]</code></td><td>zebrana kwota, cel, liczba darczyńców, data końca</td></tr>
+        <tr><td>Ostatnie wpłaty</td><td><code>[zbiorka-wplaty]</code></td><td>lista ostatnich wpłat osób, które się na to zgodziły</td></tr>
+        <tr><td>Przelew z kodem QR i BLIK na telefon</td><td><code>[zbiorka-przelew]</code></td><td>numer konta z przyciskiem kopiowania i kod QR</td></tr>
+        <tr><td>Przycisk „Wesprzyj zbiórkę”</td><td><code>[zbiorka-przycisk]</code></td><td>przycisk prowadzący do strony zbiórki</td></tr>
+        <tr><td>Sekcja zbiórki: pasek i przycisk</td><td>nagłówek i dwie wstawki</td><td>gotowa sekcja, np. na stronę główną</td></tr>
+      </tbody>
+    </table></div>
+    <p>Wstawka bez adresu pokazuje bieżącą zbiórkę (na jej stronie), a gdzie indziej zbiórkę z /wsparcie albo najnowszą aktywną. Konkretną zbiórkę wskazujesz adresem po dwukropku, np. <code>[zbiorka-pasek:kalendarz-2027]</code>. Dla każdej aktywnej kampanii w grupie „Zbiórki online” jest też gotowy blok z jej formularzem. Blok zbiórki, która nie przyjmuje wpłat albo nie istnieje, nie pokazuje nic.</p>
+
+        <h2 id="darczynca">10. Co widzi darczyńca</h2>
     <p>Strona zbiórki: tytuł, wstęp, pasek postępu z liczbą darczyńców, treść z edytora blokowego, lista ostatnich wpłat i formularz. Na górze przełącznik języka.</p>
     <figure>
       <img src="img/07-strona-zbiorki.jpg" alt="Publiczna strona zbiórki Kalendarz 2027: pasek postępu „Zebrano 780 zł z 20 000 zł (3%)”, 13 osób wsparło, blok liczb, lista ostatnich wpłat; po prawej formularz z wyborem Jednorazowo/Co miesiąc, kafelkami 30, 60, 120, 250 zł, polem Inna kwota i opisem wpływu." loading="lazy">
@@ -376,8 +411,14 @@
       </figure>
     </div>
 
-    <h2 id="wsparcie">9. Strona „Wesprzyj nas” (/wsparcie)</h2>
-    <p>W <strong>Ustawienia i licencja → Strony modułu</strong> wybierz kampanię w polu „Strona Wesprzyj nas (/wsparcie) pokazuje kampanię”. Od tej chwili <code>/wsparcie</code> wygląda jak strona tej kampanii (z treścią z edytora blokowego i formularzem). Puste pole przywraca dotychczasową stronę.</p>
+    <h2 id="wsparcie">11. Strona „Wesprzyj nas” (/wsparcie)</h2>
+    <p>Włączony moduł zastępuje dotychczasową stronę „Wesprzyj nas” i stary formularz darowizn z CMS, żeby w serwisie nie działały dwa systemy wpłat naraz:</p>
+    <ul>
+      <li><code>/wsparcie</code> pokazuje zbiórkę modułu: tę wybraną w <strong>Ustawienia i licencja → Strony modułu</strong>, a gdy nic nie wybrano, najnowszą aktywną;</li>
+      <li>stary formularz <code>/wsparcie/darowizna</code> przekierowuje do tej samej zbiórki (strony podziękowania i ponowienia starych wpłat działają dalej);</li>
+      <li>stare pozycje „Zbiórki” i „Wpłaty” znikają z menu panelu. Dane zostają, a odnośniki do nich są na pulpicie modułu.</li>
+    </ul>
+    <p>Bez aktywnej zbiórki <code>/wsparcie</code> wygląda jak dotąd. Jeśli chcesz zostawić starą stronę, wybierz w tym samym polu „Nie zastępuj strony /wsparcie ani starego formularza darowizn”.</p>
     <div class="shots">
       <figure>
         <img src="img/17-strony-modulu.jpg" alt="Sekcja Strony modułu: wybrana kampania dla /wsparcie, przyciski Edytuj bloki dla strony po płatności i dla zarządzania wpłatami cyklicznymi." loading="lazy">
@@ -389,7 +430,16 @@
       </figure>
     </div>
 
-    <h2 id="wplaty">10. Wpłaty, audyt i eksport</h2>
+<h2 id="pasek">12. Pasek zbiórki na stronie głównej</h2>
+    <p>W <strong>Ustawienia i licencja → Pasek zbiórki na stronie</strong> włączasz pasek z tytułem zbiórki, paskiem postępu i przyciskiem „Wesprzyj”. Wybierasz:</p>
+    <ul>
+      <li><strong>gdzie:</strong> na górze strony pod nagłówkiem, na dole nad stopką albo przyklejony u dołu ekranu (z przyciskiem zamknięcia, który zapamiętuje wybór do końca wizyty);</li>
+      <li><strong>na których stronach:</strong> tylko na stronie głównej albo na wszystkich stronach serwisu;</li>
+      <li><strong>która zbiórka:</strong> konkretna albo ta sama co na /wsparcie.</li>
+    </ul>
+    <p>Pasek działa z każdym szablonem witryny i ma kolory motywu zbiórki. Nie pokazuje się w panelu, na stronach samej zbiórki ani wtedy, gdy zbiórka nie przyjmuje wpłat. Tekst przycisku i opis dla czytników ekranu zmienisz w Teksty → Pasek zbiórki.</p>
+
+        <h2 id="wplaty">13. Wpłaty, audyt i eksport</h2>
     <p>Zakładka <strong>Wpłaty</strong> ma filtry: tekst (e-mail, numer), status, bramka, kampania, częstotliwość i daty. Wpłaty testowe są ukryte, dopóki nie zaznaczysz „Pokaż wpłaty testowe”. Przyciski <strong>Eksport CSV</strong> (UTF-8 z BOM, otwiera się poprawnie w Excelu) i <strong>Eksport XLSX</strong> (PRO) zapisują to, co widać po filtrach.</p>
     <figure>
       <img src="img/12-lista-wplat.jpg" alt="Lista wpłat z filtrami, przyciskami Eksport CSV i Eksport XLSX, podsumowaniem „Wyników: 5” i tabelą, w której pierwsza wpłata ma oznaczenie TEST." loading="lazy">
@@ -407,7 +457,7 @@
       </figure>
     </div>
 
-    <h2 id="cykliczne">11. Wpłaty co miesiąc i samoobsługa darczyńcy</h2>
+    <h2 id="cykliczne">14. Wpłaty co miesiąc i samoobsługa darczyńcy</h2>
     <p>Wpłata co miesiąc zapisuje kartę u operatora przy pierwszej płatności. Kolejne obciążenia moduł wykonuje sam. Gdy obciążenie się nie uda, ponawia je po 1, 3 i 7 dniach, a potem wstrzymuje wpłatę i wysyła darczyńcy e-mail z linkiem do zmiany karty. Na 30 dni przed wygaśnięciem karty darczyńca dostaje przypomnienie.</p>
     <p>Darczyńca zarządza wpłatą sam na <code>/wesprzyj/moje-wplaty</code>: podaje e-mail, dostaje jednorazowy link ważny 2 godziny i może anulować wpłatę, zmienić kwotę albo kartę. Strona zawsze odpowiada tak samo, więc nie zdradza, czy adres jest w bazie. Wpłaty co miesiąc widać też w panelu (zakładka Wpłaty cykliczne), gdzie można je anulować.</p>
     <figure class="half">
@@ -415,7 +465,7 @@
       <figcaption>Samoobsługa darczyńcy.</figcaption>
     </figure>
 
-    <h2 id="teksty">12. Teksty i języki</h2>
+    <h2 id="teksty">15. Teksty i języki</h2>
     <p>Zakładka <strong>Teksty</strong> zawiera wszystko, co widzi darczyńca: etykiety formularza, komunikaty błędów, zgody RODO, e-maile i szablon potwierdzenia PDF, w trzech językach i w grupach. Puste pole oznacza tekst domyślny (widać go jako podpowiedź). Słowa z dwukropkiem, np. <code>:amount</code>, to zmienne. Zostaw je bez tłumaczenia; pełna lista jest w rozdziale <a href="#zmienne">Wykaz zmiennych</a>.</p>
     <figure>
       <img src="img/18-teksty.jpg" alt="Ekran Teksty: po lewej grupy (Formularz, Tryb testowy, Kreator 3 kroków, Opisy wpływu, Zgody i RODO…), po prawej grupa E-maile z polami polskim, angielskim i ukraińskim dla tematu i treści maila z podziękowaniem." loading="lazy">
@@ -423,7 +473,7 @@
     </figure>
     <p>Dane organizacji do maili i PDF (nazwa, adres, KRS, NIP) oraz adres powiadomień o nowych wpłatach są w Ustawienia i licencja.</p>
 
-    <h2 id="zmienne">13. Wykaz zmiennych</h2>
+    <h2 id="zmienne">16. Wykaz zmiennych</h2>
     <p>Zmienne to słowa z dwukropkiem na początku, np. <code>:amount</code>. Moduł wstawia w ich miejsce właściwą wartość przy każdej wpłacie. Wpisuj je dokładnie tak, jak w tabelach: małymi literami, bez spacji i bez tłumaczenia (ta sama zmienna działa w wersji polskiej, angielskiej i ukraińskiej). Zmienna, której dany tekst nie obsługuje, zostanie pokazana dosłownie, razem z dwukropkiem.</p>
     <h3>Znaczenie zmiennych</h3>
     <div class="table-wrap"><table>
@@ -517,7 +567,7 @@
     </table></div>
     <p>Pozostałe ustawienia techniczne (okres karencji, odstępy ponowień, ważność linku samoobsługi, licencje przypisane do domen) są w pliku <code>modules/Donations/config/donations.php</code>.</p>
 
-    <h2 id="dostep">14. Dostęp użytkowników i role</h2>
+    <h2 id="dostep">17. Dostęp użytkowników i role</h2>
     <p>Administrator CMS ma w module dostęp do wszystkiego. Pozostałym osobom administrator wybiera rolę w <strong>Ustawienia i licencja → Dostęp użytkowników i role</strong>, niezależnie od ich roli w CMS. Osoba bez roli nie widzi modułu w menu.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Rola</th><th scope="col">Co może w module</th></tr></thead>
@@ -536,7 +586,7 @@
       <figcaption>Role w Ustawieniach modułu. Przy każdej osobie wybierasz rolę z listy i zapisujesz przyciskiem „Zapisz role”.</figcaption>
     </figure>
 
-    <h2 id="test">15. Testowanie bez pieniędzy</h2>
+    <h2 id="test">18. Testowanie bez pieniędzy</h2>
     <p>W <strong>Bramki płatności</strong> włącz <strong>Testowy dostawca płatności</strong>. W formularzu pojawi się „Płatność testowa” i komunikat o trybie testowym.</p>
     <ul>
       <li>Zwykła płatność otwiera symulator: „Zapłać (sukces)” albo „Odrzuć płatność”.</li>
@@ -546,7 +596,7 @@
       <li>Przycisk <strong>Usuń dane testowe</strong> kasuje wszystkie wpłaty testowe.</li>
     </ul>
 
-    <h2 id="oferta-ngo">16. Zapytanie o ofertę dla NGO</h2>
+    <h2 id="oferta-ngo">19. Zapytanie o ofertę dla NGO</h2>
     <p>Zanim podpiszesz umowę z operatorem, zapytaj o warunki dla organizacji pozarządowych. Operatorzy często mają stawki negocjowane indywidualnie, a płatności cykliczne kartą i BLIK wpisywany na stronie zwykle trzeba włączyć osobno w umowie. Wyślij to samo pytanie do dwóch lub trzech operatorów i porównaj odpowiedzi.</p>
     <h3>Gdzie szukać ofert</h3>
     <div class="table-wrap"><table>
@@ -591,7 +641,7 @@ Dziękuję i pozdrawiam
 
     <p class="part-title" id="techniczna">Część techniczna</p>
 
-    <h2 id="t-architektura">17. Architektura</h2>
+    <h2 id="t-architektura">20. Architektura</h2>
     <p>Cały kod jest w <code>modules/Donations</code> (przestrzeń <code>Modules\Donations</code>). ModuleManager wykrywa moduł po <code>module.json</code> (identyfikator <code>donations_module</code>, <code>built_in: false</code>, <code>migrations: true</code>) i rejestruje <code>DonationsServiceProvider</code> dopiero po aktywacji. Provider ładuje konfigurację, widoki (<code>donations::</code>), tłumaczenia, migracje, trasy i harmonogram.</p>
 <pre><code>modules/Donations/
   module.json
@@ -648,7 +698,7 @@ Dziękuję i pozdrawiam
       </tbody>
     </table></div>
 
-    <h2 id="t-licencja">18. Licencja (DonationLicenseService)</h2>
+    <h2 id="t-licencja">21. Licencja (DonationLicenseService)</h2>
     <p>Kolejność rozstrzygania planu:</p>
     <ol class="steps">
       <li><code>always_pro_hosts</code>: domeny (z subdomenami), które mają plan PRO na stałe, bez zapytania do serwera licencji.</li>
@@ -668,7 +718,7 @@ Dziękuję i pozdrawiam
       </tbody>
     </table></div>
 
-    <h2 id="t-bramki">19. Adaptery bramek</h2>
+    <h2 id="t-bramki">22. Adaptery bramek</h2>
     <p>Każdy operator implementuje <code>PaymentGatewayInterface</code>: <code>createPayment</code>, <code>parseWebhook</code> (weryfikuje podpis, rzuca <code>InvalidSignatureException</code>), <code>confirm</code>, <code>chargeRecurring</code>, <code>fetchStatus</code>, <code>testConnection</code>, <code>acknowledge</code>. Adaptery nie zapisują nic w bazie.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Operator</th><th scope="col">API</th><th scope="col">Podpis powiadomienia</th><th scope="col">Cykliczne</th></tr></thead>
@@ -681,7 +731,7 @@ Dziękuję i pozdrawiam
     </table></div>
     <p>Adres powiadomień: <code>https://domena/api/donations/webhook/{payu|tpay|p24}</code>. Trasa jest poza grupą <code>web</code> (bez sesji i CSRF); zabezpieczeniem jest podpis.</p>
 
-    <h2 id="t-idempotencja">20. Webhooki i idempotencja</h2>
+    <h2 id="t-idempotencja">23. Webhooki i idempotencja</h2>
     <ol class="steps">
       <li><strong>Unikalne zdarzenie</strong>: <code>dn_webhook_events (gateway, event_key)</code>, np. <code>orderId:STATUS</code>. Powtórzone, już przetworzone powiadomienie dostaje od razu odpowiedź „OK”.</li>
       <li><strong>Blokada atomowa</strong>: <code>Cache::lock("donations:webhook:{gateway}:{transakcja}", 15)</code>; równoległe powiadomienia czekają do 10 s, potem dostają 503 (operator ponowi).</li>
@@ -689,10 +739,10 @@ Dziękuję i pozdrawiam
     </ol>
     <p>Powiadomienie z inną kwotą niż we wpłacie jest odrzucane. Identyfikator transakcji przypisany już do innej wpłaty daje odpowiedź 409. Powiadomienia z błędnym podpisem zostają zapisane razem z nagłówkami.</p>
 
-    <h2 id="t-statusy">21. Statusy i audyt</h2>
+    <h2 id="t-statusy">24. Statusy i audyt</h2>
     <p><code>pending → completed | failed | cancelled</code>, <code>failed/cancelled → completed</code> (spóźnione potwierdzenie), <code>completed → refunded</code>. Spóźnione „pending” po opłaceniu jest pomijane i odnotowane w historii. Każda zmiana trafia do <code>dn_payment_events</code> ze źródłem: <code>system</code>, <code>gateway</code>, <code>webhook</code>, <code>admin</code>, <code>test</code>.</p>
 
-    <h2 id="t-cykliczne">22. Harmonogram</h2>
+    <h2 id="t-cykliczne">25. Harmonogram</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Polecenie</th><th scope="col">Kiedy</th><th scope="col">Co robi</th></tr></thead>
       <tbody>
@@ -703,7 +753,7 @@ Dziękuję i pozdrawiam
     </table></div>
     <p>Wymaga działającego <code>php artisan schedule:run</code> w cronie. Webhooki wychodzące idą przez kolejkę (<code>SendOutgoingWebhook</code>, 5 prób).</p>
 
-    <h2 id="t-wychodzacy">23. Webhook wychodzący (Mautic, CRM)</h2>
+    <h2 id="t-wychodzacy">26. Webhook wychodzący (Mautic, CRM)</h2>
     <p>Po zmianie statusu na „opłacona” (bez wpłat testowych, plan PRO) moduł wysyła JSON na adres z Ustawień. Nagłówek <code>X-Donations-Signature: sha256=&lt;HMAC-SHA256 treści z sekretem&gt;</code>, zdarzenie w <code>X-Donations-Event</code>.</p>
 <pre><code>{
   "event": "donation.completed",
@@ -719,10 +769,27 @@ Dziękuję i pozdrawiam
 $expected = 'sha256=' . hash_hmac('sha256', file_get_contents('php://input'), $secret);
 hash_equals($expected, $_SERVER['HTTP_X_DONATIONS_SIGNATURE'] ?? '') or http_response_code(401);</code></pre>
 
-    <h2 id="t-bloki">24. Strony z edytora blokowego</h2>
+    <h2 id="t-bloki">27. Strony z edytora blokowego</h2>
     <p><code>ContentPages</code> wiąże właściciela (<code>campaign:{id}</code>, <code>thanks</code>, <code>manage</code>) i język ze Stroną CMS (<code>dn_content_pages</code>). Przycisk „Edytuj bloki” (<code>/admin/zbiorki-online/tresc/{owner}/{locale}</code>) zakłada przy pierwszym wejściu nieopublikowaną, systemową Stronę (poza menu i mapą strony, tylko kolumny istniejące w danej instalacji) i przekierowuje do <code>admin.podstrony.bloki.edit</code>. Strona publiczna renderuje <code>pages.content</code> przez <code>ShortcodeParser</code>; brak treści w danym języku oznacza wersję polską, a gdy nie ma też polskiej, strona pokazuje pole „Opis zbiórki”.</p>
 
-    <h2 id="t-wdrozenie">25. Wdrożenie</h2>
+<h2 id="t-szablony">28. Szablony witryny i nadpisywanie widoków</h2>
+    <p>Każdy widok strony publicznej modułu można zastąpić w szablonie witryny, bez zmian w kodzie modułu. Moduł szuka najpierw widoku w <code>resources/views/templates/&lt;szablon&gt;/donations/</code>, a gdy go nie ma, używa własnego (<code>Layouts::view()</code>):</p>
+<pre><code>templates/&lt;szablon&gt;/donations/campaign.blade.php        cała strona zbiórki
+templates/&lt;szablon&gt;/donations/layout-render.blade.php   składanie strony z sekcji
+templates/&lt;szablon&gt;/donations/sections/form.blade.php   jedna sekcja (intro, progress, content, ticker, form, offline)
+templates/&lt;szablon&gt;/donations/campaign-bar.blade.php    pasek zbiórki
+templates/&lt;szablon&gt;/donations/thanks.blade.php, manage.blade.php, manage-request.blade.php
+templates/&lt;szablon&gt;/donations/layout.blade.php          własny układ nadrzędny zamiast layouts.site</code></pre>
+    <p>Zmienne sekcji (tytuł, kafelki kwot, funkcje <code>$t</code>, <code>$aria</code>, <code>$err</code>) liczy <code>Support\CampaignViewData</code>, więc nadpisana sekcja dostaje te same dane co oryginalna. Motyw „auto” dobiera kolory do szablonu (FEER, Kreatywni, neutralny).</p>
+    <h3>Punkty rozszerzeń rdzenia</h3>
+    <ul>
+      <li><code>ShortcodeParser::extend($wzorzec, $funkcja)</code>: moduł rejestruje wstawki <code>[zbiorka…]</code> (<code>Support\ModuleBlocks</code>);</li>
+      <li><code>BlockPatterns::extend($grupa, $nazwa, $wzorce)</code>: grupa „Zbiórki online” w zakładce „Wzorce” edytora blokowego;</li>
+      <li>middleware <code>InjectCampaignBar</code> dopinany do grupy <code>web</code> wstawia pasek zbiórki do gotowego HTML-a (za <code>&lt;main&gt;</code>, przed <code>&lt;/main&gt;</code> albo przed <code>&lt;/body&gt;</code>);</li>
+      <li><code>SupportPage::replacesCore()</code> i <code>SupportPage::campaign()</code>: <code>SupportController</code> i stary <code>DonationController</code> oddają stronę modułowi; <code>AdminMenu</code> chowa stare pozycje „Zbiórki” i „Wpłaty”.</li>
+    </ul>
+
+        <h2 id="t-wdrozenie">29. Wdrożenie</h2>
 <pre><code># kod: git pull (main) albo rsync katalogu modules/Donations
 php84 artisan module:install donations_module    # migracje dn_* z katalogu modułu
 php84 artisan module:activate donations_module
@@ -732,7 +799,7 @@ php84 artisan view:clear
 php84 artisan migrate --path=modules/Donations/database/migrations --force</code></pre>
     <p>Wymagany cron z <code>schedule:run</code> i działająca kolejka (albo <code>QUEUE_CONNECTION=sync</code>). Style formularza publicznego są w samym widoku, więc moduł nie wymaga builda CSS ani JS. Wycofanie: <code>module:deactivate donations_module</code> (dane zostają w tabelach <code>dn_*</code>).</p>
 
-    <h2 id="t-testy">26. Testy</h2>
+    <h2 id="t-testy">30. Testy</h2>
 <pre><code>php artisan test tests/Feature/Donations</code></pre>
     <ul>
       <li><code>DonationLicenseServiceTest</code>: weryfikacja i domena, cache, karencja przy braku sieci i błędzie 5xx, wygaśnięcie karencji bez blokady wpłat, licencja przypisana do domeny z datą ważności, domeny z planem PRO na stałe bez zapytań.</li>
@@ -741,7 +808,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li><code>DonationAccessTest</code>, <code>DonationPagesAndTestModeTest</code>: dostęp użytkowników, plan w panelu, bloki w językach, /wsparcie, testowy dostawca.</li>
     </ul>
 
-    <h2 id="t-uwagi">27. Ograniczenia i rzeczy do zrobienia</h2>
+    <h2 id="t-uwagi">31. Ograniczenia i rzeczy do zrobienia</h2>
     <ul>
       <li>Serwer licencji modułów (<code>…/api/v1/modules/donations/check</code>) nie jest jeszcze zbudowany. Do tego czasu licencje działają przez <code>always_pro_hosts</code>, <code>host_grants</code> albo plan w panelu.</li>
       <li>Płatności cykliczne u operatorów wymagają włączenia usługi w umowie (PayU: płatności cykliczne / tokenizacja, Przelewy24: karty cykliczne, Tpay: płatności kartą z zapisem). Sandboxy operatorów nie zawsze je udostępniają.</li>
@@ -750,6 +817,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li>Część klas Tailwind w panelu modułu nie trafiła do zbudowanego CSS do czasu następnego builda (np. siatka filtrów wpłat ma wtedy mniej kolumn). Formularz publiczny i wiersze kafelków mają własne style i nie zależą od builda.</li>
     </ul>
   
+
 
 
 

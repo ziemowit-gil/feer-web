@@ -129,6 +129,7 @@ class CampaignController extends AdminController
             'tiers.*.icon' => ['nullable', 'string', 'max:60'],
             'tiers.*.image_url' => ['nullable', 'string', 'max:500'],
             'default_tier' => ['nullable', 'integer'],
+            'layout_config' => ['nullable', 'string', 'max:2000'],
         ]);
 
         foreach (self::TRANSLATED as $field) {
@@ -147,6 +148,9 @@ class CampaignController extends AdminController
             'layout' => $layout,
             'payment_mode' => $mode,
             ...(\Illuminate\Support\Facades\Schema::hasColumn('dn_campaigns', 'theme') ? ['theme' => $data['theme'] ?? null] : []),
+            // Kreator układów (PRO): bez planu zostaje dotychczasowy układ kampanii.
+            ...(\Illuminate\Support\Facades\Schema::hasColumn('dn_campaigns', 'layout_config') && \Modules\Donations\Services\Layouts::builderEnabled()
+                ? ['layout_config' => filled($data['layout_config'] ?? null) ? \Modules\Donations\Services\Layouts::normalize($data['layout_config']) : null] : []),
             'currency' => $data['currency'],
             'goal_amount' => $data['type'] === 'goal' && filled($data['goal_amount'] ?? null) ? Money::toMinor($data['goal_amount']) : null,
             'starts_at' => $data['starts_at'] ?? null,
