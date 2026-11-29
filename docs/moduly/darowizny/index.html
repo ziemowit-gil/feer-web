@@ -359,6 +359,10 @@
 
     <h2 id="bloki-zbiorki">9. Bloki zbiórki na innych stronach</h2>
     <p>Gdy moduł jest włączony, panel <strong>Wstaw</strong> edytora blokowego (przycisk + w lewym górnym rogu) ma grupę <strong>Zbiórki online</strong> z osobnymi blokami. Wstawiasz je jak akapit czy obraz, a na płótnie od razu widać podgląd. Na stronach modułu (treść zbiórki, strona po płatności, samoobsługa) ta grupa jest na samej górze, a jej kolejność pasuje do strony: po płatności pierwszy jest „Status wpłaty”, w samoobsłudze formularz linku do wpłat cyklicznych. Te same bloki są też w zakładce „Wzorce”. Działają na każdej stronie, w aktualności i w treści samej zbiórki:</p>
+    <figure>
+      <img src="img/24-wstaw-zbiorki.jpg" alt="Edytor blokowy strony po płatności. Po lewej panel Wstaw z grupą Zbiórki online na górze: Status wpłaty, Przycisk Wesprzyj, Pasek postępu, Metody płatności, Wpłaty cykliczne: link do zarządzania, Przelew i kod QR, Ostatnie wpłaty, Formularz wpłaty. Na płótnie wstawiony blok Status wpłaty z podglądem „Dziękujemy za wsparcie!”." loading="lazy">
+      <figcaption>Strona po płatności w edytorze blokowym. Grupa „Zbiórki online” jest na górze panelu „Wstaw”, a wstawiony blok od razu pokazuje podgląd.</figcaption>
+    </figure>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Blok</th><th scope="col">Wstawka</th><th scope="col">Co pokazuje</th></tr></thead>
       <tbody>
@@ -809,6 +813,7 @@ templates/&lt;szablon&gt;/donations/layout.blade.php          własny układ nad
     <ul>
       <li><code>ShortcodeParser::extend($wzorzec, $funkcja)</code>: moduł rejestruje wstawki <code>[zbiorka…]</code> (<code>Support\ModuleBlocks</code>);</li>
       <li><code>BlockPatterns::extend($grupa, $nazwa, $wzorce)</code>: grupa „Zbiórki online” w zakładce „Wzorce” edytora blokowego;</li>
+      <li><code>EditorBlocks::extend($dostawca)</code>: grupa „Zbiórki online” w panelu „Wstaw” (<code>ModuleBlocks::editorBlocks()</code>). Dostawca dostaje edytowaną Stronę i zwraca bloki z kodem wstawki; edytor zapisuje je jako blok „Shortcode” z podglądem. Na stronach modułu grupa ma <code>first</code> i jest na górze. Podgląd w edytorze (<code>admin.edytor-blokowy.shortcode</code>) przekazuje <code>page_id</code>: bloki strony kampanii pokazują tę kampanię, a „Status wpłaty” przykładową udaną wpłatę;</li>
       <li>middleware <code>InjectCampaignBar</code> dopinany do grupy <code>web</code> wstawia pasek zbiórki do gotowego HTML-a (za <code>&lt;main&gt;</code>, przed <code>&lt;/main&gt;</code> albo przed <code>&lt;/body&gt;</code>);</li>
       <li><code>SupportPage::replacesCore()</code> i <code>SupportPage::campaign()</code>: <code>SupportController</code> i stary <code>DonationController</code> oddają stronę modułowi; <code>AdminMenu</code> chowa stare pozycje „Zbiórki” i „Wpłaty”.</li>
     </ul>
