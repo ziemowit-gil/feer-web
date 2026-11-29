@@ -334,7 +334,7 @@
             <div id="tree-dnd-status" role="status" aria-live="polite" class="sr-only"></div>
             <div class="overflow-y-auto px-1.5 py-1.5" :style="full ? '' : 'max-height:calc(100vh - 16rem)'" style="max-height:calc(100vh - 16rem)" id="tree-scroll"
                 @click="if (full && $event.target.closest('a[href]')) setFull(false)">
-                @if ($treeRoots->isEmpty() && $projectGroups->isEmpty())
+                @if ($treeRoots->isEmpty() && $projectGroups->isEmpty() && $technicalGroups->isEmpty())
                     <p class="px-2 py-6 text-center text-sm text-muted">Brak stron. Dodaj pierwszą stronę przyciskiem powyżej.</p>
                 @else
                     @include('admin.pages.partials.tree-node', ['nodes' => $treeRoots, 'depth' => 0, 'canDrag' => true, 'inheritedDisabled' => $inheritedDisabled])
@@ -354,6 +354,28 @@
                                     </button>
                                     <div id="tree-proj-{{ $g['id'] }}" x-show="open" @unless ($g['open']) x-cloak @endunless>
                                         @include('admin.pages.partials.tree-node', ['nodes' => $g['pages'], 'depth' => 1, 'canDrag' => true, 'inheritedDisabled' => $inheritedDisabled])
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                        </div>
+                    @endif
+                    @if ($technicalGroups->isNotEmpty())
+                        {{-- Strony techniczne modułów (App\Support\TechnicalPages): osobno od stron serwisu, bez przeciągania. --}}
+                        <div data-tree-technical>
+                        <h3 class="mx-2 mb-1 mt-3 border-t border-gray-200 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted">Strony techniczne</h3>
+                        <ul role="list" data-tree-groups>
+                            @foreach ($technicalGroups as $g)
+                                <li data-tree-group data-title="{{ \Illuminate\Support\Str::lower($g['title'] . ' ' . $g['pages']->pluck('title')->implode(' ')) }}" x-data="{ open: {{ $g['open'] ? 'true' : 'false' }} }">
+                                    <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-expanded="{{ $g['open'] ? 'true' : 'false' }}" aria-controls="tree-tech-{{ $g['id'] }}"
+                                        class="flex min-h-6 w-full items-center gap-1.5 rounded-sm py-px pr-1.5 text-left text-sm font-semibold text-ink hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
+                                        <span class="flex w-6 flex-none justify-center text-[11px] text-muted"><i class="fa-solid fa-chevron-right transition-transform" :class="open ? 'rotate-90' : ''" aria-hidden="true"></i></span>
+                                        <span class="inline-flex h-4 w-4 flex-none items-center justify-center rounded-sm text-[10px] leading-none" style="background:#374151;color:#fff" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                                        <span class="min-w-0 flex-1 truncate"><span class="sr-only">Strony techniczne modułu: </span>{{ $g['title'] }}</span>
+                                        <span class="rounded-full bg-gray-100 px-1.5 text-[10px] font-bold text-muted"><span class="sr-only">stron: </span>{{ $g['pages']->count() }}</span>
+                                    </button>
+                                    <div id="tree-tech-{{ $g['id'] }}" x-show="open" @unless ($g['open']) x-cloak @endunless>
+                                        @include('admin.pages.partials.tree-node', ['nodes' => $g['pages'], 'depth' => 1, 'canDrag' => false, 'inheritedDisabled' => $inheritedDisabled])
                                     </div>
                                 </li>
                             @endforeach

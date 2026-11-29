@@ -82,7 +82,11 @@ class PageController extends Controller
             ->orderBy('order')->orderBy('title')
             ->get();
 
-        $byParent = $all->groupBy(fn (Page $p) => $p->parent_id && $all->contains('id', $p->parent_id) ? $p->parent_id : 0);
+        // Strony techniczne modułów (App\Support\TechnicalPages) nie wchodzą do drzewa serwisu — mają własną grupę na dole.
+        $techGroupsRaw = \App\Support\TechnicalPages::groups();
+        $techIds = array_merge([], ...array_column($techGroupsRaw, 'ids'));
+        $treeAll = $techIds === [] ? $all : $all->reject(fn (Page $p) => in_array($p->id, $techIds, true))->values();
+        $byParent = $treeAll->groupBy(fn (Page $p) => $p->parent_id && $treeAll->contains('id', $p->parent_id) ? $p->parent_id : 0);
 
         // „Pokaż tylko tę gałąź” (jak tymczasowy punkt montowania drzewa w TYPO3): ?galaz=ID zawęża drzewo do jednej
         // strony z podstronami, ?galaz=0 wraca do całego drzewa. Wybór trzymamy w sesji; gałąź spoza bieżącej witryny
@@ -136,6 +140,11 @@ class PageController extends Controller
                 'open' => $selected && $pages->contains(fn ($p) => $p->id === $selected->id || in_array($p->id, $openIds, true))])
             ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)->values();
         $treeRoots = $roots->reject(fn (Page $p) => $p->project_id && isset($projectTitles[$p->project_id]))->values();
+        $technicalGroups = collect($techGroupsRaw)->map(function (array $g, int $i) use ($all, $selected) {
+            $pages = $all->filter(fn (Page $p) => in_array($p->id, $g['ids'], true))->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)->values();
+
+            return ['id' => $i, 'title' => $g['label'], 'pages' => $pages, 'open' => $selected && $pages->contains('id', $selected->id)];
+        })->filter(fn ($g) => $g['pages']->isNotEmpty())->values();
 
         // Rodzeństwo wybranej strony w zapisanej kolejności — tak samo liczy je placePage(): podstrony tej samej
         // strony nadrzędnej, a na najwyższym poziomie strony tego samego działania (albo bez działania).
@@ -145,7 +154,12 @@ class PageController extends Controller
         $parentKey = 0;
         if ($selected) {
             $parentKey = $selected->parent_id && $all->contains('id', $selected->parent_id) ? $selected->parent_id : 0;
-            if ($parentKey) {
+            $techGroup = $technicalGroups->first(fn ($g) => $g['pages']->contains('id', $selected->id));
+            if ($techGroup) {
+                $parentKey = 0;
+                $siblings = $techGroup['pages'];
+                $siblingsLabel = 'wśród stron technicznych „'.$techGroup['title'].'”';
+            } elseif ($parentKey) {
                 $siblings = $byParent->get($parentKey, collect());
                 $siblingsLabel = 'wśród podstron „'.$all->firstWhere('id', $parentKey)->title.'”';
             } elseif ($selected->project_id && isset($projectTitles[$selected->project_id])) {
@@ -162,6 +176,7 @@ class PageController extends Controller
         if ($branch) {
             $treeRoots = collect([$branch]);
             $projectGroups = collect();
+            $technicalGroups = collect();
             $openIds[] = $branch->id;
         }
 
@@ -172,6 +187,7 @@ class PageController extends Controller
             'mounted' => $request->user()->allowedPageIds() !== null,
             'branchRootline' => $branch ? $this->rootlineOf($all, $branch) : collect(),
             'projectGroups' => $projectGroups,
+            'technicalGroups' => $technicalGroups,
             'byParent' => $byParent,
             'total' => $all->count(),
             'selected' => $selected,
