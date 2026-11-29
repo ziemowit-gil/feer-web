@@ -21,6 +21,11 @@ final class ModuleDeactivateCommand extends Command
             return self::FAILURE;
         }
 
+        if ($dependents = $manager->activeDependents($identifier)) {
+            $this->error("Modułu [{$identifier}] nie można wyłączyć, bo korzystają z niego: " . implode(', ', array_keys($dependents)) . '.');
+            return self::FAILURE;
+        }
+
         $manager->deactivate($identifier);
         $this->info("Moduł [{$identifier}] dezaktywowany.");
 

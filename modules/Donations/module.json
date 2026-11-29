@@ -8,5 +8,5 @@
     "migrations":   true,
     "assets":       false,
     "built_in":     false,
-    "requires":     []
+    "requires":     ["technical_pages"]
 }

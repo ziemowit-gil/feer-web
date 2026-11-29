@@ -16,11 +16,8 @@
         </a>
     </div>
 
-    @if (! empty($technical))
-        <div class="mb-4 rounded-md bg-gray-50 px-4 py-3 text-sm text-ink" role="note">
-            <p class="font-bold">Strony techniczne{{ $technicalGroups ? ': ' . implode(', ', array_column($technicalGroups, 'label')) : '' }}</p>
-            <p class="mt-1">Strony, które moduły zakładają na własne potrzeby (np. treść strony zbiórki i strona po płatności). Edytujesz je w edytorze blokowym; nie publikuj ich, nie przenoś i nie usuwaj — moduł pokazuje je sam.</p>
-        </div>
+    @if (! empty($technical) && view()->exists('technical-pages::list-note'))
+        @include('technical-pages::list-note', ['technicalGroups' => $technicalGroups])
     @endif
 
     @include('admin.partials.list-filters', [

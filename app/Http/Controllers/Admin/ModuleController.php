@@ -128,6 +128,10 @@ final class ModuleController extends Controller
             return back()->with('error', "Moduł [{$identifier}] nie istnieje.");
         }
 
+        if ($missing = $this->modules->missingRequirements($identifier)) {
+            return back()->with('error', "Moduł \"{$manifest->name}\" wymaga najpierw włączenia: " . implode(', ', $missing) . '.');
+        }
+
         $this->modules->activate($identifier);
 
         return $this->redirectAfterAction("Moduł \"{$manifest->name}\" został aktywowany.");
@@ -139,6 +143,10 @@ final class ModuleController extends Controller
 
         if ($manifest === null) {
             return back()->with('error', "Moduł [{$identifier}] nie istnieje.");
+        }
+
+        if ($dependents = $this->modules->activeDependents($identifier)) {
+            return back()->with('error', "Modułu \"{$manifest->name}\" nie można wyłączyć, bo korzystają z niego: " . implode(', ', $dependents) . '. Najpierw wyłącz te moduły.');
         }
 
         $this->modules->deactivate($identifier);

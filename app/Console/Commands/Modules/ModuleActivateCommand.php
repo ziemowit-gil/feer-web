@@ -26,6 +26,11 @@ final class ModuleActivateCommand extends Command
             return self::SUCCESS;
         }
 
+        if ($missing = $manager->missingRequirements($identifier)) {
+            $this->error("Moduł [{$identifier}] wymaga najpierw włączenia: " . implode(', ', array_keys($missing)) . '.');
+            return self::FAILURE;
+        }
+
         $manager->activate($identifier);
         $this->info("Moduł [{$identifier}] aktywowany. Zmiany obowiązują od następnego żądania HTTP.");
 

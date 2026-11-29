@@ -165,6 +165,31 @@ final class ModuleManager
         return $this->discovered->get($identifier);
     }
 
+    // ── Zależności (pole „requires” w module.json) ───────────────────
+
+    /** Moduły wymagane przez dany moduł, które nie są aktywne (identyfikator => nazwa). */
+    public function missingRequirements(string $identifier): array
+    {
+        $manifest = $this->get($identifier);
+        $out = [];
+        foreach ($manifest?->requires ?? [] as $req) {
+            if (! $this->isActive((string) $req)) {
+                $out[(string) $req] = $this->get((string) $req)?->name ?? (string) $req;
+            }
+        }
+
+        return $out;
+    }
+
+    /** Aktywne moduły, które wymagają danego modułu (identyfikator => nazwa) — nie da się go wtedy wyłączyć. */
+    public function activeDependents(string $identifier): array
+    {
+        return $this->active()
+            ->filter(fn (ModuleManifest $m) => in_array($identifier, $m->requires, true))
+            ->mapWithKeys(fn (ModuleManifest $m) => [$m->identifier => $m->name])
+            ->all();
+    }
+
     // ── Lifecycle ─────────────────────────────────────────────────────
 
     public function install(ModuleManifest $manifest): void
