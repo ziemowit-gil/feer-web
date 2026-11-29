@@ -88,8 +88,8 @@ class DonationBlocksAndBarTest extends TestCase
         $admin = $this->admin();
 
         // Gość nie widzi panelu, administrator widzi go nawet przy wyłączonym pasku.
-        $this->get('/')->assertDontSee('Ustawienia paska zbiórki');
-        $this->actingAs($admin)->get('/')->assertSee('Ustawienia paska zbiórki')->assertSee('Pasek zbiórki: wyłączony')->assertDontSee('dn-bar__inner', false);
+        $this->get('/')->assertDontSee('Pasek zbiórki:');
+        $this->actingAs($admin)->get('/')->assertSee('Edytuj stronę')->assertSee('Pasek zbiórki: wyłączony')->assertDontSee('dn-bar__inner', false);
 
         $this->actingAs($admin)->from('/')->put(route('admin.donations_module.settings.bar'), [
             'bar_enabled' => 1, 'bar_position' => 'bottom', 'bar_scope' => 'all', 'bar_campaign_id' => $c->id,
@@ -104,25 +104,66 @@ class DonationBlocksAndBarTest extends TestCase
         // Rola bez ustawień modułu (Księgowość) nie widzi panelu i nie zapisze ustawień.
         $acc = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_COORDINATOR]);
         \Modules\Donations\Services\ModuleAccess::sync([$acc->id => 'accounting'], $admin);
-        $this->actingAs($acc)->get('/')->assertDontSee('Ustawienia paska zbiórki');
+        $this->actingAs($acc)->get('/')->assertDontSee('Pasek zbiórki:');
         $this->actingAs($acc)->put(route('admin.donations_module.settings.bar'), ['bar_position' => 'top', 'bar_scope' => 'home'])->assertForbidden();
     }
 
     public function test_front_edit_links_follow_role(): void
     {
         $c = $this->campaign();
-        $this->get(route('donations.show', $c))->assertDontSee('Edytuj stronę zbiórki');
+        // Odnośniki edytora są w konfiguracji skryptu (Js::from: ukośniki jako \\\/).
+        $js = fn (string $url) => str_replace('/', '\\\\\\/', $url);
+        $this->get(route('donations.show', $c))->assertDontSee('Edytuj stronę');
 
         $admin = $this->admin();
-        $this->actingAs($admin)->get(route('donations.show', $c))->assertSee('Edytuj stronę zbiórki')
-            ->assertSee(route('admin.donations_module.gateways.index'), false)
-            ->assertSee(route('admin.donations_module.content.edit', ['campaign:' . $c->id, 'pl']), false)
-            ->assertSee('Edycja: Formularz wpłaty');
+        $this->actingAs($admin)->get(route('donations.show', $c))->assertSee('Edytuj stronę')
+            ->assertSee($js(route('admin.donations_module.gateways.index')), false)
+            ->assertSee($js(route('admin.donations_module.content.edit', ['campaign:' . $c->id, 'pl'])), false);
 
         $ed = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_PR_EDITOR]);
         \Modules\Donations\Services\ModuleAccess::sync([$ed->id => 'editor'], $admin);
-        $this->actingAs($ed)->get(route('donations.show', $c))->assertSee('Treść w edytorze blokowym')
-            ->assertDontSee(route('admin.donations_module.gateways.index'), false)
-            ->assertDontSee(route('admin.donations_module.rachunki.index'), false);
+        $this->actingAs($ed)->get(route('donations.show', $c))->assertSee('Edytuj stronę')
+            ->assertDontSee($js(route('admin.donations_module.gateways.index')), false)
+            ->assertDontSee($js(route('admin.donations_module.rachunki.index')), false);
+    }
+
+    public function test_payment_page_elements_are_blocks(): void
+    {
+        $c = $this->campaign();
+        $codes = collect(BlockPatterns::forEditor()['items'])->where('cat', 'zbiorki')->pluck('blocks.0.attrs.code')->filter()->implode(' ');
+        foreach (['[zbiorka-status]', '[zbiorka-metody]', '[zbiorka-moje-wplaty]'] as $code) {
+            $this->assertStringContainsString($code, $codes);
+        }
+
+        // Status wpłaty jako blok: przestawiony pod nagłówek z treści, bez domyślnego komunikatu na górze.
+        $p = \Modules\Donations\Models\Payment::query()->create(['campaign_id' => $c->id, 'gateway' => 'p24', 'amount' => 5000, 'status' => 'completed', 'donor_snapshot' => ['email' => 'a@b.pl']]);
+        ContentPages::ensure('thanks', 'pl')->forceFill(['content' => '<h2>Co dalej</h2><p>[zbiorka-status]</p><p>[zbiorka-metody]</p><p>[zbiorka-moje-wplaty]</p>'])->save();
+        $html = $this->get(route('donations.return', $p->uuid))->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'class="dn-alert dn-alert--ok"'));
+        $this->assertLessThan(strpos($html, 'class="dn-alert dn-alert--ok"'), strpos($html, 'Co dalej'));
+        $this->assertStringContainsString('dn-block--metody', $html);
+        $this->assertStringContainsString('Płatność testowa', $html);
+        $this->assertStringContainsString(route('donations.manage.send'), $html);
+
+        // Poza stroną po płatności blok statusu nic nie pokazuje.
+        \Modules\Donations\Support\ModuleBlocks::$payment = null;
+        $this->assertSame('', trim(ShortcodeParser::render('[zbiorka-status]')));
+    }
+
+    public function test_one_edit_button_per_page(): void
+    {
+        $c = $this->campaign();
+        $admin = $this->admin();
+        // Strona zbiórki z blokiem modułu w treści: tylko przycisk edytora na żywo, bez pasków przy blokach.
+        $html = $this->actingAs($admin)->get(route('donations.show', $c))->getContent();
+        $this->assertSame(1, substr_count($html, '</span> Edytuj stronę'));
+        $this->assertStringNotContainsString('class="dn-edit"', $html);
+
+        $p = \Modules\Donations\Models\Payment::query()->create(['campaign_id' => $c->id, 'gateway' => 'p24', 'amount' => 5000, 'status' => 'completed', 'donor_snapshot' => ['email' => 'a@b.pl']]);
+        ContentPages::ensure('thanks', 'pl')->forceFill(['content' => '<p>[zbiorka-pasek]</p><p>[zbiorka-przycisk]</p>'])->save();
+        $html = $this->actingAs($admin)->get(route('donations.return', $p->uuid))->getContent();
+        $this->assertSame(1, substr_count($html, 'class="dn-editfab"'));
+        $this->assertStringContainsString(route('admin.donations_module.content.edit', ['thanks', 'pl']), $html);
+        $this->get(route('donations.manage.request'))->assertSee('dn-editfab', false);
     }
 }

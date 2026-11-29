@@ -116,7 +116,7 @@
                         <div><label :for="'tier-freq-' + i" class="{{ $lbl }}">Dla</label>
                             <select :id="'tier-freq-' + i" :name="'tiers[' + i + '][frequency]'" x-model="tier.frequency" class="{{ $inp }}"><option value="any">obu</option><option value="one_time">jednorazowych</option><option value="monthly">miesięcznych</option></select></div>
                         <div class="space-y-1">
-                            @foreach (config('donations.locales') as $code => $langLabel)
+                            @foreach (\Modules\Donations\Services\Locale::enabled() as $code => $langLabel)
                                 <label class="block text-xs font-bold" :for="'tier-desc-{{ $code }}-' + i">Opis wpływu — {{ $langLabel }}</label>
                                 <input :id="'tier-desc-{{ $code }}-' + i" :name="'tiers[' + i + '][description][{{ $code }}]'" x-model="tier.description['{{ $code }}']" class="{{ $inp }} text-sm" lang="{{ $code }}" @disabled(! $pro('impact'))>
                             @endforeach

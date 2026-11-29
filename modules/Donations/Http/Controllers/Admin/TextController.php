@@ -28,7 +28,7 @@ class TextController extends AdminController
             'groups' => $groups,
             'group' => $group,
             'overrides' => Texts::overrides(),
-            'locales' => config('donations.locales'),
+            'locales' => \Modules\Donations\Services\Locale::enabled(),
         ]);
     }
 

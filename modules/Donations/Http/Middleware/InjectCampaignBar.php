@@ -43,14 +43,19 @@ class InjectCampaignBar
         return $response;
     }
 
+    /** Wstawia HTML za pierwszym <main>, przed ostatnim </main> albo przed </body> (bez regexów na całej stronie). */
     private static function inject(string $content, string $position, string $html): string
     {
-        $patched = match ($position) {
-            'top' => preg_replace('~(<main\b[^>]*>)~i', '$1' . str_replace(['\\', '$'], ['\\\\', '\\$'], $html), $content, 1),
-            'bottom' => preg_replace('~(</main>)~i', str_replace(['\\', '$'], ['\\\\', '\\$'], $html) . '$1', $content, 1),
-            default => preg_replace('~(</body>)~i', str_replace(['\\', '$'], ['\\\\', '\\$'], $html) . '$1', $content, 1),
-        };
+        if ($position === 'top' && preg_match('~<main(?=[\s>])[^>]*>~i', $content, $m, PREG_OFFSET_CAPTURE)) {
+            $at = $m[0][1] + strlen($m[0][0]);
+        } elseif ($position === 'bottom' && ($p = strripos($content, '</main>')) !== false) {
+            $at = $p;
+        } elseif (($p = strripos($content, '</body>')) !== false) {
+            $at = $p;
+        } else {
+            return $content;
+        }
 
-        return is_string($patched) ? $patched : $content;
+        return substr($content, 0, $at) . $html . substr($content, $at);
     }
 }

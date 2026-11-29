@@ -131,6 +131,7 @@ class DonationController extends Controller
     {
         $payment = Payment::query()->with('campaign')->where('uuid', $uuid)->firstOrFail();
         $this->refreshFromGateway($payment);
+        \Modules\Donations\Support\ModuleBlocks::$payment = $payment;
 
         return view(\Modules\Donations\Services\Layouts::view('thanks'), [
             'payment' => $payment,

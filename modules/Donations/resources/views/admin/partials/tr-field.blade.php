@@ -3,7 +3,7 @@
     $rows, $required (tylko PL), $help, $max.
 --}}
 @php
-    $locales = config('donations.locales');
+    $locales = \Modules\Donations\Services\Locale::enabled();
     $type = $type ?? 'input';
     $value = (array) ($value ?? []);
     $fid = 'f-' . str_replace(['[', ']', '.'], '-', $name);

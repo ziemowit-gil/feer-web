@@ -90,7 +90,7 @@ final class ContentPages
     public static function status(string $owner): array
     {
         $out = [];
-        foreach (array_keys(config('donations.locales')) as $l) {
+        foreach (array_keys(Locale::enabled()) as $l) {
             $page = self::page($owner, $l);
             $out[$l] = $page !== null && trim(strip_tags((string) $page->content, '<img><iframe><video><audio><svg><hr>')) !== '';
         }

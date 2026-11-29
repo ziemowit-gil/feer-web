@@ -40,6 +40,7 @@ class DonationLayoutsTest extends TestCase
         ])->assertRedirect();
         $c->refresh();
         $this->assertSame('single', $c->layout_config['type']);
+        auth()->logout(); // widok gościa: ukryte sekcje nie trafiają do kodu strony
 
         $html = $this->get(route('donations.show', $c))->assertOk()->assertSee('class="dn-single"', false)->getContent();
         $this->assertStringNotContainsString('Opis do schowania', $html);
@@ -81,5 +82,44 @@ class DonationLayoutsTest extends TestCase
             @rmdir($dir);
             @rmdir(dirname($dir));
         }
+    }
+
+    public function test_live_editor_for_editors_only_and_saves_text_and_layout(): void
+    {
+        $c = $this->campaign(['layout_config' => ['type' => 'columns', 'main' => ['intro', 'progress', 'content', 'ticker'], 'side' => ['form', 'offline'], 'hidden' => ['ticker']]]);
+        $guest = $this->get(route('donations.show', $c))->getContent();
+        $this->assertStringNotContainsString('Edytuj stronę', $guest);
+        $this->assertStringNotContainsString('data-dn-sec="ticker"', $guest);
+
+        $admin = $this->admin();
+        $html = $this->actingAs($admin)->get(route('donations.show', $c))->assertSee('Edytuj stronę')->getContent();
+        $this->assertMatchesRegularExpression('~data-dn-sec="ticker"\s+hidden data-dn-hidden="1"~', $html);
+        $this->assertStringContainsString('data-dn-live="title"', $html);
+
+        $this->actingAs($admin)->patchJson(route('admin.donations_module.campaigns.live', $c), ['field' => 'lead', 'locale' => 'en', 'value' => 'New lead'])->assertOk();
+        $this->assertSame('New lead', $c->fresh()->lead['en']);
+        $this->actingAs($admin)->patchJson(route('admin.donations_module.campaigns.live', $c), ['field' => 'title', 'locale' => 'pl', 'value' => ''])->assertStatus(422);
+
+        $this->actingAs($admin)->patchJson(route('admin.donations_module.campaigns.live_layout', $c), ['layout' => ['type' => 'columns', 'main' => ['content', 'intro', 'progress', 'ticker'], 'side' => ['offline', 'form'], 'hidden' => []]])
+            ->assertOk()->assertJsonPath('layout.main.0', 'content');
+        $this->assertSame(['offline', 'form'], $c->fresh()->layout_config['side']);
+
+        $viewer = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_BIP_EDITOR]);
+        \Modules\Donations\Services\ModuleAccess::sync([$viewer->id => 'viewer'], $admin);
+        $this->actingAs($viewer)->get(route('donations.show', $c))->assertDontSee('Edytuj stronę');
+        $this->actingAs($viewer)->patchJson(route('admin.donations_module.campaigns.live', $c), ['field' => 'lead', 'locale' => 'pl', 'value' => 'x'])->assertForbidden();
+    }
+
+    public function test_only_polish_switch_hides_languages_but_keeps_translations(): void
+    {
+        $c = $this->campaign(['title' => ['pl' => 'Pomoc dla Ani', 'en' => 'Help for Ania']]);
+        Settings::set('only_polish', true);
+        $this->get(route('donations.show', $c) . '?lang=en')->assertSee('Pomoc dla Ani')->assertDontSee('hreflang="en"', false);
+
+        $this->actingAs($this->admin())->put(route('admin.donations_module.campaigns.update', $c), [
+            'title' => ['pl' => 'Pomoc dla Ani 2'], 'status' => 'active', 'type' => 'goal', 'layout' => 'single', 'payment_mode' => 'online', 'currency' => 'PLN',
+            'goal_amount' => '10000', 'min_amount' => '5', 'max_amount' => '10000', 'default_frequency' => 'one_time', 'allow_one_time' => 1,
+        ])->assertRedirect();
+        $this->assertSame(['pl' => 'Pomoc dla Ani 2', 'en' => 'Help for Ania'], $c->fresh()->title);
     }
 }

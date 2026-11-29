@@ -33,6 +33,7 @@ final class Settings
         'manual_plan' => '',
         'test_mode' => false,
         'theme' => 'auto',
+        'only_polish' => false,
         'layout_default' => null,
         'bar_enabled' => false,
         'bar_position' => 'top',

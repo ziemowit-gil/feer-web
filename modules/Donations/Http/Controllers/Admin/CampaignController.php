@@ -87,6 +87,44 @@ class CampaignController extends AdminController
         return redirect()->route('admin.donations_module.campaigns.index')->with('status', 'Kampania usunięta.');
     }
 
+    /** Edytor na żywo: zapis jednego pola tekstowego w języku strony (tytuł, wstęp, opis). */
+    public function live(Request $request, Campaign $campaign): \Illuminate\Http\JsonResponse
+    {
+        $this->ensureCanManage();
+        $data = $request->validate([
+            'field' => ['required', 'in:title,lead,body'],
+            'locale' => ['required', Rule::in(array_keys(config('donations.locales')))],
+            'value' => ['nullable', 'string', 'max:20000'],
+        ]);
+        $value = trim(str_replace("\r", '', (string) ($data['value'] ?? '')));
+        if ($data['field'] === 'title' && $value === '' && $data['locale'] === 'pl') {
+            return response()->json(['message' => 'Tytuł po polsku nie może być pusty.'], 422);
+        }
+        $values = (array) ($campaign->{$data['field']} ?? []);
+        if ($value === '') {
+            unset($values[$data['locale']]);
+        } else {
+            $values[$data['locale']] = $data['field'] === 'title' ? mb_substr($value, 0, 200) : $value;
+        }
+        $campaign->forceFill([$data['field'] => $values ?: null])->save();
+
+        return response()->json(['ok' => true, 'message' => 'Zapisano.']);
+    }
+
+    /** Edytor na żywo: kolejność i ukrycie sekcji (kreator układów, PRO). */
+    public function liveLayout(Request $request, Campaign $campaign): \Illuminate\Http\JsonResponse
+    {
+        $this->ensureCanManage();
+        if (! \Modules\Donations\Services\Layouts::builderEnabled()) {
+            return response()->json(['message' => 'Zmiana układu jest w planie PRO.'], 403);
+        }
+        $data = $request->validate(['layout' => ['required', 'array']]);
+        $layout = \Modules\Donations\Services\Layouts::normalize($data['layout']);
+        $campaign->forceFill(['layout_config' => $layout])->save();
+
+        return response()->json(['ok' => true, 'message' => 'Układ zapisany.', 'layout' => $layout]);
+    }
+
     private function save(Request $request, Campaign $campaign): void
     {
         $data = $request->validate([
@@ -133,7 +171,9 @@ class CampaignController extends AdminController
         ]);
 
         foreach (self::TRANSLATED as $field) {
-            $campaign->{$field} = Campaign::translationInput($request->input($field)) ?: null;
+            $input = (array) $request->input($field, []);
+            $kept = array_diff_key((array) ($campaign->{$field} ?? []), $input); // języki schowane w formularzu
+            $campaign->{$field} = (Campaign::translationInput($input) + array_filter($kept, 'filled')) ?: null;
         }
 
         $allows = fn (string $f) => $this->license->allows($f);

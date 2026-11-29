@@ -85,10 +85,13 @@ final class CampaignBar
     /** Panel ustawień paska na stronie głównej (tylko dla uprawnionych, nigdy dla gości). */
     public static function adminPanel(): string
     {
-        return view('donations::public.campaign-bar-admin', [
+        $panel = view('donations::public.campaign-bar-admin', [
             'settings' => Settings::all(),
             'campaigns' => Campaign::query()->where('status', 'active')->latest('id')->get(),
             'current' => self::campaign(),
         ])->render();
+
+        // Jeden przycisk „Edytuj stronę”; ustawienia paska są w jego menu.
+        return view('donations::public._edit', ['links' => [], 'label' => 'pasek zbiórki', 'panel' => $panel])->render();
     }
 }

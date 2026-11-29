@@ -150,6 +150,7 @@ class SettingsController extends AdminController
             'theme' => $data['theme'] ?? 'auto',
             'theme_color' => strtoupper((string) ($data['theme_color'] ?? '')),
             'theme_radius' => $data['theme_radius'] ?? '.5rem',
+            'only_polish' => $request->boolean('only_polish'),
             'bar_enabled' => $request->boolean('bar_enabled'),
             'bar_position' => $data['bar_position'] ?? 'top',
             'bar_scope' => $data['bar_scope'] ?? 'home',

@@ -157,6 +157,12 @@
             @include('donations::admin.partials.layout-builder', ['name' => 'layout_default', 'value' => $settings['layout_default'], 'allowNull' => false, 'enabled' => \Modules\Donations\Services\Layouts::builderEnabled()])
         </section>
 
+        <section class="space-y-3 rounded-md bg-white p-6" aria-labelledby="lang-h">
+            <h2 id="lang-h" class="text-lg font-bold">Języki</h2>
+            <label class="inline-flex items-start gap-2 text-sm"><input type="hidden" name="only_polish" value="0"><input type="checkbox" name="only_polish" value="1" class="{{ $chk }} mt-1" @checked(old('only_polish', $settings['only_polish']))>
+                <span><span class="font-bold">Tylko wersja polska</span><span class="block text-xs text-muted">Strony zbiórek bez przełącznika języka, w panelu tylko pola po polsku. Wpisane wcześniej tłumaczenia EN i UA zostają zapisane i wrócą po wyłączeniu.</span></span></label>
+        </section>
+
         <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="bar-h">
             <h2 id="bar-h" class="text-lg font-bold">Pasek zbiórki na stronie</h2>
             <label class="inline-flex items-center gap-2 text-sm"><input type="hidden" name="bar_enabled" value="0"><input type="checkbox" name="bar_enabled" value="1" class="{{ $chk }}" @checked(old('bar_enabled', $settings['bar_enabled']))> Pokazuj pasek z postępem zbiórki i przyciskiem „Wesprzyj”</label>

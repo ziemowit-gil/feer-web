@@ -9,6 +9,7 @@
     .dn-grid { display: grid; gap: 2rem; }
     @media (min-width: 64rem) { .dn-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
     .dn-block { margin: 1.5rem 0; }
+    .dn-methods { margin: 0; padding-left: 1.25rem; }
     .dn-block-title { font-weight: 800; margin: 0 0 .5rem; }
     .dn-grid--left { }
     @media (min-width: 64rem) { .dn-grid--left { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }

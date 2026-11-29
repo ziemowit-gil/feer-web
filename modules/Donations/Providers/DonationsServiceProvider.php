@@ -40,6 +40,11 @@ final class DonationsServiceProvider extends ServiceProvider
         \Modules\Donations\Support\ModuleBlocks::register();
 
         // Pasek zbiórki na stronie głównej / wszystkich stronach (Ustawienia modułu → Pasek zbiórki).
+        // W jądrze HTTP (nie tylko w routerze): jądro przy obsłudze żądania nadpisuje grupy routera swoimi.
+        $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        if (method_exists($kernel, 'appendMiddlewareToGroup')) {
+            $kernel->appendMiddlewareToGroup('web', \Modules\Donations\Http\Middleware\InjectCampaignBar::class);
+        }
         $this->app['router']->pushMiddlewareToGroup('web', \Modules\Donations\Http\Middleware\InjectCampaignBar::class);
 
         if ($this->app->runningInConsole()) {

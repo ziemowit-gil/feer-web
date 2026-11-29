@@ -7,8 +7,24 @@ namespace Modules\Donations\Services;
 /** Język formularza darczyńcy: ?lang=, potem sesja, potem język aplikacji; tylko pl/en/uk. */
 final class Locale
 {
+    /** Języki dostępne w serwisie: wszystkie albo tylko polski (Ustawienia modułu → „Tylko wersja polska”). */
+    public static function enabled(): array
+    {
+        $all = (array) config('donations.locales', ['pl' => 'Polski']);
+
+        return Settings::get('only_polish') ? ['pl' => $all['pl'] ?? 'Polski'] : $all;
+    }
+
+    public static function onlyPolish(): bool
+    {
+        return (bool) Settings::get('only_polish');
+    }
+
     public static function current(): string
     {
+        if (self::onlyPolish()) {
+            return 'pl';
+        }
         $supported = array_keys(config('donations.locales', ['pl' => 'Polski']));
         $candidates = [];
         if (app()->bound('request')) {

@@ -7,22 +7,13 @@
 <div class="dn" lang="{{ $locale }}">
     <div class="dn-wrap" style="max-width:44rem">
         <div class="dn-card">
-            @if ($payment->status === 'completed')
-                <h1>{{ $t('thanks.title') }}</h1>
-                <p class="dn-alert dn-alert--ok" role="status">{{ $t('thanks.completed', ['amount' => $amount, 'email' => $payment->snapshot('email')]) }}</p>
-                @if ($campaign?->tr('thank_you', $locale))
-                    @foreach (preg_split('/\n\s*\n/', trim($campaign->tr('thank_you', $locale))) as $para)<p>{!! nl2br(e($para)) !!}</p>@endforeach
-                @endif
-            @elseif ($payment->status === 'pending')
-                <h1>{{ $t('thanks.title') }}</h1>
-                <p class="dn-alert dn-alert--info" role="status">{{ $t('thanks.pending') }}</p>
-            @else
-                <h1>{{ $t('thanks.failed') }}</h1>
-                <p class="dn-alert dn-alert--error" role="alert">{{ $t('thanks.failed') }}</p>
-                @if ($campaign)<p><a class="dn-btn" href="{{ route('donations.show', $campaign) }}?lang={{ $locale }}">{{ $t('thanks.retry') }}</a></p>@endif
-            @endif
+            @php $blocksHtml = \Modules\Donations\Services\ContentPages::html('thanks', $locale); @endphp
+            {{-- Blok „Status wpłaty” w treści strony zastępuje domyślny komunikat (można go przestawić w edytorze blokowym). --}}
+            @unless ($blocksHtml && str_contains($blocksHtml, 'dn-block--status'))
+                @include(\Modules\Donations\Services\Layouts::section('status'))
+            @endunless
         @include('donations::public._edit', ['links' => \Modules\Donations\Support\FrontEdit::forModulePage('thanks', $locale), 'label' => 'strona modułu'])
-            @if ($blocksHtml = \Modules\Donations\Services\ContentPages::html('thanks', $locale))
+            @if ($blocksHtml)
                 <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
             @endif
             @if ($payment->is_test)<p class="dn-alert dn-alert--info" role="note">{{ $t('test.banner') }}</p>@endif

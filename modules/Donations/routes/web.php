@@ -42,6 +42,9 @@ Route::middleware('web')->group(function (): void {
                 Route::post('kampanie', [Admin\CampaignController::class, 'store'])->name('campaigns.store');
                 Route::match(['put', 'patch'], 'kampanie/{campaign}', [Admin\CampaignController::class, 'update'])->name('campaigns.update');
                 Route::delete('kampanie/{campaign}', [Admin\CampaignController::class, 'destroy'])->name('campaigns.destroy');
+                // Edytor na żywo na stronie zbiórki: tekst sekcji i układ (kolejność, ukrycie).
+                Route::patch('kampanie/{campaign}/na-zywo', [Admin\CampaignController::class, 'live'])->name('campaigns.live')->middleware('throttle:120,1');
+                Route::patch('kampanie/{campaign}/na-zywo/uklad', [Admin\CampaignController::class, 'liveLayout'])->name('campaigns.live_layout')->middleware('throttle:60,1');
             });
             Route::middleware($can('campaigns.view'))->group(function (): void {
                 Route::get('kampanie', [Admin\CampaignController::class, 'index'])->name('campaigns.index');

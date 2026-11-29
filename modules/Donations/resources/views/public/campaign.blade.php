@@ -20,13 +20,15 @@
         <p class="dn-alert dn-alert--info" role="status">Podgląd kampanii w stanie „{{ \Modules\Donations\Models\Campaign::STATUSES[$campaign->status] }}” — widzisz go, bo jesteś zalogowany jako administrator.</p>
     @endif
 
+    @if (count(\Modules\Donations\Services\Locale::enabled()) > 1)
     <nav aria-label="{{ $t('form.lang_switch') }}">
         <ul class="dn-lang">
-            @foreach (config('donations.locales') as $code => $label)
+            @foreach (\Modules\Donations\Services\Locale::enabled() as $code => $label)
                 <li><a href="{{ $baseUrl }}?lang={{ $code }}{{ $preview ? '&podglad=1' : '' }}" hreflang="{{ $code }}" lang="{{ $code }}" @if ($code === $locale) aria-current="true" @endif>{{ $label }}</a></li>
             @endforeach
         </ul>
     </nav>
+    @endif
 
     @include(\Modules\Donations\Services\Layouts::view('layout-render'))
 </div>

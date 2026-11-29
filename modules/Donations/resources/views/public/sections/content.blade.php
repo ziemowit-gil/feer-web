@@ -2,7 +2,7 @@
 @if ($blocksHtml)
     <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
 @elseif ($campaign->tr('body', $locale))
-    <div class="dn-body">
+    <div class="dn-body" data-dn-live="body">
         @foreach (preg_split('/\n\s*\n/', trim($campaign->tr('body', $locale))) as $para)
             <p>{!! nl2br(e($para)) !!}</p>
         @endforeach

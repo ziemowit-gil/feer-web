@@ -88,8 +88,16 @@ final class Texts
     {
         foreach (self::keys() as $key) {
             $values = [];
+            $field = str_replace('.', '__', $key);
             foreach (array_keys(config('donations.locales')) as $locale) {
-                $v = trim((string) data_get($input, str_replace('.', '__', $key) . '.' . $locale, ''));
+                if (! array_key_exists($locale, (array) data_get($input, $field, []))) {
+                    // Język schowany (np. „Tylko wersja polska”) — zachowaj dotychczasowe nadpisanie.
+                    if (filled(self::overrides()[$key][$locale] ?? null)) {
+                        $values[$locale] = self::overrides()[$key][$locale];
+                    }
+                    continue;
+                }
+                $v = trim((string) data_get($input, $field . '.' . $locale, ''));
                 if ($v !== '' && $v !== self::default($key, $locale)) {
                     $values[$locale] = $v;
                 }

@@ -13,6 +13,18 @@ use Modules\Donations\Services\ModuleAccess;
  */
 final class FrontEdit
 {
+    /** Jeden przycisk edycji na stronę (na żądanie): pierwszy wywołujący go dostaje, kolejni nie. */
+    public static function claimButton(): bool
+    {
+        $attrs = request()->attributes;
+        if ($attrs->get('dn_edit_button')) {
+            return false;
+        }
+        $attrs->set('dn_edit_button', true);
+
+        return true;
+    }
+
     public static function enabled(): bool
     {
         return auth()->check() && ModuleAccess::allows(auth()->user());
