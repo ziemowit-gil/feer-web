@@ -226,6 +226,17 @@
     <div><dt>Dostępność</dt><dd>WCAG 2.2 AA: klawiatura, czytniki ekranu, kontrast</dd></div>
   </dl>
 </header>
+    <div class="warn" role="note">
+      <p><span class="box-title">Ważne: to duży moduł z osobną licencją</span>Moduł „Darowizny i zbiórki” działa z weCMS, ale jest tak zwanym dużym modułem. Dokłada do serwisu własne tabele w bazie, strony techniczne, pozycje w menu panelu, pasek na stronie i maile do darczyńców, a po włączeniu zastępuje stronę „Wesprzyj nas”. Do tego obsługuje prawdziwe płatności.</p>
+      <p>Nieumiejętna obsługa może coś popsuć: na przykład przełączenie bramki na produkcję bez sprawdzenia płatności testowej, wyłączenie modułu w trakcie zbiórki albo zmiany w ustawieniach bez zastanowienia. Dlatego:</p>
+      <ul>
+        <li>włączaj go i konfiguruj jako administrator, najlepiej z jedną osobą odpowiedzialną za zbiórki;</li>
+        <li>przed włączeniem zrób kopię zapasową serwisu i bazy;</li>
+        <li>każdą zmianę bramek i maili sprawdź najpierw w trybie testowym (rozdział <a href="#test">Testowanie bez pieniędzy</a>).</li>
+      </ul>
+      <p>Moduł wymaga <strong>osobnej licencji</strong>. Licencja weCMS go nie obejmuje (rozdział <a href="#start">Włączenie modułu i licencja</a>). Każde wdrożenie jest dostosowywane do serwisu: wygląd, operator płatności, teksty i maile. Wiąże się to z <strong>opłatą wdrożeniową</strong>, osobną od licencji.</p>
+    </div>
+
 
 
 
@@ -243,7 +254,7 @@
       <thead><tr><th scope="col">Co przygotować</th><th scope="col">Po co</th><th scope="col">Gdzie dalej</th></tr></thead>
       <tbody>
         <tr><td>Konto administratora w CMS</td><td>tylko administrator instaluje moduł, ustawia licencję i nadaje dostęp innym osobom</td><td><a href="#dostep">Dostęp użytkowników</a></td></tr>
-        <tr><td>Licencja modułu (basic albo PRO)</td><td>bez ważnej licencji nie założysz kampanii; licencja może też być przypisana do domeny serwisu</td><td><a href="#start">Włączenie i licencja</a></td></tr>
+        <tr><td>Licencja modułu (basic albo PRO) i ustalone wdrożenie</td><td>bez ważnej licencji nie założysz kampanii; licencja jest osobna od licencji weCMS i może być przypisana do domeny serwisu; wdrożenie (dostosowanie do serwisu) jest płatne osobno</td><td><a href="#start">Włączenie i licencja</a></td></tr>
         <tr><td>Umowa z operatorem płatności (PayU, Tpay albo Przelewy24)</td><td>bez niej nie przyjmiesz wpłat online; do testów wystarczą klucze sandbox albo testowy dostawca płatności</td><td><a href="#oferta-ngo">Zapytanie o ofertę dla NGO</a></td></tr>
         <tr><td>Dane organizacji: nazwa, adres, KRS, NIP</td><td>trafiają do e-maili z podziękowaniem i do potwierdzenia PDF</td><td><a href="#teksty">Teksty i języki</a></td></tr>
         <tr><td>Numer rachunku bankowego (IBAN)</td><td>do wpłat przelewem bez prowizji i kodu QR na stronie zbiórki</td><td><a href="#kampania">Nowa kampania</a></td></tr>
@@ -271,7 +282,7 @@
 
     <h2 id="start">3. Włączenie modułu i licencja</h2>
     <p>Moduł nie jest wbudowany w CMS. Administrator włącza go w <strong>System → Instalacja modułów</strong> (najpierw „Zainstaluj”, potem „Aktywuj”) albo poleceniami opisanymi w <a href="#t-wdrozenie">części technicznej</a>. Po aktywacji w menu pojawia się <strong>Zbiórki online</strong>.</p>
-    <p>Moduł ma osobną licencję w dwóch planach:</p>
+    <p>Moduł ma osobną licencję, niezależną od licencji weCMS. Wdrożenie modułu w serwisie jest każdorazowo dostosowywane i płatne osobno (opłata wdrożeniowa). Licencja ma dwa plany:</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Plan</th><th scope="col">Co obejmuje</th></tr></thead>
       <tbody>
@@ -729,7 +740,8 @@ Dziękuję i pozdrawiam
         <tr><th scope="row">Powiadomienie operatora (webhook, IPN)</th><td>Wiadomość, którą operator wysyła do serwisu po zmianie statusu płatności. Moduł sprawdza jej podpis i dopiero wtedy oznacza wpłatę jako opłaconą.</td></tr>
         <tr><th scope="row">Webhook wychodzący</th><td>Wiadomość, którą moduł wysyła do innego systemu (np. Mautic albo CRM) po każdej nowej wpłacie. Podpisana kluczem HMAC.</td></tr>
         <tr><th scope="row">Idempotencja</th><td>Ochrona przed podwójnym zaksięgowaniem: to samo powiadomienie operatora, wysłane kilka razy, zmienia wpłatę tylko raz.</td></tr>
-        <tr><th scope="row">Licencja basic i PRO</th><td>Dwa plany modułu. Basic wystarcza do wpłat jednorazowych z jedną bramką. PRO dodaje m.in. wpłaty cykliczne, kilka bramek, PDF, XLSX i kreator układów. Wpłaty działają zawsze, także bez ważnej licencji.</td></tr>
+        <tr><th scope="row">Licencja basic i PRO</th><td>Dwa plany licencji modułu, osobnej od licencji weCMS. Basic wystarcza do wpłat jednorazowych z jedną bramką. PRO dodaje m.in. wpłaty cykliczne, kilka bramek, PDF, XLSX i kreator układów. Wpłaty działają zawsze, także bez ważnej licencji.</td></tr>
+        <tr><th scope="row">Opłata wdrożeniowa</th><td>Jednorazowa opłata za dostosowanie modułu do serwisu (wygląd, operator płatności, teksty, maile). Każde wdrożenie jest robione pod konkretny serwis; opłata jest osobna od licencji.</td></tr>
         <tr><th scope="row">Okres karencji</th><td>14 dni po wygaśnięciu licencji, w których moduł działa jak dotąd. Daje czas na odnowienie.</td></tr>
         <tr><th scope="row">Środki spoza CMS</th><td>Kwoty zebrane gdzie indziej (przelewy na konto, gotówka, inny serwis), doliczane ręcznie do paska postępu.</td></tr>
         <tr><th scope="row">Kafelek kwoty z opisem wpływu</th><td>Gotowa kwota w formularzu z krótkim opisem, na co pójdą pieniądze, np. „50 zł: materiały na jedne zajęcia”.</td></tr>
