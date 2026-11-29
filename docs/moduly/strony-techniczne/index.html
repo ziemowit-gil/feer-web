@@ -186,7 +186,7 @@
     <h2 id="o-module" class="newpage">1. O module</h2>
     <div class="tip"><p><span class="box-title">W skrócie</span>Niektóre moduły zakładają w Stronach własne strony robocze, na przykład treść strony zbiórki albo stronę „Dziękujemy za wpłatę”. Moduł „Strony techniczne” odkłada je na bok, do osobnej zakładki, i pilnuje, żeby nikt ich przez pomyłkę nie opublikował, nie przeniósł ani nie usunął. Treść można w nich zmieniać normalnie, w edytorze blokowym.</p></div>
     <h3>Mały moduł</h3>
-    <p>Moduły weCMS dzielą się na małe i duże. Mały moduł wprowadza drobne zmiany i działa na typach treści, które CMS już ma. „Strony techniczne” jest właśnie takim modułem: nie ma własnych danych w bazie, działa na zwykłych Stronach i tylko zmienia to, jak panel je pokazuje i co pozwala z nimi zrobić. Moduł jest wbudowany w weCMS i włączony od razu po instalacji, bez osobnej licencji.</p>
+    <p>Moduły weCMS dzielą się na małe i duże. Mały moduł wprowadza drobne zmiany i działa na typach treści, które CMS już ma. „Strony techniczne” jest takim modułem: nie ma własnych danych w bazie, działa na zwykłych Stronach i tylko zmienia to, jak panel je pokazuje i co pozwala z nimi zrobić. Moduł jest wbudowany w weCMS i włączony od razu po instalacji, bez osobnej licencji.</p>
     <h3>Co robi</h3>
     <ul>
       <li>W <strong>Treści → Strony</strong> dodaje zakładkę „Strony techniczne” z liczbą stron, obok „Strony Nawigator” i „Strony lista”.</li>
@@ -205,7 +205,7 @@
       <li>w <strong>Strony Nawigator</strong> są na dole drzewa, w grupie „Strony techniczne”, z nazwą modułu (np. „Zbiórki online”) i liczbą stron. Grupa jest zwinięta, dopóki nie wybierzesz w niej strony;</li>
       <li>wyszukiwarka Stron znajduje je po tytule, np. „[Zbiórki online]”.</li>
     </ul>
-    <p>Opcja drzewa „Ukryj szkice” nie chowa stron technicznych, choć zawsze są szkicami. Dzięki temu grupa nie znika razem z innymi szkicami.</p>
+    <p>Opcja drzewa „Ukryj szkice” nie chowa stron technicznych, choć zawsze są szkicami.</p>
     <p>Zwykle nie trzeba ich tu szukać. Moduł, który je założył, ma własne przyciski „Edytuj bloki” przy odpowiednich miejscach, np. w formularzu kampanii modułu darowizn.</p>
 
     <h2 id="ochrona">3. Co wolno, a czego nie</h2>
@@ -261,7 +261,7 @@
   resources/views/tree-group.blade.php  grupa w drzewie Stron
   resources/views/list-note.blade.php   opis nad listą w zakładce
 app/Support/TechnicalPages.php        fasada rdzenia (bezczynna bez modułu)</code></pre>
-    <p>Moduł nie ma migracji ani własnych tabel. Rdzeń i inne moduły wołają wyłącznie fasadę <code>App\Support\TechnicalPages</code>. Gdy katalogu modułu nie ma albo moduł jest wyłączony, fasada zwraca puste listy, a <code>withoutProtection()</code> po prostu wykonuje przekazaną funkcję.</p>
+    <p>Moduł nie ma migracji ani własnych tabel. Rdzeń i inne moduły wołają wyłącznie fasadę <code>App\Support\TechnicalPages</code>. Gdy katalogu modułu nie ma albo moduł jest wyłączony, fasada zwraca puste listy, a <code>withoutProtection()</code> wykonuje przekazaną funkcję bez żadnej blokady.</p>
 
     <h2 id="t-api">8. Jak moduł zgłasza swoje strony</h2>
 <pre><code>// w boot() providera modułu
