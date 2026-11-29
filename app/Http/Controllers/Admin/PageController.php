@@ -41,7 +41,10 @@ class PageController extends Controller
         // Domyślnie dwupanelowy widok w stylu TYPO3 (drzewo + szczegóły). Lista
         // tabelaryczna — na żądanie (?widok=lista) oraz zawsze, gdy użyte są
         // filtry serwerowe: wyszukiwanie, status, sortowanie lub kosz.
-        $filtered = $search !== '' || $status !== '' || $type !== '' || $sort !== 'default';
+        // Zakładka „Strony techniczne” (?grupa=techniczne): tylko strony modułów; zwykła lista bez nich (wyszukiwarka je znajduje).
+        $technical = $request->query('grupa') === 'techniczne';
+        $techIds = \App\Support\TechnicalPages::ids();
+        $filtered = $technical || $search !== '' || $status !== '' || $type !== '' || $sort !== 'default';
         $view = $request->query('widok');
         if ($view === 'drzewo' || ($view === null && ! $filtered)) {
             return $this->tree($request);
@@ -51,6 +54,8 @@ class PageController extends Controller
             ->when($status === 'trashed', fn ($q) => $q->onlyTrashed())
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('slug', 'like', "%{$search}%")))
             ->when($type !== '', fn ($q) => $q->where('type', $type))
+            ->when($technical, fn ($q) => $q->whereIn('id', $techIds ?: [0]))
+            ->when(! $technical && $search === '' && $techIds !== [], fn ($q) => $q->whereNotIn('id', $techIds))
             ->when($status === 'published', fn ($q) => $q->where('is_published', true))
             ->when($status === 'draft', fn ($q) => $q->where('is_published', false))
             ->when($sort === 'title_asc', fn ($q) => $q->orderBy('title'))
@@ -65,6 +70,8 @@ class PageController extends Controller
             'status' => $status,
             'sort'   => $sort,
             'type'   => $type,
+            'technical' => $technical,
+            'technicalGroups' => $technical ? \App\Support\TechnicalPages::groups() : [],
             'projectOptions' => Project::orderBy('title')->get(['id', 'title']),
         ]);
     }
@@ -719,6 +726,11 @@ class PageController extends Controller
         if ($response = $this->denyIfLocked($page)) {
             return $response;
         }
+        // Strona techniczna modułu: bez formularza ustawień, tylko treść w edytorze blokowym.
+        if (\App\Support\TechnicalPages::isTechnical($page)) {
+            return redirect()->route('admin.podstrony.bloki.edit', $page)
+                ->with('status', 'To strona techniczna modułu: edytujesz tylko jej treść. Publikacji i ustawień nie da się zmienić.');
+        }
 
         // Domyślny edytor blokowy (Mój profil) — tylko strony ze swobodną treścią; ?klasyczny=1 wymusza formularz.
         if (! request()->boolean('klasyczny') && auth()->user()->prefersBlockEditor()
@@ -960,7 +972,10 @@ class PageController extends Controller
             ? Page::onlyTrashed()->whereIn('id', $data['ids'])
             : Page::whereIn('id', $data['ids']);
 
-        $pages = $query->where('is_system', false)->get();
+        $pages = $query->where('is_system', false)
+            // Strony techniczne modułów są poza operacjami zbiorczymi (publikacja, przeniesienie, usunięcie).
+            ->whereNotIn('id', \App\Support\TechnicalPages::ids() ?: [0])
+            ->get();
 
         if ($pages->isEmpty()) {
             return redirect()->back()->with('error', 'Nie znaleziono stron do przetworzenia.');

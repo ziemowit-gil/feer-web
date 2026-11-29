@@ -433,7 +433,8 @@ class BlockEditorController extends Controller
                 // Kafelki strony (pole „Kafelki na stronie" i nawigacja kafelkowa podstron) — podgląd nad/pod treścią, jak na stronie.
                 'pageTiles' => $record instanceof Page ? $this->pageTiles($record) : null,
                 // Publikacja, wersja robocza, kosz i miejsce w serwisie — jak w panelu bocznym formularza.
-                'settings' => $draftMode ? null : $this->settingsConfig($type, $record),
+                // Strona techniczna modułu (TechnicalPages): bez panelu publikacji i ustawień — tylko treść.
+                'settings' => $draftMode || \App\Support\TechnicalPages::isTechnical($record) ? null : $this->settingsConfig($type, $record),
                 // Elementy z menu „Wstaw" klasycznego edytora (moduły, wstawki HTML, wydarzenia).
                 'classic' => ClassicInserts::forBlockEditor(),
                 // Edytujemy sam blok wspólny: bez wstawiania innych bloków wspólnych i bez „Zapisz jako blok wspólny”.
