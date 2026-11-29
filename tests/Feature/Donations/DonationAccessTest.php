@@ -55,7 +55,7 @@ class DonationAccessTest extends TestCase
 
     public function test_admin_sets_plan_and_expiry_in_panel_when_allowed(): void
     {
-        config(['donations.license.forced_plan' => null, 'app.url' => 'https://inna-fundacja.example.org', 'donations.license.check_url' => 'https://license.test/x']);
+        config(['donations.license.forced_plan' => null, 'donations.license.panel_override' => false, 'app.url' => 'https://inna-fundacja.example.org', 'donations.license.check_url' => 'https://license.test/x']);
         \Illuminate\Support\Facades\Http::fake();
         $admin = $this->admin();
         $license = app(\Modules\Donations\Services\DonationLicenseService::class);
