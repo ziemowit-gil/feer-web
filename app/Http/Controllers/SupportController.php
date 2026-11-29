@@ -20,6 +20,12 @@ class SupportController extends Controller
     /** Wyświetla stronę „Wesprzyj nas" ze statystykami, galerią i listą metod wsparcia. */
     public function index()
     {
+        // Moduł „Darowizny i zbiórki” (modules/Donations): gdy w jego ustawieniach wybrano kampanię dla /wsparcie,
+        // strona pokazuje tę kampanię (treść z edytora blokowego + formularz wpłat). Inaczej — strona poniżej.
+        if (class_exists(\Modules\Donations\Support\SupportPage::class) && ($moduleResponse = \Modules\Donations\Support\SupportPage::response(request()))) {
+            return $moduleResponse;
+        }
+
         $settings = SiteSetting::current();
 
         // Szablon „kreatywni”: własna, prosta strona na tekstach sekcji „Jak wesprzeć” (bez treści FEER).
