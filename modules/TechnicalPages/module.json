@@ -1,0 +1,12 @@
+{
+    "identifier":   "technical_pages",
+    "name":         "Strony techniczne",
+    "version":      "1.0.0",
+    "description":  "Mały moduł: strony, które inne moduły zakładają na własne potrzeby (np. treść strony zbiórki), trafiają do osobnej zakładki i grupy w Stronach i są chronione przed publikacją, zmianą ustawień i usunięciem. Treść edytuje się w edytorze blokowym. Wymagany przez moduł „Darowizny i zbiórki”.",
+    "author":       "FEER",
+    "provider":     "Modules\\TechnicalPages\\Providers\\TechnicalPagesServiceProvider",
+    "migrations":   false,
+    "assets":       false,
+    "built_in":     true,
+    "requires":     []
+}
