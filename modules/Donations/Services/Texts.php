@@ -107,6 +107,20 @@ final class Texts
         Cache::forget(self::CACHE);
     }
 
+    /** Zapis jednego tekstu w jednym języku (edytor maili). Pusty albo równy domyślnemu = powrót do domyślnego. */
+    public static function saveOne(string $key, string $locale, ?string $value): void
+    {
+        $values = (array) (self::overrides()[$key] ?? []);
+        $value = trim((string) $value);
+        if ($value === '' || $value === self::default($key, $locale)) {
+            unset($values[$locale]);
+        } else {
+            $values[$locale] = $value;
+        }
+        $values ? Text::query()->updateOrCreate(['key' => $key], ['values' => $values]) : Text::query()->where('key', $key)->delete();
+        Cache::forget(self::CACHE);
+    }
+
     public static function flush(): void
     {
         Cache::forget(self::CACHE);

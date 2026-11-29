@@ -44,6 +44,10 @@ final class Settings
         'support_campaign_id' => null,
         'manual_expires_at' => null,
         'manual_note' => '',
+        // Wygląd maili (E-maile → Wygląd): logo (adres), kolor paska i przycisków, stopka.
+        'mail_logo' => '',
+        'mail_accent' => '',
+        'mail_footer' => '',
     ];
 
     public static function all(): array

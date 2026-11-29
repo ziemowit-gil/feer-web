@@ -87,6 +87,12 @@ Route::middleware('web')->group(function (): void {
             Route::middleware($can('texts.manage'))->group(function (): void {
                 Route::get('teksty', [Admin\TextController::class, 'edit'])->name('texts.edit');
                 Route::put('teksty', [Admin\TextController::class, 'update'])->name('texts.update');
+                // Wizualny edytor maili do darczyńców.
+                Route::get('maile', [Admin\MailController::class, 'edit'])->name('mails.edit');
+                Route::put('maile', [Admin\MailController::class, 'update'])->name('mails.update');
+                Route::put('maile/wyglad', [Admin\MailController::class, 'layout'])->name('mails.layout');
+                Route::post('maile/podglad', [Admin\MailController::class, 'preview'])->name('mails.preview');
+                Route::post('maile/test', [Admin\MailController::class, 'test'])->name('mails.test');
             });
 
             Route::middleware($can('settings.manage'))->group(function (): void {

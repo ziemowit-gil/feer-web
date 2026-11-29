@@ -8,6 +8,7 @@
         ['Bramki płatności', 'admin.donations_module.gateways.index', 'admin.donations_module.gateways.*', 'fa-credit-card', 'gateways.manage'],
         ['Rachunki bankowe', 'admin.donations_module.rachunki.index', 'admin.donations_module.rachunki.*', 'fa-building-columns', 'bank.manage'],
         ['Teksty', 'admin.donations_module.texts.edit', 'admin.donations_module.texts.*', 'fa-language', 'texts.manage'],
+        ['E-maile', 'admin.donations_module.mails.edit', 'admin.donations_module.mails.*', 'fa-envelope', 'texts.manage'],
         ['Ustawienia i licencja', 'admin.donations_module.settings.edit', 'admin.donations_module.settings.*', 'fa-gear', 'settings.manage'],
     ], fn ($t) => \Modules\Donations\Services\ModuleAccess::can($dnUser, $t[4]));
     $dnRole = \Modules\Donations\Services\ModuleAccess::role($dnUser);

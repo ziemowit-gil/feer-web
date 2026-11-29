@@ -12,7 +12,7 @@ use Modules\Donations\Models\Donor;
 use Modules\Donations\Models\Payment;
 use Modules\Donations\Models\Subscription;
 
-/** Maile do darczyńców — treści w całości z panelu (Teksty → grupa „email”). */
+/** Maile do darczyńców: treści i wygląd z panelu (E-maile), składane przez MailTemplates. */
 final class Notifier
 {
     public function __construct(private readonly DonationLicenseService $license, private readonly ReceiptPdf $pdf) {}
@@ -40,7 +40,7 @@ final class Notifier
         $locale = $payment->locale ?: 'pl';
         $vars = $this->placeholders($payment);
         $key = $payment->kind === 'renewal' ? 'email.renewal' : 'email.thanks';
-        $mail = new DonationMail(Texts::get($key . '_subject', $vars, $locale), Texts::get($key . '_body', $vars, $locale), $locale);
+        $mail = MailTemplates::make($key, $vars, $locale);
 
         if ($this->license->allowsForDonors('pdf') && Settings::get('pdf_enabled')) {
             try {
@@ -70,7 +70,7 @@ final class Notifier
     {
         $url = URL::temporarySignedRoute('donations.manage', now()->addMinutes((int) config('donations.manage_link_minutes', 120)), ['donor' => $donor->id]);
         $vars = ['url' => $url, 'org_name' => Settings::orgName(), 'minutes' => (int) config('donations.manage_link_minutes', 120)];
-        Mail::to($donor->email)->send(new DonationMail(Texts::get('email.manage_subject', $vars, $donor->locale), Texts::get('email.manage_body', $vars, $donor->locale), $donor->locale));
+        Mail::to($donor->email)->send(MailTemplates::make('email.manage', $vars, $donor->locale ?: 'pl'));
     }
 
     public function subscriptionMail(Subscription $sub, string $key, array $extra = []): void
@@ -88,8 +88,6 @@ final class Notifier
             'manage_url' => route('donations.manage.request'),
             'org_name' => Settings::orgName(),
         ];
-        rescue(fn () => Mail::to($donor->email)->send(new DonationMail(
-            Texts::get($key . '_subject', $vars, $donor->locale), Texts::get($key . '_body', $vars, $donor->locale), $donor->locale,
-        )), null, false);
+        rescue(fn () => Mail::to($donor->email)->send(MailTemplates::make($key, $vars, $donor->locale ?: 'pl')), null, false);
     }
 }
