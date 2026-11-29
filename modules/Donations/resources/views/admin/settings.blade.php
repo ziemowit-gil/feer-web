@@ -24,6 +24,38 @@
             </ul></details>
     </section>
 
+    @if ($isAdmin)
+        <section class="mb-6 rounded-md bg-white p-6" aria-labelledby="access" x-data="{ q: '' }">
+            <h2 id="access" class="mb-1 text-lg font-bold">Dostęp użytkowników</h2>
+            <p class="mb-3 text-sm text-muted">Administratorzy mają dostęp zawsze. Zaznacz osoby, które mają pracować w module — niezależnie od ich roli w CMS. Dostęp obejmuje cały moduł (kampanie, wpłaty z danymi darczyńców, eksporty, bramki). Nadawać go może tylko administrator.</p>
+            <form method="POST" action="{{ route('admin.donations_module.settings.access') }}">
+                @csrf @method('PUT')
+                @if ($users->isEmpty())
+                    <p class="text-sm text-muted">W systemie nie ma użytkowników poza administratorami.</p>
+                @else
+                    @if ($users->count() > 8)
+                        <label for="access-q" class="mb-1 block text-sm font-bold">Szukaj osoby</label>
+                        <input id="access-q" type="search" x-model="q" class="mb-3 w-full max-w-sm rounded border-gray-300 text-sm" placeholder="imię, nazwisko lub e-mail">
+                    @endif
+                    <fieldset>
+                        <legend class="sr-only">Użytkownicy z dostępem do modułu</legend>
+                        <ul class="grid gap-2 sm:grid-cols-2">
+                            @foreach ($users as $u)
+                                <li x-show="!q || @js(mb_strtolower($u->name . ' ' . $u->email)).includes(q.toLowerCase())">
+                                    <label class="flex items-start gap-2 rounded-md bg-gray-50 p-3 text-sm">
+                                        <input type="checkbox" name="users[]" value="{{ $u->id }}" class="mt-1 rounded border-gray-500 text-brand-dark focus:ring-brand-dark" @checked(in_array($u->id, $granted, true))>
+                                        <span><span class="font-bold">{{ $u->name }}</span> <span class="text-muted">({{ \App\Models\User::ROLES[$u->role] ?? $u->role }})</span><span class="block text-xs text-muted">{{ $u->email }}</span></span>
+                                    </label>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </fieldset>
+                    <button class="mt-4 rounded bg-brand-dark px-5 py-2 text-sm font-bold text-white hover:bg-ink" type="submit">Zapisz dostęp</button>
+                @endif
+            </form>
+        </section>
+    @endif
+
     <form method="POST" action="{{ route('admin.donations_module.settings.update') }}" class="space-y-6">
         @csrf @method('PUT')
         <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="key">

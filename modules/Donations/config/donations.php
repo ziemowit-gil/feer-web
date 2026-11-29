@@ -18,6 +18,11 @@ return [
         'grace_days' => 14,
         // Hosty, które zawsze mają plan pro (instalacje FEER), łącznie z subdomenami.
         'always_pro_hosts' => ['feer.org.pl'],
+        // Licencje przypisane do domeny (bez klucza i serwera licencji): host (z subdomenami) → plan i data ważności.
+        // Po dacie ważności działa zwykła weryfikacja klucza (z okresem karencji liczonym od ostatniej weryfikacji).
+        'host_grants' => [
+            'knc.org.pl' => ['plan' => 'pro', 'expires_at' => '2027-06-30', 'note' => 'Fundacja „Kreatywni na co dzień”'],
+        ],
         // Plan wymuszony (basic|pro) — do testów i demo; nie działa w produkcji bez klucza.
         'forced_plan' => env('DONATIONS_PLAN'),
     ],

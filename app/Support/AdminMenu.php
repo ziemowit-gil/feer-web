@@ -335,8 +335,13 @@ final class AdminMenu
                         $this->child('Teksty i podziękowania', 'admin.zbiorki-teksty.edit', 'admin.zbiorki-teksty.*'),
                     ]) : null,
                 $this->enabled('donations') ? $this->item('donations', 'Wpłaty', 'admin.darowizny.index', 'fa-receipt', active: 'admin.darowizny.*') : null,
-                // Moduł licencjonowany „Darowizny i zbiórki” (modules/Donations) — tylko gdy aktywny w Instalacji modułów.
-                $this->modules->isActive('donations_module') ? $this->item('donations_module', 'Zbiórki online', 'admin.donations_module.dashboard', 'fa-circle-dollar-to-slot',
+            ]) : null,
+
+            // Moduł licencjonowany „Darowizny i zbiórki” (modules/Donations): administrator albo osoba z dostępem
+            // nadanym w module (Ustawienia modułu → Dostęp użytkowników), niezależnie od roli.
+            $this->modules->isActive('donations_module') && class_exists(\Modules\Donations\Services\ModuleAccess::class)
+                && \Modules\Donations\Services\ModuleAccess::allows($this->user) ? $this->section('donations_module', 'Zbiórki online', [
+                $this->item('donations_module', 'Zbiórki online', 'admin.donations_module.dashboard', 'fa-circle-dollar-to-slot',
                     active: 'admin.donations_module.*',
                     children: [
                         $this->child('Kampanie', 'admin.donations_module.campaigns.index', 'admin.donations_module.campaigns.*'),
@@ -344,7 +349,7 @@ final class AdminMenu
                         $this->child('Wpłaty cykliczne', 'admin.donations_module.subscriptions.index', 'admin.donations_module.subscriptions.*'),
                         $this->child('Bramki płatności', 'admin.donations_module.gateways.index', 'admin.donations_module.gateways.*'),
                         $this->child('Ustawienia', 'admin.donations_module.settings.edit', 'admin.donations_module.settings.*'),
-                    ]) : null,
+                    ]),
             ]) : null,
 
             // Newsletter to osobny moduł: jedna pozycja, a jego sekcje są kafelkami na pulpicie.
@@ -455,7 +460,7 @@ final class AdminMenu
                 ['Formularze i ankiety', 'content', ['forms', 'polls']],
                 ['Newsletter', 'newsletter'],
                 ['Promocja i kampanie', ['content', 'marketing'], ['landing', 'banners']],
-                ['Zbiórki i darowizny', 'marketing', ['campaigns', 'donations']],
+                ['Zbiórki i darowizny', ['marketing', 'donations_module'], ['campaigns', 'donations', 'donations_module']],
             ]),
             $this->bipEnabled() ? $this->group($byKey, 'docs', 'Dokumenty i BIP', 'fa-landmark', [
                 ['Biuletyn (BIP)', 'bipsite'],

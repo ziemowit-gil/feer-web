@@ -8,6 +8,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Models\User;
+use Modules\Donations\Models\UserAccess;
+use Modules\Donations\Services\ModuleAccess;
 use Modules\Donations\Services\Settings;
 
 class SettingsController extends AdminController
@@ -19,7 +22,22 @@ class SettingsController extends AdminController
             'licenseState' => $this->license->state(),
             'host' => $this->license->host(),
             'features' => $this->license->features(),
+            'isAdmin' => (bool) auth()->user()?->isAdmin(),
+            'users' => auth()->user()?->isAdmin()
+                ? User::query()->where('role', '!=', User::ROLE_ADMIN)->orderBy('name')->get(['id', 'name', 'email', 'role'])
+                : collect(),
+            'granted' => UserAccess::query()->pluck('user_id')->all(),
         ]);
+    }
+
+    /** Dostęp do modułu dla wybranych użytkowników (niezależnie od roli). */
+    public function access(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['users' => ['nullable', 'array'], 'users.*' => ['integer', 'exists:users,id']]);
+        $ids = User::query()->whereIn('id', $data['users'] ?? [])->where('role', '!=', User::ROLE_ADMIN)->pluck('id')->all();
+        ModuleAccess::sync($ids, $request->user());
+
+        return back()->with('status', 'Dostęp zapisany: ' . count($ids) . ' ' . (count($ids) === 1 ? 'osoba' : 'osób') . ' poza administratorami.');
     }
 
     public function update(Request $request): RedirectResponse

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Donations\Http\Controllers\Admin;
 use Modules\Donations\Http\Controllers\Public\DonationController;
 use Modules\Donations\Http\Controllers\Public\ManageController;
+use Modules\Donations\Http\Middleware\EnsureDonationsAccess;
 
 Route::middleware('web')->group(function (): void {
     // ── Publiczne ─────────────────────────────────────────────────────────────
@@ -26,7 +27,8 @@ Route::middleware('web')->group(function (): void {
     });
 
     // ── Panel ──────────────────────────────────────────────────────────────────
-    Route::middleware(['auth', 'verified', '2fa', 'admin-site', 'admin'])
+    // Administrator albo użytkownik z dostępem nadanym w module (ModuleAccess), niezależnie od roli.
+    Route::middleware(['auth', 'verified', '2fa', 'admin-site', EnsureDonationsAccess::class])
         ->prefix(config('app.admin_prefix', 'admin') . '/zbiorki-online')
         ->name('admin.donations_module.')
         ->group(function (): void {
@@ -58,5 +60,7 @@ Route::middleware('web')->group(function (): void {
             Route::get('ustawienia', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
             Route::put('ustawienia', [Admin\SettingsController::class, 'update'])->name('settings.update');
             Route::post('ustawienia/licencja', [Admin\SettingsController::class, 'checkLicense'])->name('settings.license');
+            // Nadawanie dostępu — tylko administrator (osoba z dostępem nie nadaje go dalej).
+            Route::put('ustawienia/dostep', [Admin\SettingsController::class, 'access'])->name('settings.access')->middleware('admin');
         });
 });

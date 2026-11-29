@@ -192,6 +192,20 @@ final class DonationLicenseService
                 return $this->result(self::STATUS_VALID, 'pro', 'Instalacja FEER — pełny plan bez klucza.');
             }
         }
+        foreach ((array) config('donations.license.host_grants', []) as $grantHost => $grant) {
+            $host = $this->host();
+            if ($host !== $grantHost && ! str_ends_with($host, '.' . $grantHost)) {
+                continue;
+            }
+            $expires = $grant['expires_at'] ?? null;
+            if ($expires && CarbonImmutable::parse($expires)->endOfDay()->isPast()) {
+                continue; // licencja domeny wygasła — dalej zwykła weryfikacja klucza
+            }
+            $plan = in_array($grant['plan'] ?? null, ['basic', 'pro'], true) ? $grant['plan'] : 'basic';
+            Settings::setMany(['license_last_verified_at' => now()->toIso8601String(), 'license_last_plan' => $plan, 'license_expires_at' => $expires]);
+
+            return $this->result(self::STATUS_VALID, $plan, 'Licencja przypisana do domeny ' . $grantHost . ($expires ? ', ważna do ' . CarbonImmutable::parse($expires)->format('d.m.Y') : '') . '.', $expires);
+        }
         $forced = config('donations.license.forced_plan');
         if (in_array($forced, ['basic', 'pro'], true) && ! app()->isProduction()) {
             return $this->result(self::STATUS_VALID, $forced, 'Plan wymuszony w konfiguracji (DONATIONS_PLAN).');

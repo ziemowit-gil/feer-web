@@ -121,4 +121,23 @@ class DonationLicenseServiceTest extends TestCase
         $this->assertSame('pro', $st['plan']);
         Http::assertNothingSent();
     }
+
+    public function test_knc_has_domain_license_until_end_of_june_2027(): void
+    {
+        config(['app.url' => 'https://knc.org.pl']);
+        Settings::set('license_key', '');
+        Http::fake();
+        $this->travelTo(\Carbon\Carbon::parse('2027-06-30 22:00'));
+
+        $state = $this->license()->state(refresh: true);
+        $this->assertSame('valid', $state['status']);
+        $this->assertSame('pro', $state['plan']);
+        $this->assertSame('2027-06-30', $state['expires_at']);
+        Http::assertNothingSent();
+
+        $this->travelTo(\Carbon\Carbon::parse('2027-07-01 08:00'));
+        $this->assertSame('missing', $this->license()->state(refresh: true)['status']);
+        // Po wygaśnięciu formularz działa dalej w zakresie ostatniego planu.
+        $this->assertTrue($this->license()->allowsForDonors('recurring'));
+    }
 }
