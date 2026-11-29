@@ -1,0 +1,334 @@
+<title>Strony techniczne</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* Wygląd jak instrukcja „Pliki w Nextcloud krok po kroku”: boczny spis rozdziałów, jedna kolumna treści, wersja do druku. */
+  :root { --blue:#1E6DFF; --blue-dark:#0A3C9C; --ink:#1D1D1A; --muted:#55554F; --line:#D6D6D1;
+    --soft:#EEF4FF; --warn:#FFF4E5; --warn-ink:#7A4100; --bg:#FFFFFF; --side:#F6F7F9; --code:#F1F1EE; --hover:#E4E9F2; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg);
+    font-size: 17px; line-height: 1.6; margin: 0; }
+  a { color: var(--blue-dark); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--ink); color: var(--bg); padding: 8px 14px; z-index: 10; }
+  .skip:focus { left: 8px; top: 8px; }
+
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { background: var(--side); border-right: 1px solid var(--line); position: sticky; top: 0;
+    height: 100vh; overflow-y: auto; padding: 24px 18px; }
+  .sidebar .brand { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 0 4px; }
+  .sidebar .by { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .sidebar ol { list-style: none; padding: 0; margin: 0 0 18px; }
+  .sidebar li { margin: 0; }
+  .sidebar li a { display: block; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: var(--ink);
+    font-size: 15px; line-height: 1.35; }
+  .sidebar li a:hover { background: var(--hover); }
+  .sidebar li a.active { background: var(--blue-dark); color: var(--bg); font-weight: 600; }
+  .sidebar li.sep { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 14px 10px 4px; }
+  .sidebar .pdf { display: block; text-align: center; background: var(--ink); color: var(--bg); text-decoration: none;
+    font-weight: 600; padding: 10px; border-radius: 6px; }
+  main { padding: 40px 48px 80px; max-width: 920px; min-width: 0; }
+  .menu-toggle { display: none; }
+
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 27px; color: var(--blue-dark); margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 20px; margin: 26px 0 8px; }
+  p { margin: 0 0 12px; }
+  ol, ul { margin: 0 0 14px; padding-left: 26px; }
+  li { margin-bottom: 6px; }
+  .lead { font-size: 20px; max-width: 640px; }
+  .meta { color: var(--muted); }
+  .part-title { margin: 72px 0 0; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--warn-ink);
+    background: var(--warn); display: inline-block; padding: 6px 12px; border-radius: 6px; }
+  .tip, .warn, .note { padding: 14px 18px; margin: 14px 0 18px; border-radius: 8px; break-inside: avoid; }
+  .tip { background: var(--soft); }
+  .warn { background: var(--warn); }
+  .tip p:last-child, .warn p:last-child { margin-bottom: 0; }
+  .box-title { display: block; font-weight: 700; margin-bottom: 4px; }
+  figure { margin: 16px 0 22px; break-inside: avoid; }
+  figure img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+  figure.narrow img { max-width: 340px; }
+  figure.half img { max-width: 520px; }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+  .shots { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; margin: 16px 0 22px; }
+  .shots figure { margin: 0; min-width: 0; }
+  .table-wrap { overflow-x: auto; margin: 8px 0 18px; }
+  table { width: 100%; border-collapse: collapse; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: .86em; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 0 0 18px; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding-left: 30px; position: relative; }
+  .checklist li::before { content: "☐"; position: absolute; left: 0; top: -2px; font-size: 20px; color: var(--blue-dark); }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 22px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .facts > div { background: var(--side); padding: 12px 16px; min-width: 0; }
+  .facts dt { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+  .facts dd { margin: 0; }
+  @media (max-width: 600px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+  .cover-print, .toc-print { display: none; }
+
+  @media (max-width: 900px) {
+    .layout { display: block; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+    .sidebar nav { display: none; }
+    .sidebar.open nav { display: block; margin-top: 12px; }
+    .menu-toggle { display: inline-block; margin-top: 8px; font: inherit; font-weight: 600; background: var(--ink); color: var(--bg);
+      border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    main { padding: 24px 16px 60px; }
+    h1 { font-size: 30px; }
+    h2 { font-size: 23px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  @media print {
+    body { font-size: 11pt; }
+    .layout { display: block; }
+    .sidebar, .skip, .web-only { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .cover-print { display: flex; flex-direction: column; justify-content: space-between; height: 255mm; break-after: page; }
+    .cover-print .bar { height: 6mm; width: 40mm; background: var(--blue); margin-bottom: 10mm; }
+    .cover-print h1 { font-size: 30pt; }
+    .cover-print .lead { font-size: 14pt; }
+    .cover-print .meta { border-top: 1px solid var(--line); padding-top: 4mm; color: var(--ink); }
+    .toc-print { display: block; break-after: page; }
+    .toc-print ol { font-size: 12pt; }
+    .web-head { display: none; }
+    h2 { font-size: 17pt; margin: 9mm 0 3mm; break-after: avoid; border-top: 0; padding-top: 0; }
+    h2.newpage { break-before: page; margin-top: 0; }
+    .part-title { margin-top: 0; break-before: page; break-after: avoid; }
+    h3 { font-size: 12.5pt; break-after: avoid; }
+    figure { margin: 3mm auto 5mm; max-width: 150mm; }
+    .shots { display: block; }
+    .shots figure { margin: 3mm auto 5mm; }
+    figcaption { font-size: 9.5pt; }
+    pre { white-space: pre-wrap; font-size: 8.5pt; }
+    a { color: var(--ink); text-decoration: none; }
+  }
+</style>
+
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <p class="brand">Strony techniczne<br>w weCMS</p>
+  <p class="by">Autor: Ziemowit Gil</p>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="spis">Spis treści</button>
+  <nav id="spis" aria-label="Rozdziały">
+    <ol>
+      <li><a href="#o-module">1. O module</a></li>
+      <li><a href="#gdzie">2. Gdzie są strony techniczne</a></li>
+      <li><a href="#ochrona">3. Co wolno, a czego nie</a></li>
+      <li><a href="#edycja">4. Edycja treści</a></li>
+      <li><a href="#wlaczanie">5. Włączanie i wyłączanie</a></li>
+      <li><a href="#slownik">6. Słownik pojęć</a></li>
+      <li class="sep" aria-hidden="true">Część techniczna</li>
+      <li><a href="#t-architektura">7. Budowa modułu</a></li>
+      <li><a href="#t-api">8. Jak moduł zgłasza swoje strony</a></li>
+      <li><a href="#t-zmiany">9. Co moduł zmienia względem wersji bez modułu</a></li>
+      <li><a href="#t-testy">10. Testy</a></li>
+    </ol>
+    <a class="pdf" href="wecms-strony-techniczne-instrukcja.pdf">Pobierz PDF</a>
+  </nav>
+</aside>
+
+<main id="tresc">
+
+<div class="cover-print">
+  <div>
+    <div class="bar" aria-hidden="true"></div>
+    <h1>Strony techniczne<br>w weCMS</h1>
+    <p class="lead">Mały moduł weCMS, który odkłada strony robocze innych modułów do osobnej zakładki i chroni je przed publikacją, przeniesieniem i usunięciem. Treść zmieniasz w nich normalnie, w edytorze blokowym.</p>
+    <p>Rozdziały od 1 do 6 są dla redakcji i administratora serwisu. Część techniczna, od rozdziału 7, jest dla osób, które tworzą albo wdrażają moduły.</p>
+  </div>
+  <div class="meta">
+    <p><strong>Autor:</strong> Ziemowit Gil</p>
+    <p><strong>Data:</strong> listopad 2026 · moduł weCMS „Strony techniczne” 1.0</p>
+    <p>Wersja online z klikalnym spisem treści: ziemowitgil.pl/instrukcje</p>
+  </div>
+</div>
+
+<nav class="toc-print" aria-label="Spis treści do druku">
+  <h2>Spis treści</h2>
+  <ol>
+    <li>O module</li>
+    <li>Gdzie są strony techniczne</li>
+    <li>Co wolno, a czego nie</li>
+    <li>Edycja treści</li>
+    <li>Włączanie i wyłączanie</li>
+    <li>Słownik pojęć</li>
+    <li>Budowa modułu</li>
+    <li>Jak moduł zgłasza swoje strony</li>
+    <li>Co moduł zmienia względem wersji bez modułu</li>
+    <li>Testy</li>
+  </ol>
+</nav>
+
+<header class="web-head">
+  <h1>Strony techniczne</h1>
+  <p class="lead">Mały moduł weCMS, który odkłada strony robocze innych modułów do osobnej zakładki i chroni je przed publikacją, przeniesieniem i usunięciem. Treść zmieniasz w nich normalnie, w edytorze blokowym.</p>
+  <p>Rozdziały od 1 do 6 są dla redakcji i administratora serwisu. Część techniczna, od rozdziału 7, jest dla osób, które tworzą albo wdrażają moduły.</p>
+  <p class="meta">Autor: Ziemowit Gil · listopad 2026</p>
+  <dl class="facts">
+    <div><dt>Gdzie w panelu</dt><dd>Treści → Strony → zakładka „Strony techniczne”</dd></div>
+    <div><dt>Rodzaj</dt><dd>mały moduł, wbudowany, bez osobnej licencji</dd></div>
+    <div><dt>Identyfikator</dt><dd><code>technical_pages</code></dd></div>
+    <div><dt>Wymagany przez</dt><dd>Darowizny i zbiórki</dd></div>
+  </dl>
+</header>
+
+    <div class="warn" role="note">
+      <p><span class="box-title">Ważne: tego modułu nie wyłączaj, gdy działa moduł darowizn</span>„Strony techniczne” to mały moduł weCMS, z którego korzysta duży moduł „Darowizny i zbiórki”. Dopóki darowizny są włączone, CMS nie pozwoli wyłączyć „Stron technicznych”. Bez nich strony modułu darowizn trafiłyby do zwykłego drzewa Stron i łatwo byłoby je opublikować albo usunąć.</p>
+    </div>
+
+    <h2 id="o-module" class="newpage">1. O module</h2>
+    <div class="tip"><p><span class="box-title">W skrócie</span>Niektóre moduły zakładają w Stronach własne strony robocze, na przykład treść strony zbiórki albo stronę „Dziękujemy za wpłatę”. Moduł „Strony techniczne” odkłada je na bok, do osobnej zakładki, i pilnuje, żeby nikt ich przez pomyłkę nie opublikował, nie przeniósł ani nie usunął. Treść można w nich zmieniać normalnie, w edytorze blokowym.</p></div>
+    <h3>Mały moduł</h3>
+    <p>Moduły weCMS dzielą się na małe i duże. Mały moduł wprowadza drobne zmiany i działa na typach treści, które CMS już ma. „Strony techniczne” jest właśnie takim modułem: nie ma własnych danych w bazie, działa na zwykłych Stronach i tylko zmienia to, jak panel je pokazuje i co pozwala z nimi zrobić. Moduł jest wbudowany w weCMS i włączony od razu po instalacji, bez osobnej licencji.</p>
+    <h3>Co robi</h3>
+    <ul>
+      <li>W <strong>Treści → Strony</strong> dodaje zakładkę „Strony techniczne” z liczbą stron, obok „Strony Nawigator” i „Strony lista”.</li>
+      <li>W Nawigatorze zbiera strony techniczne na dole drzewa, w zwijanej grupie, osobno dla każdego modułu.</li>
+      <li>Usuwa je ze zwykłej listy Stron. Wyszukiwarka nadal je znajduje.</li>
+      <li>Blokuje publikację, zmianę tytułu, adresu, miejsca w drzewie i menu oraz usuwanie stron technicznych.</li>
+      <li>Przy stronie technicznej przycisk „Edytuj” otwiera od razu edytor blokowy, bez formularza ustawień i bez panelu publikacji.</li>
+    </ul>
+    <h3>Kto z niego korzysta</h3>
+    <p>Teraz korzysta z niego moduł „Darowizny i zbiórki”: zgłasza jako strony techniczne treść każdej zbiórki w każdym języku, stronę po płatności i stronę zarządzania wpłatami cyklicznymi. Z tego samego mechanizmu mogą korzystać kolejne moduły, a każdy dostaje w grupie własną podgrupę.</p>
+
+    <h2 id="gdzie">2. Gdzie są strony techniczne</h2>
+    <p>Strony techniczne znajdziesz na trzy sposoby:</p>
+    <ul>
+      <li>zakładka <strong>Strony techniczne</strong> nad listą Stron pokazuje wszystkie, z krótkim opisem, do czego służą;</li>
+      <li>w <strong>Strony Nawigator</strong> są na dole drzewa, w grupie „Strony techniczne”, z nazwą modułu (np. „Zbiórki online”) i liczbą stron. Grupa jest zwinięta, dopóki nie wybierzesz w niej strony;</li>
+      <li>wyszukiwarka Stron znajduje je po tytule, np. „[Zbiórki online]”.</li>
+    </ul>
+    <p>Opcja drzewa „Ukryj szkice” nie chowa stron technicznych, choć zawsze są szkicami. Dzięki temu grupa nie znika razem z innymi szkicami.</p>
+    <p>Zwykle nie trzeba ich tu szukać. Moduł, który je założył, ma własne przyciski „Edytuj bloki” przy odpowiednich miejscach, np. w formularzu kampanii modułu darowizn.</p>
+
+    <h2 id="ochrona">3. Co wolno, a czego nie</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Działanie</th><th scope="col">Strona techniczna</th></tr></thead>
+      <tbody>
+        <tr><td>Zmiana treści w edytorze blokowym</td><td>tak</td></tr>
+        <tr><td>Podgląd w panelu</td><td>tak</td></tr>
+        <tr><td>Publikacja (także operacją zbiorczą)</td><td>nie</td></tr>
+        <tr><td>Zmiana tytułu, adresu, strony nadrzędnej, działania</td><td>nie</td></tr>
+        <tr><td>Pokazanie w menu albo w mapie strony</td><td>nie</td></tr>
+        <tr><td>Przeciągnięcie w drzewie, „Przenieś pod”</td><td>nie</td></tr>
+        <tr><td>Usunięcie (także do kosza i operacją zbiorczą)</td><td>nie</td></tr>
+      </tbody>
+    </table></div>
+    <p>Gdy ktoś spróbuje zrobić coś zablokowanego, panel pokazuje komunikat, że to strona techniczna modułu, i nic nie zmienia. Zapis z edytora blokowego ze zmienionym tytułem też zostanie odrzucony; sama treść zapisze się normalnie po przywróceniu tytułu.</p>
+    <p>Strony techniczne usuwa tylko moduł, który je założył. Moduł darowizn robi to na przykład razem z usuwaną kampanią.</p>
+
+    <h2 id="edycja">4. Edycja treści</h2>
+    <ol>
+      <li>Otwórz stronę techniczną: z przycisku „Edytuj bloki” w module albo z zakładki „Strony techniczne”.</li>
+      <li>Zmień treść w edytorze blokowym tak jak na zwykłej stronie. Moduły dokładają tu często własne bloki, np. „Zbiórki online”.</li>
+      <li>Kliknij <strong>Zapisz</strong>. Zmiana pojawia się tam, gdzie moduł pokazuje tę stronę, np. na stronie zbiórki.</li>
+    </ol>
+    <p>Tytułu nie da się zmienić. Przedrostek w nawiasie, np. „[Zbiórki online] Strona po płatności, Polski”, mówi wszystkim w panelu, do czego służy strona.</p>
+
+    <h2 id="wlaczanie">5. Włączanie i wyłączanie</h2>
+    <p>Moduł jest wbudowany i włączony od razu. Wyłącza się go w <strong>System → Moduły</strong> albo poleceniem <code>php artisan module:deactivate technical_pages</code>.</p>
+    <ul>
+      <li>Gdy włączony jest moduł, który go wymaga (np. „Darowizny i zbiórki”), CMS nie pozwoli wyłączyć „Stron technicznych” i powie, które moduły trzeba najpierw wyłączyć.</li>
+      <li>Modułu darowizn nie da się włączyć, dopóki „Strony techniczne” są wyłączone.</li>
+      <li>Po wyłączeniu modułu zakładka i grupa znikają, ochrona przestaje działać, a strony techniczne wracają do zwykłego drzewa jako szkice. Nic nie jest usuwane.</li>
+    </ul>
+
+    <h2 id="slownik">6. Słownik pojęć</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Pojęcie</th><th scope="col">Znaczenie</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Strona techniczna</th><td>Strona CMS, którą moduł założył na własne potrzeby i pokazuje sam, w swoim miejscu. Nie jest publikowana pod własnym adresem.</td></tr>
+        <tr><th scope="row">Mały moduł</th><td>Moduł z drobnymi zmianami, działający na typach treści, które CMS już ma.</td></tr>
+        <tr><th scope="row">Duży moduł</th><td>Moduł, który zastępuje albo rozbudowuje funkcję wbudowaną w CMS i ma własne dane, np. „Darowizny i zbiórki”.</td></tr>
+        <tr><th scope="row">Moduł wymagany</th><td>Moduł, bez którego inny moduł nie działa. CMS nie włączy modułu bez wymaganych i nie wyłączy modułu, z którego inne korzystają.</td></tr>
+        <tr><th scope="row">Wersja bez modułu</th><td>weCMS z wyłączonym modułem: strony techniczne są wtedy zwykłymi szkicami.</td></tr>
+      </tbody>
+    </table></div>
+
+    <p class="part-title" id="techniczna">Część techniczna</p>
+    <h2 id="t-architektura">7. Budowa modułu</h2>
+<pre><code>modules/TechnicalPages/
+  module.json                         identyfikator technical_pages, built_in: true, requires: []
+  Providers/TechnicalPagesServiceProvider.php   widoki technical-pages::, Registry::guard()
+  Support/Registry.php                rejestr dostawców, ochrona, groups() / ids() / isTechnical()
+  resources/views/tree-group.blade.php  grupa w drzewie Stron
+  resources/views/list-note.blade.php   opis nad listą w zakładce
+app/Support/TechnicalPages.php        fasada rdzenia (bezczynna bez modułu)</code></pre>
+    <p>Moduł nie ma migracji ani własnych tabel. Rdzeń i inne moduły wołają wyłącznie fasadę <code>App\Support\TechnicalPages</code>. Gdy katalogu modułu nie ma albo moduł jest wyłączony, fasada zwraca puste listy, a <code>withoutProtection()</code> po prostu wykonuje przekazaną funkcję.</p>
+
+    <h2 id="t-api">8. Jak moduł zgłasza swoje strony</h2>
+<pre><code>// w boot() providera modułu
+\App\Support\TechnicalPages::extend(fn () =&gt; [
+    'label' =&gt; 'Zbiórki online',               // nazwa podgrupy w drzewie
+    'ids'   =&gt; ContentPage::query()->pluck('page_id')->all(),
+]);
+
+// usuwanie własnych stron (np. razem z kampanią)
+\App\Support\TechnicalPages::withoutProtection(fn () =&gt; $page-&gt;delete());</code></pre>
+    <ul>
+      <li>Dostawca jest wywoływany przy każdym pytaniu o strony (drzewo, lista, zapis Strony), więc zwraca bieżące identyfikatory.</li>
+      <li>Dwa dostawcy z tą samą etykietą dają jedną podgrupę.</li>
+      <li>Ochrona działa na modelu: <code>Page::saving</code> blokuje publikację i zmianę pól z <code>TechnicalPages::LOCKED_ATTRIBUTES</code> (tytuł, adres, strona nadrzędna, działanie, typ, witryna, menu, mapa strony, harmonogram, wyróżnienie, archiwum, flagi systemowe), a <code>Page::deleting</code> blokuje usunięcie. Treść, bloki i opis meta można zmieniać.</li>
+      <li>Blokada w żądaniu z panelu kończy się przekierowaniem z komunikatem w <code>session('error')</code> albo odpowiedzią 422 dla zapisu z edytora (JSON). W konsoli rzuca <code>RuntimeException</code>.</li>
+    </ul>
+
+    <h2 id="t-zmiany">9. Co moduł zmienia względem wersji bez modułu</h2>
+    <p>W bazie nic. W kodzie CMS są punkty zaczepienia, które bez modułu nic nie robią:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Plik</th><th scope="col">Zmiana</th></tr></thead>
+      <tbody>
+        <tr><td><code>app/Support/TechnicalPages.php</code></td><td>fasada przekazująca wywołania do modułu</td></tr>
+        <tr><td><code>app/Http/Controllers/Admin/PageController.php</code></td><td>drzewo bez stron technicznych i grupa na dole, zakładka <code>?grupa=techniczne</code>, lista bez nich (poza wyszukiwaniem), operacje zbiorcze je pomijają, <code>edit()</code> przekierowuje do edytora blokowego</td></tr>
+        <tr><td><code>app/Http/Controllers/Admin/BlockEditorController.php</code></td><td>przy stronie technicznej edytor dostaje <code>settings: null</code> (bez panelu publikacji)</td></tr>
+        <tr><td><code>resources/views/admin/pages/tree.blade.php</code>, <code>index.blade.php</code></td><td>dołączają widoki modułu <code>technical-pages::tree-group</code> i <code>::list-note</code>, gdy istnieją</td></tr>
+        <tr><td><code>resources/views/admin/partials/content-nav-tabs.blade.php</code></td><td>zakładka „Strony techniczne”, gdy jest choć jedna taka strona</td></tr>
+        <tr><td><code>app/Modules/ModuleManager.php</code>, <code>ModuleController</code>, <code>module:activate</code>, <code>module:deactivate</code></td><td>pilnowanie pola <code>requires</code> w <code>module.json</code>: bez wymaganych modułów nie da się włączyć modułu, a modułu, z którego korzystają inne, nie da się wyłączyć</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="t-testy">10. Testy</h2>
+<pre><code>php artisan test tests/Feature/TechnicalPagesModuleTest.php
+php artisan test tests/Feature/Donations/DonationBlocksAndBarTest.php --filter=technical</code></pre>
+    <ul>
+      <li><code>TechnicalPagesModuleTest</code>: moduł wbudowany i aktywny, grupa w drzewie, blokada publikacji; po wyłączeniu modułu brak grupy, zakładki i ochrony; pilnowanie zależności przy <code>module:activate</code> i <code>module:deactivate</code>.</li>
+      <li>W testach modułu darowizn: grupa i zakładka ze stronami zbiórek, ochrona przed publikacją, zmianą tytułu, usunięciem i operacją zbiorczą, usuwanie stron razem z kampanią.</li>
+    </ul>
+
+<p class="meta" style="margin-top:48px">Moduł wbudowany w weCMS. Wymagany przez moduł „Darowizny i zbiórki”.</p>
+</main>
+</div>
+
+<script>
+(function () {
+  var sidebar = document.getElementById('sidebar');
+  var toggle = sidebar.querySelector('.menu-toggle');
+  toggle.addEventListener('click', function () {
+    var open = sidebar.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  var links = Array.prototype.slice.call(sidebar.querySelectorAll('nav a[href^="#"]'));
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 900px)').matches) { sidebar.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+    });
+  });
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function update() {
+    var current = 0;
+    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) {
+      a.classList.toggle('active', i === current);
+      if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
