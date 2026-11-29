@@ -93,6 +93,9 @@ final class ModuleBlocks
             }
         }
 
+        $editSection = $kind === 'przycisk' ? 'intro' : (self::KIND_SECTION[$kind] ?? 'form');
+        $inner = view('donations::public._edit', ['links' => FrontEdit::forSection($editSection, $campaign, $locale), 'label' => 'blok zbiórki'])->render() . $inner;
+
         $html = view('donations::public._style')->render()
             . Themes::style(Themes::resolve($campaign))
             . '<div class="dn dn-block dn-block--' . e($kind ?: 'formularz') . '" lang="' . e($locale) . '">' . $inner . '</div>';

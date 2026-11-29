@@ -90,6 +90,8 @@ Route::middleware('web')->group(function (): void {
                 Route::get('ustawienia', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
                 Route::put('ustawienia', [Admin\SettingsController::class, 'update'])->name('settings.update');
                 Route::post('ustawienia/licencja', [Admin\SettingsController::class, 'checkLicense'])->name('settings.license');
+                // Pasek zbiórki ustawiany prosto ze strony głównej (panel widoczny tylko dla uprawnionych).
+                Route::put('ustawienia/pasek', [Admin\SettingsController::class, 'bar'])->name('settings.bar');
             });
             // Licencja i dostęp — tylko administrator.
             Route::put('ustawienia/plan', [Admin\SettingsController::class, 'plan'])->name('settings.plan')->middleware('admin');

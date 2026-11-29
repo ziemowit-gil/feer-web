@@ -38,26 +38,40 @@ final class CampaignBar
         return $campaign && $campaign->isOpen() ? $campaign : null;
     }
 
+    /** Czy zalogowana osoba może ustawiać pasek ze strony (rola z uprawnieniem do ustawień modułu). */
+    public static function canEdit(Request $request): bool
+    {
+        return \Modules\Donations\Services\ModuleAccess::can($request->user(), 'settings.manage');
+    }
+
+    /** @return array{bar: ?string, admin: ?string} pasek (w wybranym miejscu) i panel ustawień (zawsze na górze) */
+    public static function parts(Request $request): array
+    {
+        $isHome = $request->routeIs('home') || $request->path() === '/';
+        $bar = null;
+        if (Settings::get('bar_enabled') && (Settings::get('bar_scope', 'home') === 'all' || $isHome) && ($campaign = self::campaign())) {
+            $bar = self::render($campaign);
+        }
+
+        return ['bar' => $bar, 'admin' => $isHome && self::canEdit($request) ? self::adminPanel() : null];
+    }
+
+    /** Pasek i panel razem (do testów i szablonów). */
     public static function html(Request $request): ?string
     {
-        if (! Settings::get('bar_enabled')) {
-            return null;
-        }
-        $isHome = $request->routeIs('home') || $request->path() === '/';
-        if (Settings::get('bar_scope', 'home') !== 'all' && ! $isHome) {
-            return null;
-        }
-        $campaign = self::campaign();
-        if (! $campaign) {
-            return null;
-        }
-        $locale = Locale::current();
-        $position = self::position();
+        $p = self::parts($request);
 
-        return view('donations::public.campaign-bar', [
+        return ($p['bar'] ?? '') . ($p['admin'] ?? '') ?: null;
+    }
+
+    public static function render(Campaign $campaign): string
+    {
+        $locale = Locale::current();
+
+        return view(\Modules\Donations\Services\Layouts::view('campaign-bar'), [
             'campaign' => $campaign,
             'locale' => $locale,
-            'position' => $position,
+            'position' => self::position(),
             'title' => $campaign->tr('title', $locale),
             'raised' => Money::format($campaign->raised_amount, $campaign->currency),
             'goal' => $campaign->isGoal() ? Money::format((int) $campaign->goal_amount, $campaign->currency) : null,
@@ -65,6 +79,16 @@ final class CampaignBar
             'url' => route('donations.show', $campaign),
             't' => fn (string $k, array $r = []) => Texts::get($k, $r, $locale),
             'theme' => Themes::style(Themes::resolve($campaign)),
+        ])->render();
+    }
+
+    /** Panel ustawień paska na stronie głównej (tylko dla uprawnionych, nigdy dla gości). */
+    public static function adminPanel(): string
+    {
+        return view('donations::public.campaign-bar-admin', [
+            'settings' => Settings::all(),
+            'campaigns' => Campaign::query()->where('status', 'active')->latest('id')->get(),
+            'current' => self::campaign(),
         ])->render();
     }
 }

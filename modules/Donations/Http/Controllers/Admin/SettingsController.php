@@ -54,6 +54,24 @@ class SettingsController extends AdminController
         return back()->with('status', 'Plan licencji zapisany. Stan: ' . $state['message']);
     }
 
+    /** Pasek zbiórki: zapis z panelu na stronie głównej. */
+    public function bar(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'bar_position' => ['required', 'in:' . implode(',', array_keys(\Modules\Donations\Support\CampaignBar::POSITIONS))],
+            'bar_scope' => ['required', 'in:' . implode(',', array_keys(\Modules\Donations\Support\CampaignBar::SCOPES))],
+            'bar_campaign_id' => ['nullable', 'integer', 'exists:dn_campaigns,id'],
+        ]);
+        Settings::setMany([
+            'bar_enabled' => $request->boolean('bar_enabled'),
+            'bar_position' => $data['bar_position'],
+            'bar_scope' => $data['bar_scope'],
+            'bar_campaign_id' => $data['bar_campaign_id'] ?? null,
+        ]);
+
+        return redirect()->to(url()->previous() ?: url('/'))->with('dn_bar_status', 'Ustawienia paska zbiórki zapisane.');
+    }
+
     /** Usuwa wpłaty i wpłaty cykliczne z testowego dostawcy płatności. */
     public function purgeTest(): RedirectResponse
     {

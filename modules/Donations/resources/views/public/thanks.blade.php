@@ -21,6 +21,7 @@
                 <p class="dn-alert dn-alert--error" role="alert">{{ $t('thanks.failed') }}</p>
                 @if ($campaign)<p><a class="dn-btn" href="{{ route('donations.show', $campaign) }}?lang={{ $locale }}">{{ $t('thanks.retry') }}</a></p>@endif
             @endif
+        @include('donations::public._edit', ['links' => \Modules\Donations\Support\FrontEdit::forModulePage('thanks', $locale), 'label' => 'strona modułu'])
             @if ($blocksHtml = \Modules\Donations\Services\ContentPages::html('thanks', $locale))
                 <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
             @endif

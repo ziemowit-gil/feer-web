@@ -26,22 +26,31 @@ class InjectCampaignBar
             return $response;
         }
 
-        $html = rescue(fn () => CampaignBar::html($request), null, false);
-        if (! $html) {
+        $parts = rescue(fn () => CampaignBar::parts($request), ['bar' => null, 'admin' => null], false);
+        if (! $parts['bar'] && ! $parts['admin']) {
             return $response;
         }
 
         $content = (string) $response->getContent();
-        $position = CampaignBar::position();
-        $patched = match ($position) {
-            'top' => preg_replace('~(<main\b[^>]*>)~i', '$1' . $html, $content, 1, $n),
-            'bottom' => preg_replace('~(</main>)~i', $html . '$1', $content, 1, $n),
-            default => preg_replace('~(</body>)~i', $html . '$1', $content, 1, $n),
-        };
-        if (($n ?? 0) > 0 && is_string($patched)) {
-            $response->setContent($patched);
+        if ($parts['bar']) {
+            $content = self::inject($content, CampaignBar::position(), $parts['bar']);
         }
+        if ($parts['admin']) {
+            $content = self::inject($content, 'top', $parts['admin']);
+        }
+        $response->setContent($content);
 
         return $response;
+    }
+
+    private static function inject(string $content, string $position, string $html): string
+    {
+        $patched = match ($position) {
+            'top' => preg_replace('~(<main\b[^>]*>)~i', '$1' . str_replace(['\\', '$'], ['\\\\', '\\$'], $html), $content, 1),
+            'bottom' => preg_replace('~(</main>)~i', str_replace(['\\', '$'], ['\\\\', '\\$'], $html) . '$1', $content, 1),
+            default => preg_replace('~(</body>)~i', str_replace(['\\', '$'], ['\\\\', '\\$'], $html) . '$1', $content, 1),
+        };
+
+        return is_string($patched) ? $patched : $content;
     }
 }

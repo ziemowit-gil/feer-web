@@ -81,4 +81,48 @@ class DonationBlocksAndBarTest extends TestCase
         Settings::set('bar_scope', 'all');
         $this->get(route('donations.show', $c))->assertDontSee('dn-bar__inner', false);
     }
+
+    public function test_admin_sets_bar_options_right_on_homepage(): void
+    {
+        $c = $this->campaign();
+        $admin = $this->admin();
+
+        // Gość nie widzi panelu, administrator widzi go nawet przy wyłączonym pasku.
+        $this->get('/')->assertDontSee('Ustawienia paska zbiórki');
+        $this->actingAs($admin)->get('/')->assertSee('Ustawienia paska zbiórki')->assertSee('Pasek zbiórki: wyłączony')->assertDontSee('dn-bar__inner', false);
+
+        $this->actingAs($admin)->from('/')->put(route('admin.donations_module.settings.bar'), [
+            'bar_enabled' => 1, 'bar_position' => 'bottom', 'bar_scope' => 'all', 'bar_campaign_id' => $c->id,
+        ])->assertRedirect('/');
+        $this->assertTrue((bool) Settings::get('bar_enabled'));
+        $this->assertSame('bottom', Settings::get('bar_position'));
+
+        $html = $this->actingAs($admin)->get('/')->assertSee('Ustawienia paska zbiórki zapisane.')->getContent();
+        $this->assertLessThan(strpos($html, '</main>'), strpos($html, 'dn-bar--bottom'));
+        $this->assertLessThan(strpos($html, 'dn-bar--bottom'), strpos($html, 'dn-bar-admin'));
+
+        // Rola bez ustawień modułu (Księgowość) nie widzi panelu i nie zapisze ustawień.
+        $acc = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_COORDINATOR]);
+        \Modules\Donations\Services\ModuleAccess::sync([$acc->id => 'accounting'], $admin);
+        $this->actingAs($acc)->get('/')->assertDontSee('Ustawienia paska zbiórki');
+        $this->actingAs($acc)->put(route('admin.donations_module.settings.bar'), ['bar_position' => 'top', 'bar_scope' => 'home'])->assertForbidden();
+    }
+
+    public function test_front_edit_links_follow_role(): void
+    {
+        $c = $this->campaign();
+        $this->get(route('donations.show', $c))->assertDontSee('Edytuj stronę zbiórki');
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->get(route('donations.show', $c))->assertSee('Edytuj stronę zbiórki')
+            ->assertSee(route('admin.donations_module.gateways.index'), false)
+            ->assertSee(route('admin.donations_module.content.edit', ['campaign:' . $c->id, 'pl']), false)
+            ->assertSee('Edycja: Formularz wpłaty');
+
+        $ed = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_PR_EDITOR]);
+        \Modules\Donations\Services\ModuleAccess::sync([$ed->id => 'editor'], $admin);
+        $this->actingAs($ed)->get(route('donations.show', $c))->assertSee('Treść w edytorze blokowym')
+            ->assertDontSee(route('admin.donations_module.gateways.index'), false)
+            ->assertDontSee(route('admin.donations_module.rachunki.index'), false);
+    }
 }

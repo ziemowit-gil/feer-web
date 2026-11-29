@@ -11,6 +11,7 @@
     <div class="dn-wrap" style="max-width:48rem">
         <h1>{{ $t('manage.list') }}</h1>
         @if (session('dn_status'))<p class="dn-alert dn-alert--ok" role="status" tabindex="-1" x-data x-init="$el.focus()">{{ session('dn_status') }}</p>@endif
+        @include('donations::public._edit', ['links' => \Modules\Donations\Support\FrontEdit::forModulePage('manage', $locale), 'label' => 'strona modułu'])
         @if ($blocksHtml = \Modules\Donations\Services\ContentPages::html('manage', $locale))
             <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
         @endif
