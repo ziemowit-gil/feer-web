@@ -50,6 +50,12 @@
                 <div><label for="starts_at" class="{{ $lbl }}">Początek (opcjonalnie)</label><input type="datetime-local" id="starts_at" name="starts_at" value="{{ old('starts_at', $campaign->starts_at?->format('Y-m-d\TH:i')) }}" class="{{ $inp }}"></div>
                 <div><label for="ends_at" class="{{ $lbl }}">Koniec zbiórki</label><input type="datetime-local" id="ends_at" name="ends_at" value="{{ old('ends_at', $campaign->ends_at?->format('Y-m-d\TH:i')) }}" class="{{ $inp }}"></div>
             </div>
+            <div><label for="theme" class="{{ $lbl }}">Motyw wyglądu strony</label>
+                <select id="theme" name="theme" class="{{ $inp }} sm:max-w-md" aria-describedby="theme-help">
+                    <option value="">Jak w ustawieniach modułu</option>
+                    @foreach (\Modules\Donations\Services\Themes::choices() as $tk => $tl)@continue($tk === 'auto')<option value="{{ $tk }}" @selected(old('theme', $campaign->theme) === $tk)>{{ $tl }}</option>@endforeach
+                </select>
+                <p id="theme-help" class="mt-1 text-xs text-muted">Motywy i własny kolor ustawisz w Ustawienia i licencja → Wygląd stron modułu.</p></div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div><label for="payment_mode" class="{{ $lbl }}">Sposób przyjmowania wpłat</label>
                     <select id="payment_mode" name="payment_mode" x-model="mode" class="{{ $inp }}">@foreach (\Modules\Donations\Models\Campaign::PAYMENT_MODES as $k => $v)<option value="{{ $k }}" @selected(old('payment_mode', $campaign->payment_mode) === $k)>{{ $v }}</option>@endforeach</select></div>

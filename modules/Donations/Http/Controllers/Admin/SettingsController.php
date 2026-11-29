@@ -28,6 +28,7 @@ class SettingsController extends AdminController
                 ? User::query()->where('role', '!=', User::ROLE_ADMIN)->orderBy('name')->get(['id', 'name', 'email', 'role'])
                 : collect(),
             'granted' => UserAccess::query()->pluck('user_id')->all(),
+            'siteTemplate' => \Modules\Donations\Services\Themes::siteTemplate(),
             'campaigns' => \Modules\Donations\Models\Campaign::query()->where('status', '!=', 'draft')->latest()->get(['id', 'title', 'status']),
         ]);
     }
@@ -85,7 +86,18 @@ class SettingsController extends AdminController
             'notify_email' => ['nullable', 'email', 'max:190'],
             'webhook_url' => ['nullable', 'url:https', 'max:500'],
             'support_campaign_id' => ['nullable', 'integer', 'exists:dn_campaigns,id'],
+            'theme' => ['nullable', 'in:' . implode(',', array_keys(\Modules\Donations\Services\Themes::choices()))],
+            'theme_color' => ['nullable', 'required_if:theme,custom', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'theme_radius' => ['nullable', 'in:0,.375rem,.5rem,.75rem,1rem'],
+        ], [
+            'theme_color.required_if' => 'Przy motywie „Własny kolor” podaj kolor, np. #1752BF.',
+            'theme_color.regex' => 'Kolor podaj w zapisie #RRGGBB, np. #1752BF.',
         ]);
+        if (filled($data['theme_color'] ?? null) && \Modules\Donations\Services\Themes::contrast($data['theme_color'], '#FFFFFF') < 4.5) {
+            return back()->withInput()->withErrors(['theme_color' => sprintf(
+                'Kolor %s ma za mały kontrast z białym tekstem (%.1f:1, potrzeba co najmniej 4,5:1). Wybierz ciemniejszy odcień.',
+                $data['theme_color'], \Modules\Donations\Services\Themes::contrast($data['theme_color'], '#FFFFFF'))]);
+        }
         $keyChanged = trim((string) ($data['license_key'] ?? '')) !== (string) Settings::get('license_key');
 
         Settings::setMany([
@@ -101,6 +113,9 @@ class SettingsController extends AdminController
             'webhook_url' => $data['webhook_url'] ?? '',
             'webhook_secret' => Settings::get('webhook_secret') ?: Str::random(40),
             'support_campaign_id' => $data['support_campaign_id'] ?? null,
+            'theme' => $data['theme'] ?? 'auto',
+            'theme_color' => strtoupper((string) ($data['theme_color'] ?? '')),
+            'theme_radius' => $data['theme_radius'] ?? '.5rem',
         ]);
         if ($request->boolean('regenerate_secret')) {
             Settings::set('webhook_secret', Str::random(40));

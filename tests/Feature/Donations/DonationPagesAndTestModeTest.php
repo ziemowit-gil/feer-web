@@ -139,4 +139,18 @@ class DonationPagesAndTestModeTest extends TestCase
         $this->actingAs($admin)->put(route('admin.donations_module.gateways.test_provider'), ['enabled' => 0]);
         $this->assertFalse((bool) Settings::get('test_mode'));
     }
+
+    public function test_donate_url_for_template_links(): void
+    {
+        $mm = app(\App\Modules\ModuleManager::class);
+        $mm->install($mm->get('donations_module'));
+        $mm->activate('donations_module');
+        $this->assertNull(\Modules\Donations\Support\SupportPage::donateUrl());
+
+        $c = $this->campaign();
+        $this->assertSame(route('donations.show', $c), \Modules\Donations\Support\SupportPage::donateUrl());
+
+        $mm->deactivate('donations_module');
+        $this->assertNull(\Modules\Donations\Support\SupportPage::donateUrl());
+    }
 }

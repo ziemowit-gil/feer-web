@@ -40,6 +40,7 @@
 
 @section('content')
 @include('donations::public._style')
+{!! \Modules\Donations\Services\Themes::style($themeKey ?? \Modules\Donations\Services\Themes::resolve($campaign)) !!}
 <div class="dn" lang="{{ $locale === 'uk' ? 'uk' : $locale }}">
 <div class="dn-wrap">
     @if ($testMode)

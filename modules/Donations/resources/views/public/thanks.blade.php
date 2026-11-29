@@ -3,6 +3,7 @@
 @section('title', $t('thanks.title') . ' — ' . ($siteSettings->site_name ?? config('app.name')))
 @section('content')
 @include('donations::public._style')
+{!! \Modules\Donations\Services\Themes::style(\Modules\Donations\Services\Themes::resolve($campaign)) !!}
 <div class="dn" lang="{{ $locale }}">
     <div class="dn-wrap" style="max-width:44rem">
         <div class="dn-card">

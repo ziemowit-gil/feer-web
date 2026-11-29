@@ -3,6 +3,7 @@
 @section('title', $t('test.simulator_title'))
 @section('content')
 @include('donations::public._style')
+{!! \Modules\Donations\Services\Themes::style(\Modules\Donations\Services\Themes::resolve($payment->campaign)) !!}
 <div class="dn" lang="{{ $locale }}">
     <div class="dn-wrap" style="max-width:40rem">
         <div class="dn-card">

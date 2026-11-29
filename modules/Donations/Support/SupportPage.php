@@ -34,4 +34,25 @@ final class SupportPage
 
         return app(DonationController::class)->page($request, $campaign, url('/wsparcie'));
     }
+
+    /**
+     * Adres „Wpłać online” dla stron szablonów (np. kafelek „Darowizna” na /wsparcie u Kreatywnych):
+     * kampania wybrana dla /wsparcie, a gdy jej nie ma — najnowsza aktywna kampania. Null, gdy moduł
+     * nieaktywny albo nie ma aktywnej kampanii (szablon zostaje wtedy bez linku).
+     */
+    public static function donateUrl(): ?string
+    {
+        try {
+            if (! app(ModuleManager::class)->isActive('donations_module') || ! app()->getProviders(\Modules\Donations\Providers\DonationsServiceProvider::class)) {
+                return null;
+            }
+            $id = (int) Settings::get('support_campaign_id');
+            $campaign = ($id ? Campaign::query()->where('status', 'active')->find($id) : null)
+                ?? Campaign::query()->active()->latest('id')->get()->first(fn (Campaign $c) => $c->isOpen());
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $campaign ? route('donations.show', $campaign) : null;
+    }
 }

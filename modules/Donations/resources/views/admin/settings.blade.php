@@ -96,6 +96,52 @@
             </div>
         </section>
 
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="theme-h" x-data="{ theme: @js(old('theme', $settings['theme'] ?: 'auto')) }">
+            <h2 id="theme-h" class="text-lg font-bold">Wygląd stron modułu (motyw)</h2>
+            <p class="text-sm text-muted">Dotyczy strony zbiórki, formularza, strony po płatności i samoobsługi. Kampania może mieć własny motyw. „Automatycznie” dobiera motyw do szablonu witryny (teraz: <strong>{{ $siteTemplate }}</strong> → {{ \Modules\Donations\Services\Themes::THEMES[\Modules\Donations\Services\Themes::SITE_TEMPLATE_MAP[$siteTemplate] ?? 'neutral']['label'] }}).</p>
+            <fieldset>
+                <legend class="sr-only">Motyw</legend>
+                <div class="dn-theme-grid">
+                    @foreach (\Modules\Donations\Services\Themes::choices() as $key => $label)
+                        @php $v = in_array($key, ['auto', 'custom'], true) ? null : \Modules\Donations\Services\Themes::vars($key); @endphp
+                        <label class="dn-theme-card">
+                            <input type="radio" name="theme" value="{{ $key }}" x-model="theme" @checked(old('theme', $settings['theme'] ?: 'auto') === $key)>
+                            <span class="dn-theme-swatch" aria-hidden="true">
+                                @if ($v)
+                                    <span style="background: {{ $v['brand'] }}"></span><span style="background: {{ $v['light'] }}"></span><span style="background: {{ $v['ink'] }}"></span>
+                                @elseif ($key === 'auto')
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                @else
+                                    <i class="fa-solid fa-palette"></i>
+                                @endif
+                            </span>
+                            <span><span class="font-bold">{{ $label }}</span>
+                                <span class="block text-xs text-muted">{{ $v ? \Modules\Donations\Services\Themes::THEMES[$key]['desc'] : ($key === 'auto' ? 'FEER na szablonie FEER, Kreatywni na szablonie Kreatywnych, neutralny na pozostałych.' : 'Twój kolor przycisków i zaznaczeń; sprawdzimy kontrast.') }}</span></span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+            <div class="grid gap-4 sm:grid-cols-2" x-show="theme === 'custom'" x-cloak>
+                <div><label for="theme_color" class="{{ $lbl }}">Kolor przycisków (#RRGGBB)</label>
+                    <div class="flex items-center gap-2"><input type="color" aria-label="Wybierz kolor z palety" value="{{ old('theme_color', $settings['theme_color'] ?: '#1752BF') }}" oninput="document.getElementById('theme_color').value = this.value.toUpperCase()" class="h-10 w-14 rounded border-gray-300">
+                        <input id="theme_color" name="theme_color" value="{{ old('theme_color', $settings['theme_color']) }}" placeholder="#1752BF" class="{{ $inp }} font-mono" aria-describedby="theme-color-help"></div>
+                    <p id="theme-color-help" class="mt-1 text-xs text-muted">Biały tekst na tym kolorze musi mieć kontrast co najmniej 4,5:1.</p></div>
+                <div><label for="theme_radius" class="{{ $lbl }}">Zaokrąglenie kafelków i przycisków</label>
+                    <select id="theme_radius" name="theme_radius" class="{{ $inp }}">
+                        @foreach (['0' => 'Bez zaokrągleń', '.375rem' => 'Małe', '.5rem' => 'Średnie', '.75rem' => 'Duże', '1rem' => 'Bardzo duże'] as $rv => $rl)<option value="{{ $rv }}" @selected(old('theme_radius', $settings['theme_radius']) === $rv)>{{ $rl }}</option>@endforeach
+                    </select></div>
+            </div>
+        </section>
+        <style>
+            .dn-theme-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+            .dn-theme-card { display: flex; gap: .75rem; align-items: flex-start; padding: .75rem; border: 2px solid #D1D5DB; border-radius: .5rem; background: #fff; cursor: pointer; font-size: .875rem; }
+            .dn-theme-card:has(input:checked) { border-color: #1752BF; background: #EAF1FF; }
+            .dn-theme-card:has(input:focus-visible) { outline: 3px solid #1D1D1A; outline-offset: 2px; }
+            .dn-theme-card input { margin-top: .2rem; accent-color: #1752BF; }
+            .dn-theme-swatch { display: inline-flex; flex: none; width: 3.25rem; height: 2rem; border-radius: .375rem; overflow: hidden; align-items: center; justify-content: center; background: #F3F4F6; color: #374151; box-shadow: inset 0 0 0 1px #D1D5DB; }
+            .dn-theme-swatch span { flex: 1; height: 100%; }
+        </style>
+
         <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="pages-h">
             <h2 id="pages-h" class="text-lg font-bold">Strony modułu</h2>
             <div><label for="support_campaign_id" class="{{ $lbl }}">Strona „Wesprzyj nas” (/wsparcie) pokazuje kampanię</label>

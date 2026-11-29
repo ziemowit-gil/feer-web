@@ -6,6 +6,7 @@
 @section('title', $t('manage.list') . ' — ' . ($siteSettings->site_name ?? config('app.name')))
 @section('content')
 @include('donations::public._style')
+{!! \Modules\Donations\Services\Themes::style(\Modules\Donations\Services\Themes::resolve()) !!}
 <div class="dn" lang="{{ $locale }}">
     <div class="dn-wrap" style="max-width:48rem">
         <h1>{{ $t('manage.list') }}</h1>
