@@ -15,7 +15,7 @@ final class ReceiptPdf
         $locale = $payment->locale ?: 'pl';
         $e = fn ($v) => e((string) $v);
         $vars = [
-            'org_name' => $e(Settings::get('org_name', config('app.name'))),
+            'org_name' => $e(Settings::orgName()),
             'org_address' => nl2br($e(Settings::get('org_address'))),
             'org_krs' => $e(Settings::get('org_krs')),
             'org_nip' => $e(Settings::get('org_nip')),

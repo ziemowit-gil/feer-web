@@ -61,6 +61,22 @@ final class Settings
         return self::all()[$key] ?? $default;
     }
 
+    /** Nazwa organizacji do maili, PDF i zgód; puste pole w ustawieniach = nazwa serwisu. */
+    public static function orgName(): string
+    {
+        $name = trim((string) self::get('org_name'));
+        if ($name !== '') {
+            return $name;
+        }
+        try {
+            $site = (string) (\App\Models\SiteSetting::current()->site_name ?? '');
+        } catch (\Throwable) {
+            $site = '';
+        }
+
+        return $site !== '' ? $site : (string) config('app.name');
+    }
+
     public static function set(string $key, mixed $value): void
     {
         Setting::query()->updateOrCreate(['key' => $key], ['value' => json_encode($value, JSON_UNESCAPED_UNICODE)]);

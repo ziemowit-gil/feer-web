@@ -28,7 +28,7 @@ final class Notifier
             'date' => ($payment->paid_at ?? now())->format('d.m.Y'),
             'frequency' => Texts::get($payment->frequency === 'monthly' ? 'form.monthly' : 'form.one_time', [], $locale),
             'manage_url' => route('donations.manage.request'),
-            'org_name' => (string) Settings::get('org_name', config('app.name')),
+            'org_name' => Settings::orgName(),
         ];
     }
 
@@ -69,7 +69,7 @@ final class Notifier
     public function manageLink(Donor $donor): void
     {
         $url = URL::temporarySignedRoute('donations.manage', now()->addMinutes((int) config('donations.manage_link_minutes', 120)), ['donor' => $donor->id]);
-        $vars = ['url' => $url, 'org_name' => (string) Settings::get('org_name', config('app.name')), 'minutes' => (int) config('donations.manage_link_minutes', 120)];
+        $vars = ['url' => $url, 'org_name' => Settings::orgName(), 'minutes' => (int) config('donations.manage_link_minutes', 120)];
         Mail::to($donor->email)->send(new DonationMail(Texts::get('email.manage_subject', $vars, $donor->locale), Texts::get('email.manage_body', $vars, $donor->locale), $donor->locale));
     }
 
@@ -86,7 +86,7 @@ final class Notifier
             'card' => trim(($sub->card_brand ?? '') . ' •••• ' . ($sub->card_last4 ?? '')),
             'expires' => $sub->card_expires_at?->format('m/Y') ?? '',
             'manage_url' => route('donations.manage.request'),
-            'org_name' => (string) Settings::get('org_name', config('app.name')),
+            'org_name' => Settings::orgName(),
         ];
         rescue(fn () => Mail::to($donor->email)->send(new DonationMail(
             Texts::get($key . '_subject', $vars, $donor->locale), Texts::get($key . '_body', $vars, $donor->locale), $donor->locale,

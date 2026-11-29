@@ -67,7 +67,7 @@ class DonationController extends Controller
             'ticker' => $ticker,
             'features' => $features,
             'locale' => Locale::current(),
-            'orgName' => (string) Settings::get('org_name', config('app.name')),
+            'orgName' => Settings::orgName(),
             'preview' => $preview,
             'blocksHtml' => \Modules\Donations\Services\ContentPages::html('campaign:' . $campaign->id),
             'baseUrl' => $baseUrl ?? route('donations.show', $campaign),

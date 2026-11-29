@@ -81,4 +81,12 @@ class DonationThemesTest extends TestCase
         $this->actingAs($admin)->get(route('admin.donations_module.settings.edit'))->assertOk()->assertSee('Wygląd stron modułu')->assertSee('Kreatywni na co dzień');
         $this->actingAs($admin)->get(route('admin.donations_module.campaigns.edit', $this->campaign()))->assertOk()->assertSee('Motyw wyglądu strony');
     }
+
+    public function test_org_name_falls_back_to_site_name(): void
+    {
+        Settings::set('org_name', '');
+        $this->assertSame(SiteSetting::current()->site_name ?: config('app.name'), Settings::orgName());
+        Settings::set('org_name', 'Fundacja Testowa');
+        $this->assertSame('Fundacja Testowa', Settings::orgName());
+    }
 }
