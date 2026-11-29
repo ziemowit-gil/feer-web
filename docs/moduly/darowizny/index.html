@@ -233,69 +233,59 @@
 
 
 
+
     <div class="warn" role="note">
-      <p><span class="box-title">Ważne: to duży moduł z osobną licencją</span>Moduł „Darowizny i zbiórki” działa z weCMS, ale jest tak zwanym dużym modułem, czyli takim, który zastępuje albo rozbudowuje funkcję wbudowaną w CMS. Ma też sporo funkcji (rozdział <a href="#o-module">O module</a>) i obsługuje prawdziwe płatności, więc nieumiejętna obsługa może coś popsuć: na przykład przełączenie bramki na produkcję bez płatności testowej albo wyłączenie modułu w trakcie zbiórki.</p>
+      <p><span class="box-title">Ważne: to duży moduł z osobną licencją</span>Moduł „Darowizny i zbiórki” działa z weCMS, ale jest tak zwanym dużym modułem: zastępuje albo rozbudowuje funkcję wbudowaną w CMS. Obsługuje prawdziwe płatności, więc nieumiejętna obsługa może coś popsuć, na przykład przełączenie bramki na produkcję bez płatności testowej albo wyłączenie modułu w trakcie zbiórki.</p>
       <ul>
-        <li>Moduł wymaga <strong>osobnej licencji</strong>. Licencja weCMS go nie obejmuje. Do działania potrzebny jest <strong>klucz szyny danych</strong> (tak zwany klucz licencji) i zmiany w pliku konfiguracyjnym serwera <code>.env</code>.</li>
-        <li>Zamówienie wymaga <strong>odrębnej umowy i faktury</strong>. Każde wdrożenie jest dostosowywane do serwisu, co wiąże się z <strong>opłatą wdrożeniową</strong>.</li>
-        <li><strong>Instalację i pierwszą konfigurację przeprowadza producent.</strong> Dlaczego, wyjaśnia rozdział <a href="#o-module">O module</a>.</li>
+        <li>Moduł wymaga <strong>osobnej licencji</strong>, której licencja weCMS nie obejmuje. Działa na kluczu szyny danych (tak zwanym kluczu licencji) i potrzebuje wpisów w pliku konfiguracyjnym serwera <code>.env</code>.</li>
+        <li>Zamówienie wymaga <strong>odrębnej umowy i faktury</strong>. Każde wdrożenie jest dostosowywane do serwisu i ma swoją <strong>opłatę wdrożeniową</strong>.</li>
+        <li><strong>Instalację i pierwszą konfigurację przeprowadza producent.</strong> Powody opisuje rozdział <a href="#o-module">O module</a>.</li>
         <li>Później każdą zmianę bramek i maili sprawdzaj najpierw w trybie testowym, a przed większymi zmianami rób kopię zapasową.</li>
       </ul>
     </div>
 
     <h2 id="o-module" class="newpage">1. O module</h2>
-    <div class="tip"><p><span class="box-title">W skrócie</span>To duży moduł, bo nie dokłada jednego drobiazgu do strony, tylko przejmuje całą część serwisu: zbieranie pieniędzy. Ma własne dane (zbiórki, wpłaty, darczyńców), zastępuje stronę „Wesprzyj nas” i łączy się z operatorem płatności, czyli z prawdziwymi pieniędzmi.</p>
-    <p>Dlatego warto, żeby pierwszy raz uruchomił go producent. Zna wszystkie miejsca, których moduł dotyka, ustawia go raz, porządnie, i sprawdza płatnością testową, zanim wpłaci pierwszy darczyńca. Organizacja nie ryzykuje zgubionych wpłat ani zepsutej strony i może od razu zająć się samą zbiórką.</p></div>
+    <div class="tip"><p><span class="box-title">W skrócie</span>Ten moduł przejmuje całą część serwisu: zbieranie pieniędzy. Ma własne dane (zbiórki, wpłaty, darczyńców), zastępuje stronę „Wesprzyj nas” i łączy się z operatorem płatności. Dlatego jest dużym modułem.</p>
+    <p>Pierwszy raz uruchamia go producent, bo zna wszystkie miejsca, których moduł dotyka. Ustawia go raz i sprawdza płatnością testową, zanim wpłaci pierwszy darczyńca. Organizacja nie ryzykuje zgubionych wpłat ani zepsutej strony i od razu zajmuje się zbiórką.</p></div>
     <h3>Mały i duży moduł</h3>
-    <p>Moduły weCMS dzielą się na małe i duże. <strong>Mały moduł</strong> wprowadza drobne zmiany i działa na typach treści, które CMS już ma, na przykład dokłada nowy blok albo widok istniejących stron. <strong>Duży moduł</strong> zastępuje albo rozbudowuje funkcję wbudowaną w CMS i ma własne dane.</p>
-    <p>„Darowizny i zbiórki” jest dużym modułem. Zastępuje wbudowane zbiórki i darowizny (stronę „Wesprzyj nas” oraz dotychczasowe „Zbiórki” i „Wpłaty” w panelu), a rozbudowuje edytor blokowy, Strony i stronę główną.</p>
+    <p>Moduły weCMS dzielą się na małe i duże. Mały moduł wprowadza drobne zmiany i działa na typach treści, które CMS już ma: dokłada na przykład nowy blok albo nowy widok istniejących stron. Duży moduł zastępuje albo rozbudowuje funkcję wbudowaną w CMS i ma własne dane.</p>
+    <p>„Darowizny i zbiórki” zastępuje wbudowane zbiórki i darowizny, czyli stronę „Wesprzyj nas” oraz dotychczasowe „Zbiórki” i „Wpłaty” w panelu. Rozbudowuje też edytor blokowy, Strony i stronę główną.</p>
     <h3>Co potrafi</h3>
     <ul>
-      <li><strong>Zbiórki z własną stroną.</strong> Każda zbiórka ma adres, cel i termin, pasek postępu i licznik darczyńców. Możesz prowadzić kilka naraz.</li>
-      <li><strong>Wpłaty online.</strong> Darczyńca płaci BLIK-iem, szybkim przelewem albo kartą przez PayU, Tpay lub Przelewy24, raz albo co miesiąc. Wpłata księguje się sama, gdy operator ją potwierdzi.</li>
-      <li><strong>Zwykły przelew.</strong> Numer konta z przyciskiem kopiowania i kod QR, który aplikacja banku zamienia na gotowy przelew.</li>
-      <li><strong>Samoobsługa darczyńcy.</strong> Osoba, która wspiera co miesiąc, sama zmienia albo anuluje wpłatę, bez pisania do organizacji.</li>
-      <li><strong>Maile i potwierdzenia.</strong> Podziękowania, przypomnienia o wygasającej karcie i inne wiadomości piszesz w edytorze wizualnym. Potwierdzenie PDF pomaga darczyńcy w uldze podatkowej.</li>
-      <li><strong>Wpłaty w panelu.</strong> Lista wpłat z historią zmian, eksport dla księgowości (CSV i XLSX) i doliczanie pieniędzy zebranych poza serwisem.</li>
-      <li><strong>Wygląd bez programisty.</strong> Motywy kolorów, układ strony zbiórki, edycja tekstów prosto na stronie, bloki zbiórki w edytorze blokowym i pasek zbiórki na stronie głównej.</li>
-      <li><strong>Języki.</strong> Polski, angielski i ukraiński, albo tylko polski.</li>
-      <li><strong>Role.</strong> Koordynator zbiórek, redakcja, księgowość i podgląd widzą tylko to, czego potrzebują.</li>
-      <li><strong>Tryb testowy.</strong> Całą wpłatę można przejść bez pieniędzy, także przed podpisaniem umowy z operatorem.</li>
-      <li><strong>Dostępność.</strong> Formularz i strony zbiórki spełniają WCAG 2.2 AA: działają z klawiatury i czytnikiem ekranu.</li>
-      <li><strong>Połączenie z innymi systemami.</strong> Po każdej wpłacie moduł może powiadomić CRM albo system mailingowy.</li>
+      <li>Każda zbiórka ma własną stronę z adresem, celem, terminem, paskiem postępu i licznikiem darczyńców. Kilka zbiórek może trwać naraz.</li>
+      <li>Darczyńca płaci online BLIK-iem, szybkim przelewem albo kartą przez PayU, Tpay lub Przelewy24, raz albo co miesiąc. Wpłata księguje się sama, gdy operator ją potwierdzi.</li>
+      <li>Kto woli zwykły przelew, dostaje numer konta z przyciskiem kopiowania i kod QR, który aplikacja banku zamienia na gotowy przelew.</li>
+      <li>Osoba, która wspiera co miesiąc, sama zmienia albo anuluje wpłatę i nie musi pisać do organizacji.</li>
+      <li>Podziękowania, przypomnienia o wygasającej karcie i inne maile piszesz w edytorze wizualnym. Darczyńca może dostać potwierdzenie PDF do ulgi podatkowej.</li>
+      <li>W panelu jest lista wpłat z historią zmian, eksport dla księgowości (CSV i XLSX) i miejsce na pieniądze zebrane poza serwisem.</li>
+      <li>Wygląd ustawisz bez programisty: motyw kolorów, układ strony zbiórki, teksty edytowane prosto na stronie, bloki zbiórki w edytorze blokowym i pasek zbiórki na stronie głównej.</li>
+      <li>Strony zbiórki są po polsku, angielsku i ukraińsku albo tylko po polsku.</li>
+      <li>Koordynator zbiórek, redakcja, księgowość i osoba z podglądem widzą w panelu tylko to, czego potrzebują.</li>
+      <li>Całą wpłatę można przejść w trybie testowym, bez pieniędzy, nawet przed podpisaniem umowy z operatorem.</li>
+      <li>Formularz i strony zbiórki spełniają WCAG 2.2 AA, więc działają z klawiatury i z czytnikiem ekranu.</li>
+      <li>Po każdej wpłacie moduł może powiadomić CRM albo system mailingowy.</li>
     </ul>
     <h3>Jaki ma wpływ na CMS</h3>
     <ul>
-      <li><strong>Panel wygląda inaczej.</strong> W menu jest sekcja „Zbiórki online”, a stare „Zbiórki” i „Wpłaty” znikają. W Stronach pojawia się zakładka „Strony techniczne”, a w edytorze blokowym grupa bloków „Zbiórki online”.</li>
-      <li><strong>Strona „Wesprzyj nas” działa inaczej.</strong> Pokazuje zbiórkę z modułu, a stary formularz darowizny przekierowuje do niej. Na stronie głównej może się pojawić pasek zbiórki.</li>
-      <li><strong>W bazie przybywa danych.</strong> Moduł ma własne tabele (kampanie, wpłaty, darczyńcy), więc kopia zapasowa bazy jest większa i zawiera dane osobowe darczyńców.</li>
-      <li><strong>Aktualizacje CMS trzeba robić ostrożniej.</strong> Moduł korzysta z kilku miejsc w kodzie CMS. Przy aktualizacji weCMS producent sprawdza, czy moduł dalej działa.</li>
-      <li><strong>Serwer ma więcej pracy w tle.</strong> Wpłaty cykliczne, przypomnienia o kartach i maile idą przez harmonogram zadań i kolejkę. Sama strona nie zwalnia w zauważalny sposób.</li>
-      <li><strong>Wyłączenie jest odwracalne.</strong> Po wyłączeniu modułu panel i „Wesprzyj nas” wracają do stanu sprzed instalacji, a dane zbiórek zostają w bazie na wypadek ponownego włączenia.</li>
+      <li>W menu panelu pojawia się sekcja „Zbiórki online”, a stare „Zbiórki” i „Wpłaty” znikają. Strony dostają zakładkę „Strony techniczne”, a edytor blokowy grupę bloków „Zbiórki online”.</li>
+      <li>Strona „Wesprzyj nas” pokazuje zbiórkę z modułu, a stary formularz darowizny do niej przekierowuje. Na stronie głównej może się pojawić pasek zbiórki.</li>
+      <li>Moduł ma własne tabele w bazie (kampanie, wpłaty, darczyńcy). Kopia zapasowa bazy jest przez to większa i zawiera dane osobowe darczyńców.</li>
+      <li>Moduł korzysta z kilku miejsc w kodzie CMS, więc przy aktualizacji weCMS producent sprawdza, czy działa dalej.</li>
+      <li>Wpłaty cykliczne, przypomnienia o kartach i maile idą w tle, przez harmonogram zadań i kolejkę na serwerze. Strona nie zwalnia przez to w zauważalny sposób.</li>
+      <li>Wyłączenie modułu da się cofnąć. Panel i „Wesprzyj nas” wracają wtedy do stanu sprzed instalacji, a dane zbiórek zostają w bazie.</li>
     </ul>
-    <p>Szczegóły techniczne, w tym pełna lista zmienionych plików i tabel, są w rozdziale <a href="#t-zmiany">Co moduł zmienia względem oryginalnego weCMS</a>.</p>
+    <p>Pełna lista zmienionych plików i tabel jest w rozdziale <a href="#t-zmiany">Co moduł zmienia względem oryginalnego weCMS</a>.</p>
     <h3>Dlaczego wdraża go producent</h3>
-    <p>Pierwszą instalację i konfigurację robi producent, na podstawie odrębnej umowy. Organizacja dostaje działający, sprawdzony moduł i od pierwszego dnia zajmuje się zbiórką, a nie techniką. Ma to kilka powodów.</p>
+    <p>Pierwszą instalację i konfigurację robi producent, na podstawie odrębnej umowy. Organizacja dostaje działający, sprawdzony moduł i od pierwszego dnia zajmuje się zbiórką. Powodów jest kilka.</p>
     <ul>
-      <li><strong>Chodzi o pieniądze darczyńców.</strong> Błąd w kluczach operatora albo w adresie powiadomień oznacza wpłaty, których zbiórka nie widzi, albo darczyńcę, który zapłacił, a nie dostał podziękowania. Takie sprawy trudno potem wyjaśnić z darczyńcą i z księgowością.</li>
-      <li><strong>Moduł zmienia działanie serwisu.</strong> Dodaje tabele do bazy, przejmuje stronę „Wesprzyj nas”, zmienia menu panelu i edytor blokowy. Producent wie, czego dotyka instalacja, robi kopię zapasową i sprawdza, czy reszta serwisu działa jak przedtem.</li>
-      <li><strong>Potrzebny jest dostęp do serwera.</strong> Moduł wymaga klucza szyny danych (klucza licencji) i wpisów w pliku <code>.env</code>, czyli w konfiguracji serwera, której nie zmienia się z panelu. Błąd w tym pliku może wyłączyć cały serwis, nie tylko zbiórki. Do tego wpłaty cykliczne, przypomnienia i maile wymagają harmonogramu zadań, kolejki i poczty na serwerze.</li>
-      <li><strong>Operatorzy płatności mają swoje wymagania.</strong> Klucze, adres powiadomień i podpisy muszą się zgadzać, a przed przełączeniem na prawdziwe płatności trzeba przejść płatność testową. Producent robi to przy każdym wdrożeniu i zna typowe pułapki każdego operatora.</li>
-      <li><strong>Dopasowanie do serwisu.</strong> Wygląd, teksty, maile i dane organizacji są ustawiane pod konkretny serwis i jego szablon. To właśnie obejmuje opłata wdrożeniowa.</li>
-      <li><strong>Licencja i odpowiedzialność.</strong> Producent przypisuje licencję do domeny i oddaje moduł po udanej płatności testowej. Gdy później coś nie działa, wiadomo, od jakiego sprawdzonego stanu zacząć.</li>
+      <li>Chodzi o pieniądze darczyńców. Błąd w kluczach operatora albo w adresie powiadomień oznacza wpłaty, których zbiórka nie widzi, albo darczyńcę, który zapłacił i nie dostał podziękowania. Takie sprawy trudno potem wyjaśnić z darczyńcą i z księgowością.</li>
+      <li>Instalacja dodaje tabele do bazy, przejmuje stronę „Wesprzyj nas” i zmienia menu panelu oraz edytor blokowy. Producent wie, czego dotyka, robi kopię zapasową i sprawdza, czy reszta serwisu działa jak przedtem.</li>
+      <li>Klucz szyny danych (klucz licencji) i wpisy w pliku <code>.env</code> ustawia się na serwerze, nie w panelu. Błąd w tym pliku może wyłączyć cały serwis. Na serwerze trzeba też uruchomić harmonogram zadań, kolejkę i pocztę, od których zależą wpłaty cykliczne, przypomnienia i maile.</li>
+      <li>Operatorzy płatności wymagają zgodnych kluczy, adresu powiadomień i podpisów, a przed przełączeniem na prawdziwe płatności trzeba przejść płatność testową. Producent robi to przy każdym wdrożeniu i zna typowe pułapki każdego operatora.</li>
+      <li>Wygląd, teksty, maile i dane organizacji trzeba ustawić pod konkretny serwis i jego szablon. Za to dopasowanie płaci się w opłacie wdrożeniowej.</li>
+      <li>Producent przypisuje licencję do domeny i oddaje moduł po udanej płatności testowej. Gdy później coś przestanie działać, wiadomo, od jakiego sprawdzonego stanu zacząć.</li>
     </ul>
     <p>Po pierwszej konfiguracji administrator i osoby z rolami w module prowadzą zbiórki samodzielnie, według tej instrukcji.</p>
-
-
-
-
-
-
-
-
-
-
-    
 
     <h2 id="zanim">2. Zanim włączysz moduł</h2>
     <p>Moduł instaluje i po raz pierwszy konfiguruje producent, na podstawie odrębnej umowy (rozdział <a href="#o-module">O module</a>). Zanim to nastąpi, przygotuj rzeczy z tabeli. Umowa z operatorem i regulamin zwykle zajmują kilka dni, więc od nich zacznij.</p>
@@ -876,7 +866,7 @@ Dziękuję i pozdrawiam
     </table></div>
 
     <h2 id="t-zmiany">25. Co moduł zmienia względem oryginalnego weCMS</h2>
-    <p>Moduł jest dużym modułem, więc zmienia bazę, stronę i kilka plików CMS. Poniżej pełna lista. Wszystkie zmiany w plikach CMS są bezczynne, gdy moduł jest wyłączony: CMS działa wtedy tak jak oryginał.</p>
+    <p>Poniżej pełna lista zmian w bazie, na stronie i w plikach CMS. Gdy moduł jest wyłączony, zmiany w plikach CMS nic nie robią i CMS działa jak oryginał.</p>
     <h3>Baza danych</h3>
     <p>Moduł nie zmienia struktury istniejących tabel CMS. Dodaje 14 własnych tabel z przedrostkiem <code>dn_</code> (przedrostek jest potrzebny, bo CMS ma już własne tabele <code>campaigns</code> i <code>donations</code>; te zostają nietknięte razem z danymi dawnych zbiórek):</p>
     <div class="table-wrap"><table>
@@ -932,11 +922,11 @@ Dziękuję i pozdrawiam
     </table></div>
     <h3>Wpływ na działanie CMS</h3>
     <ul>
-      <li><strong>Wydajność.</strong> Pasek zbiórki jest wstawiany do HTML-a tylko przy włączonym pasku i tylko w odpowiedziach HTML (bez panelu, bez stron modułu). Ochrona stron technicznych dodaje jedno zapytanie przy zapisie Strony. Lista Stron i drzewo pytają moduł o identyfikatory stron technicznych raz na żądanie.</li>
-      <li><strong>Aktualizacje weCMS.</strong> 13 plików z tabeli wyżej różni się od oryginału. Aktualizacja CMS, która je nadpisze bez tych zmian, wyłączy bloki w „Wstaw”, grupę „Strony techniczne” i zastąpienie „Wesprzyj nas”; same wpłaty i panel modułu działają dalej. Po aktualizacji trzeba też przebudować JS (<code>npm run build</code>).</li>
-      <li><strong>Bezpieczeństwo.</strong> Adres powiadomień operatorów jest publiczny, ale przyjmuje tylko wiadomości z poprawnym podpisem i każdą księguje raz. Treści z edytora maili i bloków przechodzą przez białą listę HTML. Klucze bramek są w bazie zaszyfrowane kluczem aplikacji.</li>
-      <li><strong>Kopie zapasowe i RODO.</strong> Tabele <code>dn_*</code> zawierają dane osobowe darczyńców, więc obejmują je kopie bazy i zasady przechowywania danych organizacji.</li>
-      <li><strong>Serwer.</strong> Moduł wymaga działającego <code>schedule:run</code> (wpłaty cykliczne, przypomnienia, sprawdzanie licencji) i kolejki (maile, webhook wychodzący).</li>
+      <li>Wydajność: Pasek zbiórki jest wstawiany do HTML-a tylko przy włączonym pasku i tylko w odpowiedziach HTML (bez panelu, bez stron modułu). Ochrona stron technicznych dodaje jedno zapytanie przy zapisie Strony. Lista Stron i drzewo pytają moduł o identyfikatory stron technicznych raz na żądanie.</li>
+      <li>Aktualizacje weCMS: 13 plików z tabeli wyżej różni się od oryginału. Aktualizacja CMS, która je nadpisze bez tych zmian, wyłączy bloki w „Wstaw”, grupę „Strony techniczne” i zastąpienie „Wesprzyj nas”; same wpłaty i panel modułu działają dalej. Po aktualizacji trzeba też przebudować JS (<code>npm run build</code>).</li>
+      <li>Bezpieczeństwo: Adres powiadomień operatorów jest publiczny, ale przyjmuje tylko wiadomości z poprawnym podpisem i każdą księguje raz. Treści z edytora maili i bloków przechodzą przez białą listę HTML. Klucze bramek są w bazie zaszyfrowane kluczem aplikacji.</li>
+      <li>Kopie zapasowe i RODO: Tabele <code>dn_*</code> zawierają dane osobowe darczyńców, więc obejmują je kopie bazy i zasady przechowywania danych organizacji.</li>
+      <li>Serwer: Moduł wymaga działającego <code>schedule:run</code> (wpłaty cykliczne, przypomnienia, sprawdzanie licencji) i kolejki (maile, webhook wychodzący).</li>
     </ul>
     <p>Pozostały kod jest w katalogu <code>modules/Donations</code>. Po wyłączeniu modułu (<code>module:deactivate donations_module</code>) tabele <code>dn_*</code> i strony techniczne zostają w bazie, menu i <code>/wsparcie</code> wracają do stanu oryginalnego, a strony techniczne wracają do zwykłego drzewa Stron jako szkice.</p>
 
@@ -1068,6 +1058,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li>Część klas Tailwind w panelu modułu nie trafiła do zbudowanego CSS do czasu następnego budowania CSS (np. siatka filtrów wpłat ma wtedy mniej kolumn). Formularz publiczny i wiersze kafelków mają własne style i nie zależą od budowania CSS.</li>
     </ul>
   
+
 
 
 
