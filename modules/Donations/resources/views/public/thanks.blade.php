@@ -20,6 +20,10 @@
                 <p class="dn-alert dn-alert--error" role="alert">{{ $t('thanks.failed') }}</p>
                 @if ($campaign)<p><a class="dn-btn" href="{{ route('donations.show', $campaign) }}?lang={{ $locale }}">{{ $t('thanks.retry') }}</a></p>@endif
             @endif
+            @if ($blocksHtml = \Modules\Donations\Services\ContentPages::html('thanks', $locale))
+                <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
+            @endif
+            @if ($payment->is_test)<p class="dn-alert dn-alert--info" role="note">{{ $t('test.banner') }}</p>@endif
             @if ($campaign && $payment->status !== 'failed' && $payment->status !== 'cancelled')
                 <p><a href="{{ route('donations.show', $campaign) }}?lang={{ $locale }}">{{ $t('thanks.back') }}</a></p>
             @endif

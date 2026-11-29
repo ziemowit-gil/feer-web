@@ -28,7 +28,7 @@ class Payment extends Model
 
     protected $casts = [
         'consents' => 'array', 'shipping' => 'array', 'donor_snapshot' => 'array', 'meta' => 'array',
-        'is_anonymous' => 'boolean', 'show_in_ticker' => 'boolean', 'amount' => 'integer',
+        'is_anonymous' => 'boolean', 'show_in_ticker' => 'boolean', 'is_test' => 'boolean', 'amount' => 'integer',
         'paid_at' => 'datetime', 'refunded_at' => 'datetime', 'receipt_sent_at' => 'datetime', 'webhook_sent_at' => 'datetime',
     ];
 

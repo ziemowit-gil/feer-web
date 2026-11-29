@@ -31,6 +31,8 @@ final class Settings
         'webhook_enabled' => false,
         'manage_link_in_footer' => true,
         'manual_plan' => '',
+        'test_mode' => false,
+        'support_campaign_id' => null,
         'manual_expires_at' => null,
         'manual_note' => '',
     ];

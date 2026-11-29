@@ -91,7 +91,7 @@ class Campaign extends Model
     /** Przelicza licznik: wpłaty online zakończone + środki zewnętrzne. */
     public function recalculateTotals(): void
     {
-        $online = $this->payments()->where('status', 'completed');
+        $online = $this->payments()->where('status', 'completed')->where('is_test', false);
         $external = $this->externalContributions();
         $this->forceFill([
             'raised_amount' => (int) (clone $online)->sum('amount') + (int) $external->sum('amount'),

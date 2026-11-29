@@ -15,7 +15,7 @@ class DashboardController extends AdminController
     public function index(): View
     {
         $monthStart = now()->startOfMonth();
-        $completed = Payment::query()->where('status', 'completed');
+        $completed = Payment::query()->where('status', 'completed')->where('is_test', false);
 
         return view('donations::admin.dashboard', [
             'licenseState' => $this->license->state(),

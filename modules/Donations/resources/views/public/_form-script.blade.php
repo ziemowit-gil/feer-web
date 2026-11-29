@@ -54,7 +54,7 @@ window.dnForm = function (cfg) {
         back() { this.go(Math.max(1, this.step - 1)); },
         async submit(e) {
             if (this.submitting) { e.preventDefault(); return; }
-            if (!(this.useBlik && this.gateway === 'tpay' && this.frequency === 'one_time')) { this.submitting = true; return; } // zwykłe przekierowanie
+            if (!(this.useBlik && ['tpay', 'test'].includes(this.gateway) && this.frequency === 'one_time')) { this.submitting = true; return; } // zwykłe przekierowanie
             e.preventDefault();
             this.submitting = true; this.blikState = 'waiting'; this.liveMessage = this.texts.blikWaiting;
             try {

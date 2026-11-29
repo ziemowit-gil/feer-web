@@ -15,6 +15,7 @@ final class GatewayFactory
         'payu' => PayUGateway::class,
         'tpay' => TpayGateway::class,
         'p24' => Przelewy24Gateway::class,
+        'test' => TestGateway::class,
     ];
 
     /** @var array<string, PaymentGatewayInterface> wstrzyknięte atrapy (testy) */
@@ -45,11 +46,15 @@ final class GatewayFactory
      */
     public function enabled(): array
     {
-        $configs = GatewayConfig::query()->where('is_enabled', true)->orderBy('sort')->orderBy('id')->get()
+        $configs = GatewayConfig::query()->where('is_enabled', true)->where('code', '!=', 'test')->orderBy('sort')->orderBy('id')->get()
             ->filter(fn (GatewayConfig $c) => isset(self::MAP[$c->code]))
             ->keyBy('code')->all();
         if (! $this->license->allowsForDonors('multi_gateway')) {
             $configs = array_slice($configs, 0, max(1, (int) config('donations.basic_gateway_limit', 1)), true);
+        }
+        // Tryb testowy: bramka testowa na początku listy, poza limitem planu.
+        if (\Modules\Donations\Services\Settings::get('test_mode')) {
+            $configs = ['test' => new GatewayConfig(['code' => 'test', 'mode' => 'sandbox', 'is_enabled' => true])] + $configs;
         }
 
         return $configs;

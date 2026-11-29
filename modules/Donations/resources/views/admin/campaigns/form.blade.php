@@ -61,6 +61,12 @@
 
         <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="sec-content">
             <h2 id="sec-content" class="text-lg font-bold">Treść strony zbiórki</h2>
+            @if ($campaign->exists)
+                @include('donations::admin.partials.block-content', ['owner' => 'campaign:' . $campaign->id, 'title' => 'Treść strony w edytorze blokowym',
+                    'help' => 'Bloki (tekst, zdjęcia, liczby, kroki, oś czasu…) zastępują pole „Opis zbiórki” w danym języku. Brak bloków w EN/UA = bloki polskie. Formularz wpłat, pasek postępu i przelewy zostają na miejscu.'])
+            @else
+                <p class="text-sm text-muted">Po zapisaniu kampanii treść strony możesz też ułożyć w edytorze blokowym.</p>
+            @endif
             @include('donations::admin.partials.tr-field', ['name' => 'lead', 'label' => 'Wstęp (1–2 zdania)', 'value' => $campaign->lead, 'type' => 'textarea', 'rows' => 2])
             @include('donations::admin.partials.tr-field', ['name' => 'body', 'label' => 'Opis zbiórki', 'value' => $campaign->body, 'type' => 'textarea', 'rows' => 8, 'help' => 'Akapity oddzielaj pustą linią.'])
             @include('donations::admin.partials.tr-field', ['name' => 'thank_you', 'label' => 'Podziękowanie po wpłacie (opcjonalnie)', 'value' => $campaign->thank_you, 'type' => 'textarea', 'rows' => 3, 'help' => 'Pokazuje się na stronie po opłaceniu, pod komunikatem z Tekstów.'])

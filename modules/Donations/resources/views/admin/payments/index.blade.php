@@ -10,6 +10,7 @@
         <div><label for="f-campaign" class="{{ $lbl }}">Kampania</label><select id="f-campaign" name="campaign" class="{{ $inp }}"><option value="">wszystkie</option>@foreach ($campaigns as $c)<option value="{{ $c->id }}" @selected((int) ($filters['campaign'] ?? 0) === $c->id)>{{ $c->tr('title', 'pl') }}</option>@endforeach</select></div>
         <div><label for="f-freq" class="{{ $lbl }}">Częstotliwość</label><select id="f-freq" name="frequency" class="{{ $inp }}"><option value="">wszystkie</option><option value="one_time" @selected(($filters['frequency'] ?? '') === 'one_time')>jednorazowe</option><option value="monthly" @selected(($filters['frequency'] ?? '') === 'monthly')>cykliczne</option></select></div>
         <div><label for="f-from" class="{{ $lbl }}">Od</label><input id="f-from" type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="{{ $inp }}"></div>
+        <div class="flex items-end"><label class="inline-flex items-center gap-2 text-xs font-bold"><input type="checkbox" name="test" value="1" class="rounded border-gray-500" @checked($filters['test'] ?? false)> Pokaż wpłaty testowe</label></div>
         <div><label for="f-to" class="{{ $lbl }}">Do</label><input id="f-to" type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="{{ $inp }}"></div>
         <div class="flex flex-wrap items-end gap-2 sm:col-span-4 lg:col-span-8">
             <button class="rounded bg-brand-dark px-4 py-2 text-sm font-bold text-white hover:bg-ink" type="submit">Filtruj</button>
@@ -28,7 +29,7 @@
             <tbody>
             @forelse ($payments as $p)
                 <tr class="border-t border-gray-100">
-                    <td class="px-3 py-2"><a href="{{ route('admin.donations_module.payments.show', $p) }}" class="font-mono text-xs font-bold text-brand-dark hover:underline">{{ $p->session_id }}</a><span class="block text-xs text-muted">{{ $p->created_at->format('d.m.Y H:i') }}</span></td>
+                    <td class="px-3 py-2"><a href="{{ route('admin.donations_module.payments.show', $p) }}" class="font-mono text-xs font-bold text-brand-dark hover:underline">{{ $p->session_id }}</a><span class="block text-xs text-muted">{{ $p->created_at->format('d.m.Y H:i') }}</span>@if ($p->is_test)<span class="mt-1 inline-block rounded bg-amber-50 px-1.5 text-xs font-bold text-amber-900">TEST</span>@endif</td>
                     <td class="px-3 py-2">{{ trim($p->snapshot('first_name') . ' ' . $p->snapshot('last_name')) ?: '—' }}<span class="block text-xs text-muted">{{ $p->snapshot('email') }}</span></td>
                     <td class="px-3 py-2">{{ $p->campaign?->tr('title', 'pl') ?? '—' }}</td>
                     <td class="px-3 py-2 text-right whitespace-nowrap">{{ \Modules\Donations\Services\Money::format($p->amount, $p->currency) }}<span class="block text-xs text-muted">{{ $p->frequency === 'monthly' ? ($p->kind === 'renewal' ? 'odnowienie' : 'cykliczna') : 'jednorazowa' }}</span></td>

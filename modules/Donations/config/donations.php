@@ -54,6 +54,7 @@ return [
     'webhook_lock_seconds' => 15,
 
     'gateways' => [
+        'test' => ['label' => 'Testowy dostawca płatności', 'sandbox_url' => '', 'live_url' => '', 'fields' => [], 'secret_fields' => []],
         'payu' => [
             'label' => 'PayU',
             'sandbox_url' => 'https://secure.snd.payu.com',

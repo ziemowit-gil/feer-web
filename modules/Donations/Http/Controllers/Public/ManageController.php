@@ -112,7 +112,7 @@ class ManageController extends Controller
         $payment = Payment::query()->create([
             'campaign_id' => $subscription->campaign_id, 'donor_id' => $donor->id, 'subscription_id' => $subscription->id,
             'gateway' => $subscription->gateway, 'amount' => $subscription->amount, 'currency' => $subscription->currency,
-            'frequency' => 'monthly', 'kind' => 'card_update', 'status' => 'pending', 'locale' => Locale::current(),
+            'frequency' => 'monthly', 'kind' => 'card_update', 'is_test' => $subscription->gateway === 'test', 'status' => 'pending', 'locale' => Locale::current(),
             'ip' => $request->ip(),
             'donor_snapshot' => ['email' => $donor->email, 'first_name' => $donor->first_name, 'last_name' => $donor->last_name],
         ]);

@@ -42,6 +42,9 @@
 @include('donations::public._style')
 <div class="dn" lang="{{ $locale === 'uk' ? 'uk' : $locale }}">
 <div class="dn-wrap">
+    @if ($testMode)
+        <p class="dn-alert dn-alert--info" role="note"><strong>{{ $t('test.banner_title') }}</strong> {{ $t('test.banner') }}</p>
+    @endif
     @if ($preview)
         <p class="dn-alert dn-alert--info" role="status">Podgląd kampanii w stanie „{{ \Modules\Donations\Models\Campaign::STATUSES[$campaign->status] }}” — widzisz go, bo jesteś zalogowany jako administrator.</p>
     @endif
@@ -49,7 +52,7 @@
     <nav aria-label="{{ $t('form.lang_switch') }}">
         <ul class="dn-lang">
             @foreach (config('donations.locales') as $code => $label)
-                <li><a href="{{ route('donations.show', $campaign) }}?lang={{ $code }}{{ $preview ? '&podglad=1' : '' }}" hreflang="{{ $code }}" lang="{{ $code }}" @if ($code === $locale) aria-current="true" @endif>{{ $label }}</a></li>
+                <li><a href="{{ $baseUrl }}?lang={{ $code }}{{ $preview ? '&podglad=1' : '' }}" hreflang="{{ $code }}" lang="{{ $code }}" @if ($code === $locale) aria-current="true" @endif>{{ $label }}</a></li>
             @endforeach
         </ul>
     </nav>
@@ -74,7 +77,9 @@
                 <p class="dn-muted">{{ $t('campaign.raised_nogoal', ['raised' => $M($campaign->raised_amount)]) }} · {{ Texts::choice('campaign.donors', $campaign->donors_count, [], $locale) }}</p>
             @endif
 
-            @if ($campaign->tr('body', $locale))
+            @if ($blocksHtml)
+                <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
+            @elseif ($campaign->tr('body', $locale))
                 <div class="dn-body">
                     @foreach (preg_split('/\n\s*\n/', trim($campaign->tr('body', $locale))) as $para)
                         <p>{!! nl2br(e($para)) !!}</p>
@@ -271,11 +276,11 @@
                                 </div>
                                 {!! $err('gateway') !!}
                                 @if ($features['blik'])
-                                    <div class="dn-blik" x-show="gateway === 'tpay' && frequency === 'one_time'">
+                                    <div class="dn-blik" x-show="['tpay', 'test'].includes(gateway) && frequency === 'one_time'">
                                         <div class="dn-check"><input type="checkbox" id="dn-use_blik" name="use_blik" value="1" x-model="useBlik" @checked(old('use_blik'))><label for="dn-use_blik">{{ $t('blik.use') }}</label></div>
                                         <div class="dn-field" x-show="useBlik">
                                             <label for="dn-blik_code">{{ $t('blik.code') }}</label>
-                                            <input class="dn-input dn-blik-code" id="dn-blik_code" name="blik_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" :required="useBlik && gateway === 'tpay'" {!! $aria('blik_code', 'dn-blik-hint') !!}>
+                                            <input class="dn-input dn-blik-code" id="dn-blik_code" name="blik_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" :required="useBlik && ['tpay', 'test'].includes(gateway)" {!! $aria('blik_code', 'dn-blik-hint') !!}>
                                             <span class="dn-hint" id="dn-blik-hint">{{ $t('blik.hint') }}</span>{!! $err('blik_code') !!}
                                         </div>
                                     </div>

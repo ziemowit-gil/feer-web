@@ -62,6 +62,7 @@ final class PaymentService
                 'currency' => $campaign->currency,
                 'frequency' => $recurring ? 'monthly' : 'one_time',
                 'kind' => 'initial',
+                'is_test' => $data['gateway'] === 'test',
                 'status' => 'pending',
                 'is_anonymous' => $anonymous,
                 'show_in_ticker' => $showInTicker,
@@ -184,7 +185,7 @@ final class PaymentService
                 ])->save();
             }
             $this->notifier->thankYou($payment);
-            if ($this->license->allows('outgoing_webhooks') && Settings::get('webhook_enabled') && Settings::get('webhook_url')) {
+            if (! $payment->is_test && $this->license->allows('outgoing_webhooks') && Settings::get('webhook_enabled') && Settings::get('webhook_url')) {
                 SendOutgoingWebhook::dispatch($payment->id);
             }
         }

@@ -8,6 +8,9 @@
         <div class="dn-card">
             <h1>{{ $t('manage.title') }}</h1>
             @if (session('dn_status'))<p class="dn-alert dn-alert--ok" role="status">{{ session('dn_status') }}</p>@endif
+        @if ($blocksHtml = \Modules\Donations\Services\ContentPages::html('manage', $locale))
+            <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
+        @endif
             <p>{{ $t('manage.intro') }}</p>
             <form method="POST" action="{{ route('donations.manage.send') }}" novalidate>
                 @csrf

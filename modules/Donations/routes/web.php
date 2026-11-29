@@ -19,6 +19,8 @@ Route::middleware('web')->group(function (): void {
         Route::post('moje-wplaty/subskrypcja/{subscription:uuid}/kwota', [ManageController::class, 'amount'])->name('manage.amount');
         Route::post('moje-wplaty/subskrypcja/{subscription:uuid}/karta', [ManageController::class, 'card'])->name('manage.card');
 
+        Route::get('platnosc/{uuid}/symulator', [\Modules\Donations\Http\Controllers\Public\TestPaymentController::class, 'show'])->name('test.show')->whereUuid('uuid');
+        Route::post('platnosc/{uuid}/symulator', [\Modules\Donations\Http\Controllers\Public\TestPaymentController::class, 'decide'])->name('test.decide')->whereUuid('uuid')->middleware('throttle:20,1');
         Route::get('platnosc/{uuid}', [DonationController::class, 'return'])->name('return')->whereUuid('uuid');
         Route::get('platnosc/{uuid}/status', [DonationController::class, 'status'])->name('status')->whereUuid('uuid')->middleware('throttle:90,1');
 
@@ -49,10 +51,15 @@ Route::middleware('web')->group(function (): void {
             Route::post('subskrypcje/{subscription}/anuluj', [Admin\SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
 
             Route::get('bramki', [Admin\GatewayController::class, 'index'])->name('gateways.index');
+            Route::put('bramki/testowy-dostawca', [Admin\GatewayController::class, 'testProvider'])->name('gateways.test_provider');
             Route::put('bramki/{code}', [Admin\GatewayController::class, 'update'])->name('gateways.update')->whereIn('code', ['payu', 'tpay', 'p24']);
             Route::post('bramki/{code}/test', [Admin\GatewayController::class, 'test'])->name('gateways.test')->whereIn('code', ['payu', 'tpay', 'p24']);
 
             Route::resource('rachunki', Admin\BankAccountController::class)->parameters(['rachunki' => 'account'])->except('show');
+
+            Route::get('tresc/{owner}/{locale}', [Admin\BlockContentController::class, 'edit'])->name('content.edit')
+                ->where('owner', 'thanks|manage|campaign:[0-9]+')->whereIn('locale', ['pl', 'en', 'uk']);
+            Route::post('tryb-testowy/usun', [Admin\SettingsController::class, 'purgeTest'])->name('settings.purge_test');
 
             Route::get('teksty', [Admin\TextController::class, 'edit'])->name('texts.edit');
             Route::put('teksty', [Admin\TextController::class, 'update'])->name('texts.update');

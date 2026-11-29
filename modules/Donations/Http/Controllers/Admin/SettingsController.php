@@ -28,6 +28,7 @@ class SettingsController extends AdminController
                 ? User::query()->where('role', '!=', User::ROLE_ADMIN)->orderBy('name')->get(['id', 'name', 'email', 'role'])
                 : collect(),
             'granted' => UserAccess::query()->pluck('user_id')->all(),
+            'campaigns' => \Modules\Donations\Models\Campaign::query()->where('status', '!=', 'draft')->latest()->get(['id', 'title', 'status']),
         ]);
     }
 
@@ -48,6 +49,18 @@ class SettingsController extends AdminController
         $state = $this->license->state(refresh: true);
 
         return back()->with('status', 'Plan licencji zapisany. Stan: ' . $state['message']);
+    }
+
+    /** Usuwa wpłaty i wpłaty cykliczne z testowego dostawcy płatności. */
+    public function purgeTest(): RedirectResponse
+    {
+        $payments = \Modules\Donations\Models\Payment::query()->where('is_test', true)->count();
+        \Modules\Donations\Models\Payment::query()->where('is_test', true)->delete();
+        $subs = \Modules\Donations\Models\Subscription::query()->where('gateway', 'test')->count();
+        \Modules\Donations\Models\Subscription::query()->where('gateway', 'test')->delete();
+        \Modules\Donations\Models\Campaign::query()->each(fn ($c) => $c->recalculateTotals());
+
+        return back()->with('status', "Usunięto dane testowe: {$payments} wpłat i {$subs} wpłat cyklicznych.");
     }
 
     /** Dostęp do modułu dla wybranych użytkowników (niezależnie od roli). */
@@ -71,6 +84,7 @@ class SettingsController extends AdminController
             'org_email' => ['nullable', 'email', 'max:190'],
             'notify_email' => ['nullable', 'email', 'max:190'],
             'webhook_url' => ['nullable', 'url:https', 'max:500'],
+            'support_campaign_id' => ['nullable', 'integer', 'exists:dn_campaigns,id'],
         ]);
         $keyChanged = trim((string) ($data['license_key'] ?? '')) !== (string) Settings::get('license_key');
 
@@ -86,6 +100,7 @@ class SettingsController extends AdminController
             'webhook_enabled' => $request->boolean('webhook_enabled'),
             'webhook_url' => $data['webhook_url'] ?? '',
             'webhook_secret' => Settings::get('webhook_secret') ?: Str::random(40),
+            'support_campaign_id' => $data['support_campaign_id'] ?? null,
         ]);
         if ($request->boolean('regenerate_secret')) {
             Settings::set('webhook_secret', Str::random(40));

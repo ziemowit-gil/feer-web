@@ -49,7 +49,7 @@ class CampaignController extends AdminController
             'campaign' => $campaign,
             'features' => $this->license->features(),
             'canManage' => $this->license->canManage(),
-            'gatewayCodes' => array_keys(GatewayFactory::MAP),
+            'gatewayCodes' => array_values(array_diff(array_keys(GatewayFactory::MAP), ['test'])),
             'bankAccounts' => BankAccount::query()->orderBy('sort')->get(),
             'locales' => config('donations.locales'),
         ]);
@@ -80,6 +80,7 @@ class CampaignController extends AdminController
 
             return redirect()->route('admin.donations_module.campaigns.index')->with('status', 'Kampania ma wpłaty, więc nie można jej usunąć — oznaczono ją jako zakończoną.');
         }
+        \Modules\Donations\Services\ContentPages::forgetCampaign($campaign);
         $campaign->delete();
 
         return redirect()->route('admin.donations_module.campaigns.index')->with('status', 'Kampania usunięta.');

@@ -15,14 +15,26 @@ class GatewayController extends AdminController
 {
     public function index(GatewayFactory $factory): View
     {
-        $configs = collect(array_keys(GatewayFactory::MAP))->mapWithKeys(fn ($code) => [$code => GatewayConfig::for($code)]);
+        $configs = collect(array_keys(GatewayFactory::MAP))->reject(fn ($c) => $c === 'test')->mapWithKeys(fn ($code) => [$code => GatewayConfig::for($code)]);
 
         return view('donations::admin.gateways', [
             'configs' => $configs,
             'multi' => $this->license->allows('multi_gateway'),
             'limit' => (int) config('donations.basic_gateway_limit', 1),
             'active' => array_keys($factory->enabled()),
+            'testMode' => (bool) \Modules\Donations\Services\Settings::get('test_mode'),
         ]);
+    }
+
+    /** Testowy dostawca płatności = tryb testowy modułu (symulator, bez pieniędzy). */
+    public function testProvider(Request $request): RedirectResponse
+    {
+        $on = $request->boolean('enabled');
+        \Modules\Donations\Services\Settings::set('test_mode', $on);
+
+        return back()->with('status', $on
+            ? 'Testowy dostawca płatności włączony: w formularzach jest „Płatność testowa”, wpłaty testowe nie liczą się do zbiórek.'
+            : 'Testowy dostawca płatności wyłączony.');
     }
 
     public function update(Request $request, string $code): RedirectResponse

@@ -12,11 +12,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class Exporter
 {
     public const HEADERS = ['Numer', 'Data utworzenia', 'Data opłacenia', 'Status', 'Kwota', 'Waluta', 'Częstotliwość', 'Rodzaj', 'Bramka', 'Metoda',
-        'ID u operatora', 'Kampania', 'E-mail', 'Imię', 'Nazwisko', 'Firma', 'Anonimowo', 'Zgoda marketing', 'Adres wysyłki'];
+        'ID u operatora', 'Kampania', 'E-mail', 'Imię', 'Nazwisko', 'Firma', 'Anonimowo', 'Zgoda marketing', 'Adres wysyłki', 'Test'];
 
     public static function filtered(array $f): Builder
     {
         return Payment::query()->with('campaign')
+            ->when(empty($f['test']), fn ($q) => $q->where('is_test', false))
             ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($f['gateway'] ?? null, fn ($q, $v) => $q->where('gateway', $v))
             ->when($f['campaign'] ?? null, fn ($q, $v) => $q->where('campaign_id', $v))
@@ -35,6 +36,7 @@ final class Exporter
             $p->gateway, $p->method, $p->external_id, $p->campaign?->tr('title', 'pl'), $p->snapshot('email'), $p->snapshot('first_name'),
             $p->snapshot('last_name'), $p->snapshot('company'), $p->is_anonymous ? 'tak' : 'nie', data_get($p->consents, 'marketing') ? 'tak' : 'nie',
             $p->shipping ? implode(', ', array_filter((array) $p->shipping)) : '',
+            $p->is_test ? 'tak' : 'nie',
         ];
     }
 

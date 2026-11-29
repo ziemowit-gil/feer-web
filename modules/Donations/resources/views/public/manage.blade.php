@@ -10,6 +10,9 @@
     <div class="dn-wrap" style="max-width:48rem">
         <h1>{{ $t('manage.list') }}</h1>
         @if (session('dn_status'))<p class="dn-alert dn-alert--ok" role="status" tabindex="-1" x-data x-init="$el.focus()">{{ session('dn_status') }}</p>@endif
+        @if ($blocksHtml = \Modules\Donations\Services\ContentPages::html('manage', $locale))
+            <div class="dn-blocks prose max-w-none">{!! $blocksHtml !!}</div>
+        @endif
         @php $visible = $subscriptions->where('status', '!=', 'pending'); @endphp
         @forelse ($visible as $sub)
             <section class="dn-card" aria-labelledby="sub-{{ $sub->id }}">

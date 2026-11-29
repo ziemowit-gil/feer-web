@@ -30,24 +30,30 @@ class DonationController extends Controller
 
     public function show(Request $request, Campaign $campaign): View
     {
+        return $this->page($request, $campaign);
+    }
+
+    /** Strona kampanii; $baseUrl = adres, pod którym ją pokazujemy (np. /wsparcie zamiast /wesprzyj/{slug}). */
+    public function page(Request $request, Campaign $campaign, ?string $baseUrl = null): View
+    {
         $preview = $request->boolean('podglad') && $request->user()?->isAdmin();
         abort_if($campaign->status === 'draft' && ! $preview, 404);
         Locale::remember($request->query('lang'));
 
         $gateways = $this->gateways->enabled();
         if ($campaign->gateways) {
-            $gateways = array_intersect_key($gateways, array_flip($campaign->gateways));
+            $gateways = array_intersect_key($gateways, array_flip([...$campaign->gateways, 'test']));
         }
 
         $ticker = $campaign->ticker_enabled && $this->license->allowsForDonors('ticker')
-            ? $campaign->payments()->where('status', 'completed')->where('show_in_ticker', true)->latest('paid_at')->limit($campaign->ticker_limit ?: 5)->get(['amount', 'currency', 'ticker_name', 'is_anonymous', 'paid_at'])
+            ? $campaign->payments()->where('status', 'completed')->where('is_test', false)->where('show_in_ticker', true)->latest('paid_at')->limit($campaign->ticker_limit ?: 5)->get(['amount', 'currency', 'ticker_name', 'is_anonymous', 'paid_at'])
             : collect();
 
         $features = [
             'recurring' => $campaign->allow_recurring && $this->license->allowsForDonors('recurring'),
             'wizard' => $campaign->layout === 'wizard' && $this->license->allowsForDonors('multistep'),
             'impact' => $this->license->allowsForDonors('impact'),
-            'blik' => isset($gateways['tpay']) && $this->license->allowsForDonors('blik_level0'),
+            'blik' => (isset($gateways['tpay']) && $this->license->allowsForDonors('blik_level0')) || isset($gateways['test']),
             'embed' => $this->license->allowsForDonors('embed'),
         ];
 
@@ -63,6 +69,9 @@ class DonationController extends Controller
             'locale' => Locale::current(),
             'orgName' => (string) Settings::get('org_name', config('app.name')),
             'preview' => $preview,
+            'blocksHtml' => \Modules\Donations\Services\ContentPages::html('campaign:' . $campaign->id),
+            'baseUrl' => $baseUrl ?? route('donations.show', $campaign),
+            'testMode' => isset($gateways['test']),
         ]);
     }
 

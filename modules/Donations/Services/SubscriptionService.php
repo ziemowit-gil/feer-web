@@ -52,6 +52,7 @@ final class SubscriptionService
             'currency' => $sub->currency,
             'frequency' => 'monthly',
             'kind' => 'renewal',
+            'is_test' => $sub->gateway === 'test',
             'status' => 'pending',
             'method' => 'card',
             'locale' => $donor?->locale ?? 'pl',

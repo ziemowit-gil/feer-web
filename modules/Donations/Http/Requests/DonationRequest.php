@@ -44,7 +44,7 @@ class DonationRequest extends FormRequest
         $campaign = $this->campaign();
         $gateways = array_keys(app(GatewayFactory::class)->enabled());
         if ($campaign->gateways) {
-            $gateways = array_values(array_intersect($gateways, $campaign->gateways));
+            $gateways = array_values(array_intersect($gateways, [...$campaign->gateways, 'test']));
         }
 
         return [
@@ -86,7 +86,7 @@ class DonationRequest extends FormRequest
             } elseif (! $campaign->allow_one_time) {
                 $v->errors()->add('frequency', Texts::get('validation.required'));
             }
-            if ($this->input('blik_code') && ($this->input('gateway') !== 'tpay' || ! $license->allowsForDonors('blik_level0') || $this->input('frequency') === 'monthly')) {
+            if ($this->input('blik_code') && (! in_array($this->input('gateway'), ['tpay', 'test'], true) || ! $license->allowsForDonors('blik_level0') || $this->input('frequency') === 'monthly')) {
                 $v->errors()->add('blik_code', Texts::get('validation.blik'));
             }
         });

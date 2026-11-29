@@ -16,7 +16,7 @@ class TextController extends AdminController
         'reward' => 'Cegiełka rzeczowa', 'blik' => 'BLIK na stronie', 'campaign' => 'Pasek postępu', 'ticker' => 'Ostatnie wpłaty',
         'offline' => 'Przelew tradycyjny i BLIK na telefon', 'external' => 'Zbiórka zewnętrzna', 'embed' => 'Widżet wplacam.ngo.pl',
         'validation' => 'Komunikaty błędów', 'payment' => 'Opis płatności u operatora', 'thanks' => 'Strona po płatności',
-        'manage' => 'Samoobsługa darczyńcy', 'email' => 'E-maile', 'pdf' => 'Potwierdzenie PDF',
+        'manage' => 'Samoobsługa darczyńcy', 'email' => 'E-maile', 'pdf' => 'Potwierdzenie PDF', 'test' => 'Tryb testowy',
     ];
 
     public function edit(Request $request): View

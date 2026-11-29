@@ -96,6 +96,20 @@
             </div>
         </section>
 
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="pages-h">
+            <h2 id="pages-h" class="text-lg font-bold">Strony modułu</h2>
+            <div><label for="support_campaign_id" class="{{ $lbl }}">Strona „Wesprzyj nas” (/wsparcie) pokazuje kampanię</label>
+                <select id="support_campaign_id" name="support_campaign_id" class="{{ $inp }} max-w-xl" aria-describedby="support-help">
+                    <option value="">— nie zmieniaj strony /wsparcie —</option>
+                    @foreach ($campaigns as $c)<option value="{{ $c->id }}" @selected((int) old('support_campaign_id', $settings['support_campaign_id']) === $c->id)>{{ $c->tr('title', 'pl') }} ({{ \Modules\Donations\Models\Campaign::STATUSES[$c->status] }})</option>@endforeach
+                </select>
+                <p id="support-help" class="mt-1 text-xs text-muted">Po wybraniu /wsparcie wygląda jak strona tej kampanii: treść z edytora blokowego, formularz wpłat, pasek postępu, przelewy. Treść ułożysz w kampanii → „Edytuj bloki”. Puste = dotychczasowa strona „Wesprzyj nas”.</p></div>
+            <div class="grid gap-4 lg:grid-cols-2">
+                @include('donations::admin.partials.block-content', ['owner' => 'thanks', 'title' => 'Strona po płatności', 'help' => 'Bloki pod komunikatem o statusie wpłaty (np. „Co dalej”, zachęta do newslettera, udostępnienie zbiórki).'])
+                @include('donations::admin.partials.block-content', ['owner' => 'manage', 'title' => 'Zarządzanie wpłatami cyklicznymi', 'help' => 'Bloki na stronie /wesprzyj/moje-wplaty i na liście wpłat darczyńcy (np. pytania i odpowiedzi, kontakt).'])
+            </div>
+        </section>
+
         <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="pdf">
             <h2 id="pdf" class="text-lg font-bold">Potwierdzenia PDF @unless ($pro('pdf'))<span class="ml-1 rounded bg-brand-light px-1.5 py-0.5 text-xs font-bold text-brand-dark">PRO</span>@endunless</h2>
             <label class="inline-flex items-center gap-2 text-sm"><input type="hidden" name="pdf_enabled" value="0"><input type="checkbox" name="pdf_enabled" value="1" class="{{ $chk }}" @checked(old('pdf_enabled', $settings['pdf_enabled'])) @disabled(! $pro('pdf'))> Dołączaj PDF z potwierdzeniem darowizny do maila z podziękowaniem</label>
