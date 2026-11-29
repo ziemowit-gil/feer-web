@@ -100,10 +100,15 @@ final class ContentPages
 
     public static function forgetCampaign(Campaign $campaign): void
     {
-        ContentPage::query()->where('owner_key', 'campaign:' . $campaign->id)->get()->each(function (ContentPage $row): void {
-            $row->page?->forceFill(['is_system' => false])->save();
+        $remove = fn () => ContentPage::query()->where('owner_key', 'campaign:' . $campaign->id)->get()->each(function (ContentPage $row): void {
+            if ($row->page && array_key_exists('is_system', $row->page->getAttributes())) {
+                $row->page->forceFill(['is_system' => false])->save();
+            }
             $row->page?->delete();
             $row->delete();
         });
+        // Strony techniczne są chronione przed usunięciem w panelu — moduł usuwa je sam, razem z kampanią.
+        method_exists(\App\Support\TechnicalPages::class, 'withoutProtection')
+            ? \App\Support\TechnicalPages::withoutProtection($remove) : $remove();
     }
 }

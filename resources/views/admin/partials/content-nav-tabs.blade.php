@@ -5,9 +5,12 @@
     // „Strony Nawigator” = drzewo (domyślny sposób pracy), „Strony lista” = tabela z filtrami i operacjami
     // zbiorczymi. Lista włącza się wprost (?widok=lista) albo przez filtry serwerowe / kosz.
     $onPagesIndex = request()->routeIs('admin.podstrony.index');
-    $pagesListMode = $onPagesIndex && (request('widok') === 'lista'
+    // Strony techniczne modułów (App\Support\TechnicalPages) — osobna zakładka, gdy jakiś moduł je ma.
+    $pagesTechMode = $onPagesIndex && request('grupa') === 'techniczne';
+    $techCount = class_exists(\App\Support\TechnicalPages::class) ? count(\App\Support\TechnicalPages::ids()) : 0;
+    $pagesListMode = $onPagesIndex && ! $pagesTechMode && (request('widok') === 'lista'
         || (request('widok') !== 'drzewo' && (request()->filled('q') || request()->filled('status') || (request()->filled('sort') && request('sort') !== 'default'))));
-    $pagesTreeActive = request()->routeIs('admin.podstrony.*') && ! $pagesListMode;
+    $pagesTreeActive = request()->routeIs('admin.podstrony.*') && ! $pagesListMode && ! $pagesTechMode;
 @endphp
 
 @php
@@ -58,6 +61,12 @@
             <a href="{{ route('admin.podstrony.index', ['widok' => 'lista']) }}" @if ($pagesListMode) aria-current="page" @endif class="{{ $tab($pagesListMode) }}" style="{{ $tabStyle }}">
                 <i class="fa-solid fa-list text-xs" aria-hidden="true"></i>Strony lista
             </a>
+            @if ($techCount > 0)
+                <a href="{{ route('admin.podstrony.index', ['grupa' => 'techniczne']) }}" @if ($pagesTechMode) aria-current="page" @endif class="{{ $tab($pagesTechMode) }}" style="{{ $tabStyle }}">
+                    <i class="fa-solid fa-gear text-xs" aria-hidden="true"></i>Strony techniczne
+                    <span class="rounded-full bg-gray-100 px-1.5 text-[11px] font-bold text-ink"><span class="sr-only">stron: </span>{{ $techCount }}</span>
+                </a>
+            @endif
             <a href="{{ route('admin.osoby.index') }}" @if (request()->routeIs('admin.osoby.*')) aria-current="page" @endif class="{{ $tab(request()->routeIs('admin.osoby.*')) }}" style="{{ $tabStyle }}">
                 <i class="fa-solid fa-address-card text-xs" aria-hidden="true"></i>Osoby
             </a>

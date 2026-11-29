@@ -945,6 +945,8 @@
         #page-tree.opt-hide-projects [data-tree-projects],
         #page-tree.opt-no-chips [data-tree-chip],
         #page-tree.opt-no-counts [data-tree-count] { display: none !important; }
+        /* Strony techniczne modułów są zawsze szkicami — „Ukryj szkice” ich nie chowa. */
+        #page-tree.opt-hide-drafts [data-tree-technical] [data-tree-node][data-state] { display: list-item !important; }
         #page-tree .tree-sep { margin: .375rem .5rem; border-top: 1px solid #e5e7eb; }
         /* Menu kontekstowe drzewa: przycisk „⋯” widać po najechaniu na wiersz, a na ekranach dotykowych zawsze. */
         @media (hover: none) { #page-tree [data-tree-menu-btn] { opacity: 1; } }

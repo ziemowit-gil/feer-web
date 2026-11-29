@@ -216,4 +216,42 @@ class DonationBlocksAndBarTest extends TestCase
         // Wybrana strona techniczna: grupa rozwinięta, kolejność liczona wśród stron technicznych.
         $this->actingAs($admin)->get(route('admin.podstrony.index', ['wybrana' => $thanks->id]))->assertOk()->assertSee('wśród stron technicznych', false);
     }
+
+    public function test_technical_pages_are_protected_from_publishing_and_settings_changes(): void
+    {
+        $c = $this->campaign();
+        $admin = $this->admin();
+        $page = ContentPages::ensure('thanks', 'pl');
+        $title = $page->title;
+
+        // Treść w edytorze blokowym — tak (to jedyny sposób edycji); bez panelu publikacji i ustawień.
+        $this->actingAs($admin)->get(route('admin.podstrony.bloki.edit', $page))->assertOk()->assertSee('"settings":null', false);
+        $this->actingAs($admin)->putJson(route('admin.podstrony.bloki.update', $page), ['title' => $title, 'blocks' => [['type' => 'paragraph', 'attrs' => ['text' => 'Dziękujemy!']]]])
+            ->assertOk()->assertJson(['ok' => true]);
+        $this->assertStringContainsString('Dziękujemy!', $page->fresh()->content);
+
+        // Zmiana tytułu z edytora — odrzucona.
+        $this->actingAs($admin)->putJson(route('admin.podstrony.bloki.update', $page), ['title' => 'Inny tytuł', 'blocks' => []])->assertStatus(422);
+        $this->assertSame($title, $page->fresh()->title);
+
+        // Publikacja z karty w drzewie i operacją zbiorczą — odrzucona.
+        $this->actingAs($admin)->patch(route('admin.podstrony.widocznosc', $page))->assertRedirect()->assertSessionHas('error');
+        $this->assertFalse((bool) $page->fresh()->is_published);
+        $this->actingAs($admin)->post(route('admin.podstrony.bulk'), ['action' => 'publish', 'ids' => [$page->id]]);
+        $this->assertFalse((bool) $page->fresh()->is_published);
+
+        // Formularz ustawień przekierowuje do edytora blokowego; usunięcie — odrzucone.
+        $this->actingAs($admin)->get(route('admin.podstrony.edit', $page))->assertRedirect(route('admin.podstrony.bloki.edit', $page));
+        $this->actingAs($admin)->delete(route('admin.podstrony.destroy', $page))->assertRedirect();
+        $this->assertNotNull(\App\Models\Page::query()->find($page->id));
+
+        // Zakładka „Strony techniczne” i lista bez nich.
+        $this->actingAs($admin)->get(route('admin.podstrony.index', ['grupa' => 'techniczne']))->assertOk()->assertSee($title)->assertSee('Strony techniczne');
+        $this->actingAs($admin)->get(route('admin.podstrony.index', ['widok' => 'lista']))->assertOk()->assertDontSee($title)->assertSee('Strony techniczne');
+
+        // Moduł sam usuwa strony kampanii (razem z kampanią).
+        $own = ContentPages::ensure('campaign:' . $c->id, 'pl');
+        ContentPages::forgetCampaign($c);
+        $this->assertNull(\App\Models\Page::query()->find($own->id));
+    }
 }
