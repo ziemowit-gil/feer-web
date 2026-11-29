@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Donations\Services;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+use Modules\Donations\Models\Setting;
+
+/**
+ * Ustawienia modułu w tabeli dn_settings (klucz → wartość JSON). Wartości tłumaczone
+ * (np. szablon PDF, temat maila) są mapami języków.
+ */
+final class Settings
+{
+    private const CACHE = 'donations.settings';
+
+    public const DEFAULTS = [
+        'license_key' => '',
+        'org_name' => '',
+        'org_address' => '',
+        'org_krs' => '',
+        'org_nip' => '',
+        'org_email' => '',
+        'notify_email' => '',
+        'ticker_anonymous_label' => null, // tłumaczone teksty są w Texts
+        'pdf_enabled' => false,
+        'webhook_url' => '',
+        'webhook_secret' => '',
+        'webhook_enabled' => false,
+        'manage_link_in_footer' => true,
+    ];
+
+    public static function all(): array
+    {
+        return Cache::rememberForever(self::CACHE, function (): array {
+            try {
+                if (! Schema::hasTable('dn_settings')) {
+                    return self::DEFAULTS;
+                }
+                $rows = Setting::query()->pluck('value', 'key')->map(fn ($v) => json_decode((string) $v, true))->all();
+            } catch (\Throwable) {
+                return self::DEFAULTS;
+            }
+
+            return array_merge(self::DEFAULTS, $rows);
+        });
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        return self::all()[$key] ?? $default;
+    }
+
+    public static function set(string $key, mixed $value): void
+    {
+        Setting::query()->updateOrCreate(['key' => $key], ['value' => json_encode($value, JSON_UNESCAPED_UNICODE)]);
+        Cache::forget(self::CACHE);
+    }
+
+    public static function setMany(array $values): void
+    {
+        foreach ($values as $k => $v) {
+            Setting::query()->updateOrCreate(['key' => $k], ['value' => json_encode($v, JSON_UNESCAPED_UNICODE)]);
+        }
+        Cache::forget(self::CACHE);
+    }
+
+    public static function flush(): void
+    {
+        Cache::forget(self::CACHE);
+    }
+}

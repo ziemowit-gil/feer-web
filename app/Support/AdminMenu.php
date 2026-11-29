@@ -335,6 +335,16 @@ final class AdminMenu
                         $this->child('Teksty i podziękowania', 'admin.zbiorki-teksty.edit', 'admin.zbiorki-teksty.*'),
                     ]) : null,
                 $this->enabled('donations') ? $this->item('donations', 'Wpłaty', 'admin.darowizny.index', 'fa-receipt', active: 'admin.darowizny.*') : null,
+                // Moduł licencjonowany „Darowizny i zbiórki” (modules/Donations) — tylko gdy aktywny w Instalacji modułów.
+                $this->modules->isActive('donations_module') ? $this->item('donations_module', 'Zbiórki online', 'admin.donations_module.dashboard', 'fa-circle-dollar-to-slot',
+                    active: 'admin.donations_module.*',
+                    children: [
+                        $this->child('Kampanie', 'admin.donations_module.campaigns.index', 'admin.donations_module.campaigns.*'),
+                        $this->child('Wpłaty', 'admin.donations_module.payments.index', 'admin.donations_module.payments.*'),
+                        $this->child('Wpłaty cykliczne', 'admin.donations_module.subscriptions.index', 'admin.donations_module.subscriptions.*'),
+                        $this->child('Bramki płatności', 'admin.donations_module.gateways.index', 'admin.donations_module.gateways.*'),
+                        $this->child('Ustawienia', 'admin.donations_module.settings.edit', 'admin.donations_module.settings.*'),
+                    ]) : null,
             ]) : null,
 
             // Newsletter to osobny moduł: jedna pozycja, a jego sekcje są kafelkami na pulpicie.

@@ -1,0 +1,64 @@
+@extends('admin.layout')
+@section('title', 'Ustawienia modułu darowizn')
+@section('content')
+    @include('donations::admin.partials.nav')
+    @php $inp = 'w-full rounded border-gray-300 focus:border-brand-dark focus:ring-brand-dark'; $lbl = 'mb-1 block text-sm font-bold text-ink'; $chk = 'rounded border-gray-500 text-brand-dark focus:ring-brand-dark';
+        $pro = fn ($f) => in_array($f, $features, true);
+        $statusLabel = ['valid' => 'aktywna', 'grace' => 'okres karencji', 'invalid' => 'nieważna', 'missing' => 'brak klucza', 'grace_over' => 'karencja minęła'][$licenseState['status']] ?? $licenseState['status']; @endphp
+
+    <section class="mb-6 rounded-md bg-white p-6" aria-labelledby="lic">
+        <h2 id="lic" class="mb-2 text-lg font-bold">Licencja modułu</h2>
+        <dl class="grid gap-3 text-sm sm:grid-cols-4">
+            <div><dt class="text-xs font-bold uppercase text-muted">Stan</dt><dd class="font-bold">{{ $statusLabel }}</dd></div>
+            <div><dt class="text-xs font-bold uppercase text-muted">Plan</dt><dd class="font-bold">{{ $licenseState['plan'] ? strtoupper($licenseState['plan']) : '—' }}</dd></div>
+            <div><dt class="text-xs font-bold uppercase text-muted">Domena</dt><dd>{{ $host }}</dd></div>
+            <div><dt class="text-xs font-bold uppercase text-muted">Ostatnia weryfikacja</dt><dd>{{ $licenseState['verified_at'] ? \Carbon\Carbon::parse($licenseState['verified_at'])->format('d.m.Y H:i') : '—' }}</dd></div>
+        </dl>
+        <p class="mt-2 text-sm text-muted">{{ $licenseState['message'] }}</p>
+        <p class="mt-2 text-xs text-muted">Brak połączenia z serwerem licencji nie wyłącza modułu: przez {{ config('donations.license.grace_days') }} dni od ostatniej udanej weryfikacji działa pełny plan, a trwające zbiórki przyjmują wpłaty zawsze.</p>
+        <form method="POST" action="{{ route('admin.donations_module.settings.license') }}" class="mt-3">@csrf<button class="rounded bg-gray-100 px-4 py-2 text-sm font-bold hover:bg-brand-light" type="submit"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Sprawdź licencję teraz</button></form>
+        <details class="mt-3 text-sm"><summary class="cursor-pointer font-bold text-brand-dark">Co jest w planach basic i PRO</summary>
+            <ul class="mt-2 list-disc pl-5 text-muted">
+                <li><strong>Basic:</strong> wpłaty jednorazowe, 1 aktywna bramka, widżet wplacam.ngo.pl, przelewy z QR, lista ostatnich wpłat, cegiełki, eksport CSV.</li>
+                <li><strong>PRO:</strong> wszystko z basic + 3 bramki, wpłaty cykliczne z samoobsługą, BLIK Level 0, kreator 3 kroków, opisy wpływu, potwierdzenia PDF, webhooki wychodzące, eksport XLSX.</li>
+            </ul></details>
+    </section>
+
+    <form method="POST" action="{{ route('admin.donations_module.settings.update') }}" class="space-y-6">
+        @csrf @method('PUT')
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="key">
+            <h2 id="key" class="text-lg font-bold">Klucz licencji</h2>
+            <div><label for="license_key" class="{{ $lbl }}">Klucz</label><textarea id="license_key" name="license_key" rows="2" class="{{ $inp }} font-mono text-xs" autocomplete="off">{{ old('license_key', $settings['license_key']) }}</textarea></div>
+        </section>
+
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="org">
+            <h2 id="org" class="text-lg font-bold">Dane organizacji (e-maile i potwierdzenia PDF)</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div><label for="org_name" class="{{ $lbl }}">Nazwa</label><input id="org_name" name="org_name" value="{{ old('org_name', $settings['org_name']) }}" class="{{ $inp }}"></div>
+                <div><label for="org_email" class="{{ $lbl }}">E-mail kontaktowy</label><input id="org_email" type="email" name="org_email" value="{{ old('org_email', $settings['org_email']) }}" class="{{ $inp }}"></div>
+                <div><label for="org_krs" class="{{ $lbl }}">KRS</label><input id="org_krs" name="org_krs" value="{{ old('org_krs', $settings['org_krs']) }}" class="{{ $inp }}"></div>
+                <div><label for="org_nip" class="{{ $lbl }}">NIP</label><input id="org_nip" name="org_nip" value="{{ old('org_nip', $settings['org_nip']) }}" class="{{ $inp }}"></div>
+                <div class="sm:col-span-2"><label for="org_address" class="{{ $lbl }}">Adres</label><textarea id="org_address" name="org_address" rows="2" class="{{ $inp }}">{{ old('org_address', $settings['org_address']) }}</textarea></div>
+                <div class="sm:col-span-2"><label for="notify_email" class="{{ $lbl }}">Powiadomienia o nowych wpłatach na adres</label><input id="notify_email" type="email" name="notify_email" value="{{ old('notify_email', $settings['notify_email']) }}" class="{{ $inp }}" aria-describedby="ne-h"><p id="ne-h" class="mt-1 text-xs text-muted">Puste = bez powiadomień.</p></div>
+            </div>
+        </section>
+
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="pdf">
+            <h2 id="pdf" class="text-lg font-bold">Potwierdzenia PDF @unless ($pro('pdf'))<span class="ml-1 rounded bg-brand-light px-1.5 py-0.5 text-xs font-bold text-brand-dark">PRO</span>@endunless</h2>
+            <label class="inline-flex items-center gap-2 text-sm"><input type="hidden" name="pdf_enabled" value="0"><input type="checkbox" name="pdf_enabled" value="1" class="{{ $chk }}" @checked(old('pdf_enabled', $settings['pdf_enabled'])) @disabled(! $pro('pdf'))> Dołączaj PDF z potwierdzeniem darowizny do maila z podziękowaniem</label>
+            <p class="text-sm text-muted">Szablon HTML (z podstawą prawną odliczenia PIT/CIT) edytujesz w <a class="font-bold text-brand-dark underline" href="{{ route('admin.donations_module.texts.edit', ['grupa' => 'pdf']) }}">Teksty → Potwierdzenie PDF</a>.</p>
+        </section>
+
+        <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="wh">
+            <h2 id="wh" class="text-lg font-bold">Webhook wychodzący (Mautic, CRM) @unless ($pro('outgoing_webhooks'))<span class="ml-1 rounded bg-brand-light px-1.5 py-0.5 text-xs font-bold text-brand-dark">PRO</span>@endunless</h2>
+            <label class="inline-flex items-center gap-2 text-sm"><input type="hidden" name="webhook_enabled" value="0"><input type="checkbox" name="webhook_enabled" value="1" class="{{ $chk }}" @checked(old('webhook_enabled', $settings['webhook_enabled'])) @disabled(! $pro('outgoing_webhooks'))> Wysyłaj JSON po opłaceniu wpłaty (zdarzenie <code>donation.completed</code>)</label>
+            <div><label for="webhook_url" class="{{ $lbl }}">Adres (https)</label><input id="webhook_url" type="url" name="webhook_url" value="{{ old('webhook_url', $settings['webhook_url']) }}" class="{{ $inp }}"></div>
+            @if ($settings['webhook_secret'])
+                <p class="text-sm">Sekret podpisu HMAC-SHA256 (nagłówek <code>X-Donations-Signature: sha256=…</code>): <code class="break-all">{{ $settings['webhook_secret'] }}</code></p>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="regenerate_secret" value="1" class="{{ $chk }}"> Wygeneruj nowy sekret</label>
+            @endif
+        </section>
+
+        <button class="rounded bg-brand-dark px-5 py-2 text-sm font-bold text-white hover:bg-ink" type="submit">Zapisz ustawienia</button>
+    </form>
+@endsection

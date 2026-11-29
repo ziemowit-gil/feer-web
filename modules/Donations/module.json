@@ -1,0 +1,12 @@
+{
+    "identifier":   "donations_module",
+    "name":         "Darowizny i zbiórki (moduł licencjonowany)",
+    "version":      "1.0.0",
+    "description":  "Kampanie darowizn i cegiełek: PayU, Tpay (BLIK Level 0), Przelewy24, płatności cykliczne z samoobsługą darczyńcy, wpłaty offline z kodem QR, wplacam.ngo.pl, potwierdzenia PDF, eksport CSV/XLSX i webhooki wychodzące. Wymaga osobnej licencji (basic / pro).",
+    "author":       "FEER",
+    "provider":     "Modules\\Donations\\Providers\\DonationsServiceProvider",
+    "migrations":   true,
+    "assets":       false,
+    "built_in":     false,
+    "requires":     []
+}
