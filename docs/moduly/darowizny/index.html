@@ -236,7 +236,7 @@
     <div class="warn" role="note">
       <p><span class="box-title">Ważne: to duży moduł z osobną licencją</span>Moduł „Darowizny i zbiórki” działa z weCMS, ale jest tak zwanym dużym modułem, czyli takim, który zastępuje albo rozbudowuje funkcję wbudowaną w CMS. Ma też sporo funkcji (rozdział <a href="#o-module">O module</a>) i obsługuje prawdziwe płatności, więc nieumiejętna obsługa może coś popsuć: na przykład przełączenie bramki na produkcję bez płatności testowej albo wyłączenie modułu w trakcie zbiórki.</p>
       <ul>
-        <li>Moduł wymaga <strong>osobnej licencji</strong>. Licencja weCMS go nie obejmuje.</li>
+        <li>Moduł wymaga <strong>osobnej licencji</strong>. Licencja weCMS go nie obejmuje. Do działania potrzebny jest <strong>klucz szyny danych</strong> (tak zwany klucz licencji) i zmiany w pliku konfiguracyjnym serwera <code>.env</code>.</li>
         <li>Zamówienie wymaga <strong>odrębnej umowy i faktury</strong>. Każde wdrożenie jest dostosowywane do serwisu, co wiąże się z <strong>opłatą wdrożeniową</strong>.</li>
         <li><strong>Instalację i pierwszą konfigurację przeprowadza producent.</strong> Dlaczego, wyjaśnia rozdział <a href="#o-module">O module</a>.</li>
         <li>Później każdą zmianę bramek i maili sprawdzaj najpierw w trybie testowym, a przed większymi zmianami rób kopię zapasową.</li>
@@ -279,7 +279,7 @@
     <ul>
       <li><strong>Chodzi o pieniądze darczyńców.</strong> Błąd w kluczach operatora albo w adresie powiadomień oznacza wpłaty, których zbiórka nie widzi, albo darczyńcę, który zapłacił, a nie dostał podziękowania. Takie sprawy trudno potem wyjaśnić z darczyńcą i z księgowością.</li>
       <li><strong>Moduł zmienia działanie serwisu.</strong> Dodaje tabele do bazy, przejmuje stronę „Wesprzyj nas”, zmienia menu panelu i edytor blokowy. Producent wie, czego dotyka instalacja, robi kopię zapasową i sprawdza, czy reszta serwisu działa jak przedtem.</li>
-      <li><strong>Potrzebny jest dostęp do serwera.</strong> Wpłaty cykliczne, przypomnienia i maile wymagają harmonogramu zadań, kolejki i poczty na serwerze. Tego zwykle nie ustawia się z panelu.</li>
+      <li><strong>Potrzebny jest dostęp do serwera.</strong> Moduł wymaga klucza szyny danych (klucza licencji) i wpisów w pliku <code>.env</code>, czyli w konfiguracji serwera, której nie zmienia się z panelu. Błąd w tym pliku może wyłączyć cały serwis, nie tylko zbiórki. Do tego wpłaty cykliczne, przypomnienia i maile wymagają harmonogramu zadań, kolejki i poczty na serwerze.</li>
       <li><strong>Operatorzy płatności mają swoje wymagania.</strong> Klucze, adres powiadomień i podpisy muszą się zgadzać, a przed przełączeniem na prawdziwe płatności trzeba przejść płatność testową. Producent robi to przy każdym wdrożeniu i zna typowe pułapki każdego operatora.</li>
       <li><strong>Dopasowanie do serwisu.</strong> Wygląd, teksty, maile i dane organizacji są ustawiane pod konkretny serwis i jego szablon. To właśnie obejmuje opłata wdrożeniowa.</li>
       <li><strong>Licencja i odpowiedzialność.</strong> Producent przypisuje licencję do domeny i oddaje moduł po udanej płatności testowej. Gdy później coś nie działa, wiadomo, od jakiego sprawdzonego stanu zacząć.</li>
@@ -331,7 +331,7 @@
 
     <h2 id="start">4. Włączenie modułu i licencja</h2>
     <p>Moduł nie jest wbudowany w CMS. Pierwszą instalację i konfigurację robi producent. Technicznie moduł włącza się w <strong>System → Instalacja modułów</strong> (najpierw „Zainstaluj”, potem „Aktywuj”) albo poleceniami opisanymi w <a href="#t-wdrozenie">części technicznej</a>. Po aktywacji w menu pojawia się <strong>Zbiórki online</strong>.</p>
-    <p>Moduł ma osobną licencję, niezależną od licencji weCMS. Wdrożenie modułu w serwisie jest każdorazowo dostosowywane i płatne osobno (opłata wdrożeniowa). Licencja ma dwa plany:</p>
+    <p>Moduł ma osobną licencję, niezależną od licencji weCMS. Działa na kluczu szyny danych (kluczu licencji), który producent wpisuje przy wdrożeniu razem z ustawieniami w pliku <code>.env</code> serwera (lista w rozdziale <a href="#zmienne">Wykaz zmiennych</a>). Wdrożenie modułu w serwisie jest każdorazowo dostosowywane i płatne osobno (opłata wdrożeniowa). Licencja ma dwa plany:</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Plan</th><th scope="col">Co obejmuje</th></tr></thead>
       <tbody>
@@ -792,6 +792,8 @@ Dziękuję i pozdrawiam
         <tr><th scope="row">Idempotencja</th><td>Ochrona przed podwójnym zaksięgowaniem: to samo powiadomienie operatora, wysłane kilka razy, zmienia wpłatę tylko raz.</td></tr>
         <tr><th scope="row">Licencja basic i PRO</th><td>Dwa plany licencji modułu, osobnej od licencji weCMS. Basic wystarcza do wpłat jednorazowych z jedną bramką. PRO dodaje m.in. wpłaty cykliczne, kilka bramek, PDF, XLSX i kreator układów. Wpłaty działają zawsze, także bez ważnej licencji.</td></tr>
         <tr><th scope="row">Opłata wdrożeniowa</th><td>Jednorazowa opłata za dostosowanie modułu do serwisu (wygląd, operator płatności, teksty, maile). Każde wdrożenie jest robione pod konkretny serwis; opłata jest osobna od licencji.</td></tr>
+        <tr><th scope="row">Klucz szyny danych (klucz licencji)</th><td>Klucz, którym moduł potwierdza licencję u producenta. Wpisuje go producent przy wdrożeniu, razem z ustawieniami w pliku <code>.env</code> serwera.</td></tr>
+        <tr><th scope="row">Plik .env</th><td>Plik konfiguracyjny serwera z ustawieniami, których nie zmienia się w panelu (np. tryb licencji, poczta, kolejka). Błąd w nim może wyłączyć cały serwis, dlatego edytuje go producent albo administrator serwera.</td></tr>
         <tr><th scope="row">Okres karencji</th><td>14 dni po wygaśnięciu licencji, w których moduł działa jak dotąd. Daje czas na odnowienie.</td></tr>
         <tr><th scope="row">Środki spoza CMS</th><td>Kwoty zebrane gdzie indziej (przelewy na konto, gotówka, inny serwis), doliczane ręcznie do paska postępu.</td></tr>
         <tr><th scope="row">Kafelek kwoty z opisem wpływu</th><td>Gotowa kwota w formularzu z krótkim opisem, na co pójdą pieniądze, np. „50 zł: materiały na jedne zajęcia”.</td></tr>
