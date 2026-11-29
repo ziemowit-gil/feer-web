@@ -67,7 +67,7 @@
 
         <section class="space-y-4 rounded-md bg-white p-6" aria-labelledby="sec-content">
             <h2 id="sec-content" class="text-lg font-bold">Treść strony zbiórki</h2>
-            @if ($campaign->exists)
+            @if ($campaign->exists && $canManage)
                 @include('donations::admin.partials.block-content', ['owner' => 'campaign:' . $campaign->id, 'title' => 'Treść strony w edytorze blokowym',
                     'help' => 'Bloki (tekst, zdjęcia, liczby, kroki, oś czasu…) zastępują pole „Opis zbiórki” w danym języku. Brak bloków w EN/UA = bloki polskie. Formularz wpłat, pasek postępu i przelewy zostają na miejscu.'])
             @else
@@ -193,7 +193,7 @@
         </div>
     </form>
 
-    @if ($campaign->exists)
+    @if ($campaign->exists && $canContributions)
         <section class="mt-8 space-y-4 rounded-md bg-white p-6" aria-labelledby="sec-external">
             <h2 id="sec-external" class="text-lg font-bold">Środki zebrane poza CMS</h2>
             <p class="text-sm text-muted">Doliczane do licznika i paska postępu: wplacam.ngo.pl, Pomagam.pl, przelewy tradycyjne. Razem: <strong>{{ \Modules\Donations\Services\Money::format((int) $campaign->externalContributions->sum('amount'), $campaign->currency) }}</strong>.</p>
@@ -232,6 +232,8 @@
                 </form>
             </div>
         </section>
+    @endif
+    @if ($campaign->exists)
         @if ($canManage)
             <form method="POST" action="{{ route('admin.donations_module.campaigns.destroy', $campaign) }}" class="mt-6" onsubmit="return confirm('Usunąć kampanię? Kampania z wpłatami zostanie tylko zakończona.')">
                 @csrf @method('DELETE')

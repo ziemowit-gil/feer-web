@@ -22,7 +22,7 @@ class CampaignController extends AdminController
     {
         return view('donations::admin.campaigns.index', [
             'campaigns' => Campaign::query()->withCount(['payments as completed_count' => fn ($q) => $q->where('status', 'completed')])->latest()->paginate(25),
-            'canManage' => $this->license->canManage(),
+            'canManage' => $this->license->canManage() && \Modules\Donations\Services\ModuleAccess::can(auth()->user(), 'campaigns.manage'),
         ]);
     }
 
@@ -48,7 +48,8 @@ class CampaignController extends AdminController
         return view('donations::admin.campaigns.form', [
             'campaign' => $campaign,
             'features' => $this->license->features(),
-            'canManage' => $this->license->canManage(),
+            'canManage' => $this->license->canManage() && \Modules\Donations\Services\ModuleAccess::can(auth()->user(), 'campaigns.manage'),
+            'canContributions' => \Modules\Donations\Services\ModuleAccess::can(auth()->user(), 'contributions.manage'),
             'gatewayCodes' => array_values(array_diff(array_keys(GatewayFactory::MAP), ['test'])),
             'bankAccounts' => BankAccount::query()->orderBy('sort')->get(),
             'locales' => config('donations.locales'),

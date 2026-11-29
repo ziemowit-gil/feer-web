@@ -343,13 +343,17 @@ final class AdminMenu
                 && \Modules\Donations\Services\ModuleAccess::allows($this->user) ? $this->section('donations_module', 'Zbiórki online', [
                 $this->item('donations_module', 'Zbiórki online', 'admin.donations_module.dashboard', 'fa-circle-dollar-to-slot',
                     active: 'admin.donations_module.*',
-                    children: [
-                        $this->child('Kampanie', 'admin.donations_module.campaigns.index', 'admin.donations_module.campaigns.*'),
-                        $this->child('Wpłaty', 'admin.donations_module.payments.index', 'admin.donations_module.payments.*'),
-                        $this->child('Wpłaty cykliczne', 'admin.donations_module.subscriptions.index', 'admin.donations_module.subscriptions.*'),
-                        $this->child('Bramki płatności', 'admin.donations_module.gateways.index', 'admin.donations_module.gateways.*'),
-                        $this->child('Ustawienia', 'admin.donations_module.settings.edit', 'admin.donations_module.settings.*'),
-                    ]),
+                    // Podpozycje według roli w module (ModuleAccess::can).
+                    children: array_values(array_map(
+                        fn (array $c) => $this->child($c[0], $c[1], $c[2]),
+                        array_filter([
+                            ['Kampanie', 'admin.donations_module.campaigns.index', 'admin.donations_module.campaigns.*', 'campaigns.view'],
+                            ['Wpłaty', 'admin.donations_module.payments.index', 'admin.donations_module.payments.*', 'payments.view'],
+                            ['Wpłaty cykliczne', 'admin.donations_module.subscriptions.index', 'admin.donations_module.subscriptions.*', 'subscriptions.manage'],
+                            ['Bramki płatności', 'admin.donations_module.gateways.index', 'admin.donations_module.gateways.*', 'gateways.manage'],
+                            ['Ustawienia', 'admin.donations_module.settings.edit', 'admin.donations_module.settings.*', 'settings.manage'],
+                        ], fn (array $c) => \Modules\Donations\Services\ModuleAccess::can($this->user, $c[3])),
+                    ))),
             ]) : null,
 
             // Newsletter to osobny moduł: jedna pozycja, a jego sekcje są kafelkami na pulpicie.

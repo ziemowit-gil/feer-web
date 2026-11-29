@@ -62,9 +62,11 @@
   .checklist { list-style: none; padding: 0; }
   .checklist li { padding-left: 30px; position: relative; }
   .checklist li::before { content: "☐"; position: absolute; left: 0; top: -2px; font-size: 20px; color: var(--blue-dark); }
-  .facts { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 18px 0 0; }
-  .facts li { background: var(--side); border-radius: 8px; padding: 12px 14px; margin: 0; }
-  .facts strong { display: block; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 22px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .facts > div { background: var(--side); padding: 12px 16px; min-width: 0; }
+  .facts dt { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+  .facts dd { margin: 0; }
+  @media (max-width: 600px) { .facts { grid-template-columns: minmax(0, 1fr); } }
   .cover-print, .toc-print { display: none; }
 
   @media (max-width: 900px) {
@@ -129,7 +131,7 @@
       <li><a href="#cykliczne">11. Wpłaty co miesiąc i samoobsługa darczyńcy</a></li>
       <li><a href="#teksty">12. Teksty i języki</a></li>
       <li><a href="#zmienne">13. Wykaz zmiennych</a></li>
-      <li><a href="#dostep">14. Dostęp użytkowników</a></li>
+      <li><a href="#dostep">14. Dostęp użytkowników i role</a></li>
       <li><a href="#test">15. Testowanie bez pieniędzy</a></li>
       <li><a href="#oferta-ngo">16. Zapytanie o ofertę dla NGO</a></li>
       <li class="sep" aria-hidden="true">Część techniczna</li>
@@ -155,7 +157,8 @@
   <div>
     <div class="bar" aria-hidden="true"></div>
     <h1>Darowizny i zbiórki<br>krok po kroku</h1>
-    <p class="lead">Instrukcja modułu weCMS do zbiórek online: kampanie, bramki PayU, Tpay i Przelewy24, wpłaty co miesiąc, przelewy z kodem QR, strony w edytorze blokowym i testowanie bez pieniędzy. Na końcu część techniczna dla administratora serwisu.</p>
+    <p class="lead">Moduł weCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
+    <p>Rozdziały od 1 do 16 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 17, jest dla administratora serwisu.</p>
   </div>
   <div class="meta">
     <p><strong>Autor:</strong> Ziemowit Gil</p>
@@ -180,7 +183,7 @@
     <li>Wpłaty co miesiąc i samoobsługa darczyńcy</li>
     <li>Teksty i języki</li>
     <li>Wykaz zmiennych</li>
-    <li>Dostęp użytkowników</li>
+    <li>Dostęp użytkowników i role</li>
     <li>Testowanie bez pieniędzy</li>
     <li>Zapytanie o ofertę dla NGO</li>
     <li>Architektura</li>
@@ -199,15 +202,17 @@
 
 <header class="web-head">
   <h1>Darowizny i zbiórki krok po kroku</h1>
-  <p class="lead">Instrukcja modułu weCMS do zbiórek online: kampanie, bramki PayU, Tpay i Przelewy24, wpłaty co miesiąc, przelewy z kodem QR, strony w edytorze blokowym i testowanie bez pieniędzy. Na końcu część techniczna dla administratora serwisu.</p>
+  <p class="lead">Moduł weCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
+  <p>Rozdziały od 1 do 16 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 17, jest dla administratora serwisu.</p>
   <p class="meta">Autor: Ziemowit Gil · listopad 2026</p>
-  <ul class="facts">
-    <li><strong>Panel</strong>Komunikacja → Zbiórki i darowizny → Zbiórki online</li>
-    <li><strong>Strona zbiórki</strong><code>/wesprzyj/adres-kampanii</code>, opcjonalnie <code>/wsparcie</code></li>
-    <li><strong>Języki</strong>polski, angielski, ukraiński</li>
-    <li><strong>Dostępność</strong>WCAG 2.2 AA</li>
-  </ul>
+  <dl class="facts">
+    <div><dt>Gdzie w panelu</dt><dd>Komunikacja → Zbiórki i darowizny → Zbiórki online</dd></div>
+    <div><dt>Adres strony zbiórki</dt><dd><code>/wesprzyj/adres-kampanii</code> albo <code>/wsparcie</code></dd></div>
+    <div><dt>Języki formularza</dt><dd>polski, angielski, ukraiński</dd></div>
+    <div><dt>Dostępność</dt><dd>WCAG 2.2 AA: klawiatura, czytniki ekranu, kontrast</dd></div>
+  </dl>
 </header>
+
 
 
 
@@ -215,12 +220,12 @@
     
 
     <h2 id="zanim" class="newpage">1. Zanim włączysz moduł</h2>
-    <p>Moduł włącza administrator CMS. Zanim to zrobisz, przygotuj kilka rzeczy. Część z nich (umowa z operatorem, regulamin) zajmuje kilka dni, więc warto zacząć od nich.</p>
+    <p>Moduł włącza administrator CMS. Zanim to zrobisz, przygotuj rzeczy z tabeli. Umowa z operatorem i regulamin zwykle zajmują kilka dni, więc od nich zacznij.</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Co przygotować</th><th scope="col">Po co</th><th scope="col">Gdzie dalej</th></tr></thead>
       <tbody>
         <tr><td>Konto administratora w CMS</td><td>tylko administrator instaluje moduł, ustawia licencję i nadaje dostęp innym osobom</td><td><a href="#dostep">Dostęp użytkowników</a></td></tr>
-        <tr><td>Licencja modułu (basic albo PRO)</td><td>bez ważnej licencji nie założysz kampanii; feer.org.pl ma PRO zawsze, knc.org.pl do 30.06.2027</td><td><a href="#start">Włączenie i licencja</a></td></tr>
+        <tr><td>Licencja modułu (basic albo PRO)</td><td>bez ważnej licencji nie założysz kampanii; licencja może też być przypisana do domeny serwisu</td><td><a href="#start">Włączenie i licencja</a></td></tr>
         <tr><td>Umowa z operatorem płatności (PayU, Tpay albo Przelewy24)</td><td>bez niej nie przyjmiesz wpłat online; do testów wystarczą klucze sandbox albo testowy dostawca płatności</td><td><a href="#oferta-ngo">Zapytanie o ofertę dla NGO</a></td></tr>
         <tr><td>Dane organizacji: nazwa, adres, KRS, NIP</td><td>trafiają do e-maili z podziękowaniem i do potwierdzenia PDF</td><td><a href="#teksty">Teksty i języki</a></td></tr>
         <tr><td>Numer rachunku bankowego (IBAN)</td><td>do wpłat przelewem bez prowizji i kodu QR na stronie zbiórki</td><td><a href="#kampania">Nowa kampania</a></td></tr>
@@ -232,7 +237,7 @@
     <div class="tip"><p><span class="box-title">Możesz zacząć bez umowy z operatorem</span>Włącz testowego dostawcę płatności i przejdź całą wpłatę bez pieniędzy. Umowę podpiszesz w tym czasie, a klucze wpiszesz, gdy przyjdą.</p></div>
 
     <h2 id="lista">2. Przed pierwszą zbiórką</h2>
-    <p>Lista do odhaczenia przed udostępnieniem pierwszej zbiórki darczyńcom. Każdy punkt prowadzi do rozdziału, w którym jest opisany.</p>
+    <p>Sprawdź te punkty, zanim pokażesz pierwszą zbiórkę darczyńcom. Linki prowadzą do rozdziałów z opisem.</p>
     <ul class="checklist">
       <li>Moduł zainstalowany i aktywny, licencja ważna (<a href="#start">Włączenie i licencja</a>).</li>
       <li>Dane organizacji uzupełnione w Ustawieniach modułu: nazwa, adres, KRS, NIP.</li>
@@ -263,7 +268,7 @@
     <div class="tip">
       <p><span class="box-title">Wpłaty nigdy nie są blokowane przez licencję.</span>Gdy serwer licencji nie odpowiada, moduł przez 14 dni działa w ostatnio potwierdzonym planie. Gdy licencja wygaśnie, zablokowane są tylko zmiany kampanii w panelu. Trwające zbiórki dalej przyjmują wpłaty.</p>
     </div>
-    <p>Na feer.org.pl moduł zawsze działa w planie PRO i nie sprawdza licencji. Na knc.org.pl ma plan PRO ważny do 30 czerwca 2027 r. Administrator instalacji, na której włączono taką możliwość, może ustawić plan i datę ważności w samym panelu (Ustawienia i licencja → „Plan licencji ustawiany w panelu”).</p>
+    <p>Licencja może też być przypisana do domeny serwisu, na stałe albo z datą ważności. Wtedy klucz nie jest potrzebny. Administrator instalacji, na której włączono taką możliwość, może ustawić plan i datę ważności w samym panelu (Ustawienia i licencja → „Plan licencji ustawiany w panelu”).</p>
 
     <h2 id="pulpit">4. Pulpit modułu</h2>
     <p>Pulpit pokazuje wpłaty w bieżącym miesiącu, łączną kwotę, aktywne wpłaty co miesiąc i rzeczy, które wymagają uwagi (nieudane obciążenia, wpłaty bez odpowiedzi operatora dłużej niż godzinę). Obok: stan licencji, bramek i lista kampanii. Wpłaty testowe nie wliczają się do tych liczb.</p>
@@ -504,7 +509,7 @@
       <thead><tr><th scope="col">Zmienna</th><th scope="col">Domyślnie</th><th scope="col">Znaczenie</th></tr></thead>
       <tbody>
         <tr><td><code>DONATIONS_LICENSE_KEY</code></td><td>puste</td><td>klucz licencji modułu; klucz wpisany w panelu ma pierwszeństwo</td></tr>
-        <tr><td><code>DONATIONS_LICENSE_URL</code></td><td><code>https://cmslicense.feer.org.pl/api/v1/modules/donations/check</code></td><td>adres serwera weryfikacji licencji</td></tr>
+        <tr><td><code>DONATIONS_LICENSE_URL</code></td><td>adres panelu licencji weCMS</td><td>adres serwera weryfikacji licencji</td></tr>
         <tr><td><code>DONATIONS_LICENSE_TIMEOUT</code></td><td><code>5</code></td><td>limit czasu zapytania o licencję, w sekundach</td></tr>
         <tr><td><code>DONATIONS_LICENSE_PANEL</code></td><td><code>false</code></td><td><code>true</code> włącza ustawianie planu i daty ważności licencji w panelu</td></tr>
         <tr><td><code>DONATIONS_PLAN</code></td><td>puste</td><td><code>basic</code> albo <code>pro</code> wymuszone na instalacji testowej; w produkcji (<code>APP_ENV=production</code>) nie działa</td></tr>
@@ -512,11 +517,23 @@
     </table></div>
     <p>Pozostałe ustawienia techniczne (okres karencji, odstępy ponowień, ważność linku samoobsługi, licencje przypisane do domen) są w pliku <code>modules/Donations/config/donations.php</code>.</p>
 
-    <h2 id="dostep">14. Dostęp użytkowników</h2>
-    <p>Administratorzy mają dostęp zawsze. Każdemu innemu użytkownikowi, niezależnie od roli, administrator może włączyć dostęp w <strong>Ustawienia i licencja → Dostęp użytkowników</strong>. Dostęp obejmuje cały moduł, łącznie z danymi darczyńców i eksportem. Nadawać i odbierać go może tylko administrator; on też jedyny zmienia plan licencji.</p>
+    <h2 id="dostep">14. Dostęp użytkowników i role</h2>
+    <p>Administrator CMS ma w module dostęp do wszystkiego. Pozostałym osobom administrator wybiera rolę w <strong>Ustawienia i licencja → Dostęp użytkowników i role</strong>, niezależnie od ich roli w CMS. Osoba bez roli nie widzi modułu w menu.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Rola</th><th scope="col">Co może w module</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Administrator</strong> (rola w CMS)</td><td>wszystko, także licencja i nadawanie ról</td></tr>
+        <tr><td><strong>Koordynator zbiórek</strong></td><td>wszystko w module oprócz licencji i nadawania ról</td></tr>
+        <tr><td><strong>Redakcja</strong></td><td>kampanie, treść w edytorze blokowym (także strona po płatności i samoobsługa) i teksty; bez wpłat i danych darczyńców</td></tr>
+        <tr><td><strong>Księgowość</strong></td><td>wpłaty z danymi darczyńców, eksport CSV i XLSX, potwierdzenia PDF, ręczna zmiana statusu, wpłaty cykliczne, środki zebrane poza CMS, rachunki bankowe; kampanie tylko do podglądu, bez bramek i ustawień</td></tr>
+        <tr><td><strong>Podgląd</strong></td><td>pulpit i lista kampanii; bez danych osobowych i bez zmian</td></tr>
+      </tbody>
+    </table></div>
+    <p>Każda osoba widzi tylko te zakładki i przyciski, na które pozwala jej rola. Pod zakładkami modułu jest napisane, jaką rolę ma zalogowana osoba. Licencję i role zmienia tylko administrator, więc osoba z rolą nie przekaże dostępu dalej.</p>
+    <div class="tip"><p><span class="box-title">Rola dla księgowej albo biura rachunkowego</span>Wybierz „Księgowość”. Taka osoba pobierze eksport wpłat i potwierdzenia PDF i doliczy wpłaty z wyciągu, ale nie zmieni kampanii ani kluczy bramek płatności.</p></div>
     <figure>
-      <img src="img/16-dostep-uzytkownikow.jpg" alt="Sekcja Dostęp użytkowników z listą osób (imię, rola, e-mail) i polami wyboru oraz przyciskiem Zapisz dostęp." loading="lazy">
-      <figcaption>Nadawanie dostępu wybranym osobom.</figcaption>
+      <img src="img/16-dostep-uzytkownikow.jpg" alt="Sekcja Dostęp użytkowników i role: tabela czterech ról z opisem, pod nią lista osób z rolą w CMS i e-mailem oraz polem wyboru roli w module (Brak dostępu, Redakcja, Księgowość), przycisk Zapisz role." loading="lazy">
+      <figcaption>Role w Ustawieniach modułu. Przy każdej osobie wybierasz rolę z listy i zapisujesz przyciskiem „Zapisz role”.</figcaption>
     </figure>
 
     <h2 id="test">15. Testowanie bez pieniędzy</h2>
@@ -611,12 +628,32 @@ Dziękuję i pozdrawiam
       </tbody>
     </table></div>
 
+    <h3>Role i uprawnienia</h3>
+    <p>Role i uprawnienia są w <code>Modules\Donations\Services\ModuleAccess</code> (<code>ROLES</code>, <code>ABILITIES</code>), a przypisanie osoby do roli w tabeli <code>dn_user_access</code> (kolumna <code>role</code>). Trasy panelu sprawdza middleware <code>EnsureDonationsAccess:uprawnienie</code>; licencję i role zmienia tylko administrator (middleware <code>admin</code>).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Uprawnienie</th><th scope="col">Zakres</th><th scope="col">Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>dashboard.view</code></td><td>pulpit (liczby bez danych osobowych)</td><td>wszystkie role</td></tr>
+        <tr><td><code>campaigns.view</code></td><td>lista i podgląd kampanii</td><td>wszystkie role</td></tr>
+        <tr><td><code>campaigns.manage</code></td><td>zakładanie i edycja kampanii, bloki kampanii</td><td>koordynator, redakcja</td></tr>
+        <tr><td><code>contributions.manage</code></td><td>środki zebrane poza CMS</td><td>koordynator, księgowość</td></tr>
+        <tr><td><code>payments.view</code></td><td>lista wpłat, szczegóły, PDF</td><td>koordynator, księgowość</td></tr>
+        <tr><td><code>payments.export</code></td><td>eksport CSV i XLSX</td><td>koordynator, księgowość</td></tr>
+        <tr><td><code>payments.status</code></td><td>ręczna zmiana statusu</td><td>koordynator, księgowość</td></tr>
+        <tr><td><code>subscriptions.manage</code></td><td>wpłaty cykliczne</td><td>koordynator, księgowość</td></tr>
+        <tr><td><code>bank.manage</code></td><td>rachunki bankowe</td><td>koordynator, księgowość</td></tr>
+        <tr><td><code>texts.manage</code></td><td>teksty, bloki strony po płatności i samoobsługi</td><td>koordynator, redakcja</td></tr>
+        <tr><td><code>gateways.manage</code></td><td>bramki, testowy dostawca, usuwanie danych testowych</td><td>koordynator</td></tr>
+        <tr><td><code>settings.manage</code></td><td>ustawienia modułu</td><td>koordynator</td></tr>
+      </tbody>
+    </table></div>
+
     <h2 id="t-licencja">18. Licencja (DonationLicenseService)</h2>
     <p>Kolejność rozstrzygania planu:</p>
     <ol class="steps">
-      <li><code>always_pro_hosts</code> (feer.org.pl z subdomenami): PRO bez żadnego zapytania.</li>
+      <li><code>always_pro_hosts</code>: domeny (z subdomenami), które mają plan PRO na stałe, bez zapytania do serwera licencji.</li>
       <li>Plan ustawiony w panelu, gdy <code>DONATIONS_LICENSE_PANEL=true</code> i data ważności nie minęła.</li>
-      <li><code>host_grants</code> w konfiguracji (knc.org.pl: PRO do 2027-06-30).</li>
+      <li><code>host_grants</code> w konfiguracji: plan i data ważności przypisane do domeny.</li>
       <li><code>DONATIONS_PLAN</code> (tylko poza produkcją, do testów i demo).</li>
       <li>Weryfikacja klucza: <code>POST check_url {key, host, module, version}</code> → <code>{valid, plan, expires_at, message}</code>, wynik w cache 12 h, ostatnia udana weryfikacja trwale w <code>dn_settings</code>.</li>
     </ol>
@@ -650,7 +687,7 @@ Dziękuję i pozdrawiam
       <li><strong>Blokada atomowa</strong>: <code>Cache::lock("donations:webhook:{gateway}:{transakcja}", 15)</code>; równoległe powiadomienia czekają do 10 s, potem dostają 503 (operator ponowi).</li>
       <li><strong>Unikalna transakcja i przejścia statusów</strong>: <code>UNIQUE(gateway, external_id)</code> w <code>dn_payments</code>; zmiana statusu w transakcji z <code>lockForUpdate</code> tylko według <code>Payment::TRANSITIONS</code>. Skutki uboczne (mail, licznik, webhook wychodzący, aktywacja subskrypcji) wykonują się tylko przy faktycznej zmianie.</li>
     </ol>
-    <p>Dodatkowo: odrzucenie przy niezgodnej kwocie, 409 przy identyfikatorze przypisanym do innej wpłaty, zapis odrzuconych podpisów z nagłówkami.</p>
+    <p>Powiadomienie z inną kwotą niż we wpłacie jest odrzucane. Identyfikator transakcji przypisany już do innej wpłaty daje odpowiedź 409. Powiadomienia z błędnym podpisem zostają zapisane razem z nagłówkami.</p>
 
     <h2 id="t-statusy">21. Statusy i audyt</h2>
     <p><code>pending → completed | failed | cancelled</code>, <code>failed/cancelled → completed</code> (spóźnione potwierdzenie), <code>completed → refunded</code>. Spóźnione „pending” po opłaceniu jest pomijane i odnotowane w historii. Każda zmiana trafia do <code>dn_payment_events</code> ze źródłem: <code>system</code>, <code>gateway</code>, <code>webhook</code>, <code>admin</code>, <code>test</code>.</p>
@@ -698,7 +735,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
     <h2 id="t-testy">26. Testy</h2>
 <pre><code>php artisan test tests/Feature/Donations</code></pre>
     <ul>
-      <li><code>DonationLicenseServiceTest</code>: weryfikacja i domena, cache, karencja przy braku sieci i błędzie 5xx, wygaśnięcie karencji bez blokady wpłat, licencja domeny knc do 30.06.2027, feer.org.pl bez zapytań.</li>
+      <li><code>DonationLicenseServiceTest</code>: weryfikacja i domena, cache, karencja przy braku sieci i błędzie 5xx, wygaśnięcie karencji bez blokady wpłat, licencja przypisana do domeny z datą ważności, domeny z planem PRO na stałe bez zapytań.</li>
       <li><code>DonationWebhookTest</code>: SHA-384 i verify P24, MD5/SHA-256 PayU, JWS Tpay z własnym CA (także obcy klucz i certyfikat spoza domeny), trzykrotne powiadomienie księgowane raz, niezgodna kwota, zdublowany identyfikator, zwrot.</li>
       <li><code>DonationFlowTest</code>: formularz w trzech językach, walidacja z tekstami z panelu, rejestracja P24, BLIK Level 0, ponowienia obciążeń, samoobsługa z podpisanym linkiem, eksport CSV/XLSX, środki zewnętrzne, QR ZBP, ekrany panelu.</li>
       <li><code>DonationAccessTest</code>, <code>DonationPagesAndTestModeTest</code>: dostęp użytkowników, plan w panelu, bloki w językach, /wsparcie, testowy dostawca.</li>
@@ -713,6 +750,7 @@ php84 artisan migrate --path=modules/Donations/database/migrations --force</code
       <li>Część klas Tailwind w panelu modułu nie trafiła do zbudowanego CSS do czasu następnego builda (np. siatka filtrów wpłat ma wtedy mniej kolumn). Formularz publiczny i wiersze kafelków mają własne style i nie zależą od builda.</li>
     </ul>
   
+
 
 
 

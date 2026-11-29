@@ -39,6 +39,7 @@
                 <section class="rounded-md bg-white p-5"><h2 class="mb-2 text-lg font-bold">Potwierdzenie</h2>
                     <a href="{{ route('admin.donations_module.payments.pdf', $payment) }}" class="inline-flex items-center gap-2 rounded bg-gray-100 px-4 py-2 text-sm font-bold hover:bg-brand-light"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Pobierz PDF</a></section>
             @endif
+            @if (\Modules\Donations\Services\ModuleAccess::can(auth()->user(), 'payments.status'))
             <section class="rounded-md bg-white p-5" aria-labelledby="p-status">
                 <h2 id="p-status" class="mb-2 text-lg font-bold">Zmień status ręcznie</h2>
                 <form method="POST" action="{{ route('admin.donations_module.payments.status', $payment) }}" class="space-y-3 text-sm">
@@ -47,9 +48,10 @@
                         <select id="st" name="status" class="w-full rounded border-gray-300">@foreach (['completed' => 'Opłacona', 'refunded' => 'Zwrócona', 'cancelled' => 'Anulowana', 'failed' => 'Nieudana'] as $k => $v)<option value="{{ $k }}" @disabled(! $payment->canTransitionTo($k))>{{ $v }}</option>@endforeach</select></div>
                     <div><label for="note" class="mb-1 block font-bold">Powód (do historii)</label><input id="note" name="note" required maxlength="300" class="w-full rounded border-gray-300"></div>
                     <button class="rounded bg-brand-dark px-4 py-2 font-bold text-white hover:bg-ink" type="submit">Zapisz status</button>
-                    <p class="text-xs text-muted">Zwrot pieniędzy wykonaj w panelu operatora — tu zapisujesz tylko stan w CMS.</p>
+                    <p class="text-xs text-muted">Zwrot pieniędzy wykonaj w panelu operatora. Tu zapisujesz tylko stan w CMS.</p>
                 </form>
             </section>
+            @endif
         </div>
     </div>
 

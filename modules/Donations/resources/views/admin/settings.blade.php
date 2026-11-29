@@ -47,8 +47,18 @@
 
     @if ($isAdmin)
         <section class="mb-6 rounded-md bg-white p-6" aria-labelledby="access" x-data="{ q: '' }">
-            <h2 id="access" class="mb-1 text-lg font-bold">Dostęp użytkowników</h2>
-            <p class="mb-3 text-sm text-muted">Administratorzy mają dostęp zawsze. Zaznacz osoby, które mają pracować w module — niezależnie od ich roli w CMS. Dostęp obejmuje cały moduł (kampanie, wpłaty z danymi darczyńców, eksporty, bramki). Nadawać go może tylko administrator.</p>
+            <h2 id="access" class="mb-1 text-lg font-bold">Dostęp użytkowników i role</h2>
+            <p class="mb-3 text-sm text-muted">Administratorzy mają dostęp do wszystkiego. Pozostałym osobom wybierz rolę w module, niezależnie od ich roli w CMS. Licencję i dostęp zmienia tylko administrator.</p>
+            <div class="mb-4 overflow-x-auto rounded-md bg-gray-50">
+                <table class="w-full text-left text-sm">
+                    <thead class="text-xs uppercase text-muted"><tr><th class="px-3 py-2">Rola</th><th class="px-3 py-2">Co może</th></tr></thead>
+                    <tbody>
+                        @foreach (\Modules\Donations\Services\ModuleAccess::ROLES as $rk => $role)
+                            <tr class="border-t border-gray-200"><td class="whitespace-nowrap px-3 py-2 font-bold">{{ $role['label'] }}</td><td class="px-3 py-2">{{ $role['desc'] }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
             <form method="POST" action="{{ route('admin.donations_module.settings.access') }}">
                 @csrf @method('PUT')
                 @if ($users->isEmpty())
@@ -58,20 +68,19 @@
                         <label for="access-q" class="mb-1 block text-sm font-bold">Szukaj osoby</label>
                         <input id="access-q" type="search" x-model="q" class="mb-3 w-full max-w-sm rounded border-gray-300 text-sm" placeholder="imię, nazwisko lub e-mail">
                     @endif
-                    <fieldset>
-                        <legend class="sr-only">Użytkownicy z dostępem do modułu</legend>
-                        <ul class="grid gap-2 sm:grid-cols-2">
-                            @foreach ($users as $u)
-                                <li x-show="!q || @js(mb_strtolower($u->name . ' ' . $u->email)).includes(q.toLowerCase())">
-                                    <label class="flex items-start gap-2 rounded-md bg-gray-50 p-3 text-sm">
-                                        <input type="checkbox" name="users[]" value="{{ $u->id }}" class="mt-1 rounded border-gray-500 text-brand-dark focus:ring-brand-dark" @checked(in_array($u->id, $granted, true))>
-                                        <span><span class="font-bold">{{ $u->name }}</span> <span class="text-muted">({{ \App\Models\User::ROLES[$u->role] ?? $u->role }})</span><span class="block text-xs text-muted">{{ $u->email }}</span></span>
-                                    </label>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </fieldset>
-                    <button class="mt-4 rounded bg-brand-dark px-5 py-2 text-sm font-bold text-white hover:bg-ink" type="submit">Zapisz dostęp</button>
+                    <ul class="grid gap-2 sm:grid-cols-2">
+                        @foreach ($users as $u)
+                            <li class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-gray-50 p-3 text-sm" x-show="!q || @js(mb_strtolower($u->name . ' ' . $u->email)).includes(q.toLowerCase())">
+                                <span><span class="font-bold">{{ $u->name }}</span> <span class="text-muted">({{ \App\Models\User::ROLES[$u->role] ?? $u->role }})</span><span class="block text-xs text-muted">{{ $u->email }}</span></span>
+                                <label class="sr-only" for="role-{{ $u->id }}">Rola w module: {{ $u->name }}</label>
+                                <select id="role-{{ $u->id }}" name="roles[{{ $u->id }}]" class="rounded border-gray-300 text-sm">
+                                    <option value="">Brak dostępu</option>
+                                    @foreach (\Modules\Donations\Services\ModuleAccess::ROLES as $rk => $role)<option value="{{ $rk }}" @selected(($granted[$u->id] ?? null) === $rk)>{{ $role['label'] }}</option>@endforeach
+                                </select>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <button class="mt-4 rounded bg-brand-dark px-5 py-2 text-sm font-bold text-white hover:bg-ink" type="submit">Zapisz role</button>
                 @endif
             </form>
         </section>

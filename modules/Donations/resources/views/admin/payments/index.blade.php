@@ -15,11 +15,13 @@
         <div class="flex flex-wrap items-end gap-2 sm:col-span-4 lg:col-span-8">
             <button class="rounded bg-brand-dark px-4 py-2 text-sm font-bold text-white hover:bg-ink" type="submit">Filtruj</button>
             <a href="{{ route('admin.donations_module.payments.index') }}" class="rounded bg-gray-100 px-4 py-2 text-sm font-bold hover:bg-brand-light">Wyczyść</a>
+            @if (\Modules\Donations\Services\ModuleAccess::can(auth()->user(), 'payments.export'))
             <span class="ml-auto flex flex-wrap gap-2">
                 <a href="{{ route('admin.donations_module.payments.export', ['format' => 'csv'] + request()->query()) }}" class="rounded bg-gray-100 px-4 py-2 text-sm font-bold hover:bg-brand-light"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Eksport CSV</a>
                 @if ($xlsx)<a href="{{ route('admin.donations_module.payments.export', ['format' => 'xlsx'] + request()->query()) }}" class="rounded bg-gray-100 px-4 py-2 text-sm font-bold hover:bg-brand-light"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Eksport XLSX</a>
                 @else<span class="rounded bg-gray-100 px-4 py-2 text-sm text-muted">XLSX w planie PRO</span>@endif
             </span>
+            @endif
         </div>
     </form>
     <p class="mb-2 text-sm" role="status">Wyników: <strong>{{ $payments->total() }}</strong>, w tym opłacone na kwotę <strong>{{ \Modules\Donations\Services\Money::format($sum) }}</strong>.</p>

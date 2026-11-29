@@ -15,6 +15,8 @@ class BlockContentController extends AdminController
     {
         abort_unless(array_key_exists($locale, config('donations.locales')), 404);
         abort_unless(ContentPages::validOwner($owner), 404);
+        $ability = str_starts_with($owner, 'campaign:') ? 'campaigns.manage' : 'texts.manage';
+        abort_unless(\Modules\Donations\Services\ModuleAccess::can(request()->user(), $ability), 403, 'Twoja rola w module nie obejmuje edycji tej strony.');
         if (! Route::has('admin.podstrony.bloki.edit')) {
             return back()->with('error', 'Edytor blokowy nie jest dostępny w tej instalacji.');
         }

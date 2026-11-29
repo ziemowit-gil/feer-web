@@ -27,7 +27,9 @@ class SettingsController extends AdminController
             'users' => auth()->user()?->isAdmin()
                 ? User::query()->where('role', '!=', User::ROLE_ADMIN)->orderBy('name')->get(['id', 'name', 'email', 'role'])
                 : collect(),
-            'granted' => UserAccess::query()->pluck('user_id')->all(),
+            'granted' => \Illuminate\Support\Facades\Schema::hasColumn('dn_user_access', 'role')
+                ? UserAccess::query()->pluck('role', 'user_id')->all()
+                : UserAccess::query()->pluck('user_id')->mapWithKeys(fn ($id) => [$id => 'manager'])->all(),
             'siteTemplate' => \Modules\Donations\Services\Themes::siteTemplate(),
             'campaigns' => \Modules\Donations\Models\Campaign::query()->where('status', '!=', 'draft')->latest()->get(['id', 'title', 'status']),
         ]);
@@ -67,11 +69,17 @@ class SettingsController extends AdminController
     /** Dostęp do modułu dla wybranych użytkowników (niezależnie od roli). */
     public function access(Request $request): RedirectResponse
     {
-        $data = $request->validate(['users' => ['nullable', 'array'], 'users.*' => ['integer', 'exists:users,id']]);
-        $ids = User::query()->whereIn('id', $data['users'] ?? [])->where('role', '!=', User::ROLE_ADMIN)->pluck('id')->all();
-        ModuleAccess::sync($ids, $request->user());
+        $data = $request->validate([
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['nullable', 'in:' . implode(',', array_keys(ModuleAccess::ROLES))],
+        ]);
+        $requested = array_filter((array) ($data['roles'] ?? []), fn ($r) => filled($r));
+        $allowed = User::query()->whereIn('id', array_map('intval', array_keys($requested)))->where('role', '!=', User::ROLE_ADMIN)->pluck('id')->all();
+        $assign = array_intersect_key($requested, array_flip($allowed));
+        ModuleAccess::sync($assign, $request->user());
+        $n = count($assign);
 
-        return back()->with('status', 'Dostęp zapisany: ' . count($ids) . ' ' . (count($ids) === 1 ? 'osoba' : 'osób') . ' poza administratorami.');
+        return back()->with('status', 'Role zapisane: ' . $n . ' ' . ($n === 1 ? 'osoba' : ($n >= 2 && $n <= 4 ? 'osoby' : 'osób')) . ' z dostępem do modułu (poza administratorami).');
     }
 
     public function update(Request $request): RedirectResponse

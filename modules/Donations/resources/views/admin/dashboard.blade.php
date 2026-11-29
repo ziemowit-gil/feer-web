@@ -3,7 +3,8 @@
 @section('content')
     @include('donations::admin.partials.nav')
     @include('donations::admin.partials.license-banner')
-    @php $M = fn ($v, $c = 'PLN') => \Modules\Donations\Services\Money::format((int) $v, $c); @endphp
+    @php $M = fn ($v, $c = 'PLN') => \Modules\Donations\Services\Money::format((int) $v, $c);
+        $dnCan = fn (string $a) => \Modules\Donations\Services\ModuleAccess::can(auth()->user(), $a); @endphp
 
     <h2 class="sr-only">Podsumowanie</h2>
     <dl class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -22,6 +23,7 @@
     </dl>
 
     <div class="grid gap-6 lg:grid-cols-3">
+        @if ($dnCan('payments.view'))
         <section class="rounded-md bg-white p-5 lg:col-span-2" aria-labelledby="dn-recent">
             <div class="mb-3 flex items-center justify-between"><h2 id="dn-recent" class="text-lg font-bold">Ostatnie wpłaty</h2>
                 <a href="{{ route('admin.donations_module.payments.index') }}" class="text-sm font-bold text-brand-dark underline">Wszystkie wpłaty</a></div>
@@ -42,6 +44,9 @@
                 </tbody>
             </table>
         </section>
+        @else
+        <section class="rounded-md bg-white p-5 lg:col-span-2"><h2 class="text-lg font-bold">Ostatnie wpłaty</h2><p class="mt-2 text-sm text-muted">Lista wpłat z danymi darczyńców jest dostępna dla ról z dostępem do wpłat (np. Księgowość, Koordynator zbiórek).</p></section>
+        @endif
 
         <div class="space-y-6">
             <section class="rounded-md bg-white p-5" aria-labelledby="dn-lic">
@@ -62,7 +67,7 @@
             </section>
             <section class="rounded-md bg-white p-5" aria-labelledby="dn-camp">
                 <div class="mb-2 flex items-center justify-between"><h2 id="dn-camp" class="text-lg font-bold">Kampanie</h2>
-                    <a href="{{ route('admin.donations_module.campaigns.create') }}" class="text-sm font-bold text-brand-dark underline">Nowa</a></div>
+                    @if ($dnCan('campaigns.manage'))<a href="{{ route('admin.donations_module.campaigns.create') }}" class="text-sm font-bold text-brand-dark underline">Nowa</a>@endif</div>
                 <ul class="space-y-2 text-sm">
                     @forelse ($campaigns as $c)
                         <li><a href="{{ route('admin.donations_module.campaigns.edit', $c) }}" class="font-bold text-brand-dark hover:underline">{{ $c->tr('title', 'pl') }}</a>

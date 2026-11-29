@@ -4,6 +4,10 @@
     @include('donations::admin.partials.nav')
     @php $labels = \Modules\Donations\Http\Controllers\Admin\TextController::GROUP_LABELS; @endphp
     <p class="mb-4 text-sm text-muted">Wszystko, co widzi darczyńca: etykiety, komunikaty błędów, zgody RODO, e-maile i szablon potwierdzenia PDF — w trzech językach. Puste pole = tekst domyślny (pokazany jako podpowiedź). Zmienne zaczynają się od dwukropka, np. <code>:amount</code> — nie tłumacz ich.</p>
+    <div class="mb-6 grid gap-4 lg:grid-cols-2">
+        @include('donations::admin.partials.block-content', ['owner' => 'thanks', 'title' => 'Strona po płatności (edytor blokowy)', 'help' => 'Bloki pod komunikatem o statusie wpłaty.'])
+        @include('donations::admin.partials.block-content', ['owner' => 'manage', 'title' => 'Zarządzanie wpłatami cyklicznymi (edytor blokowy)', 'help' => 'Bloki na stronie /wesprzyj/moje-wplaty.'])
+    </div>
     <div class="grid gap-6 lg:grid-cols-4">
         <nav aria-label="Grupy tekstów" class="lg:col-span-1">
             <ul class="space-y-1 text-sm">

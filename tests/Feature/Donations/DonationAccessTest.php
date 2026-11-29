@@ -28,17 +28,17 @@ class DonationAccessTest extends TestCase
         $this->actingAs($coordinator)->get(route('admin.donations_module.dashboard'))->assertForbidden();
 
         $this->actingAs($admin)->get(route('admin.donations_module.settings.edit'))->assertOk()->assertSee('Dostęp użytkowników')->assertSee($coordinator->email);
-        $this->actingAs($admin)->put(route('admin.donations_module.settings.access'), ['users' => [$coordinator->id, $bip->id]])->assertSessionHas('status');
+        $this->actingAs($admin)->put(route('admin.donations_module.settings.access'), ['roles' => [$coordinator->id => 'manager', $bip->id => 'manager']])->assertSessionHas('status');
         ModuleAccess::flush();
 
         $this->actingAs($coordinator)->get(route('admin.donations_module.dashboard'))->assertOk();
         $this->actingAs($bip)->get(route('admin.donations_module.payments.index'))->assertOk();
         // Osoba z dostępem nie nadaje go dalej i nie widzi listy dostępu.
-        $this->actingAs($coordinator)->get(route('admin.donations_module.settings.edit'))->assertOk()->assertDontSee('Dostęp użytkowników');
-        $this->actingAs($coordinator)->put(route('admin.donations_module.settings.access'), ['users' => []])->assertForbidden();
+        $this->actingAs($coordinator)->get(route('admin.donations_module.settings.edit'))->assertOk()->assertDontSee('Dostęp użytkowników i role');
+        $this->actingAs($coordinator)->put(route('admin.donations_module.settings.access'), ['roles' => []])->assertForbidden();
 
         // Odebranie dostępu.
-        $this->actingAs($admin)->put(route('admin.donations_module.settings.access'), ['users' => [$bip->id]]);
+        $this->actingAs($admin)->put(route('admin.donations_module.settings.access'), ['roles' => [$bip->id => 'manager']]);
         ModuleAccess::flush();
         $this->actingAs($coordinator)->get(route('admin.donations_module.dashboard'))->assertForbidden();
         $this->actingAs($bip)->get(route('admin.donations_module.dashboard'))->assertOk();
@@ -80,5 +80,46 @@ class DonationAccessTest extends TestCase
         $this->travel(2)->months();
         $license->forget();
         $this->assertSame('missing', $license->state(refresh: true)['status']);
+    }
+
+    public function test_roles_limit_what_each_person_can_do(): void
+    {
+        $admin = $this->admin();
+        $c = $this->campaign();
+        $p = \Modules\Donations\Models\Payment::query()->create(['campaign_id' => $c->id, 'gateway' => 'p24', 'amount' => 5000, 'status' => 'completed', 'paid_at' => now(), 'donor_snapshot' => ['email' => 'darczynca@example.com']]);
+        $acc = User::factory()->create(['role' => User::ROLE_COORDINATOR]);
+        $ed = User::factory()->create(['role' => User::ROLE_PR_EDITOR]);
+        $view = User::factory()->create(['role' => User::ROLE_BIP_EDITOR]);
+        $this->actingAs($admin)->put(route('admin.donations_module.settings.access'), ['roles' => [$acc->id => 'accounting', $ed->id => 'editor', $view->id => 'viewer']])->assertSessionHas('status');
+        ModuleAccess::flush();
+
+        // Księgowość: wpłaty, eksport, PDF, status, środki spoza CMS; bez edycji kampanii, bramek i ustawień.
+        $this->actingAs($acc)->get(route('admin.donations_module.payments.index'))->assertOk()->assertSee('darczynca@example.com')->assertSee('Eksport CSV');
+        $this->actingAs($acc)->get(route('admin.donations_module.payments.export', ['format' => 'csv']))->assertOk();
+        $this->actingAs($acc)->get(route('admin.donations_module.payments.pdf', $p))->assertOk();
+        $this->actingAs($acc)->get(route('admin.donations_module.payments.show', $p))->assertSee('Zmień status ręcznie');
+        $this->actingAs($acc)->post(route('admin.donations_module.external.store', $c), ['source' => 'offline', 'amount' => '10', 'contributed_on' => now()->toDateString()])->assertRedirect();
+        $this->actingAs($acc)->get(route('admin.donations_module.campaigns.edit', $c))->assertOk()->assertSee('Dolicz ręcznie')->assertDontSee('Zapisz kampanię');
+        $this->actingAs($acc)->put(route('admin.donations_module.campaigns.update', $c), ['title' => ['pl' => 'X']])->assertForbidden();
+        $this->actingAs($acc)->get(route('admin.donations_module.gateways.index'))->assertForbidden();
+        $this->actingAs($acc)->get(route('admin.donations_module.settings.edit'))->assertForbidden();
+        $this->actingAs($acc)->get(route('admin.donations_module.rachunki.index'))->assertOk();
+
+        // Redakcja: kampanie i teksty, bez wpłat.
+        $this->actingAs($ed)->get(route('admin.donations_module.campaigns.edit', $c))->assertOk()->assertSee('Zapisz kampanię')->assertDontSee('Dolicz ręcznie');
+        $this->actingAs($ed)->get(route('admin.donations_module.texts.edit'))->assertOk();
+        $this->actingAs($ed)->get(route('admin.donations_module.payments.index'))->assertForbidden();
+        $this->actingAs($ed)->get(route('admin.donations_module.payments.export', ['format' => 'csv']))->assertForbidden();
+        $this->actingAs($ed)->get(route('admin.donations_module.dashboard'))->assertOk()->assertDontSee('darczynca@example.com');
+
+        // Podgląd: pulpit i kampanie bez zmian.
+        $this->actingAs($view)->get(route('admin.donations_module.dashboard'))->assertOk()->assertDontSee('darczynca@example.com');
+        $this->actingAs($view)->get(route('admin.donations_module.campaigns.index'))->assertOk()->assertDontSee('Nowa kampania');
+        $this->actingAs($view)->get(route('admin.donations_module.campaigns.create'))->assertForbidden();
+        $this->actingAs($view)->get(route('admin.donations_module.texts.edit'))->assertForbidden();
+        $this->actingAs($view)->get(route('admin.donations_module.content.edit', ['campaign:' . $c->id, 'pl']))->assertForbidden();
+
+        $this->assertSame('accounting', ModuleAccess::role($acc));
+        $this->assertTrue(ModuleAccess::can($admin, 'gateways.manage'));
     }
 }

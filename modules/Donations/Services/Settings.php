@@ -42,18 +42,21 @@ final class Settings
 
     public static function all(): array
     {
-        return Cache::rememberForever(self::CACHE, function (): array {
+        // Domyślne wartości dokładamy przy każdym odczycie, nie w cache — nowe ustawienia z aktualizacji
+        // modułu działają od razu, bez czyszczenia pamięci podręcznej.
+        $rows = Cache::rememberForever(self::CACHE, function (): array {
             try {
                 if (! Schema::hasTable('dn_settings')) {
-                    return self::DEFAULTS;
+                    return [];
                 }
-                $rows = Setting::query()->pluck('value', 'key')->map(fn ($v) => json_decode((string) $v, true))->all();
-            } catch (\Throwable) {
-                return self::DEFAULTS;
-            }
 
-            return array_merge(self::DEFAULTS, $rows);
+                return Setting::query()->pluck('value', 'key')->map(fn ($v) => json_decode((string) $v, true))->all();
+            } catch (\Throwable) {
+                return [];
+            }
         });
+
+        return array_merge(self::DEFAULTS, is_array($rows) ? $rows : []);
     }
 
     public static function get(string $key, mixed $default = null): mixed
