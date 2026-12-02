@@ -10,7 +10,7 @@
                 <p class="kc-lead">{{ $p }}</p>
             @endforeach
         </div>
-        @include('templates.kreatywni.partials.offer-sales', ['kcHeadingLevel' => 3, 'kcOffers' => $kcOffers])
+        @include('templates.kreatywni.partials.offer-sales', ['kcHeadingLevel' => 3, 'kcOffers' => $kcOffers, 'kcShowImages' => false])
     </div>
 </section>
 @endif

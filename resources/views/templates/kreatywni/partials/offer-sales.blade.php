@@ -6,10 +6,12 @@
     Oferty z mikro modułu „Mikrooferta – Kreatywni” (KreatywniOffer::forDisplay), a bez niego — jedna oferta z tekstów
     (KreatywniTexts::offer_*, wygląd warsztatów z Ustawienia → Szablon → „Wygląd listy warsztatów”).
     Zmienne: $texts, $kcHeadingLevel (poziom nagłówków grup: 3 na głównej pod H2 sekcji, 2 na stronie Oferta pod H1),
-    opcjonalnie $kcOffers (oferty już policzone przez sekcję strony głównej).
+    opcjonalnie $kcOffers (oferty już policzone przez sekcję strony głównej) i $kcShowImages (false = karty bez zdjęć,
+    tak jest na stronie głównej; zdjęcia zostają na stronie „Oferta” i na podstronie warsztatu).
 --}}
 @php
     $kcHeadingLevel ??= 3;
+    $kcShowImages ??= true;
     $kcOffers ??= \App\Models\KreatywniOffer::forDisplay($texts);
     $kcContact = $siteSettings->isModuleEnabled('contact') && \Illuminate\Support\Facades\Route::has('contact.show') ? site_route('contact.show') : null;
     $kcPhone = trim((string) $siteSettings->contact_phone);
@@ -86,7 +88,7 @@
                                 @php $kcUrl = $kcItem['url'] ?? null; @endphp
                                 @if ($kcListClass === 'kc-offer-cards')
                                     <li>
-                                        @if (! empty($kcItem['image']))
+                                        @if ($kcShowImages && ! empty($kcItem['image']))
                                             <img class="kc-offer-img" src="{{ $kcItem['image'] }}" alt="{{ $kcItem['alt'] ?? '' }}" loading="lazy">
                                         @endif
                                         <div class="kc-offer-body">
