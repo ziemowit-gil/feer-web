@@ -294,7 +294,11 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
 .pt-nav > ul > li > a, .pt-nav > ul > li > button, .pt-nav > ul > li > div > a, .pt-nav > ul > li > div > button {
     text-transform: none; letter-spacing: 0; white-space: nowrap; font-size: .975rem; font-weight: 700;
 }
-.pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .5rem .7rem; border-radius: 999px; }
+.pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .5rem .7rem; }
+/* Menu bez zaokrągleń: górne, rozwijane, mobilne i boczne (przyciski .pt-btn zostają okrągłe). */
+.pt-nav *:not(.pt-btn), .pt-mobile nav *, .pt-side nav, .pt-side nav *, .pt-side-cta { border-radius: 0 !important; }
+.pt-side-list a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--pt-accent-dark); }
+.pt-side-sub { border-left-width: 2px; }
 .pt-nav > ul > li > a:hover, .pt-nav > ul > li > div > a:hover { background: var(--pt-cream); color: var(--pt-accent); }
 </style>
 @endonce
