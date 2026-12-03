@@ -206,4 +206,42 @@ class WecmsHubModuleTest extends TestCase
         $this->getJson(str_replace('/wecms-hub/sso', '/wecms-hub/sync-now', $this->ssoLink(['aud' => 'localhost', 'exp' => time() + 60, 'nonce' => str_repeat('f', 32), 'email' => '', 'by' => 'x'])))->assertForbidden();
         $this->assertGuest();
     }
+
+    public function test_demo_accounts_from_hub_are_created_updated_and_disabled(): void
+    {
+        $hash = password_hash('konto-demo-1', PASSWORD_BCRYPT, ['cost' => 10]);
+        $accounts = [
+            ['email' => 'admin@demo.pietrus.test', 'name' => 'Administrator (demo)', 'role' => 'admin', 'password_hash' => $hash],
+            ['email' => 'edytor-tresci@demo.pietrus.test', 'name' => 'Edytor treści (demo)', 'role' => 'content_editor', 'password_hash' => $hash],
+            ['email' => 'zly@pietrus.test', 'name' => 'Poza demo', 'role' => 'admin', 'password_hash' => $hash],
+            ['email' => 'nieznana@demo.pietrus.test', 'name' => 'X', 'role' => 'superuser', 'password_hash' => $hash],
+        ];
+
+        $this->assertSame(['created' => 2, 'updated' => 0, 'disabled' => 0], \Modules\WecmsHub\Support\DemoAccounts::apply($accounts));
+        $admin = \App\Models\User::where('email', 'admin@demo.pietrus.test')->firstOrFail();
+        $this->assertTrue($admin->isAdmin());
+        $this->assertTrue($admin->isDemoAccount());
+        $this->assertTrue((bool) $admin->local_login_allowed);
+        $this->assertNotNull($admin->email_verified_at);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('konto-demo-1', $admin->password));
+        $this->assertNull(\App\Models\User::where('email', 'zly@pietrus.test')->first());
+        $this->assertSame(['admin@demo.pietrus.test', 'edytor-tresci@demo.pietrus.test'], HubClient::report()['demo_accounts']);
+
+        // Ta sama lista — bez zmian.
+        $this->assertSame(['created' => 0, 'updated' => 0, 'disabled' => 0], \Modules\WecmsHub\Support\DemoAccounts::apply($accounts));
+
+        // Logowanie hasłem (konto demo bez 2FA).
+        $this->post('/login', ['email' => 'admin@demo.pietrus.test', 'password' => 'konto-demo-1']);
+        $this->assertAuthenticatedAs($admin);
+        auth()->logout();
+
+        // Usługa nie podaje już redaktora → konto wyłączone, hasło przestaje działać.
+        $this->assertSame(1, \Modules\WecmsHub\Support\DemoAccounts::apply([$accounts[0]])['disabled']);
+        $editor = \App\Models\User::where('email', 'edytor-tresci@demo.pietrus.test')->firstOrFail();
+        $this->assertFalse(\Illuminate\Support\Facades\Hash::check('konto-demo-1', $editor->password));
+
+        // Brak klucza accounts w snapshocie nic nie zmienia; pusta lista wyłącza resztę.
+        $this->assertSame(0, \Modules\WecmsHub\Support\DemoAccounts::apply(null)['disabled']);
+        $this->assertSame(1, \Modules\WecmsHub\Support\DemoAccounts::apply([])['disabled']);
+    }
 }
