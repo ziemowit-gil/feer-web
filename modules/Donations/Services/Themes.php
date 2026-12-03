@@ -29,6 +29,12 @@ final class Themes
                 'line' => '#5E7357', 'card' => '#FFFFFF', 'page' => 'transparent', 'radius' => '1rem',
                 'font' => 'Montserrat, Arial, sans-serif', 'heading' => 'Montserrat, Arial, sans-serif', 'accent' => '#A2C523'],
         ],
+        'pietrus' => [
+            'label' => 'Piętrus', 'desc' => 'Ceglasty pomarańcz, kremowe tła, Roboto Slab w nagłówkach — jak szablon „pietrus”.',
+            'vars' => ['ink' => '#1F1B18', 'muted' => '#574D46', 'brand' => '#B83A07', 'brand-hover' => '#8F2C04', 'light' => '#FFF6EF',
+                'line' => '#8A7D73', 'card' => '#FFFFFF', 'page' => 'transparent', 'radius' => '1rem',
+                'font' => '"Nunito Sans", Arial, sans-serif', 'heading' => '"Roboto Slab", Georgia, serif', 'accent' => '#EB5310'],
+        ],
         'neutral' => [
             'label' => 'Neutralny', 'desc' => 'Spokojny granat i szarości — pasuje do każdego szablonu.',
             'vars' => ['ink' => '#1F2933', 'muted' => '#4B5563', 'brand' => '#334E68', 'brand-hover' => '#243B53', 'light' => '#EEF2F6',
@@ -49,7 +55,7 @@ final class Themes
         ],
     ];
 
-    public const SITE_TEMPLATE_MAP = ['feer' => 'feer', 'kreatywni' => 'kreatywni'];
+    public const SITE_TEMPLATE_MAP = ['feer' => 'feer', 'kreatywni' => 'kreatywni', 'pietrus' => 'pietrus'];
 
     /** Lista do wyboru w panelu (z „auto” i „własny”). */
     public static function choices(): array

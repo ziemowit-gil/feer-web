@@ -225,7 +225,10 @@
     .pt-side-sub { list-style: none; margin: .2rem 0 .4rem 1rem; padding: 0 0 0 .75rem; border-left: 2px solid var(--pt-sand); display: grid; gap: .15rem; }
     .pt-side-sub a { min-height: 2.5rem; font-weight: 600; font-size: .95rem; }
     .pt-side-cta { position: relative; overflow: hidden; background: var(--pt-ink); color: #e7ddd5; border-radius: var(--pt-radius); padding: 1.5rem; }
-    .pt-side-cta::before { content: ""; position: absolute; width: 9rem; height: 9rem; border-radius: 50%; background: var(--pt-orange); right: -3rem; top: -3.5rem; }
+    /* Akcent: pomarańczowy pasek u góry (nie pod tekstem — biały na pomarańczowym nie ma 4,5:1). */
+    .pt-side-cta { border-top: 6px solid var(--pt-orange); }
+    /* Na telefonie ramka stała nad treścią strony i spychała ją w dół; „Wesprzyj nas” jest w pasku górnym. */
+    @media (max-width: 1023.98px) { .pt-side .pt-side-cta { display: none; } }
     .pt-side-cta > * { position: relative; }
     .pt-side-cta p { margin: 0 0 1rem; font-size: .92rem; line-height: 1.6; }
     .pt-side-cta p.pt-display { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
@@ -295,6 +298,10 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
     text-transform: none; letter-spacing: 0; white-space: nowrap; font-size: .975rem; font-weight: 700;
 }
 .pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .5rem .7rem; }
+/* Strzałka podmenu tuż przy nazwie i na tej samej wysokości co tekst. */
+.pt-nav > ul > li > div { gap: 0; }
+.pt-nav > ul > li > div > a:has(+ button) { padding-right: .25rem; }
+.pt-nav > ul > li > div > button { padding: .5rem .55rem .5rem .2rem; align-self: stretch; }
 /* Menu bez zaokrągleń: górne, rozwijane, mobilne i boczne (przyciski .pt-btn zostają okrągłe). */
 .pt-nav *:not(.pt-btn), .pt-mobile nav *, .pt-side nav, .pt-side nav *, .pt-side-cta { border-radius: 0 !important; }
 .pt-side-list a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--pt-accent-dark); }
