@@ -107,11 +107,26 @@ class AccessibilityPictogramsTest extends TestCase
         $html = $this->get('/dostepnosc-wydarzenia')->assertOk()->getContent();
         $this->assertStringContainsString('/img/piktogramy-dostepnosci/miejsce-wyciszenia.svg', $html);
         $this->assertStringContainsString('<span class="content-pictogram-label">Miejsce wyciszenia</span>', $html);
-        // Podpis autora i licencji (CC BY-SA 4.0) pod stopką, z linkami.
-        $this->assertStringContainsString('<div class="pictograms-credit">', $html);
+        // Podpis autora i licencji (CC BY-SA 4.0) jako ostatni wiersz stopki, z linkami.
+        $this->assertStringContainsString('<div class="pictograms-credit-in">', $html);
         $this->assertStringContainsString('Piktogramy: Tomasz Grabowski, prawa autorskie: <a href="https://kulturabezbarier.org/">Fundacja Kultury Bez Barier</a>', $html);
         $this->assertStringContainsString('<a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode.pl">CC BY-SA 4.0</a>', $html);
-        $this->assertGreaterThan(strrpos($html, '</footer>'), strpos($html, 'pictograms-credit'));
+        $this->assertLessThan(strrpos($html, '</footer>'), strpos($html, '<div class="pictograms-credit-in">'));
+        $this->assertStringNotContainsString('<div class="pictograms-credit">', $html);
+    }
+
+    public function test_podpis_piktogramow_jest_w_stopce_kazdego_szablonu(): void
+    {
+        foreach (array_keys(SiteSetting::SITE_TEMPLATES) as $template) {
+            SiteSetting::current()->forceFill(['site_template' => $template])->save();
+            \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
+
+            $html = $this->get('/')->getContent();
+            $credit = strpos($html, 'Piktogramy: Tomasz Grabowski');
+            $this->assertNotFalse($credit, $template);
+            $this->assertSame(1, substr_count($html, 'Piktogramy: Tomasz Grabowski'), $template);
+            $this->assertLessThan(strrpos($html, '</footer>'), $credit, $template.': podpis poza stopką');
+        }
     }
 
     public function test_moduly_dostepnosci_maja_piktogram_zamiast_ikony_font_awesome(): void

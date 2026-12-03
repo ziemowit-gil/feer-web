@@ -138,8 +138,8 @@
             <i class="fa-solid fa-gear text-sm" aria-hidden="true"></i>
         </a>
     </div>
+    @include('partials.pictograms-credit-inline')
 </footer>
 
 @endif
 
-@include('partials.pictograms-credit')

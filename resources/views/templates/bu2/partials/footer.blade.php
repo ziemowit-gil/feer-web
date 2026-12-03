@@ -52,4 +52,5 @@
             <p class="bu2-copy">{{ $fo['copyright_text'] }} · {{ $siteSettings->site_name }}</p>
         @endif
     </div>
+    @include('partials.pictograms-credit-inline')
 </footer>

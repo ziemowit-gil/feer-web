@@ -35,4 +35,5 @@
             @if ($siteSettings->cookie_banner_enabled ?? true)<button type="button" data-cookie-settings>Ustawienia cookies</button>@endif
         </div>
     </div>
+    @include('partials.pictograms-credit-inline')
 </footer>

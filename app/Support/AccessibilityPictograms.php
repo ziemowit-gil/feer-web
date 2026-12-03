@@ -7,7 +7,7 @@ namespace App\Support;
  *
  * Autor: Tomasz Grabowski, prawa autorskie: Fundacja Kultury Bez Barier, licencja CC BY-SA 4.0
  * (źródło: github.com/JacZad/piktogramy-dostepnosci). Licencja wymaga podpisu przy publikacji: stoi on pod stopką
- * każdego szablonu (partials/pictograms-credit, {@see attribution()}), bo piktogramy są też w ikonach modułów
+ * każdego szablonu (partials/pictograms-credit-inline, {@see attribution()}), bo piktogramy są też w ikonach modułów
  * dostępności (klasy .picto-icon .picto-{klucz} w app.css, kolor z currentColor przez maskę CSS).
  *
  * Używają ich blok edytora „Piktogramy dostępności” (BlockRenderer, typ `pictograms`) i wstawka klasycznego
@@ -119,7 +119,7 @@ class AccessibilityPictograms
             .$heading.'<ul class="content-pictograms-list" role="list">'.$list.'</ul></div>';
     }
 
-    /** Podpis wymagany przez licencję CC BY-SA 4.0 (pod stopką: partials/pictograms-credit). */
+    /** Podpis wymagany przez licencję CC BY-SA 4.0 (w stopce każdego szablonu: partials/pictograms-credit-inline, pietrus — własny wiersz). */
     public static function attribution(): string
     {
         return 'Piktogramy: Tomasz Grabowski, prawa autorskie: <a href="https://kulturabezbarier.org/">Fundacja Kultury Bez Barier</a>,'
