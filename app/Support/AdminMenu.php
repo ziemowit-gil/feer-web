@@ -400,6 +400,8 @@ final class AdminMenu
                 $this->item('text_quality', 'Jakość tekstów', 'admin.jakosc-tekstow.index', 'fa-spell-check', active: 'admin.jakosc-tekstow.*'),
                 $this->item('gdpr', 'Klauzule RODO', 'admin.klauzule-rodo.index', 'fa-shield-halved', active: 'admin.klauzule-rodo.*'),
                 $this->item('modules', 'Instalacja modułów', 'admin.moduly.index', 'fa-puzzle-piece', active: 'admin.moduly.*'),
+                // Moduł „Licencje i płatności (weCMS)” — pozycja znika, gdy moduł jest wyłączony (brak trasy).
+                $this->item('licensing', 'Licencje i płatności', 'admin.wecms-hub.index', 'fa-key', active: 'admin.wecms-hub.*'),
                 $this->item('health', 'Kondycja serwisu', 'admin.health.index', 'fa-heart-pulse', active: 'admin.health.*'),
                 $this->item('mcp', 'Serwer MCP', 'admin.mcp.index', 'fa-plug', active: 'admin.mcp.*'),
                 $this->item('cache', 'Cache', 'admin.cache.index', 'fa-bolt', active: 'admin.cache.*'),
@@ -476,7 +478,7 @@ final class AdminMenu
                 ['Użytkownicy i dostęp', 'users'],
                 ['Dane i bezpieczeństwo', 'system', ['activity', 'gdpr', 'backups', 'database']],
                 ['Diagnostyka', 'system', ['health', 'cache', 'cron']],
-                ['Moduły i integracje', 'system', ['modules', 'mcp']],
+                ['Moduły i integracje', 'system', ['modules', 'licensing', 'mcp']],
                 ['Sieć witryn', 'system', ['sites']],
             ]),
         ]));
@@ -538,7 +540,7 @@ final class AdminMenu
             $this->group($sections, 'users', 'Użytkownicy', 'fa-users', [$spec(null, 'users')]),
             $this->group($sections, 'system', 'System', 'fa-gear', [
                 $spec('Konfiguracja', 'system', ['settings', 'templates', 'seo']),
-                $spec('Narzędzia', 'system', ['activity', 'wcag', 'gdpr', 'modules', 'health', 'cache', 'cron', 'backups', 'database', 'sites']),
+                $spec('Narzędzia', 'system', ['activity', 'wcag', 'gdpr', 'modules', 'licensing', 'health', 'cache', 'cron', 'backups', 'database', 'sites']),
             ]),
         ]));
     }
