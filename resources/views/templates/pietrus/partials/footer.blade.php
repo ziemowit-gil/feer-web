@@ -17,6 +17,11 @@
         $ptBipHref = null;
     }
     $ptBipExternal = filled($ptBipHref) && $siteSettings->bipIsExternal();
+    // Wbudowany BIP ze sprawozdaniami rocznymi: od razu do tabeli „Sprawozdania roczne” (jak /bip na pietrus.org.pl).
+    if (filled($ptBipHref) && ! $ptBipExternal && ($siteSettings->bip_show_reports ?? true) && $siteSettings->isModuleEnabled('reports')
+        && ! str_contains($ptBipHref, '#') && \App\Models\AnnualReport::published()->exists()) {
+        $ptBipHref .= '#sprawozdania';
+    }
 @endphp
 
 <x-banner-zone name="footer" />
