@@ -397,8 +397,12 @@ body .bip-tile { border: 1px solid var(--pt-line); border-radius: 1.25rem; backg
 body .bip-tile:hover { border-color: var(--pt-accent); background: var(--pt-cream); color: var(--pt-ink); }
 body .bip-tile:hover .bip-tile-i, body .bip-tile-i { color: var(--pt-accent); }
 body .bip-tile:focus-visible { outline: 3px solid var(--pt-ink); }
-body .bip-tile-f { border-color: transparent; }
-body .bip-tile-f:hover { border-color: transparent; filter: brightness(.92); }
+/* Szybkie przejścia (Sprawozdania, Rejestr zmian, Instrukcja, Deklaracja) w tym samym wyglądzie co kafelki działów,
+   tylko na kremowym tle — zamiast czterech kolorów palety (kolory w atrybucie style, stąd !important). */
+body .bip-tile-f { background: var(--pt-cream) !important; color: var(--pt-ink) !important; border-color: var(--pt-line); }
+body .bip-tile-f .bip-tile-i { color: var(--pt-accent) !important; }
+body .bip-tile-f .bip-tile-n { color: var(--pt-muted); }
+body .bip-tile-f:hover { border-color: var(--pt-accent); background: var(--pt-sand) !important; filter: none; }
 body .bip-cat { border-bottom: 3px solid var(--pt-orange); font-family: 'Roboto Slab', Georgia, serif; font-size: 1.15rem; font-weight: 700; color: var(--pt-ink); }
 body .bip-doc { border: 1px solid var(--pt-line); border-radius: 1rem; }
 body .bip-doc:hover, body .bip-doc:focus-within { border-color: var(--pt-accent); background: var(--pt-cream); }
