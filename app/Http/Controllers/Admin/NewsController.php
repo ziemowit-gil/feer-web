@@ -302,6 +302,32 @@ class NewsController extends Controller
     }
 
     /**
+     * Lead slajdu: zajawka aktualności, a gdy jej nie ma — początek treści (bez tytułu powtórzonego w treści),
+     * ucięty na granicy słowa do ok. 220 znaków.
+     */
+    public static function sliderLead(News $news): ?string
+    {
+        $plain = fn (?string $html) => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<\/(p|div|h[1-6]|li|br)\s*>|<br\s*\/?>/i', ' ', (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $text = $plain($news->excerpt);
+        if ($text === '') {
+            $text = $plain($news->content);
+            if ($news->title !== '' && Str::startsWith($text, $news->title)) {
+                $text = ltrim(Str::after($text, $news->title), " .:–-");
+            }
+        }
+        if ($text === '') {
+            return null;
+        }
+        if (mb_strlen($text) > 220) {
+            $cut = mb_substr($text, 0, 220);
+            $space = mb_strrpos($cut, ' ');
+            $text = rtrim($space ? mb_substr($cut, 0, $space) : $cut, " ,;:–-").'…';
+        }
+
+        return $text;
+    }
+
+    /**
      * „Przenieś na slider / Usuń ze slidera” z listy aktualności: dodaje na początek slidera strony głównej slajd
      * ze zdjęciem, tytułem i zajawką aktualności z przyciskiem do artykułu albo usuwa taki slajd.
      */
@@ -331,7 +357,7 @@ class NewsController extends Controller
         $data = [
             'slider_id' => $sliderId,
             'title' => Str::limit($news->title, 255, ''),
-            'text' => Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode((string) $news->excerpt)))), 300) ?: null,
+            'text' => self::sliderLead($news),
             'button_label' => 'Czytaj więcej',
             'button_url' => $news->publicUrl(),
             'order' => 0,
