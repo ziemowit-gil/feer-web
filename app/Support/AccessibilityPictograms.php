@@ -49,6 +49,9 @@ class AccessibilityPictograms
     /** Rozmiar => bok obrazka w pikselach. */
     public const SIZES = ['small' => 32, 'medium' => 48, 'large' => 64];
 
+    /** Szablony, które same wstawiają podpis do swojej stopki (wtedy bez osobnego paska pod stopką). */
+    public const INLINE_CREDIT_TEMPLATES = ['pietrus'];
+
     public const MAX_ITEMS = 22;
 
     public static function url(string $key): string
