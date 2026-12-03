@@ -405,12 +405,75 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
     .pt-logo img { height: 3.5rem; max-width: 240px; }
     .pt-header-row > .flex-none { padding-left: .6rem; border-left: 1px solid var(--pt-line); }
 }
-/* Działania (moduł) w szablonie: poddziałania i kontakt pod treścią, nazwy poddziałań na karcie listy. */
-.pt-proj-children, .pt-proj-contact { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--pt-line); }
-.pt-proj-children h2, .pt-proj-contact h2 { margin: 0 0 1.25rem; font-size: 1.4rem; color: var(--pt-ink); }
-@media (min-width: 1024px) { .pt-page-main .pt-proj-children .pt-cards { grid-template-columns: repeat(2, 1fr); } }
-.pt-proj-contact a { color: var(--pt-accent); font-weight: 700; }
-.pt-card .pt-card-sub { margin-top: auto; padding-top: .5rem; font-size: .85rem; font-weight: 700; color: var(--pt-accent); }
+/* ── Działania (moduł) — własny układ (2026-12-03) ──────────────────────────────────────────────────────────────
+   Lista: duże wiersze naprzemiennie (panel z numerem po jednej stronie, opis po drugiej). Działanie: ciemny pas,
+   treść na białej karcie wchodzącej na pas, panel „W skrócie” z prawej, „Inne działania” na dole.
+   Kontrast: biały na #1f1b18 ≈ 17:1, #e7ddd5 ≈ 13:1, #ff8a4c ≈ 7,4:1; biały na #b83a07 5,9:1; grafit na #fdeadc ≈ 15:1. */
+.pt-acts { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); }
+.pt-act { display: grid; gap: 1.5rem; align-items: center; }
+@media (min-width: 900px) {
+    .pt-act { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3.5rem; }
+    .pt-act:nth-child(even) .pt-act-panel { order: 2; }
+}
+.pt-act-panel { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--pt-radius) var(--pt-radius) var(--pt-radius) 0; background: var(--pt-sand); }
+.pt-act-1 .pt-act-panel { background: var(--pt-accent); }
+.pt-act-2 .pt-act-panel { background: var(--pt-ink); }
+.pt-act-0 .pt-act-panel { background: var(--pt-sand); }
+.pt-act-panel img { width: 100%; height: 100%; object-fit: cover; }
+.pt-act-num { position: absolute; left: 1.5rem; bottom: .5rem; font: 700 clamp(4.5rem, 10vw, 8rem)/1 'Roboto Slab', Georgia, serif; letter-spacing: -.04em; color: #fff; }
+.pt-act-0 .pt-act-num { color: var(--pt-accent); }
+.pt-act-panel img + .pt-act-num { text-shadow: 0 2px 18px rgba(0,0,0,.45); color: #fff; }
+.pt-act-title { margin: 0 0 .9rem; font: 700 clamp(1.6rem, 3vw, 2.25rem)/1.15 'Roboto Slab', Georgia, serif; color: var(--pt-ink); }
+.pt-act-title a { color: inherit; text-decoration: none; }
+.pt-act-title a:hover { color: var(--pt-accent); text-decoration: underline; text-underline-offset: 4px; }
+.pt-act-title a:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 4px; border-radius: .25rem; }
+.pt-act-body > p { margin: 0 0 1.25rem; font-size: 1.05rem; line-height: 1.75; color: var(--pt-text); }
+.pt-act-subs { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.pt-act-subs a { display: inline-flex; min-height: 2.5rem; align-items: center; padding: .35rem 1rem; border-radius: 999px; background: var(--pt-sand); color: var(--pt-ink); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.pt-act-subs a:hover { background: var(--pt-ink); color: #fff; }
+.pt-act-subs a:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 2px; }
+
+.pt-act-hero { position: relative; overflow: hidden; background: var(--pt-ink); color: #fff; border-top: 6px solid var(--pt-orange); padding-block: 2.25rem 7rem; }
+.pt-act-hero::after { content: ""; position: absolute; width: 30rem; height: 30rem; right: -10rem; top: -12rem; border-radius: 50%; background: var(--pt-ink-2); pointer-events: none; }
+.pt-act-hero .pt-wrap { position: relative; z-index: 1; }
+.pt-act-hero .pt-crumbs ol { color: #e7ddd5; }
+.pt-act-hero .pt-crumbs a { color: #ff8a4c; }
+.pt-act-hero .pt-crumbs li + li::before { color: #a8a29e; }
+.pt-act-kicker { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #ff8a4c; }
+.pt-act-h1 { margin: .5rem 0 .75rem; max-width: 52rem; font: 700 clamp(2.1rem, 4.6vw, 3.4rem)/1.1 'Roboto Slab', Georgia, serif; color: #fff !important; }
+.pt-act-lead { max-width: 48rem; margin: 0; font-size: 1.1rem; line-height: 1.7; color: #e7ddd5; }
+.pt-act-grid { position: relative; z-index: 2; display: grid; gap: 1.75rem; margin-top: -5rem; padding-bottom: clamp(3rem, 6vw, 5rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .pt-act-grid { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
+.pt-act-main { background: #fff; border: 1px solid var(--pt-line); border-radius: var(--pt-radius); padding: clamp(1.5rem, 4vw, 3rem); box-shadow: 0 24px 50px -36px rgba(31,27,24,.55); }
+.pt-act-photo { width: 100%; max-height: 28rem; object-fit: cover; border-radius: 1.25rem; margin-bottom: 2rem; }
+.pt-act-aside { display: grid; gap: 1rem; }
+@media (min-width: 1024px) { .pt-act-aside { position: sticky; top: 7rem; } }
+.pt-act-aside-h { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-accent); }
+@media (min-width: 1024px) { .pt-act-aside-h { min-height: 1.5rem; color: #ff8a4c; } }
+.pt-act-box { padding: 1.25rem 1.35rem; border-radius: 1.25rem; background: var(--pt-cream); border: 1px solid var(--pt-line); }
+.pt-act-box h2 { margin: 0 0 .6rem; font: 700 1.05rem/1.3 'Roboto Slab', Georgia, serif; color: var(--pt-ink); }
+.pt-act-box p { margin: 0; font-size: .95rem; line-height: 1.6; color: var(--pt-text); }
+.pt-act-box ul { list-style: none; margin: 0; padding: 0; }
+.pt-act-box li + li { border-top: 1px solid var(--pt-line); }
+.pt-act-box li a { display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; color: var(--pt-ink); text-decoration: none; }
+.pt-act-box li a i { color: var(--pt-accent); font-size: .8rem; }
+.pt-act-box li a:hover { color: var(--pt-accent); }
+.pt-act-box p a { color: var(--pt-accent); font-weight: 700; }
+.pt-act-box a:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 2px; border-radius: .25rem; }
+.pt-act-support { background: var(--pt-accent); border-color: var(--pt-accent); }
+.pt-act-support h2, .pt-act-support p { color: #fff; }
+
+.pt-act-others { background: var(--pt-sand); padding-block: clamp(2.5rem, 5vw, 4rem); }
+.pt-act-others h2 { margin: 0 0 1.25rem; font-size: 1.6rem; color: var(--pt-ink); }
+.pt-act-others-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+@media (min-width: 768px) { .pt-act-others-list { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+.pt-act-others-list a { display: flex; min-height: 5.5rem; align-items: center; gap: 1rem; padding: 1rem 1.35rem; border-radius: 1.25rem; background: #fff; color: var(--pt-ink); text-decoration: none; }
+.pt-act-others-list a:hover { background: var(--pt-ink); color: #fff; }
+.pt-act-others-list a:hover .pt-act-others-num, .pt-act-others-list a:hover i { color: #ff8a4c; }
+.pt-act-others-list a:focus-visible { outline: 3px solid var(--pt-ink); outline-offset: 3px; }
+.pt-act-others-num { font: 700 1.9rem/1 'Roboto Slab', Georgia, serif; color: var(--pt-accent); }
+.pt-act-others-t { flex: 1 1 auto; font: 700 1.1rem/1.3 'Roboto Slab', Georgia, serif; }
+.pt-act-others-list i { color: var(--pt-accent); }
 /* ── BIP w szablonie „pietrus” ─────────────────────────────────────────────────────────────────────────────────
    Wspólne widoki BIP (resources/views/bip*) mają własne style poza warstwą CSS — tu nadpisane selektorami z `body`
    (wyższa szczegółowość), żeby BIP wyglądał jak reszta strony: krem, pomarańczowy akcent, szeryfowe nagłówki,
