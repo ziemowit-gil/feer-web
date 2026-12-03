@@ -78,5 +78,8 @@ final class DocumentFields
     {
         $reason = trim((string) $request->input('change_reason', ''));
         $document->revisionReason = $reason !== '' ? $reason : ($document->exists ? null : 'Pierwsza wersja informacji');
+        if ($request->boolean('a11y_override') && $request->boolean('is_published') && AccessibilityCheck::contentIssues($request->input('content'))) {
+            $document->revisionReason = trim(($document->revisionReason ?? '').' [publikacja mimo uwag dostępności]');
+        }
     }
 }

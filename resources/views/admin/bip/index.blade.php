@@ -60,6 +60,10 @@
                         </td>
                         <td class="px-4 py-3 text-muted">
                             {{ $document->getMedia('files')->count() ?: '—' }}
+                            {{-- Moduł BIP: uwagi dostępności (alt, nagłówki tabel, PDF-skany). --}}
+                            @if ($a11yCount = count(\Modules\Bip\Support\AccessibilityCheck::all($document)))
+                                <span class="mt-1 block text-xs font-bold text-red-800"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Uwagi WCAG: {{ $a11yCount }}</span>
+                            @endif
                         </td>
                         <td class="px-4 py-3 text-muted">
                             {{ $document->creator?->name ?? '—' }}

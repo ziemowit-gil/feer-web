@@ -34,6 +34,12 @@ class BipDocumentRequest extends FormRequest
         ] + \Modules\Bip\Support\DocumentFields::rules($this) + \Modules\Bip\Support\Attachments::rules();
     }
 
+    /** Moduł BIP: kontrola dostępności treści przed publikacją (grafika bez alt, tabela bez nagłówków). */
+    public function withValidator($validator): void
+    {
+        \Modules\Bip\Support\AccessibilityCheck::validate($validator, $this);
+    }
+
     public function attributes(): array
     {
         return [

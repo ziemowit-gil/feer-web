@@ -130,17 +130,18 @@
     <header class="ad-head">
         <h1 class="ad-h1">Deklaracja dostępności</h1>
         <span class="ad-bar" aria-hidden="true"></span>
-        <p class="ad-lead">{{ $settings->accessibilityEntityName() }} zobowiązuje się zapewnić dostępność swojej strony internetowej zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.</p>
+        {{-- Identyfikatory a11y-* według wzoru deklaracji dostępności Ministerstwa Cyfryzacji (odczyt maszynowy, monitoring). --}}
+        <p class="ad-lead" id="a11y-wstep"><span id="a11y-podmiot">{{ $settings->accessibilityEntityName() }}</span> zobowiązuje się zapewnić dostępność swojej strony internetowej zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych. Deklaracja dostępności dotyczy strony internetowej <a id="a11y-url" href="{{ url('/') }}">{{ $settings->site_name }}</a>.</p>
 
         <dl class="ad-facts">
             <div class="ad-fact ad-fact--status">
                 <dt>Status zgodności z ustawą</dt>
-                <dd><i class="fa-solid {{ $adStatusIcon }}" aria-hidden="true"></i>{{ $settings->accessibilityStatusLabel() }}</dd>
+                <dd id="a11y-status"><i class="fa-solid {{ $adStatusIcon }}" aria-hidden="true"></i>{{ $settings->accessibilityStatusLabel() }}</dd>
             </div>
             @foreach ($adFacts as $adLabel => $adValue)
                 <div class="ad-fact">
                     <dt>{{ $adLabel }}</dt>
-                    <dd>{{ $adValue }}</dd>
+                    <dd @if ($adId = ['Data publikacji strony' => 'a11y-data-publikacja', 'Ostatnia istotna aktualizacja' => 'a11y-data-aktualizacja'][$adLabel] ?? null) id="{{ $adId }}" @endif>{{ $adValue }}</dd>
                 </div>
             @endforeach
         </dl>
@@ -178,7 +179,7 @@
                 <dl class="ad-dl">
                     @if ($fmt($settings->accessibility_declaration_date))
                         <dt>Data sporządzenia</dt>
-                        <dd>{{ $fmt($settings->accessibility_declaration_date) }}</dd>
+                        <dd id="a11y-data-sporzadzenie">{{ $fmt($settings->accessibility_declaration_date) }}</dd>
                     @endif
                     <dt>Sposób sporządzenia</dt>
                     <dd>Deklarację sporządzono na podstawie {{ \App\Models\SiteSetting::ACCESSIBILITY_REVIEW_METHODS[$settings->accessibility_review_method] ?? \App\Models\SiteSetting::ACCESSIBILITY_REVIEW_METHODS['self'] }}.</dd>
@@ -199,18 +200,18 @@
             </section>
 
             <section class="ad-sec" id="kontakt" aria-labelledby="kontakt-h">
-                <h2 class="ad-h2" id="kontakt-h">Informacje zwrotne i dane kontaktowe</h2>
+                <h2 class="ad-h2" id="kontakt-h"><span id="a11y-kontakt">Informacje zwrotne i dane kontaktowe</span></h2>
                 <p class="ad-p">W przypadku problemów z dostępnością strony internetowej prosimy o kontakt.</p>
                 @if ($settings->accessibility_contact_name || $email || $phone)
                     <ul class="ad-cards">
                         @if ($settings->accessibility_contact_name)
-                            <li><span class="ad-card-l"><i class="fa-solid fa-user" aria-hidden="true"></i>Osoba odpowiedzialna</span><span class="ad-card-v">{{ $settings->accessibility_contact_name }}</span></li>
+                            <li><span class="ad-card-l"><i class="fa-solid fa-user" aria-hidden="true"></i>Osoba odpowiedzialna</span><span class="ad-card-v" id="a11y-osoba">{{ $settings->accessibility_contact_name }}</span></li>
                         @endif
                         @if ($email)
-                            <li><span class="ad-card-l"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Adres e-mail</span><span class="ad-card-v"><a href="mailto:{{ $email }}">{{ $email }}</a></span></li>
+                            <li><span class="ad-card-l"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Adres e-mail</span><span class="ad-card-v"><a id="a11y-email" href="mailto:{{ $email }}">{{ $email }}</a></span></li>
                         @endif
                         @if ($phone)
-                            <li><span class="ad-card-l"><i class="fa-solid fa-phone" aria-hidden="true"></i>Telefon</span><span class="ad-card-v"><a href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a></span></li>
+                            <li><span class="ad-card-l"><i class="fa-solid fa-phone" aria-hidden="true"></i>Telefon</span><span class="ad-card-v"><a id="a11y-telefon" href="tel:{{ preg_replace('/\s+/', '', $phone) }}">{{ $phone }}</a></span></li>
                         @endif
                     </ul>
                 @endif
@@ -224,7 +225,7 @@
             </section>
 
             <section class="ad-sec" id="odwolanie" aria-labelledby="odwolanie-h">
-                <h2 class="ad-h2" id="odwolanie-h">Postępowanie odwoławcze</h2>
+                <h2 class="ad-h2" id="odwolanie-h"><span id="a11y-procedura">Postępowanie odwoławcze</span></h2>
                 <p class="ad-p">
                     W przypadku odmowy zapewnienia dostępności można złożyć skargę na sposób rozpatrzenia zgłoszenia. Po wyczerpaniu tej procedury
                     można również złożyć wniosek do <a href="https://www.rpo.gov.pl" target="_blank" rel="noopener">Rzecznika Praw Obywatelskich{!! $adExt !!}</a>.
@@ -233,7 +234,7 @@
 
             @if (filled($settings->accessibility_architectural))
                 <section class="ad-sec" id="architektura" aria-labelledby="architektura-h">
-                    <h2 class="ad-h2" id="architektura-h">Dostępność architektoniczna</h2>
+                    <h2 class="ad-h2" id="architektura-h"><span id="a11y-architektura">Dostępność architektoniczna</span></h2>
                     <div class="ad-p">{!! nl2br(e($settings->accessibility_architectural)) !!}</div>
                 </section>
             @endif

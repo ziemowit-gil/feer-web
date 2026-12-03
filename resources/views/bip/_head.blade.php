@@ -1,4 +1,6 @@
 {{-- Wspólny nagłówek stron BIP: logo, tytuł, podtytuł, powrót. Zmienne: $bipTitle (opcjonalnie), $bipSub (opcjonalnie). --}}
+{{-- Moduł BIP: skip-linki, rozmiar tekstu i wersja kontrastowa (żółto-czarna) — strony BIP nie mają panelu dostępności witryny. --}}
+@include('bip::partials.a11y-bar')
 @php
     $bipLogo = $siteSettings->bipLogoUrl() ?: asset('img/bip-logo.svg');
     $bipTitle = $bipTitle ?? 'Biuletyn Informacji Publicznej';

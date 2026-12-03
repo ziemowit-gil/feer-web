@@ -63,3 +63,25 @@
         </div>
     </fieldset>
 @endif
+
+{{-- Dostępność (WCAG 2.1 AA): bieżące uwagi i świadome obejście blokady publikacji. --}}
+@php
+    $a11yIssues = $document->exists ? \Modules\Bip\Support\AccessibilityCheck::all($document) : [];
+    $a11yCanOverride = \Modules\Bip\Support\AccessibilityCheck::canOverride(auth()->user());
+@endphp
+<div class="p-6 rounded-md bg-white">
+    <h2 class="mb-2 text-sm font-bold text-ink">Dostępność treści (WCAG 2.1 AA)</h2>
+    @if ($a11yIssues)
+        <ul class="mb-3 list-inside list-disc text-sm text-red-800" role="status">
+            @foreach ($a11yIssues as $issue)<li>{{ $issue }}</li>@endforeach
+        </ul>
+    @else
+        <p class="mb-3 text-sm text-gray-700">Przy zapisie sprawdzamy: grafiki bez tekstu alternatywnego i tabele bez nagłówków (blokują publikację) oraz PDF-skany bez warstwy tekstowej (ostrzeżenie).</p>
+    @endif
+    @if ($a11yCanOverride)
+        <label class="flex items-center gap-2 text-sm font-bold">
+            <input type="checkbox" name="a11y_override" value="1" @checked(old('a11y_override')) class="rounded border-gray-500 text-brand-dark focus-visible:ring-2 focus-visible:ring-brand-dark">
+            Publikuję mimo uwag dostępności (zapisze się w dzienniku zmian)
+        </label>
+    @endif
+</div>
