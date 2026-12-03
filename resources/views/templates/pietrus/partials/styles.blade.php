@@ -169,6 +169,17 @@
     .pt-card p { margin: 0; color: var(--pt-muted); line-height: 1.65; font-size: .95rem; }
 
     /* ── Wsparcie (1,5% i darowizny) ───────────────────────────── */
+    /* Misja: pas w kolorze akcentu pod hero — biały tekst na #b83a07 ma kontrast 5,9:1. */
+    .pt-mission { position: relative; overflow: hidden; background: var(--pt-accent); color: #fff; padding: clamp(3rem, 7vw, 5.5rem) 0; }
+    .pt-mission::before { content: ""; position: absolute; width: 30rem; height: 30rem; border-radius: 50%; background: var(--pt-accent-dark); left: -12rem; bottom: -16rem; }
+    .pt-mission::after { content: "\201E"; position: absolute; right: 4%; top: -2.5rem; font: 700 18rem/1 'Roboto Slab', Georgia, serif; color: var(--pt-accent-dark); pointer-events: none; }
+    .pt-mission-grid { position: relative; z-index: 1; display: grid; gap: 1.75rem; align-items: start; }
+    @media (min-width: 900px) { .pt-mission-grid { grid-template-columns: minmax(14rem, 1fr) 3fr; gap: 3.5rem; } }
+    .pt-mission-label { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 0; font-size: .95rem; font-weight: 800; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+    .pt-mission-label i { font-size: 1.1rem; }
+    .pt-mission-more { margin-top: 2rem; }
+    .pt-mission-text { margin: 0; max-width: 62rem; font: 600 clamp(1.3rem, 2.4vw, 1.95rem)/1.5 'Roboto Slab', Georgia, serif; color: #fff; }
+    @media (max-width: 899px) { .pt-mission::after { font-size: 11rem; top: -1.5rem; } }
     .pt-support { position: relative; overflow: hidden; border-radius: calc(var(--pt-radius) + .5rem); background: var(--pt-ink); color: #f5efe9; padding: clamp(2rem, 5vw, 4rem); display: grid; gap: 2rem; align-items: center; }
     @media (min-width: 900px) { .pt-support { grid-template-columns: 1.3fr 1fr; } }
     .pt-support::before { content: ""; position: absolute; width: 26rem; height: 26rem; border-radius: 50%; background: var(--pt-orange); right: -9rem; top: -11rem; opacity: .9; }

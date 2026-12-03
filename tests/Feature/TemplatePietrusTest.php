@@ -56,6 +56,26 @@ class TemplatePietrusTest extends TestCase
         $this->assertSame(1, substr_count($html, '--pt-orange: #eb5310'));
     }
 
+    public function test_misja_z_strony_nasza_misja_jest_pod_hero(): void
+    {
+        $this->useTemplate();
+        HeroSlide::create(['title' => 'Razem dla dzieci', 'text' => 'Terapia i edukacja.', 'order' => 1]);
+        $this->page('Nasza misja', 'nasza-misja', ['content' => '<p>Głównym celem &bdquo;naszej&rdquo; działalności jest wspieranie dzieci z ASD.</p><p>Drugi akapit.</p>']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('pt-mission', $html);
+        $this->assertStringContainsString('Głównym celem „naszej” działalności jest wspieranie dzieci z ASD.', $html);
+        $this->assertStringNotContainsString('Drugi akapit', $html);
+        $this->assertLessThan(strpos($html, 'pt-mission-title'), strpos($html, 'pt-hero-title'));
+        $this->assertStringContainsString('Poznaj fundację', $html);
+    }
+
+    public function test_bez_strony_misji_nie_ma_sekcji(): void
+    {
+        $this->useTemplate();
+        $this->assertStringNotContainsString('pt-mission-title', $this->get('/')->assertOk()->getContent());
+    }
+
     public function test_bip_jest_w_pasku_gornym_i_stopce(): void
     {
         $this->useTemplate(['bip_mode' => 'external', 'bip_url' => 'https://bip.example.org']);
