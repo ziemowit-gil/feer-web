@@ -405,6 +405,12 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
     .pt-logo img { height: 3.5rem; max-width: 240px; }
     .pt-header-row > .flex-none { padding-left: .6rem; border-left: 1px solid var(--pt-line); }
 }
+/* Działania (moduł) w szablonie: poddziałania i kontakt pod treścią, nazwy poddziałań na karcie listy. */
+.pt-proj-children, .pt-proj-contact { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--pt-line); }
+.pt-proj-children h2, .pt-proj-contact h2 { margin: 0 0 1.25rem; font-size: 1.4rem; color: var(--pt-ink); }
+@media (min-width: 1024px) { .pt-page-main .pt-proj-children .pt-cards { grid-template-columns: repeat(2, 1fr); } }
+.pt-proj-contact a { color: var(--pt-accent); font-weight: 700; }
+.pt-card .pt-card-sub { margin-top: auto; padding-top: .5rem; font-size: .85rem; font-weight: 700; color: var(--pt-accent); }
 /* ── BIP w szablonie „pietrus” ─────────────────────────────────────────────────────────────────────────────────
    Wspólne widoki BIP (resources/views/bip*) mają własne style poza warstwą CSS — tu nadpisane selektorami z `body`
    (wyższa szczegółowość), żeby BIP wyglądał jak reszta strony: krem, pomarańczowy akcent, szeryfowe nagłówki,

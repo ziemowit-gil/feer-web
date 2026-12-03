@@ -29,6 +29,14 @@ class ProjectController extends Controller
             return view('templates.federation.projects-index', compact('categories', 'hasArchive'));
         }
 
+        // Szablon „pietrus”: karty działań najwyższego poziomu (bez podziału na kategorie), jak lista aktualności.
+        if (SiteSetting::current()->site_template === 'pietrus') {
+            $projects = Project::forCurrentSite()->where('is_published', true)->where('is_completed', false)->whereNull('parent_id')
+                ->with('publishedChildren')->orderBy('order')->orderBy('title')->get();
+
+            return view('templates.pietrus.projects-index', compact('projects', 'hasArchive'));
+        }
+
         // Szablon „bu2”: jedna lista „Projekty” w dwóch grupach — realizowane (w trakcie, planowane) i zrealizowane.
         if (SiteSetting::current()->site_template === 'bu2') {
             $all = Project::forCurrentSite()->where('is_published', true)->whereNull('parent_id')
@@ -120,6 +128,10 @@ class ProjectController extends Controller
 
         if (SiteSetting::current()->site_template === 'federation') {
             return view('templates.federation.projects-show', compact('project', 'brandColor'));
+        }
+
+        if (SiteSetting::current()->site_template === 'pietrus') {
+            return view('templates.pietrus.projects-show', compact('project'));
         }
 
         return view('projects.show', compact('project', 'brandColor'));
