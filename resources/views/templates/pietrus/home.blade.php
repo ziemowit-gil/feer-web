@@ -51,8 +51,16 @@
     $ptTeamCount = 0;
     if ($ptTeamPage) {
         $ptTeamCount = substr_count((string) $ptTeamPage->content, 'class="pt-person"');
-        preg_match_all('#<article class="pt-person"><img src="([^"]+)" alt="([^"]*)"#u', (string) $ptTeamPage->content, $ptTm, PREG_SET_ORDER);
-        $ptTeam = array_slice(array_map(fn ($m) => ['src' => $m[1], 'name' => html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8')], $ptTm), 0, 5);
+        // Osoba: zdjęcie, imię (h2) i rola; zdjęcie użyte kilka razy to zastępcze z WordPressa — wtedy inicjały.
+        preg_match_all('#<article class="pt-person"><img src="([^"]+)"[^>]*>\s*<div>\s*<h2>(.*?)</h2>(?:\s*<p class="pt-person-role">(.*?)</p>)?#su', (string) $ptTeamPage->content, $ptTm, PREG_SET_ORDER);
+        $ptSrcCount = array_count_values(array_column($ptTm, 1));
+        $ptDecode = fn ($s) => trim(html_entity_decode(strip_tags((string) $s), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $ptTeam = array_slice(array_map(function ($m) use ($ptSrcCount, $ptDecode) {
+            $name = $ptDecode($m[2]);
+            $bare = trim(preg_replace('/^(mgr|dr|lic\.|inż\.)\s+/iu', '', $name));
+            $initials = mb_strtoupper(implode('', array_map(fn ($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', $bare), 0, 2))));
+            return ['src' => ($ptSrcCount[$m[1]] ?? 0) > 1 ? null : $m[1], 'name' => $name, 'role' => $ptDecode($m[3] ?? ''), 'initials' => $initials];
+        }, $ptTm), 0, 4);
     }
 @endphp
 
@@ -121,22 +129,26 @@
                         <i class="fa-solid fa-heart" aria-hidden="true"></i> Nasza misja
                     </h2>
                     @if ($ptTeamPage)
-                        {{-- „Poznaj misję i zespół”: zdjęcia kilku osób (dekoracyjne, nazwa w linku) i dwa odnośniki. --}}
+                        {{-- „Poznaj misję i zespół”: lista do 4 osób (zdjęcie albo inicjały, imię, rola) i dwa odnośniki. --}}
                         <div class="pt-mission-team">
+                            <p class="pt-team-title">Nasz zespół</p>
                             @if ($ptTeam !== [])
-                                <ul class="pt-team-faces" role="list" aria-hidden="true">
+                                <ul class="pt-team-list" role="list">
                                     @foreach ($ptTeam as $ptP)
-                                        <li><img src="{{ $ptP['src'] }}" alt="" loading="lazy" width="56" height="56"></li>
+                                        <li>
+                                            @if ($ptP['src'])
+                                                <img src="{{ $ptP['src'] }}" alt="" loading="lazy" width="48" height="48">
+                                            @else
+                                                <span class="pt-team-initials" aria-hidden="true">{{ $ptP['initials'] }}</span>
+                                            @endif
+                                            <span><strong>{{ $ptP['name'] }}</strong>@if ($ptP['role'] !== '')<small>{{ $ptP['role'] }}</small>@endif</span>
+                                        </li>
                                     @endforeach
-                                    @if ($ptTeamCount > count($ptTeam))
-                                        <li class="pt-team-more">+{{ $ptTeamCount - count($ptTeam) }}</li>
-                                    @endif
                                 </ul>
                             @endif
-                            <p class="pt-team-lead">Za misją stoją ludzie: {{ $ptTeamCount }} {{ trans_choice('specjalista|specjalistów|specjalistów', $ptTeamCount) }}, którzy pracują z dziećmi na co dzień.</p>
                             <ul class="pt-team-links" role="list">
+                                <li><a href="{{ $ptTeamPage->publicUrl() }}">Poznaj cały zespół{{ $ptTeamCount > count($ptTeam) ? ' (+'.($ptTeamCount - count($ptTeam)).')' : '' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
                                 <li><a href="{{ $ptMissionPage->publicUrl() }}">Poznaj naszą misję <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-                                <li><a href="{{ $ptTeamPage->publicUrl() }}">Poznaj zespół <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
                             </ul>
                         </div>
                     @endif

@@ -177,14 +177,18 @@
     @media (min-width: 900px) { .pt-mission-grid { grid-template-columns: minmax(14rem, 1fr) 3fr; gap: 3.5rem; } }
     .pt-mission-label { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 0; font-size: .95rem; font-weight: 800; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
     .pt-mission-label i { font-size: 1.1rem; }
-    /* „Poznaj misję i zespół” pod etykietą misji: twarze zespołu, jedno zdanie, dwa linki (biały na #b83a07 ≈ 6:1). */
+    /* „Poznaj misję i zespół” pod etykietą misji: lista osób na ciemniejszej karcie, dwa linki (biały na #9a3006/#b83a07 ≥ 6:1). */
     .pt-mission-side { display: grid; gap: 1.75rem; align-content: start; }
     .pt-mission-team { display: grid; gap: 1rem; max-width: 19rem; }
-    .pt-team-faces { list-style: none; display: flex; margin: 0; padding: 0 0 0 .6rem; }
-    .pt-team-faces li { width: 3.5rem; height: 3.5rem; margin-left: -.6rem; border-radius: 999px; border: 3px solid var(--pt-accent); overflow: hidden; background: var(--pt-accent-dark); flex: none; }
-    .pt-team-faces img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pt-team-faces .pt-team-more { display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--pt-accent); font-weight: 800; font-size: .9rem; }
-    .pt-team-lead { margin: 0; color: #fff; font-size: .98rem; line-height: 1.55; }
+    @media (max-width: 899px) { .pt-mission-side { display: contents; } .pt-mission-team { order: 1; margin-top: 1rem; } }
+    .pt-team-title { margin: 0; font: 700 1.15rem 'Roboto Slab', Georgia, serif; color: #fff; }
+    .pt-team-list { list-style: none; margin: 0; padding: .4rem; display: grid; gap: .1rem; background: var(--pt-accent-dark); border-radius: 1.25rem; }
+    .pt-team-list li { display: flex; align-items: center; gap: .8rem; padding: .5rem .6rem; border-radius: .9rem; }
+    .pt-team-list li + li { border-top: 1px solid rgba(255,255,255,.14); border-radius: 0; }
+    .pt-team-list img, .pt-team-initials { width: 3rem; height: 3rem; flex: none; border-radius: 999px; object-fit: cover; border: 2px solid #fff; }
+    .pt-team-initials { display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--pt-accent); font-weight: 800; font-size: .95rem; }
+    .pt-team-list strong { display: block; color: #fff; font-size: .95rem; line-height: 1.25; }
+    .pt-team-list small { display: block; margin-top: .1rem; color: #ffe1d1; font-size: .8rem; font-weight: 600; }
     .pt-team-links { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgba(255,255,255,.3); }
     .pt-team-links li { border-bottom: 1px solid rgba(255,255,255,.3); }
     .pt-team-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; color: #fff; font-weight: 800; text-decoration: none; }
