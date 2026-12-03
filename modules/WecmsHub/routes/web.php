@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\WecmsHub\Http\Controllers\HubController;
+use Modules\WecmsHub\Http\Controllers\SsoController;
 
 Route::middleware(['web', 'auth', 'verified', '2fa', 'admin-site', 'admin'])
     ->prefix(config('app.admin_prefix', 'admin').'/licencje-i-platnosci')
@@ -15,3 +16,6 @@ Route::middleware(['web', 'auth', 'verified', '2fa', 'admin-site', 'admin'])
         Route::post('odswiez', [HubController::class, 'sync'])->name('sync');
         Route::post('zamow', [HubController::class, 'order'])->middleware('throttle:10,1')->name('order');
     });
+
+// Logowanie administratora z usługi weCMS (link jednorazowy). Bez tokenu witryny zawsze 403.
+Route::middleware(['web', 'throttle:20,1'])->get('wecms-hub/sso', SsoController::class)->name('wecms-hub.sso');

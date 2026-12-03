@@ -122,4 +122,31 @@ class WecmsHubModuleTest extends TestCase
         (fn () => $this->applyKeys())->call($provider);
         $this->assertSame('WCMS-ENV', config('editions.license_key'));
     }
+
+    private function ssoLink(array $payload): string
+    {
+        $b64 = fn (string $raw) => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+        $body = $b64(json_encode($payload));
+
+        return '/wecms-hub/sso?t='.$body.'.'.$b64(hash_hmac('sha256', $body, hash('sha256', self::TOKEN), true));
+    }
+
+    public function test_hub_sso_logs_in_admin_once(): void
+    {
+        config(['wecms-hub.token' => self::TOKEN]);
+        User::factory()->create(['role' => User::ROLE_EDITOR, 'email' => 'red@example.org']);
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'email' => 'admin@example.org']);
+        $payload = ['aud' => 'localhost', 'exp' => time() + 60, 'nonce' => str_repeat('a', 32), 'email' => 'inny@example.org', 'by' => 'Test'];
+        $link = $this->ssoLink($payload);
+
+        $this->get($link)->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($admin);
+
+        auth()->logout();
+        $this->get($link)->assertForbidden(); // jednorazowy
+        $this->get($this->ssoLink(['nonce' => str_repeat('b', 32), 'exp' => time() - 5] + $payload))->assertForbidden();
+        $this->get($this->ssoLink(['nonce' => str_repeat('c', 32), 'aud' => 'inna.example.org'] + $payload))->assertForbidden();
+        $this->get('/wecms-hub/sso?t=zly.podpis')->assertForbidden();
+        $this->assertGuest();
+    }
 }
