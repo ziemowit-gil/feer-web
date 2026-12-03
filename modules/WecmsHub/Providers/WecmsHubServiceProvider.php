@@ -31,7 +31,11 @@ class WecmsHubServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         // Wersja demo (login i hasło na stronie zamiast HTTP Basic) — działa tylko, gdy są ustawione dane.
-        $this->app['router']->pushMiddlewareToGroup('web', \Modules\WecmsHub\Http\Middleware\DemoGateMiddleware::class);
+        // Przez jądro HTTP, nie router: jądro przy synchronizacji nadpisuje grupy routera (jak w module Blog).
+        $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        if ($kernel instanceof \Illuminate\Foundation\Http\Kernel) {
+            $kernel->appendMiddlewareToGroup('web', \Modules\WecmsHub\Http\Middleware\DemoGateMiddleware::class);
+        }
 
         if (config('wecms-hub.apply_keys')) {
             $this->applyKeys();

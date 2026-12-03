@@ -153,6 +153,8 @@ class WecmsHubModuleTest extends TestCase
     public function test_demo_gate_from_env_asks_for_login_and_lets_in(): void
     {
         config(['wecms-hub.demo' => ['login' => 'pietrus', 'password' => 'haslo-demo-1']]);
+        $this->assertContains(\Modules\WecmsHub\Http\Middleware\DemoGateMiddleware::class,
+            app(\Illuminate\Contracts\Http\Kernel::class)->getMiddlewareGroups()['web'], 'Bramka musi być w grupie web jądra HTTP.');
 
         $this->get('/kontakt?x=1')->assertOk()->assertSee('To jest wersja demo')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->call('HEAD', '/')->assertOk();
