@@ -149,4 +149,57 @@ class WecmsHubModuleTest extends TestCase
         $this->get('/wecms-hub/sso?t=zly.podpis')->assertForbidden();
         $this->assertGuest();
     }
+
+    public function test_demo_gate_from_env_asks_for_login_and_lets_in(): void
+    {
+        config(['wecms-hub.demo' => ['login' => 'pietrus', 'password' => 'haslo-demo-1']]);
+
+        $this->get('/kontakt?x=1')->assertOk()->assertSee('To jest wersja demo')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->post('/wersja-demo', ['login' => 'pietrus', 'password' => 'zle', 'next' => '/kontakt?x=1'])
+            ->assertRedirect('/kontakt?x=1')->assertSessionHasErrors('login');
+        $this->post('/wersja-demo', ['login' => 'pietrus', 'password' => 'haslo-demo-1', 'next' => 'https://zly.example/'])->assertRedirect('/');
+        $this->get('/')->assertDontSee('To jest wersja demo');
+
+        // Bez danych strona jest otwarta.
+        config(['wecms-hub.demo' => ['login' => '', 'password' => '']]);
+        $this->flushSession();
+        $this->get('/')->assertDontSee('To jest wersja demo');
+    }
+
+    public function test_demo_gate_from_hub_overrides_env_and_change_logs_out(): void
+    {
+        config(['wecms-hub.demo' => ['login' => 'env', 'password' => 'env-haslo']]);
+        HubState::put(['snapshot' => $this->snapshot(['demo' => ['enabled' => true, 'login' => 'pietrus', 'password_hash' => password_hash('z-uslugi-1', PASSWORD_BCRYPT)]])]);
+
+        $this->post('/wersja-demo', ['login' => 'env', 'password' => 'env-haslo'])->assertSessionHasErrors('login');
+        $this->post('/wersja-demo', ['login' => 'pietrus', 'password' => 'z-uslugi-1'])->assertRedirect('/');
+        $this->get('/')->assertDontSee('To jest wersja demo');
+
+        // Nowe hasło w usłudze — trzeba wpisać je ponownie.
+        HubState::put(['snapshot' => $this->snapshot(['demo' => ['enabled' => true, 'login' => 'pietrus', 'password_hash' => password_hash('nowe-haslo-2', PASSWORD_BCRYPT)]])]);
+        $this->get('/')->assertSee('To jest wersja demo');
+
+        // Wyłączone w usłudze — strona otwarta mimo danych w .env.
+        HubState::put(['snapshot' => $this->snapshot(['demo' => ['enabled' => false, 'login' => 'pietrus', 'password_hash' => null]])]);
+        $this->get('/')->assertDontSee('To jest wersja demo');
+        $this->assertTrue(HubClient::report()['demo_gate'] === false);
+    }
+
+    public function test_sync_now_link_runs_sync_but_cannot_log_in(): void
+    {
+        config(['wecms-hub.token' => self::TOKEN]);
+        Http::fake(['hub.test/api/v1/sites/sync' => Http::response($this->snapshot(['demo' => ['enabled' => true, 'login' => 'pietrus', 'password_hash' => password_hash('x-123456', PASSWORD_BCRYPT)]]))]);
+        $payload = ['aud' => 'localhost', 'exp' => time() + 60, 'nonce' => str_repeat('d', 32), 'act' => 'sync'];
+        $sync = str_replace('/wecms-hub/sso', '/wecms-hub/sync-now', $this->ssoLink($payload));
+
+        $this->getJson($sync)->assertOk()->assertJson(['ok' => true]);
+        $this->assertSame('pietrus', HubState::snapshot()['demo']['login']);
+        $this->getJson($sync)->assertForbidden(); // jednorazowy
+
+        // Link synchronizacji nie loguje do panelu, a link logowania nie synchronizuje.
+        User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $this->get($this->ssoLink(['nonce' => str_repeat('e', 32)] + $payload))->assertForbidden();
+        $this->getJson(str_replace('/wecms-hub/sso', '/wecms-hub/sync-now', $this->ssoLink(['aud' => 'localhost', 'exp' => time() + 60, 'nonce' => str_repeat('f', 32), 'email' => '', 'by' => 'x'])))->assertForbidden();
+        $this->assertGuest();
+    }
 }

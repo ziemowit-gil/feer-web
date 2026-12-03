@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\WecmsHub\Http\Controllers\HubController;
+use Modules\WecmsHub\Http\Controllers\DemoController;
 use Modules\WecmsHub\Http\Controllers\SsoController;
+use Modules\WecmsHub\Http\Controllers\SyncNowController;
 
 Route::middleware(['web', 'auth', 'verified', '2fa', 'admin-site', 'admin'])
     ->prefix(config('app.admin_prefix', 'admin').'/licencje-i-platnosci')
@@ -19,3 +21,9 @@ Route::middleware(['web', 'auth', 'verified', '2fa', 'admin-site', 'admin'])
 
 // Logowanie administratora z usługi weCMS (link jednorazowy). Bez tokenu witryny zawsze 403.
 Route::middleware(['web', 'throttle:20,1'])->get('wecms-hub/sso', SsoController::class)->name('wecms-hub.sso');
+
+// Synchronizacja na prośbę usługi (podpisany link jednorazowy).
+Route::middleware(['throttle:20,1'])->get('wecms-hub/sync-now', SyncNowController::class)->name('wecms-hub.sync-now');
+
+// Wersja demo: wejście po wpisaniu loginu i hasła (strona „To jest wersja demo”).
+Route::middleware(['web', 'throttle:10,1'])->post('wersja-demo', DemoController::class)->name('wecms-hub.demo');

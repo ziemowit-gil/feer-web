@@ -12,4 +12,12 @@ return [
 
     // Czy stosować klucze z usługi (wersja płatna, moduły), gdy w .env ich brak.
     'apply_keys' => (bool) env('WECMS_HUB_APPLY_KEYS', true),
+
+    // Wersja demo: zamiast HTTP Basic strona „To jest wersja demo” z loginem i hasłem.
+    // Dane ustawia usługa weCMS (witryna → Wersja demo); bez nich obowiązują te z .env.
+    // WECMS_DEMO_PASSWORD może być jawne albo skrótem bcrypt ($2y$…).
+    'demo' => [
+        'login' => env('WECMS_DEMO_LOGIN', ''),
+        'password' => env('WECMS_DEMO_PASSWORD', ''),
+    ],
 ];
