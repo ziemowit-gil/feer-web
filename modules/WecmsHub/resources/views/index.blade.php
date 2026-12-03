@@ -50,6 +50,8 @@
             <h2 id="hub-connect" class="text-base font-bold text-ink">Połącz z usługą</h2>
             <p class="mt-1 text-sm text-ink">
                 Token witryny dostaniesz od dostawcy weCMS (w usłudze: Witryny → Wygeneruj token API).
+                Dla wersji bezpłatnej wygenerujesz go sam na stronie
+                <a href="{{ rtrim($hubUrl, '/') }}/darmowy-token" class="font-bold text-brand-dark underline hover:text-ink" rel="noopener">{{ parse_url($hubUrl, PHP_URL_HOST) }}/darmowy-token</a>.
                 Po połączeniu klucz wersji płatnej i klucze modułów pobierają się same.
             </p>
             <form method="post" action="{{ route('admin.wecms-hub.connect') }}" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end" novalidate>
