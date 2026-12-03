@@ -50,6 +50,7 @@
             @endif
         </div>
     </div>
+    @include('partials.pictograms-credit-inline')
 </footer>
 
 <button type="button" class="z3 z3-top" data-z3-top hidden><i class="fa-solid fa-chevron-up" aria-hidden="true"></i><span>Do góry</span></button>
