@@ -126,6 +126,20 @@ class News extends Model implements HasMedia
                 $news->blocks = null;
             }
         });
+
+        // Slajdy zrobione z tej aktualności („Przenieś na slider”) idą za nią — patrz NewsSlideSync.
+        static::saved(function (News $news) {
+            if ($news->exists && ! $news->wasRecentlyCreated) {
+                rescue(fn () => \App\Services\Content\NewsSlideSync::sync($news), report: true);
+            }
+        });
+        static::deleted(fn (News $news) => rescue(fn () => \App\Services\Content\NewsSlideSync::removeFor($news), report: true));
+        \Illuminate\Support\Facades\Event::listen(\Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent::class, function ($event) {
+            $model = $event->media->model;
+            if ($model instanceof News && $event->media->collection_name === 'image') {
+                rescue(fn () => \App\Services\Content\NewsSlideSync::syncImagesOnly($model), report: true);
+            }
+        });
     }
 
     public function category(): BelongsTo

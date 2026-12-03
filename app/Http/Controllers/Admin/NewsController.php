@@ -307,24 +307,7 @@ class NewsController extends Controller
      */
     public static function sliderLead(News $news): ?string
     {
-        $plain = fn (?string $html) => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<\/(p|div|h[1-6]|li|br)\s*>|<br\s*\/?>/i', ' ', (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-        $text = $plain($news->excerpt);
-        if ($text === '') {
-            $text = $plain($news->content);
-            if ($news->title !== '' && Str::startsWith($text, $news->title)) {
-                $text = ltrim(Str::after($text, $news->title), " .:–-");
-            }
-        }
-        if ($text === '') {
-            return null;
-        }
-        if (mb_strlen($text) > 220) {
-            $cut = mb_substr($text, 0, 220);
-            $space = mb_strrpos($cut, ' ');
-            $text = rtrim($space ? mb_substr($cut, 0, $space) : $cut, " ,;:–-").'…';
-        }
-
-        return $text;
+        return \App\Services\Content\NewsSlideSync::lead($news);
     }
 
     /**
@@ -366,7 +349,7 @@ class NewsController extends Controller
             $data['image_alt'] = $news->image_alt;
         }
         $slide = \App\Models\HeroSlide::create($data);
-        $media->copy($slide, 'image');
+        $media->copy($slide, 'image')->setCustomProperty('news_media_id', $media->id)->save();
 
         return back()->with('status', 'Aktualność „'.$news->title.'” jest teraz pierwszym slajdem na stronie głównej.');
     }
