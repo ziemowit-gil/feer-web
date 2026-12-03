@@ -53,7 +53,7 @@ final class DocumentFields
     /** Odfiltrowuje pola modułu, których nie ma w bazie, i pola, które nie są kolumnami. */
     public static function data(array $data): array
     {
-        unset($data['change_reason']);
+        unset($data['change_reason'], $data['file_author'], $data['file_produced_at'], $data['files_meta'], $data['a11y_override']);
         foreach (self::COLUMNS as $column) {
             if (array_key_exists($column, $data) && ! BipSchema::document($column)) {
                 unset($data[$column]);

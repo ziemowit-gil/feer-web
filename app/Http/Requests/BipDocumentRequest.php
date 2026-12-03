@@ -31,7 +31,7 @@ class BipDocumentRequest extends FormRequest
             'files.*'        => ['file', 'mimes:pdf,doc,docx,odt,xls,xlsx,ods,csv,zip,jpg,jpeg,png,webp', 'max:10240'],
             'remove_files'   => ['nullable', 'array'],
             'remove_files.*' => ['integer'],
-        ] + \Modules\Bip\Support\DocumentFields::rules($this);
+        ] + \Modules\Bip\Support\DocumentFields::rules($this) + \Modules\Bip\Support\Attachments::rules();
     }
 
     public function attributes(): array

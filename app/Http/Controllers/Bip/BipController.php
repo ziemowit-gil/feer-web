@@ -54,7 +54,9 @@ class BipController extends Controller
                 ->forCurrentSite()
                 ->when($q !== '', function ($query) use ($q) {
                     $like = '%'.addcslashes($q, '%_\\').'%';
-                    $query->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('summary', 'like', $like)->orWhere('content', 'like', $like));
+                    $query->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('summary', 'like', $like)->orWhere('content', 'like', $like)
+                        // Moduł BIP: także tekst załączników PDF/DOCX (pełne wyszukiwanie z filtrami: /bip/szukaj).
+                        ->when(\Modules\Bip\Support\BipSchema::document('attachments_text'), fn ($a) => $a->orWhere('attachments_text', 'like', $like)));
                 })
                 ->orderBy('category')
                 ->orderBy('order')

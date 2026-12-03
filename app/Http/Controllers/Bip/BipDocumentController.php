@@ -135,8 +135,12 @@ class BipDocumentController extends Controller
                 ->each(fn ($media) => $media->delete());
         }
 
+        $added = [];
         foreach ((array) $request->file('files', []) as $file) {
-            $document->addMedia($file)->toMediaCollection('files');
+            $added[] = $document->addMedia($file)->toMediaCollection('files')->id;
         }
+
+        // Moduł BIP: metadane załączników (format, rozmiar, autor, data wytworzenia) i tekst do wyszukiwarki.
+        \Modules\Bip\Support\Attachments::sync($document, $request, $added);
     }
 }

@@ -51,34 +51,8 @@
                     </div>
                 @endif
 
-                {{-- Pliki do pobrania --}}
-                @if ($bipDocument->attachedFiles()->isNotEmpty())
-                    <section class="mt-10" aria-labelledby="files-heading">
-                        <h2 id="files-heading" class="mb-4 text-lg font-bold text-ink">
-                            <i class="fa-solid fa-paperclip mr-1 text-brand-dark" aria-hidden="true"></i>
-                            Pliki do pobrania
-                        </h2>
-                        <ul class="space-y-2" role="list">
-                            @foreach ($bipDocument->attachedFiles() as $media)
-                                <li class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
-                                    <i class="fa-solid {{ $bipDocument->fileIcon($media) }} flex-none text-xl text-brand-dark" aria-hidden="true"></i>
-                                    <div class="min-w-0 flex-1">
-                                        <a href="{{ $media->getUrl() }}" target="_blank" rel="noopener"
-                                            class="break-all font-semibold text-brand-dark hover:text-brand-dark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-                                            {{ $media->file_name }}
-                                        </a>
-                                        <span class="ml-2 text-xs text-muted">({{ $media->human_readable_size }})</span>
-                                    </div>
-                                    <a href="{{ $media->getUrl() }}" download
-                                        class="flex-none rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand-dark transition hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                                        aria-label="Pobierz {{ $media->file_name }}">
-                                        <i class="fa-solid fa-download mr-1" aria-hidden="true"></i> Pobierz
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </section>
-                @endif
+                {{-- Załączniki z metadanymi (moduł BIP): format, rozmiar, data wytworzenia, autor. --}}
+                @include('bip::partials.attachments', ['bipDocument' => $bipDocument])
 
                 @include('bip::partials.metryczka', ['bipDocument' => $bipDocument])
 

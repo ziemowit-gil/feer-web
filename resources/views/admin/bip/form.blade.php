@@ -148,6 +148,9 @@
             <p class="mt-1 text-xs text-muted">
                 Dopuszczalne formaty: PDF, Word, Excel, ODS, CSV, ZIP, obrazy. Każdy plik do 10 MB.
             </p>
+
+            {{-- Moduł BIP: metadane załączników (autor, data wytworzenia; format i rozmiar wykrywane same). --}}
+            @include('bip::admin.attachment-fields', ['document' => $document])
         </fieldset>
 
         {{-- Metadane BIP (informacja o autorze i datach — wymóg ustawowy) --}}
