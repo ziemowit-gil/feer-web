@@ -9,6 +9,7 @@ use App\Models\NavItem;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Partner;
+use App\Models\Redirect;
 use App\Models\SiteSetting;
 use DOMDocument;
 use DOMElement;
@@ -31,10 +32,11 @@ use Illuminate\Support\Str;
  *
  *   php artisan pietrus:import            # dopisuje/aktualizuje (po slugu)
  *   php artisan pietrus:import --fresh    # najpierw usuwa strony, aktualności, slajdy i menu witryny
+ *   php artisan pietrus:import --redirects # tylko przekierowania 301 ze starych adresów (bez importu treści)
  */
 class ImportPietrusSite extends Command
 {
-    protected $signature = 'pietrus:import {--source=https://www.pietrus.org.pl} {--fresh}';
+    protected $signature = 'pietrus:import {--source=https://www.pietrus.org.pl} {--fresh} {--redirects : tylko przekierowania ze starych adresów}';
 
     protected $description = 'Import treści i danych z pietrus.org.pl (WordPress) do weCMS w szablonie „pietrus”';
 
@@ -67,6 +69,13 @@ class ImportPietrusSite extends Command
         $posts = $this->wp('posts', ['_fields' => 'id,slug,title,link,content,excerpt,featured_media,date,modified']);
         $this->info('WordPress: '.count($pages).' stron, '.count($posts).' wpisów.');
 
+        if ($this->option('redirects')) {
+            $this->planLinks($pages, $posts);
+            $this->redirects();
+
+            return self::SUCCESS;
+        }
+
         if ($this->option('fresh')) {
             $this->fresh();
         }
@@ -79,10 +88,51 @@ class ImportPietrusSite extends Command
         $this->menu($pageIds);
         $this->bip();
         $this->partners();
+        $this->redirects();
 
         $this->info('Gotowe: '.count($pageIds).' stron, '.count($posts).' aktualności, '.count($this->files).' plików.');
 
         return self::SUCCESS;
+    }
+
+    // ── Przekierowania ze starych adresów ────────────────────────────
+
+    /**
+     * Zapisuje przekierowania 301 (tabela redirects, HandleRedirects) ze starych adresów WordPressa na nowe:
+     * strony (także zagnieżdżone /o-fundacji/nasi-specjalisci), wpisy (/{slug} → /aktualnosci/{slug}), /bip → /sprawozdania
+     * oraz pliki z /wp-content/uploads → /storage/wp. Adres, który działa w weCMS bez zmian, jest pomijany.
+     */
+    private function redirects(): void
+    {
+        $map = [];
+        foreach ($this->links as $old => $new) {
+            if (! str_starts_with($old, '/?')) {
+                $map[Redirect::normalizePath($old)] = $new;
+            }
+        }
+        foreach ($this->files as $abs => $local) {
+            if ($local && str_contains($abs, '/wp-content/')) {
+                $map[Redirect::normalizePath(rawurldecode((string) parse_url($abs, PHP_URL_PATH)))] = $local;
+            }
+        }
+        // Bez pełnego importu: pliki już pobrane do storage/app/public/wp (nazwy bez znaków zamienionych przy zapisie).
+        foreach (Storage::disk('public')->allFiles('wp') as $rel) {
+            $map['/wp-content/uploads/'.Str::after($rel, 'wp/')] ??= '/storage/'.$rel;
+        }
+
+        // Adresy, które działają w weCMS (strony, BIP), nie mogą być przekierowane — HandleRedirects działa przed trasami.
+        $live = collect(Page::query()->pluck('slug'))->map(fn ($slug) => '/'.$slug)
+            ->push('/'.config('bip.path', 'bip'), '/aktualnosci', '/kontakt', '/sprawozdania')->flip();
+
+        $n = 0;
+        foreach ($map as $from => $to) {
+            if ($from === '/' || $from === Redirect::normalizePath($to) || isset($live[$from])) {
+                continue;
+            }
+            Redirect::updateOrCreate(['from_path' => $from], ['to_url' => $to, 'is_active' => true]);
+            $n++;
+        }
+        $this->info('Przekierowania ze starych adresów: '.$n.'.');
     }
 
     // ── WordPress API ────────────────────────────────────────────────
@@ -168,7 +218,8 @@ class ImportPietrusSite extends Command
                 'homepage-one' => '/',
                 'aktualnosci' => '/aktualnosci',
                 'kontakt' => '/kontakt',
-                'bip' => '/bip',
+                // Stara strona /bip to była lista sprawozdań — prowadzi do sprawozdań, BIP jest pod config('bip.path').
+                'bip' => '/sprawozdania',
                 'deklaracja-dostepnosci' => '/deklaracja-dostepnosci',
                 'oferta-dla-rodzicow-2' => '/zajecia-dla-rodzicow',
                 default => '/'.(self::SLUG_MAP[$p['slug']] ?? $p['slug']),
@@ -344,7 +395,7 @@ class ImportPietrusSite extends Command
             ['Działania', '/nasze-dzialania', []],
             ['Przystanek Świetlica', '/projekt-autyzm', []],
             ['Projekt PFRON', '/pfron-przystanek-swietlica', []],
-            ['BIP', '/bip#sprawozdania', []],
+            ['BIP', '/'.config('bip.path', 'bip'), []],
             ['Kontakt', '/kontakt', []],
         ];
         foreach ($tree as $i => [$label, $url, $children]) {
