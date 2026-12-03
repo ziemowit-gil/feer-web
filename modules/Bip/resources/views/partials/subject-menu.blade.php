@@ -23,3 +23,24 @@
         </ul>
     @endif
 @endif
+
+{{-- Narzędzia modułu BIP: wyszukiwarka, archiwum, kanał RSS zmian — pokazywane, gdy baza ma ich kolumny. --}}
+@php
+    $bipTools = [];
+    if (! (($bipSettings->bip_mode ?? 'internal') === 'external')) {
+        if (\Illuminate\Support\Facades\Route::has('bip.search')) {
+            $bipTools[] = [bip_route('bip.search'), 'Wyszukiwarka', 'fa-solid fa-magnifying-glass', bip_route_is('bip.search')];
+        }
+        if (\Modules\Bip\Support\BipSchema::document('archived_at')) {
+            $bipTools[] = [bip_route('bip.archive'), 'Archiwum', 'fa-solid fa-box-archive', bip_route_is('bip.archive')];
+        }
+    }
+@endphp
+@if ($bipTools)
+    <p class="bm-group-h" id="bm-g-tools">Wyszukiwanie i archiwum</p>
+    <ul class="bm-list" aria-labelledby="bm-g-tools">
+        @foreach ($bipTools as [$url, $label, $icon, $on])
+            <li><a href="{{ $url }}" class="bm-link" @if ($on) aria-current="page" @endif><i class="{{ $icon }}" aria-hidden="true"></i><span class="min-w-0 flex-1">{{ $label }}</span></a></li>
+        @endforeach
+    </ul>
+@endif

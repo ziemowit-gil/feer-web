@@ -46,7 +46,7 @@ final class BipVersionController extends Controller
         abort_if(BipSite::isExternal($settings), 404);
 
         $document = BipDocument::forCurrentSite()->where('slug', $slug)->firstOrFail();
-        abort_unless($document->is_published, 404);
+        abort_unless($document->isPubliclyVisible(), 404);
 
         return $document;
     }

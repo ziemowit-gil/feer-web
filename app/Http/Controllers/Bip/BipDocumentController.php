@@ -63,9 +63,16 @@ class BipDocumentController extends Controller
             ->with('status', 'Dokument BIP "' . $bipDocument->title . '" został zaktualizowany.');
     }
 
-    /** Usuwa (soft-delete) dokument BIP — trafia do kosza. */
+    /** W BIP nic się nie kasuje: z modułem BIP „usuń” przenosi do archiwum; bez niego — do kosza (soft-delete). */
     public function destroy(BipDocument $bipDocument)
     {
+        if (\Modules\Bip\Support\BipSchema::document('archived_at')) {
+            \Modules\Bip\Support\Archive::archive($bipDocument, request('archive_reason'));
+
+            return redirect()->route('admin.bip-dokumenty.index')
+                ->with('status', 'Dokument BIP "'.$bipDocument->title.'" przeniesiono do archiwum. Nadal jest dostępny publicznie jako informacja archiwalna.');
+        }
+
         $title = $bipDocument->title;
         $bipDocument->delete();
 

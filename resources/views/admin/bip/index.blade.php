@@ -48,7 +48,11 @@
                             </span>
                         </td>
                         <td class="px-4 py-3">
-                            @if ($document->is_published)
+                            @if (\Modules\Bip\Support\BipSchema::document('archived_at') && $document->isArchived())
+                                <span class="text-xs font-bold text-ink"><i class="fa-solid fa-box-archive mr-1" aria-hidden="true"></i>Archiwalny</span>
+                            @elseif (\Modules\Bip\Support\BipSchema::document('archived_at') && $document->isScheduled())
+                                <span class="text-xs font-bold text-ink"><i class="fa-solid fa-calendar-days mr-1" aria-hidden="true"></i>Zaplanowany na {{ $document->published_at->format('d.m.Y H:i') }}</span>
+                            @elseif ($document->is_published)
                                 <span class="text-xs font-bold text-ink"><i class="fa-solid fa-circle-check mr-1 text-brand-dark" aria-hidden="true"></i>Widoczny</span>
                             @else
                                 <span class="text-xs font-bold text-muted">Ukryty</span>
@@ -103,6 +107,28 @@
                                     <span class="sr-only">Edytuj — {{ $document->title }}</span>
                                 </a>
 
+                                @if (\Modules\Bip\Support\BipSchema::document('archived_at'))
+                                    {{-- W BIP nic się nie kasuje: do archiwum albo z powrotem. --}}
+                                    @if ($document->isArchived())
+                                        <form method="POST" action="{{ route('admin.bip-dokumenty.z-archiwum', $document) }}">
+                                            @csrf @method('PATCH')
+                                            <button type="submit" class="text-muted hover:text-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark rounded" title="Przywróć z archiwum">
+                                                <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                                                <span class="sr-only">Przywróć z archiwum — {{ $document->title }}</span>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.bip-dokumenty.destroy', $document) }}"
+                                            onsubmit="var r = prompt('Powód przeniesienia „{{ addslashes($document->title) }}” do archiwum:', 'Informacja nieaktualna'); if (r === null) return false; this.archive_reason.value = r; return true;">
+                                            @csrf @method('DELETE')
+                                            <input type="hidden" name="archive_reason" value="">
+                                            <button type="submit" class="text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark rounded" title="Przenieś do archiwum">
+                                                <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+                                                <span class="sr-only">Przenieś do archiwum — {{ $document->title }}</span>
+                                            </button>
+                                        </form>
+                                    @endif
+                                @else
                                 {{-- Usuń --}}
                                 <form method="POST" action="{{ route('admin.bip-dokumenty.destroy', $document) }}"
                                     onsubmit="return confirm('Przenieść dokument „{{ addslashes($document->title) }}” do kosza?')">
@@ -115,6 +141,7 @@
                                         <span class="sr-only">Usuń — {{ $document->title }}</span>
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

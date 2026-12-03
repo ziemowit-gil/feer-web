@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Bip\Http\Controllers\Admin\BipArchiveController as AdminBipArchiveController;
 use Modules\Bip\Http\Controllers\Admin\BipCategoryController as AdminBipCategoryController;
+use Modules\Bip\Http\Controllers\BipArchiveController;
 use Modules\Bip\Http\Controllers\BipCategoryController;
 use Modules\Bip\Http\Controllers\BipVersionController;
 
@@ -16,6 +18,7 @@ Route::group(['middleware' => ['web', 'module:bip'], 'module' => 'bip'], functio
 
     // ── Publiczne ─────────────────────────────────────────────────────────────
     Route::prefix($prefix)->name('bip.')->group(function (): void {
+        Route::get('/archiwum', [BipArchiveController::class, 'index'])->name('archive');
         Route::get('/dzial/{categorySlug}', [BipCategoryController::class, 'show'])->name('category');
         Route::get('/{bipSlug}/wersje', [BipVersionController::class, 'index'])->name('versions');
         Route::get('/{bipSlug}/wersje/{revision}', [BipVersionController::class, 'show'])->whereNumber('revision')->name('version');
@@ -29,5 +32,6 @@ Route::group(['middleware' => ['web', 'module:bip'], 'module' => 'bip'], functio
             Route::resource('bip-dzialy', AdminBipCategoryController::class)
                 ->parameters(['bip-dzialy' => 'category'])
                 ->only(['index', 'store', 'edit', 'update', 'destroy']);
+            Route::patch('bip-dokumenty/{bipDocument}/z-archiwum', [AdminBipArchiveController::class, 'restore'])->name('bip-dokumenty.z-archiwum');
         });
 });

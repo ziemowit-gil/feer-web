@@ -66,13 +66,14 @@ class BipDocument extends Model implements HasMedia
         'title', 'slug', 'category', 'content', 'summary',
         'is_published', 'published_at', 'order', 'created_by', 'updated_by',
         // Moduł BIP (modules/Bip) — kolumny z migracji 2026_12_03_6…; bez nich pomijane (BipSchema).
-        'author_name', 'produced_at', 'bip_category_id',
+        'author_name', 'produced_at', 'bip_category_id', 'archived_at', 'archive_reason',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
         'published_at' => 'datetime',
         'produced_at'  => 'datetime',
+        'archived_at'  => 'datetime',
         'order'        => 'integer',
     ];
 
@@ -108,9 +109,43 @@ class BipDocument extends Model implements HasMedia
         return $this->produced_at ?? $this->created_at ?? now();
     }
 
+    /**
+     * Opublikowane i aktualne: z modułem BIP także bez publikacji zaplanowanej na przyszłość
+     * (harmonogram) i bez dokumentów w archiwum (archived_at minęło).
+     */
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('is_published', true);
+        $query->where($this->qualifyColumn('is_published'), true);
+        if (\Modules\Bip\Support\BipSchema::document('archived_at')) {
+            $query->where(fn ($q) => $q->whereNull($this->qualifyColumn('published_at'))->orWhere($this->qualifyColumn('published_at'), '<=', now()))
+                ->where(fn ($q) => $q->whereNull($this->qualifyColumn('archived_at'))->orWhere($this->qualifyColumn('archived_at'), '>', now()));
+        }
+
+        return $query;
+    }
+
+    /** Informacje w archiwum BIP (opublikowane, z minioną datą archiwizacji). */
+    public function scopeArchived(Builder $query): Builder
+    {
+        return $query->where($this->qualifyColumn('is_published'), true)
+            ->whereNotNull($this->qualifyColumn('archived_at'))->where($this->qualifyColumn('archived_at'), '<=', now());
+    }
+
+    /** Publikacja zaplanowana na przyszłość (harmonogram). */
+    public function isScheduled(): bool
+    {
+        return $this->is_published && $this->published_at && $this->published_at->isFuture();
+    }
+
+    public function isArchived(): bool
+    {
+        return ($this->archived_at ?? null) !== null && $this->archived_at->lte(now());
+    }
+
+    /** Czy obywatel może otworzyć dokument (także archiwalny), a nie tylko zaplanowany czy ukryty. */
+    public function isPubliclyVisible(): bool
+    {
+        return $this->is_published && ! (\Modules\Bip\Support\BipSchema::document('archived_at') && $this->isScheduled());
     }
 
     /** Dokument z innej witryny sieci nie jest osiągalny pod adresem tej witryny (także w panelu). */

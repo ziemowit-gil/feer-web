@@ -96,7 +96,8 @@ class BipController extends Controller
 
         $bipDocument = BipDocument::forCurrentSite()->where('slug', $bipSlug)->firstOrFail();
 
-        abort_unless($bipDocument->is_published, 404);
+        // Zaplanowana publikacja (harmonogram) jeszcze niewidoczna; archiwalna — widoczna z oznaczeniem.
+        abort_unless($bipDocument->isPubliclyVisible(), 404);
 
         $bipDocument->load(['creator', 'updater', 'media']);
 
@@ -156,6 +157,9 @@ class BipController extends Controller
     /** Identyfikatory dokumentów BIP bieżącej witryny (także usuniętych) — do rejestru zmian. */
     private function siteDocumentIds()
     {
-        return BipDocument::withTrashed()->forCurrentSite()->select('id');
+        // Bez dokumentów z publikacją zaplanowaną na przyszłość (harmonogram modułu BIP) — ich tytuł nie może wyprzedzić publikacji.
+        return BipDocument::withTrashed()->forCurrentSite()
+            ->when(\Modules\Bip\Support\BipSchema::document('archived_at'), fn ($q) => $q->where(fn ($w) => $w->whereNull('published_at')->orWhere('published_at', '<=', now())))
+            ->select('id');
     }
 }

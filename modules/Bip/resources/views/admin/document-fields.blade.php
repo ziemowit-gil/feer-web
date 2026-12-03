@@ -37,3 +37,29 @@
         @error('change_reason') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
     </div>
 @endif
+
+@if ($bipHas('archived_at'))
+    <fieldset class="p-6 space-y-5 rounded-md bg-white">
+        <legend class="px-2 text-sm font-bold text-ink">Harmonogram i archiwum</legend>
+        <p class="text-xs text-muted">W BIP nic się nie kasuje: nieaktualna informacja trafia do archiwum i nadal jest dostępna publicznie, z oznaczeniem „informacja archiwalna”.</p>
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label for="published_at" class="mb-1 block text-sm font-bold">Data i godzina publikacji</label>
+                <input type="datetime-local" id="published_at" name="published_at" aria-describedby="published_at-hint"
+                    value="{{ old('published_at', $document->published_at?->format('Y-m-d\TH:i')) }}" class="{{ $inputCls }}">
+                <p id="published_at-hint" class="mt-1 text-xs text-muted">Data w przyszłości = publikacja zaplanowana (dokument pojawi się sam). Puste = od razu.</p>
+            </div>
+            <div>
+                <label for="archived_at" class="mb-1 block text-sm font-bold">Przenieś do archiwum dnia</label>
+                <input type="datetime-local" id="archived_at" name="archived_at" aria-describedby="archived_at-hint"
+                    value="{{ old('archived_at', $document->archived_at?->format('Y-m-d\TH:i')) }}" class="{{ $inputCls }}">
+                <p id="archived_at-hint" class="mt-1 text-xs text-muted">Np. koniec obowiązywania. Puste = bez archiwizacji.</p>
+            </div>
+            <div class="sm:col-span-2">
+                <label for="archive_reason" class="mb-1 block text-sm font-bold">Powód archiwizacji</label>
+                <input type="text" id="archive_reason" name="archive_reason" maxlength="500"
+                    value="{{ old('archive_reason', $document->archive_reason) }}" class="{{ $inputCls }}">
+            </div>
+        </div>
+    </fieldset>
+@endif

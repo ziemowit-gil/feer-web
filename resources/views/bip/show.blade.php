@@ -22,6 +22,8 @@
             {{-- ── Treść dokumentu ── --}}
             <article aria-labelledby="doc-title">
 
+                @include('bip::partials.status-banner', ['bipDocument' => $bipDocument])
+
                 <header class="mb-8">
                     <div class="mb-3">
                         <span class="px-3 py-1 text-xs font-bold {{ $feer ? 'rounded bg-gray-100 text-ink' : 'rounded-full bg-brand-light text-brand-dark' }}">

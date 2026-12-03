@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 final class DocumentFields
 {
     /** Kolumny modułu w bip_documents (zapisywane tylko, gdy są w bazie). */
-    private const COLUMNS = ['author_name', 'produced_at', 'bip_category_id'];
+    private const COLUMNS = ['author_name', 'produced_at', 'bip_category_id', 'archived_at', 'archive_reason'];
 
     /** @return array<string, array<int, mixed>> */
     public static function rules(Request $request): array
@@ -26,6 +26,10 @@ final class DocumentFields
                 ? ['nullable', 'integer', \Illuminate\Validation\Rule::exists('bip_categories', 'id')->where('site_id', \App\Models\SiteSetting::current()->id)]
                 : ['nullable'],
             'author_name' => ['nullable', 'string', 'max:255'],
+            // Harmonogram: publikacja w przyszłości i zaplanowane przeniesienie do archiwum.
+            'published_at' => ['nullable', 'date'],
+            'archived_at' => ['nullable', 'date', 'after_or_equal:published_at'],
+            'archive_reason' => ['nullable', 'string', 'max:500'],
             'produced_at' => ['nullable', 'date'],
             // Przy edycji powód zmiany jest obowiązkowy — widzi go obywatel w rejestrze wersji.
             'change_reason' => [$updating ? 'required' : 'nullable', 'string', 'max:500'],
@@ -38,6 +42,9 @@ final class DocumentFields
         return [
             'bip_category_id' => 'dział menu przedmiotowego',
             'author_name' => 'wytworzył',
+            'published_at' => 'data publikacji',
+            'archived_at' => 'data przeniesienia do archiwum',
+            'archive_reason' => 'powód archiwizacji',
             'produced_at' => 'data wytworzenia',
             'change_reason' => 'powód zmiany',
         ];
