@@ -5,8 +5,17 @@
 --}}
 @include('templates.pietrus.partials.styles')
 @php
-    $ptSupportUrl = $siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show')
-        ? route('support.show') : null;
+    // „Wesprzyj nas”: aktywna zbiórka modułu „Darowizny i zbiórki”, w przeciwnym razie strona /wsparcie.
+    $ptSupportUrl = (class_exists(\Modules\Donations\Support\SupportPage::class) ? \Modules\Donations\Support\SupportPage::donateUrl() : null)
+        ?? ($siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show') ? route('support.show') : null);
+    // BIP (moduł BIP, osobna witryna BIP albo zewnętrzny adres) — jak na pietrus.org.pl stale w pasku górnym i stopce.
+    try {
+        $ptBipHref = ($siteSettings->bip_mode ?? 'internal') === 'external' || \Illuminate\Support\Facades\Route::has('bip') || $siteSettings->bipSite()
+            ? $siteSettings->bipHref() : null;
+    } catch (\Throwable) {
+        $ptBipHref = null;
+    }
+    $ptBipExternal = filled($ptBipHref) && $siteSettings->bipIsExternal();
     $ptSocial = $siteSettings->socialLinks(4);
 @endphp
 <div class="pt-topbar pt-scope">
@@ -35,6 +44,13 @@
                         <i class="fa-solid fa-link" aria-hidden="true"></i>
                     </button>
                 </div>
+
+                @if ($ptBipHref)
+                    <span class="pt-sep" aria-hidden="true"></span>
+                    <a href="{{ $ptBipHref }}" class="pt-bip" @if ($ptBipExternal) target="_blank" rel="noopener" @endif>
+                        <span aria-hidden="true">BIP</span><span class="sr-only">Biuletyn Informacji Publicznej{{ $ptBipExternal ? ' (otwiera się w nowej karcie)' : '' }}</span>
+                    </a>
+                @endif
 
                 @if ($ptSocial)
                     <span class="pt-sep hidden md:block" aria-hidden="true"></span>

@@ -56,6 +56,15 @@ class TemplatePietrusTest extends TestCase
         $this->assertSame(1, substr_count($html, '--pt-orange: #eb5310'));
     }
 
+    public function test_bip_jest_w_pasku_gornym_i_stopce(): void
+    {
+        $this->useTemplate(['bip_mode' => 'external', 'bip_url' => 'https://bip.example.org']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, 'href="https://bip.example.org"'));
+        $this->assertStringContainsString('class="pt-bip"', $html);
+    }
+
     public function test_podstrona_dzialu_ma_menu_boczne_zamiast_kafelkow(): void
     {
         $this->useTemplate();

@@ -118,11 +118,15 @@
                             </ul>
                         </nav>
 
-                        @if ($siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show'))
+                        @php
+                            $ptSupportUrl = (class_exists(\Modules\Donations\Support\SupportPage::class) ? \Modules\Donations\Support\SupportPage::donateUrl() : null)
+                                ?? ($siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show') ? route('support.show') : null);
+                        @endphp
+                        @if ($ptSupportUrl)
                             <div class="pt-side-cta">
                                 <p class="pt-display">Chcesz pomóc?</p>
                                 <p>Wesprzyj nasze działania darowizną lub 1,5% podatku{{ $siteSettings->krs_number ? ' (KRS '.$siteSettings->krs_number.')' : '' }}.</p>
-                                <a href="{{ route('support.show') }}" class="pt-btn pt-btn-light pt-btn-sm">Wesprzyj nas</a>
+                                <a href="{{ $ptSupportUrl }}" class="pt-btn pt-btn-light pt-btn-sm">Wesprzyj nas</a>
                             </div>
                         @endif
                     </aside>

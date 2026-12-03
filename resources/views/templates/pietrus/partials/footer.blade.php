@@ -6,8 +6,17 @@
 @include('templates.pietrus.partials.styles')
 @php
     $footerNavItems ??= collect();
-    $ptSupportUrl = $siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show')
-        ? route('support.show') : null;
+    // „Wesprzyj nas”: aktywna zbiórka modułu „Darowizny i zbiórki”, w przeciwnym razie strona /wsparcie.
+    $ptSupportUrl = (class_exists(\Modules\Donations\Support\SupportPage::class) ? \Modules\Donations\Support\SupportPage::donateUrl() : null)
+        ?? ($siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show') ? route('support.show') : null);
+    // BIP (moduł BIP, osobna witryna BIP albo zewnętrzny adres) — jak na pietrus.org.pl stale w pasku górnym i stopce.
+    try {
+        $ptBipHref = ($siteSettings->bip_mode ?? 'internal') === 'external' || \Illuminate\Support\Facades\Route::has('bip') || $siteSettings->bipSite()
+            ? $siteSettings->bipHref() : null;
+    } catch (\Throwable) {
+        $ptBipHref = null;
+    }
+    $ptBipExternal = filled($ptBipHref) && $siteSettings->bipIsExternal();
 @endphp
 
 <x-banner-zone name="footer" />
@@ -90,6 +99,9 @@
             </span>
             <nav aria-label="Linki stopki">
                 <ul>
+                    @if ($ptBipHref)
+                        <li><a href="{{ $ptBipHref }}" @if ($ptBipExternal) target="_blank" rel="noopener" @endif>Biuletyn Informacji Publicznej{!! $ptBipExternal ? '<span class="sr-only"> (otwiera się w nowej karcie)</span>' : '' !!}</a></li>
+                    @endif
                     <li><a href="{{ route('accessibility.show') }}">Deklaracja dostępności</a></li>
                     <li><a href="{{ route('sitemap.page') }}">Mapa strony</a></li>
                     @if ($siteSettings->cookie_banner_enabled ?? true)

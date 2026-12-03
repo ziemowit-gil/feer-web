@@ -53,6 +53,8 @@
     }
     .pt-icon-btn:hover { border-color: #ffc9a8; }
     .pt-icon-btn[aria-pressed="true"] { background: #fff; color: var(--pt-ink); }
+    .pt-bip { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 .8rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); font-weight: 800; letter-spacing: .06em; }
+    .pt-bip:hover { background: #fff; color: var(--pt-ink) !important; }
     .pt-sep { width: 1px; height: 1.25rem; background: rgba(255,255,255,.2); margin-inline: .35rem; }
 
     /* ── Przyciski ─────────────────────────────────────────────── */
