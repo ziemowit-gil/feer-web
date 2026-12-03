@@ -111,10 +111,17 @@ class ImportPietrusSite extends Command
 
     /**
      * Podstrony strony „Działania” (nasze-dzialania) przenosi do modułu Działania (Project): tytuł, adres, opis,
-     * zajawka (opis meta albo początek treści) i kolejność; podstrony podstron to poddziałania. Strony zostają
+     * zajawka (opis meta albo początek treści), kolejność i zdjęcie z kafelków starej strony; podstrony podstron to poddziałania. Strony zostają
      * jako szkice (bez usuwania), moduł jest włączany dla witryny. Adresy działań /dzialania/{slug} to te same adresy,
      * pod którymi działania były na pietrus.org.pl.
      */
+    /** Zdjęcia działań — z kafelków „Działania” na pietrus.org.pl (strona /dzialania), w pełnym rozmiarze. */
+    private const PROJECT_IMAGES = [
+        'zajecia-dla-dzieci' => '/wp-content/uploads/2018/05/dla_dzieci.jpg',
+        'zajecia-dla-rodzicow' => '/wp-content/uploads/2018/05/dla_rodzicow.jpg',
+        'projekty' => '/wp-content/uploads/2018/05/wsparcie.jpg',
+    ];
+
     private function projects(): void
     {
         $root = Page::query()->where('slug', 'nasze-dzialania')->first();
@@ -143,6 +150,9 @@ class ImportPietrusSite extends Command
                 'order' => (int) ($page->order ?? 0),
                 'parent_id' => $parent?->id,
             ])->save();
+            if (isset(self::PROJECT_IMAGES[$project->slug]) && ! $project->getFirstMedia('image')) {
+                $this->attach($project, self::PROJECT_IMAGES[$project->slug], 'image');
+            }
             $page->forceFill(['is_published' => false])->saveQuietly();
             $n++;
             foreach (Page::query()->where('parent_id', $page->id)->orderBy('order')->get() as $child) {
