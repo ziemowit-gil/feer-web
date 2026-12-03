@@ -3,6 +3,8 @@
 @section('title', 'BIP — dokumenty publiczne')
 
 @section('content')
+    @include('bip::admin.nav-tabs')
+
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-muted">
             Dokumenty Biuletynu Informacji Publicznej (strona <a href="{{ \App\Models\SiteSetting::current()->bipHref() ?? route('bip') }}" target="_blank" rel="noopener" class="text-brand-dark underline">{{ \App\Models\SiteSetting::current()->isBipSite() ? 'BIP' : '/bip' }}</a>).

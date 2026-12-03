@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 final class DocumentFields
 {
     /** Kolumny modułu w bip_documents (zapisywane tylko, gdy są w bazie). */
-    private const COLUMNS = ['author_name', 'produced_at'];
+    private const COLUMNS = ['author_name', 'produced_at', 'bip_category_id'];
 
     /** @return array<string, array<int, mixed>> */
     public static function rules(Request $request): array
@@ -22,6 +22,9 @@ final class DocumentFields
         $updating = (bool) $request->route('bipDocument');
 
         return [
+            'bip_category_id' => SubjectMenu::available()
+                ? ['nullable', 'integer', \Illuminate\Validation\Rule::exists('bip_categories', 'id')->where('site_id', \App\Models\SiteSetting::current()->id)]
+                : ['nullable'],
             'author_name' => ['nullable', 'string', 'max:255'],
             'produced_at' => ['nullable', 'date'],
             // Przy edycji powód zmiany jest obowiązkowy — widzi go obywatel w rejestrze wersji.
@@ -33,6 +36,7 @@ final class DocumentFields
     public static function attributes(): array
     {
         return [
+            'bip_category_id' => 'dział menu przedmiotowego',
             'author_name' => 'wytworzył',
             'produced_at' => 'data wytworzenia',
             'change_reason' => 'powód zmiany',
@@ -47,6 +51,14 @@ final class DocumentFields
             if (array_key_exists($column, $data) && ! BipSchema::document($column)) {
                 unset($data[$column]);
             }
+        }
+        // Dział wyznacza dawną kategorię (pole category), żeby stare widoki i filtry działały bez zmian.
+        if (! empty($data['bip_category_id'])) {
+            $category = \Modules\Bip\Models\BipCategory::find($data['bip_category_id']);
+            $data['category'] = $category?->legacyKey() ?? ($data['category'] ?? 'other');
+        } elseif (array_key_exists('bip_category_id', $data)) {
+            $data['bip_category_id'] = null;
+            $data['category'] ??= 'other';
         }
         if (array_key_exists('author_name', $data)) {
             $data['author_name'] = trim((string) $data['author_name']) ?: null;

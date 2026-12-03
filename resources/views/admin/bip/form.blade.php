@@ -60,7 +60,10 @@
                 @endif
             </div>
 
-            {{-- Kategoria --}}
+            {{-- Kategoria: z modułem BIP — dział menu przedmiotowego (bip::admin.category-field), bez niego dawna lista. --}}
+            @if (\Modules\Bip\Support\SubjectMenu::available())
+                @include('bip::admin.category-field', ['document' => $document])
+            @else
             <div>
                 <label for="category" class="mb-1 block text-sm font-bold">Kategoria BIP <span class="text-red-500" aria-hidden="true">*</span></label>
                 <select id="category" name="category" required
@@ -72,6 +75,7 @@
                     @endforeach
                 </select>
             </div>
+            @endif
 
             {{-- Skrót / opis --}}
             <div>

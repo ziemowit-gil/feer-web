@@ -66,7 +66,7 @@ class BipDocument extends Model implements HasMedia
         'title', 'slug', 'category', 'content', 'summary',
         'is_published', 'published_at', 'order', 'created_by', 'updated_by',
         // Moduł BIP (modules/Bip) — kolumny z migracji 2026_12_03_6…; bez nich pomijane (BipSchema).
-        'author_name', 'produced_at',
+        'author_name', 'produced_at', 'bip_category_id',
     ];
 
     protected $casts = [
@@ -141,6 +141,12 @@ class BipDocument extends Model implements HasMedia
         $this->addMediaCollection('files');
     }
 
+    /** Dział menu przedmiotowego (moduł BIP). */
+    public function bipCategory()
+    {
+        return $this->belongsTo(\Modules\Bip\Models\BipCategory::class, 'bip_category_id');
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -153,6 +159,10 @@ class BipDocument extends Model implements HasMedia
 
     public function categoryLabel(): string
     {
+        if ($this->bip_category_id && \Modules\Bip\Support\SubjectMenu::available() && $this->bipCategory) {
+            return $this->bipCategory->name;
+        }
+
         return self::CATEGORIES[$this->category] ?? self::CATEGORIES['other'];
     }
 

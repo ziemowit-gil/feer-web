@@ -21,7 +21,8 @@ class BipDocumentRequest extends FormRequest
             'slug'           => ['nullable', 'string', 'max:255', 'alpha_dash',
                 Rule::unique('bip_documents', 'slug')->ignore($id)->whereNull('deleted_at'),
             ],
-            'category'       => ['required', 'string', Rule::in(array_keys(\App\Models\BipDocument::CATEGORIES))],
+            // Z menu przedmiotowym (moduł BIP) kategorię wyznacza dział (bip_category_id).
+            'category'       => [\Modules\Bip\Support\SubjectMenu::available() ? 'required_without:bip_category_id' : 'required', 'nullable', 'string', Rule::in(array_keys(\App\Models\BipDocument::CATEGORIES))],
             'content'        => ['nullable', 'string'],
             'summary'        => ['nullable', 'string', 'max:1000'],
             'is_published'   => ['boolean'],

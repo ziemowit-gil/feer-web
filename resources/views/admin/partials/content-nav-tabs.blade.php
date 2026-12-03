@@ -47,6 +47,11 @@
                     <i class="fa-solid fa-landmark text-xs" aria-hidden="true"></i>Dokumenty BIP
                 </a>
             @endif
+            @if (Route::has('admin.bip-dzialy.index') && \Modules\Bip\Support\SubjectMenu::available() && \Modules\Bip\Support\BipRoles::canManageMenu($user))
+                <a href="{{ route('admin.bip-dzialy.index') }}" class="{{ $tab(false) }}" style="{{ $tabStyle }}">
+                    <i class="fa-solid fa-sitemap text-xs" aria-hidden="true"></i>Działy BIP
+                </a>
+            @endif
         @elseif ($onMenu)
             <a href="{{ route('admin.pozycje-menu.index', ['location' => 'main']) }}" @if ($activeLocation === 'main') aria-current="page" @endif class="{{ $tab($activeLocation === 'main') }}" style="{{ $tabStyle }}">
                 <i class="fa-solid fa-window-maximize text-xs" aria-hidden="true"></i>Menu główne

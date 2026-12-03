@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Bip\Http\Controllers\Admin\BipCategoryController as AdminBipCategoryController;
+use Modules\Bip\Http\Controllers\BipCategoryController;
 use Modules\Bip\Http\Controllers\BipVersionController;
 
 /*
@@ -12,8 +14,20 @@ use Modules\Bip\Http\Controllers\BipVersionController;
 Route::group(['middleware' => ['web', 'module:bip'], 'module' => 'bip'], function (): void {
     $prefix = trim((string) config('bip.path', 'bip'), '/') ?: 'bip';
 
+    // ── Publiczne ─────────────────────────────────────────────────────────────
     Route::prefix($prefix)->name('bip.')->group(function (): void {
+        Route::get('/dzial/{categorySlug}', [BipCategoryController::class, 'show'])->name('category');
         Route::get('/{bipSlug}/wersje', [BipVersionController::class, 'index'])->name('versions');
         Route::get('/{bipSlug}/wersje/{revision}', [BipVersionController::class, 'show'])->whereNumber('revision')->name('version');
     });
+
+    // ── Panel ─────────────────────────────────────────────────────────────────
+    Route::middleware(['auth', 'verified', '2fa', 'admin-site', 'module-access:bip'])
+        ->prefix(config('app.admin_prefix', 'admin'))
+        ->name('admin.')
+        ->group(function (): void {
+            Route::resource('bip-dzialy', AdminBipCategoryController::class)
+                ->parameters(['bip-dzialy' => 'category'])
+                ->only(['index', 'store', 'edit', 'update', 'destroy']);
+        });
 });

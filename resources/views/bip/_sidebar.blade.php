@@ -62,6 +62,8 @@
     <details id="bm-details" open>
         <summary class="bm-toggle"><span><i class="fa-solid fa-bars mr-2" aria-hidden="true"></i>Menu BIP</span><i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i></summary>
         <div class="bm-body">
+            {{-- Menu przedmiotowe wg rozporządzenia (moduł BIP): wielopoziomowe działy. --}}
+            @include('bip::partials.subject-menu')
             @foreach ($groups as $gTitle => $links)
                 <p class="bm-group-h" id="bm-g-{{ $loop->index }}">{{ $gTitle }}</p>
                 <ul class="bm-list" aria-labelledby="bm-g-{{ $loop->index }}">
