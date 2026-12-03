@@ -8,6 +8,7 @@ use App\Models\HeroSlide;
 use App\Models\NavItem;
 use App\Models\News;
 use App\Models\Page;
+use App\Models\Partner;
 use App\Models\SiteSetting;
 use DOMDocument;
 use DOMElement;
@@ -77,6 +78,7 @@ class ImportPietrusSite extends Command
         $this->slides($pages);
         $this->menu($pageIds);
         $this->bip();
+        $this->partners();
 
         $this->info('Gotowe: '.count($pageIds).' stron, '.count($posts).' aktualności, '.count($this->files).' plików.');
 
@@ -414,6 +416,71 @@ class ImportPietrusSite extends Command
             $this->attach($doc, $href, 'files');
         }
         $this->line('BIP: '.$reports.' plików sprawozdań, '.count($docs).' dokumentów.');
+    }
+
+    // ── Partnerzy: grantodawcy z logotypów w bibliotece mediów ───────
+
+    /**
+     * pietrus.org.pl nie ma sekcji partnerów, ale w bibliotece mediów są logotypy grantodawców fundacji
+     * (PFRON, NIW-CRSO / program NOWEFIO, Województwo Małopolskie). Znak NIW jest tylko w pasku kilku logotypów,
+     * więc wycinamy go (współrzędne w pliku źródłowym); każdy logotyp dostaje przycięte białe marginesy.
+     */
+    private function partners(): void
+    {
+        $list = [
+            ['Państwowy Fundusz Rehabilitacji Osób Niepełnosprawnych', 'https://www.pfron.org.pl', '/wp-content/uploads/2023/08/logo-PFRON.png', null],
+            ['Narodowy Instytut Wolności – Centrum Rozwoju Społeczeństwa Obywatelskiego', 'https://niw.gov.pl', '/wp-content/uploads/2022/08/NOWE_FIO_zestawienie_2_KOLOR.png', ['x' => 3450, 'y' => 600, 'width' => 1250, 'height' => 900]],
+            ['Województwo Małopolskie', 'https://www.malopolska.pl', '/wp-content/uploads/2024/10/logo.jpg', null],
+        ];
+        Partner::query()->where('site_id', $this->site->id)->get()->each->delete();
+
+        foreach ($list as $i => [$name, $url, $src, $crop]) {
+            $partner = Partner::create(['site_id' => $this->site->id, 'name' => $name, 'url' => $url, 'order' => $i + 1]);
+            $res = $this->http()->get($this->absolute($src));
+            $im = $res->ok() ? @imagecreatefromstring($res->body()) : false;
+            if (! $im) {
+                $this->warn('  partner '.$name.': nie udało się pobrać logo.');
+
+                continue;
+            }
+            if ($crop) {
+                $im = imagecrop($im, $crop);
+            }
+            $im = $this->trimWhite($im);
+            if (imagesx($im) > 600) {
+                $im = imagescale($im, 600);
+            }
+            imagesavealpha($im, true);
+            $tmp = tempnam(sys_get_temp_dir(), 'ptlogo').'.png';
+            imagepng($im, $tmp);
+            $partner->addMedia($tmp)->usingFileName(Str::slug(Str::limit($name, 40, '')).'.png')->toMediaCollection('logo');
+        }
+        $this->line('Partnerzy: '.count($list).'.');
+    }
+
+    /** Przycina jasne marginesy obrazka (z zapasem 4% szerokości). */
+    private function trimWhite(\GdImage $im): \GdImage
+    {
+        $w = imagesx($im);
+        $h = imagesy($im);
+        [$minX, $minY, $maxX, $maxY] = [$w, $h, 0, 0];
+        $step = max(1, (int) floor(min($w, $h) / 400));
+        for ($y = 0; $y < $h; $y += $step) {
+            for ($x = 0; $x < $w; $x += $step) {
+                $c = imagecolorsforindex($im, imagecolorat($im, $x, $y));
+                if ($c['alpha'] < 100 && ($c['red'] < 235 || $c['green'] < 235 || $c['blue'] < 235)) {
+                    $minX = min($minX, $x); $maxX = max($maxX, $x); $minY = min($minY, $y); $maxY = max($maxY, $y);
+                }
+            }
+        }
+        if ($maxX <= $minX || $maxY <= $minY) {
+            return $im;
+        }
+        $pad = (int) round(($maxX - $minX) * .04);
+        $x0 = max(0, $minX - $pad);
+        $y0 = max(0, $minY - $pad);
+
+        return imagecrop($im, ['x' => $x0, 'y' => $y0, 'width' => min($w - $x0, $maxX - $minX + 2 * $pad), 'height' => min($h - $y0, $maxY - $minY + 2 * $pad)]);
     }
 
     private function fresh(): void
