@@ -2,6 +2,7 @@
     Strona główna szablonu „pietrus”.
     Treść pochodzi z istniejących modułów, bez nowych pól w ustawieniach:
       • hero — pierwszy slajd (Slider: tytuł, tekst, zdjęcie, dwa przyciski); bez slajdów: nazwa i opis witryny,
+      • misja — pierwszy akapit strony „Nasza misja” (slug zawiera „misja”), duży pas zaraz pod hero,
       • „Jak pomagamy” — kolejne slajdy jako naprzemienne bloki zdjęcie + tekst (np. „Wsparcie dla dzieci”, „…dla rodziców”),
       • aktualności — trzy najnowsze wpisy,
       • wsparcie — KRS do 1,5% podatku, numer konta i przycisk „Wesprzyj nas” (moduł „Wsparcie”),
@@ -31,6 +32,16 @@
     $ptBipExternal = filled($ptBipHref) && $siteSettings->bipIsExternal();
     $ptAboutUrl = \App\Models\Page::forCurrentSite()->where('type', 'about')->where('is_published', true)->value('slug');
     $ptAboutUrl = $ptAboutUrl ? url($ptAboutUrl) : null;
+    // Misja: pierwszy akapit opublikowanej strony „Nasza misja” — edytuje się ją w Stronach, bez nowego pola.
+    $ptMissionPage = \App\Models\Page::forCurrentSite()->where('is_published', true)
+        ->where(fn ($q) => $q->where('slug', 'nasza-misja')->orWhere('slug', 'misja')->orWhere('slug', 'like', '%-misja'))
+        ->orderByRaw("slug = 'nasza-misja' desc")->first();
+    $ptMission = null;
+    if ($ptMissionPage) {
+        preg_match('#<p[^>]*>(.*?)</p>#si', (string) $ptMissionPage->content, $ptM);
+        $ptMission = trim(html_entity_decode(strip_tags($ptM[1] ?? (string) $ptMissionPage->content), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $ptMission = $ptMission !== '' ? \Illuminate\Support\Str::limit($ptMission, 600) : null;
+    }
 @endphp
 
 <div class="pt-scope">
@@ -88,6 +99,23 @@
             </div>
         </div>
     </section>
+
+    {{-- ── Misja ────────────────────────────────────────────── --}}
+    @if ($ptMission)
+        <section class="pt-mission" aria-labelledby="pt-mission-title">
+            <div class="pt-wrap pt-mission-grid">
+                <h2 id="pt-mission-title" class="pt-mission-label">
+                    <i class="fa-solid fa-heart" aria-hidden="true"></i> Nasza misja
+                </h2>
+                <div>
+                    <p class="pt-mission-text">{{ $ptMission }}</p>
+                    <a href="{{ $ptMissionPage->publicUrl() }}" class="pt-btn pt-btn-light pt-mission-more">
+                        Poznaj fundację <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+    @endif
 
     {{-- ── Jak pomagamy ─────────────────────────────────────── --}}
     @if ($pillars->isNotEmpty())
