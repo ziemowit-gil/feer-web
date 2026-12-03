@@ -284,11 +284,13 @@ Route::post('/payu/webhook', [PayuWebhookController::class, 'handle'])->name('pa
 Route::post('/przelewy24/webhook', [Przelewy24WebhookController::class, 'handle'])->name('przelewy24.webhook')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // BIP: strona główna, rejestr zmian i szczegół dokumentu — kontrolowane przez moduł.
-Route::middleware('module:bip')->group(function () {
-    Route::get('/bip', [BipController::class, 'index'])->name('bip');
-    Route::get('/bip/rejestr-zmian', [BipController::class, 'changeLog'])->name('bip.changelog');
-    Route::get('/bip/instrukcja', [BipController::class, 'instructions'])->name('bip.instructions');
-    Route::get('/bip/{bipSlug}', [BipController::class, 'show'])->name('bip.document');
+// Adres BIP z config/bip.php (BIP_PATH, domyślnie „bip”) — witryna przeniesiona z innego systemu może mieć BIP pod
+// innym adresem, a /bip przekierować (Przekierowania, HandleRedirects) tam, gdzie prowadziło w starym serwisie.
+Route::middleware('module:bip')->prefix(config('bip.path', 'bip'))->group(function () {
+    Route::get('/', [BipController::class, 'index'])->name('bip');
+    Route::get('/rejestr-zmian', [BipController::class, 'changeLog'])->name('bip.changelog');
+    Route::get('/instrukcja', [BipController::class, 'instructions'])->name('bip.instructions');
+    Route::get('/{bipSlug}', [BipController::class, 'show'])->name('bip.document');
 });
 Route::get('/instagram', [ShortcutController::class, 'instagram'])->name('shortcut.instagram');
 Route::get('/fb', [ShortcutController::class, 'facebook'])->name('shortcut.fb');

@@ -100,7 +100,7 @@ class BipDocument extends Model implements HasMedia
         }
 
         if ($site->isSubsite()) {
-            return rtrim(current_site_url($site), '/').'/bip/'.$this->slug;
+            return rtrim(current_site_url($site), '/').'/'.config('bip.path', 'bip').'/'.$this->slug;
         }
 
         return route('bip.document', $this->slug);
