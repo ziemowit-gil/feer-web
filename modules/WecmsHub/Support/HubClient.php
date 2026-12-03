@@ -64,6 +64,9 @@ final class HubClient
         $snapshot = $response->json();
         HubState::put(['snapshot' => $snapshot, 'synced_at' => now()->toIso8601String(), 'error' => null]);
         Edition::flush();
+        if (is_array($snapshot['demo'] ?? null) && array_key_exists('accounts', $snapshot['demo'])) {
+            DemoAccounts::apply($snapshot['demo']['accounts']);
+        }
 
         return $snapshot;
     }
@@ -117,6 +120,8 @@ final class HubClient
             'edition_reason' => Edition::reason(),
             'modules' => $modules,
             'module_names' => $moduleNames,
+            'roles' => \App\Models\User::ROLES,
+            'demo_accounts' => array_values((array) HubState::get('demo_accounts', [])),
             'template' => $template,
             'site_name' => $siteName,
             'demo_gate' => DemoGate::active(),
