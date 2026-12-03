@@ -378,25 +378,41 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
    Wspólne widoki BIP (resources/views/bip*) mają własne style poza warstwą CSS — tu nadpisane selektorami z `body`
    (wyższa szczegółowość), żeby BIP wyglądał jak reszta strony: krem, pomarańczowy akcent, szeryfowe nagłówki,
    zaokrąglenia. Kontrast: tekst akcentu #b83a07 na bieli 5,8:1, na kremie 5,5:1; grafit na kremie ≥ 14:1. */
-body .bip-head { border-top: 6px solid var(--pt-orange); border-bottom: 1px solid var(--pt-line); background: var(--pt-cream); }
-body .bip-head-in { max-width: var(--pt-wrap); padding: 1.75rem 1.25rem; }
-body .bip-head-k { color: var(--pt-accent); letter-spacing: .12em; }
-body .bip-head-k a { color: var(--pt-accent); }
-body .bip-head-t { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 1.9rem); color: var(--pt-ink); }
-body .bip-head-s { color: var(--pt-muted); }
-body .bip-back { border: 2px solid var(--pt-accent); border-radius: 999px; color: var(--pt-accent); background: #fff; }
-body .bip-back:hover { background: var(--pt-accent); color: #fff; }
-body .bip-back:focus-visible { outline-color: var(--pt-ink); }
-body .bip-wrap { max-width: var(--pt-wrap); padding: 2.5rem 1.25rem 4rem; gap: 2.5rem; }
-@media (min-width: 1024px) { body .bip-wrap { grid-template-columns: 17rem minmax(0, 1fr); } }
+/* Osobny wygląd BIP (2026-12-03): biały wąski nagłówek z logo, ciemny pas z logo BIP na białej plakietce i tytułem,
+   a na nim dwie białe karty — menu z danymi podmiotu i treść — wchodzące na pas. Kontrast: biały na #1f1b18 ≈ 17:1,
+   #ff8a4c na #1f1b18 ≈ 7,4:1, #e7ddd5 na #1f1b18 ≈ 13:1. */
+body .site-header-minimal { border-bottom: 0 !important; }
+body .site-header-minimal > div { max-width: var(--pt-wrap) !important; padding: .6rem 1.25rem !important; }
+body .site-header-minimal > div > a:last-child { padding: 0 1.1rem !important; border: 2px solid var(--pt-ink); border-radius: 999px; text-decoration: none !important; color: var(--pt-ink) !important; }
+body .site-header-minimal > div > a:last-child:hover { background: var(--pt-ink); color: #fff !important; }
+body .bip-head { position: relative; overflow: hidden; border-top: 6px solid var(--pt-orange); border-bottom: 0; background: var(--pt-ink); }
+body .bip-head::after { content: ""; position: absolute; width: 26rem; height: 26rem; border-radius: 50%; background: var(--pt-ink-2, #2b2622); right: -8rem; top: -10rem; pointer-events: none; }
+body .bip-head-in { position: relative; z-index: 1; max-width: var(--pt-wrap); padding: 2.5rem 1.25rem 6.5rem; }
+body .bip-head-brand { gap: 1.5rem; }
+body .bip-head-brand img { height: 4rem; padding: .7rem 1rem; border-radius: 1.25rem; background: #fff; box-sizing: content-box; }
+body .bip-head-k { color: #ff8a4c; letter-spacing: .14em; }
+body .bip-head-k a { color: #ff8a4c; }
+body .bip-head-k a:hover { color: #fff; }
+body .bip-head-t { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; font-size: clamp(1.6rem, 3.4vw, 2.6rem); color: #fff; }
+body .bip-head-s { color: #e7ddd5; font-size: 1.05rem; }
+@media (max-width: 639.98px) { body .bip-head-in { padding: 1.75rem 1.25rem 5.5rem; } body .bip-head-brand { flex-direction: column; align-items: flex-start; gap: 1rem; } body .bip-head-brand img { height: 2.5rem; padding: .5rem .75rem; border-radius: .9rem; } body .site-header-minimal > div > a:last-child { font-size: .8rem !important; } }
+body .bip-back { border: 2px solid #fff; border-radius: 999px; color: #fff; background: transparent; }
+body .bip-back:hover { background: #fff; color: var(--pt-ink); }
+body .bip-wrap { max-width: var(--pt-wrap); padding: 0 1.25rem 4rem; gap: 1.75rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { body .bip-wrap { grid-template-columns: 18rem minmax(0, 1fr); } }
+body .bip-wrap > aside, body .bip-wrap > :not(aside) { position: relative; z-index: 2; margin-top: -4.5rem; background: #fff; border: 1px solid var(--pt-line); border-radius: var(--pt-radius); box-shadow: 0 24px 50px -36px rgba(31,27,24,.55); }
+body .bip-wrap > :not(aside) { padding: clamp(1.25rem, 3vw, 2.25rem); }
+body .bip-wrap > aside { padding: 1rem; border-right: 1px solid var(--pt-line) !important; }
+@media (max-width: 1023.98px) { body .bip-wrap > :not(aside) { margin-top: 0; } }
 /* Menu BIP jedzie ze stroną (bez pustej lewej kolumny po przewinięciu); dłuższe przewija się w sobie. */
-@media (min-width: 1024px) { body .bip-wrap > aside { position: sticky; top: 6.5rem; align-self: start; max-height: calc(100vh - 7.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }
-body .bm-nav { border-radius: 1.25rem; background: var(--pt-cream); }
-body .bm-group-h { color: var(--pt-muted); }
-body .bm-link { border-radius: 0 .75rem .75rem 0; color: var(--pt-ink); }
+@media (min-width: 1024px) { body .bip-wrap > aside { position: sticky; top: 1.25rem; align-self: start; max-height: calc(100vh - 2.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }
+body .bm-nav { border-radius: 0; background: transparent; }
+body .bm-group-h { color: var(--pt-accent); letter-spacing: .12em; }
+body .bm-list > li + li { border-top: 1px solid var(--pt-line); }
+body .bm-link { border-radius: 0; border-left-width: 4px; color: var(--pt-ink); }
 body .bm-link i { color: var(--pt-accent); }
-body .bm-link:hover { background: var(--pt-sand); }
-body .bm-link[aria-current="page"] { border-left-color: var(--pt-accent); background: #fff; }
+body .bm-link:hover { background: var(--pt-cream); }
+body .bm-link[aria-current="page"] { border-left-color: var(--pt-orange); background: var(--pt-sand); }
 body .bip-search { border-radius: 1.25rem; background: var(--pt-sand); padding: 1.5rem 1.75rem; }
 body .bip-search-label { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; color: var(--pt-ink); }
 body .bip-search-input { border: 2px solid var(--pt-ink); border-radius: 999px; padding: .5rem 1.25rem; }
