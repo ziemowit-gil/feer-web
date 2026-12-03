@@ -376,6 +376,8 @@ body .bip-back:hover { background: var(--pt-accent); color: #fff; }
 body .bip-back:focus-visible { outline-color: var(--pt-ink); }
 body .bip-wrap { max-width: var(--pt-wrap); padding: 2.5rem 1.25rem 4rem; gap: 2.5rem; }
 @media (min-width: 1024px) { body .bip-wrap { grid-template-columns: 17rem minmax(0, 1fr); } }
+/* Menu BIP jedzie ze stroną (bez pustej lewej kolumny po przewinięciu); dłuższe przewija się w sobie. */
+@media (min-width: 1024px) { body .bip-wrap > aside { position: sticky; top: 6.5rem; align-self: start; max-height: calc(100vh - 7.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }
 body .bm-nav { border-radius: 1.25rem; background: var(--pt-cream); }
 body .bm-group-h { color: var(--pt-muted); }
 body .bm-link { border-radius: 0 .75rem .75rem 0; color: var(--pt-ink); }
