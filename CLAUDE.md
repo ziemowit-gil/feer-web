@@ -8,6 +8,8 @@ Po każdej ukończonej zmianie dopisz ją na górę sekcji „Ostatnie zmiany”
 
 ## Ostatnie zmiany
 
+- 2026-12-03: **Piętrus — misja jako slider** (ab9cf8a2): pas misji na stronie głównej pokazuje akapity strony „Nasza misja” (do 5, min. 40 znaków) jako slajdy; strzałki i kropki, bez autoprzewijania, slajdy w jednej komórce siatki (bez skakania), aria-roledescription karuzela/slajd. Wgrane na wecms-pietrus.
+- 2026-12-03: **podpis piktogramów w stopce każdego szablonu** (a6be2eee): `partials/pictograms-credit-inline` (kolory dziedziczone ze stopki, style w `@once`) jako ostatni wiersz `<footer>` w 12 szablonach i domyślnej stopce; szary pasek pod stopką usunięty; Piętrus ma własny wiersz. Test `test_podpis_piktogramow_jest_w_stopce_kazdego_szablonu`. Kreatywni: dopisane tylko w nieśledzonym pliku na main — na gałęzi kreatywni do zrobienia. Na main = feer.org.pl (same widoki).
 - 2026-12-03: **Piętrus — BIP: menu boczne przyklejone** (3401f440): od 1024 px `.bip-wrap > aside` sticky (top 6,5rem, max-height ekranu, przewijanie w sobie), bez pustej lewej kolumny po przewinięciu. Wgrane na wecms-pietrus.
 - 2026-12-03: **Piętrus — BIP: jednolite kafelki** (69d4167f): szybkie przejścia (Sprawozdania, Rejestr zmian, Instrukcja, Deklaracja) w wyglądzie kafelków działów, na kremowym tle zamiast 4 kolorów palety (nadpisanie stylu inline z !important). Wgrane na wecms-pietrus.
 - 2026-12-03: **Piętrus — menu boczne w innym układzie** niż ramka „Chcesz pomóc?” (ddf7a9f1): pomarańczowy pasek z lewej, nagłówek jako mały pomarańczowy napis wersalikami, pozycje rozdzielone liniami, bieżąca na jaśniejszym tle z pomarańczową kreską. Wgrane na wecms-pietrus.
