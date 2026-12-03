@@ -24,7 +24,7 @@
 
                 <header class="mb-8">
                     <div class="mb-3">
-                        <span class="px-3 py-1 text-xs font-bold {{ $feer ? 'rounded bg-gray-100 text-ink' : 'rounded-full bg-blue-50 text-blue-700' }}">
+                        <span class="px-3 py-1 text-xs font-bold {{ $feer ? 'rounded bg-gray-100 text-ink' : 'rounded-full bg-brand-light text-brand-dark' }}">
                             {{ $bipDocument->categoryLabel() }}
                         </span>
                     </div>
