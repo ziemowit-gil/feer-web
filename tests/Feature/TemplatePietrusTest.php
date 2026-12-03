@@ -76,6 +76,19 @@ class TemplatePietrusTest extends TestCase
         $this->assertStringNotContainsString('pt-mission-title', $this->get('/')->assertOk()->getContent());
     }
 
+    public function test_bip_bez_wlasnego_wstepu_mowi_o_tej_organizacji_nie_o_feer(): void
+    {
+        $this->useTemplate(['site_name' => 'Fundacja Piętrus', 'bip_intro' => null, 'bip_mode' => 'internal']);
+        if (! \Illuminate\Support\Facades\Route::has('bip')) {
+            $this->markTestSkipped('Moduł BIP nieaktywny w tej instalacji testowej.');
+        }
+
+        $html = $this->get(route('bip'))->assertOk()->getContent();
+        $this->assertStringContainsString('Biuletynie Informacji Publicznej Fundacji Piętrus', $html);
+        $this->assertStringNotContainsString('Fundacja FEER', $html);
+        $this->assertStringContainsString('body .bip-head', $html);
+    }
+
     public function test_bip_jest_w_pasku_gornym_i_stopce(): void
     {
         $this->useTemplate(['bip_mode' => 'external', 'bip_url' => 'https://bip.example.org']);
