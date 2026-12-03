@@ -10,18 +10,22 @@
         $feer = ($siteSettings->site_template ?? 'default') === 'feer';
         $bipLogo = $siteSettings->bipLogoUrl() ?: asset('img/bip-logo.svg');
 
-        $bipDefault = <<<'HTML'
-<h2>Co znajdziesz w Biuletynie Informacji Publicznej Fundacji FEER?</h2>
-<p>Fundacja FEER stawia na pełną transparentność, jawność działania oraz budowanie zaufania. Choć przepisy prawa nie nakładają na organizacje pozarządowe sztywnego obowiązku prowadzenia Biuletynu Informacji Publicznej, wierzymy, że otwartość wobec naszych darczyńców, partnerów, uczestników działań oraz instytucji publicznych to fundament nowoczesnego i odpowiedzialnego trzeciego sektora.</p>
-<p>W tym miejscu udostępniamy kluczowe dokumenty, informacje o podejmowanych działaniach, strukturze organizacyjnej oraz gospodarowaniu środkami.</p>
-<h3>Co publikujemy w naszym BIP?</h3>
+        // Domyślny wstęp, gdy w Ustawieniach → Media i BIP nie wpisano własnego — z nazwą tej organizacji, nie FEER.
+        $bipOrg = e($siteSettings->site_name);
+        $bipOrgGen = e($siteSettings->siteNameGenitive());
+        $bipContact = \Illuminate\Support\Facades\Route::has('contact.show') ? route('contact.show') : url('/kontakt');
+        $bipDefault = <<<HTML
+<h2>Co znajdziesz w Biuletynie Informacji Publicznej {$bipOrgGen}?</h2>
+<p>{$bipOrg} stawia na przejrzystość i jawność działania. Choć przepisy nie nakładają na organizacje pozarządowe obowiązku prowadzenia Biuletynu Informacji Publicznej, chcemy, żeby darczyńcy, partnerzy, uczestnicy naszych działań i instytucje publiczne mogli łatwo sprawdzić, jak działamy.</p>
+<p>Udostępniamy tu najważniejsze dokumenty, informacje o naszych działaniach, władzach i finansach.</p>
+<h3>Co publikujemy w BIP?</h3>
 <ul>
-<li><strong>Aktualne dokumenty rejestrowe i prawne:</strong> Statut fundacji, wypisy z KRS oraz regulaminy wewnętrzne.</li>
-<li><strong>Sprawozdawczość:</strong> Roczne sprawozdania merytoryczne i finansowe z działalności naszej organizacji.</li>
-<li><strong>Informacje o realizowanych działaniach:</strong> Transparentne podsumowania zadań publicznych, grantów oraz inicjatyw edukacyjnych i społecznych.</li>
-<li><strong>Oświadczenia i komunikaty:</strong> Oficjalne stanowiska zarządu oraz ogłoszenia dotyczące bieżącej działalności fundacji.</li>
+<li><strong>Dokumenty rejestrowe i prawne:</strong> statut, informacje z KRS i regulaminy.</li>
+<li><strong>Sprawozdania:</strong> roczne sprawozdania merytoryczne i finansowe.</li>
+<li><strong>Informacje o działaniach:</strong> podsumowania zadań publicznych, projektów i grantów.</li>
+<li><strong>Komunikaty:</strong> stanowiska władz i ogłoszenia o bieżącej działalności.</li>
 </ul>
-<p>Masz pytanie dotyczące naszej działalności lub poszukujesz konkretnej informacji publicznej? <a href="/kontakt">Skontaktuj się z nami bezpośrednio</a> – chętnie udzielimy wszelkich wyjaśnień.</p>
+<p>Szukasz konkretnej informacji publicznej? <a href="{$bipContact}">Napisz do nas</a> – odpowiemy.</p>
 HTML;
     @endphp
 
@@ -182,7 +186,7 @@ HTML;
                 @if (! $isExternal && $reports->isNotEmpty())
                     <section id="sprawozdania" class="mt-12 scroll-mt-6" aria-labelledby="bip-reports-heading">
                         <h2 id="bip-reports-heading" class="bip-h2">Sprawozdania roczne</h2>
-                        <p class="mb-4 text-sm text-muted">Sprawozdania merytoryczne i finansowe Fundacji. <a href="{{ route('reports.index') }}" class="font-bold text-brand-dark underline hover:text-ink">Zobacz pełną stronę sprawozdań →</a></p>
+                        <p class="mb-4 text-sm text-muted">Sprawozdania merytoryczne i finansowe {{ $siteSettings->siteNameGenitive() }}. <a href="{{ route('reports.index') }}" class="font-bold text-brand-dark underline hover:text-ink">Zobacz pełną stronę sprawozdań →</a></p>
                         <div class="overflow-x-auto">
                             <table class="bip-tbl">
                                 <caption class="sr-only">Sprawozdania roczne według lat</caption>
