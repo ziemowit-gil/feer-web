@@ -155,6 +155,8 @@ class WecmsHubModuleTest extends TestCase
         config(['wecms-hub.demo' => ['login' => 'pietrus', 'password' => 'haslo-demo-1']]);
 
         $this->get('/kontakt?x=1')->assertOk()->assertSee('To jest wersja demo')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->call('HEAD', '/')->assertOk();
+        $this->post('/kontakt', [])->assertForbidden();
         $this->post('/wersja-demo', ['login' => 'pietrus', 'password' => 'zle', 'next' => '/kontakt?x=1'])
             ->assertRedirect('/kontakt?x=1')->assertSessionHasErrors('login');
         $this->post('/wersja-demo', ['login' => 'pietrus', 'password' => 'haslo-demo-1', 'next' => 'https://zly.example/'])->assertRedirect('/');
