@@ -23,7 +23,7 @@
                     <article class="feer-card group relative flex w-full flex-col overflow-hidden rounded-md bg-gray-50 hover:bg-brand-light focus-within:ring-2 focus-within:ring-brand-dark" data-news-card>
                         @if ($item->image_url)
                             <img src="{{ $item->image_url }}" alt="{{ $item->image_alt ?? '' }}" loading="lazy"
-                                 class="aspect-[16/9] w-full object-cover"
+                                 class="aspect-[16/9] w-full bg-gray-100 object-contain"
                                  style="object-position: {{ (int) ($item->image_focal_x ?? 50) }}% {{ (int) ($item->image_focal_y ?? 50) }}%">
                         @else
                             <div class="flex aspect-[16/9] w-full items-center justify-center bg-brand-light text-4xl text-brand-dark" aria-hidden="true" data-news-placeholder>

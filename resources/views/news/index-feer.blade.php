@@ -64,7 +64,7 @@
                 @php $fImg = $featured->imageUrlOrDefault(); @endphp
                 <article class="group relative mb-12 grid items-center gap-8 {{ $fImg ? 'lg:grid-cols-2' : '' }}">
                     @if ($fImg)
-                        <img src="{{ $fImg }}" alt="" class="aspect-[16/10] w-full rounded-lg object-cover">
+                        <img src="{{ $fImg }}" alt="" class="aspect-[16/10] w-full rounded-lg bg-gray-100 object-contain">
                     @endif
                     <div class="min-w-0">
                         <p class="text-xs font-bold uppercase tracking-widest text-brand-dark">
@@ -91,7 +91,7 @@
                         <li>
                             <article class="feer-card group relative flex h-full flex-col overflow-hidden rounded-lg bg-gray-50 hover:bg-gray-100 focus-within:ring-2 focus-within:ring-brand">
                                 @if ($img)
-                                    <img src="{{ $img }}" alt="" loading="lazy" class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+                                    <img src="{{ $img }}" alt="" loading="lazy" class="aspect-[16/10] w-full bg-gray-100 object-contain transition duration-500 group-hover:scale-[1.03]">
                                 @endif
                                 <div class="flex flex-1 flex-col p-5">
                                     <p class="text-xs font-bold uppercase tracking-widest text-brand-dark">

@@ -126,13 +126,13 @@
             <div class="w-full">
                 @if ($isSide)
                     <div class="grid gap-8 md:grid-cols-[18rem_minmax(0,1fr)] md:items-start">
-                        <img src="{{ $img }}" alt="{{ $imgAlt }}" data-lightbox class="aspect-[4/3] w-full rounded-lg object-cover md:sticky md:top-6">
+                        <img src="{{ $img }}" alt="{{ $imgAlt }}" data-lightbox class="aspect-[4/3] w-full rounded-lg bg-gray-100 object-contain md:sticky md:top-6">
                         @include('news._post-type', ['part' => 'top'])<div id="article-text" data-news-content class="news-feer-body prose prose-lg max-w-none text-ink">@shortcodes($news->content)</div>@include('news._post-type', ['part' => 'bottom'])
                     </div>
                 @else
                     @if ($hasImg)
                         <img src="{{ $img }}" alt="{{ $imgAlt }}" data-lightbox
-                             class="mb-8 aspect-[16/10] w-full rounded-lg object-cover {{ $articleLayout === 'wide' ? 'max-w-3xl' : 'mx-auto max-w-xl' }}">
+                             class="mb-8 aspect-[16/10] w-full rounded-lg bg-gray-100 object-contain {{ $articleLayout === 'wide' ? 'max-w-3xl' : 'mx-auto max-w-xl' }}">
                     @endif
                     @include('news._post-type', ['part' => 'top'])<div id="article-text" data-news-content class="news-feer-body prose prose-lg max-w-none text-ink">@shortcodes($news->content)</div>@include('news._post-type', ['part' => 'bottom'])
                 @endif
@@ -171,7 +171,7 @@
                         @foreach ($related as $item)
                             <li>
                                 <article class="feer-card group relative flex h-full flex-col overflow-hidden rounded-lg bg-gray-50 hover:bg-gray-100 focus-within:ring-2 focus-within:ring-brand">
-                                    @if ($item->image_url)<img src="{{ $item->image_url }}" alt="" loading="lazy" class="aspect-[16/10] w-full object-cover">@endif
+                                    @if ($item->image_url)<img src="{{ $item->image_url }}" alt="" loading="lazy" class="aspect-[16/10] w-full bg-gray-100 object-contain">@endif
                                     <div class="flex flex-1 flex-col p-5">
                                         <p class="text-xs font-bold uppercase tracking-widest text-brand-dark">{{ $item->category?->name ?? 'Aktualności' }}<span class="font-medium text-muted"> · {{ $item->published_at->format('d.m.Y') }}</span></p>
                                         <h3 class="mt-2 text-lg font-bold leading-snug text-ink group-hover:text-brand-dark"><a href="{{ site_route('news.show', $item) }}" class="stretched-link focus-visible:outline-none">{{ $item->title }}</a></h3>
