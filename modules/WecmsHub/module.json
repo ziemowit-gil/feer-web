@@ -1,0 +1,12 @@
+{
+    "identifier":   "wecms_hub",
+    "name":         "Licencje i płatności (weCMS)",
+    "version":      "1.0.0",
+    "description":  "Mały moduł: łączy instalację z usługą weCMS „licencje i płatności” (cmslicense.feer.org.pl). Pokazuje stan licencji i usług (wersja płatna, moduły, hosting), płatności do zrobienia i cennik; zamawianie i odnawianie z panelu. Klucz wersji płatnej i klucze modułów (np. Darowizn) pobiera sam, bez wklejania do .env.",
+    "author":       "FEER",
+    "provider":     "Modules\\WecmsHub\\Providers\\WecmsHubServiceProvider",
+    "migrations":   false,
+    "assets":       false,
+    "built_in":     true,
+    "requires":     []
+}
