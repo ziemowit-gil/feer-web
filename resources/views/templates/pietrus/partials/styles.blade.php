@@ -430,17 +430,28 @@ body .bip-wrap { max-width: var(--pt-wrap); padding: 0 1.25rem 4rem; gap: 1.75re
 @media (min-width: 1024px) { body .bip-wrap { grid-template-columns: 18rem minmax(0, 1fr); } }
 body .bip-wrap > aside, body .bip-wrap > :not(aside) { position: relative; z-index: 2; margin-top: -4.5rem; background: #fff; border: 1px solid var(--pt-line); border-radius: var(--pt-radius); box-shadow: 0 24px 50px -36px rgba(31,27,24,.55); }
 body .bip-wrap > :not(aside) { padding: clamp(1.25rem, 3vw, 2.25rem); }
-body .bip-wrap > aside { padding: 1rem; border-right: 1px solid var(--pt-line) !important; }
 @media (max-width: 1023.98px) { body .bip-wrap > :not(aside) { margin-top: 0; } }
 /* Menu BIP jedzie ze stroną (bez pustej lewej kolumny po przewinięciu); dłuższe przewija się w sobie. */
 @media (min-width: 1024px) { body .bip-wrap > aside { position: sticky; top: 1.25rem; align-self: start; max-height: calc(100vh - 2.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }
-body .bm-nav { border-radius: 0; background: transparent; }
-body .bm-group-h { color: var(--pt-accent); letter-spacing: .12em; }
-body .bm-list > li + li { border-top: 1px solid var(--pt-line); }
-body .bm-link { border-radius: 0; border-left-width: 4px; color: var(--pt-ink); }
-body .bm-link i { color: var(--pt-accent); }
-body .bm-link:hover { background: var(--pt-cream); }
-body .bm-link[aria-current="page"] { border-left-color: var(--pt-orange); background: var(--pt-sand); }
+/* Menu BIP w innym układzie (2026-12-03): bez białej karty — ciemna karta nawigacji (jak pas nagłówka), bieżąca
+   pozycja jako biała „pigułka”, nagłówki grup małe pomarańczowe; dane podmiotu w osobnej kremowej karcie pod menu.
+   Kontrast: #f3ece6 na #1f1b18 ≈ 15:1, #ff8a4c na #1f1b18 ≈ 7,4:1, grafit na bieli ≈ 17:1. */
+body .bip-wrap > aside { padding: 0; background: transparent; border: 0 !important; box-shadow: none; }
+@media (min-width: 1024px) { body .bip-wrap > aside { padding-right: 0 !important; } }
+body .bm-nav { border-radius: var(--pt-radius); background: var(--pt-ink); color: #f3ece6; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 24px 50px -36px rgba(31,27,24,.7); }
+body .bm-toggle { color: #fff; }
+body .bm-toggle:focus-visible { outline-color: #ff8a4c; }
+body .bm-body { padding: .5rem .75rem 1rem; }
+body .bm-group-h { margin: 1rem .5rem .4rem; color: #ff8a4c; letter-spacing: .14em; }
+body .bm-list > li + li { border-top: 0; }
+body .bm-link { margin: 2px 0; border: 0; border-radius: 999px; padding: .5rem .9rem; color: #f3ece6; font-weight: 600; }
+body .bm-link i { color: #ff8a4c; }
+body .bm-link:hover { background: rgba(255,255,255,.1); color: #fff; }
+body .bm-link:focus-visible { outline: 3px solid #ff8a4c; outline-offset: 0; }
+body .bm-link[aria-current="page"] { background: #fff; color: var(--pt-ink); font-weight: 800; }
+body .bm-link[aria-current="page"] i { color: var(--pt-accent); }
+body .bip-wrap > aside [aria-label="Dane identyfikacyjne podmiotu BIP"] { margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--pt-line) !important; border-radius: var(--pt-radius); background: var(--pt-cream); color: var(--pt-ink); }
+body .bip-wrap > aside [aria-label="Dane identyfikacyjne podmiotu BIP"] .text-muted { color: var(--pt-muted); }
 body .bip-search { border-radius: 1.25rem; background: var(--pt-sand); padding: 1.5rem 1.75rem; }
 body .bip-search-label { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; color: var(--pt-ink); }
 body .bip-search-input { border: 2px solid var(--pt-ink); border-radius: 999px; padding: .5rem 1.25rem; }
@@ -452,16 +463,16 @@ body .bip-intro h2, body .bip-intro h3 { font-family: 'Roboto Slab', Georgia, se
 body .bip-intro li::marker { color: var(--pt-accent); }
 body .bip-intro a { color: var(--pt-accent); }
 body .bip-h2 { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; color: var(--pt-ink); }
-body .bip-tile { border: 1px solid var(--pt-line); border-radius: 1.25rem; background: #fff; color: var(--pt-ink); transition: border-color .15s, background .15s; }
-body .bip-tile:hover { border-color: var(--pt-accent); background: var(--pt-cream); color: var(--pt-ink); }
-body .bip-tile:hover .bip-tile-i, body .bip-tile-i { color: var(--pt-accent); }
-body .bip-tile:focus-visible { outline: 3px solid var(--pt-ink); }
-/* Szybkie przejścia (Sprawozdania, Rejestr zmian, Instrukcja, Deklaracja) w tym samym wyglądzie co kafelki działów,
-   tylko na kremowym tle — zamiast czterech kolorów palety (kolory w atrybucie style, stąd !important). */
-body .bip-tile-f { background: var(--pt-cream) !important; color: var(--pt-ink) !important; border-color: var(--pt-line); }
-body .bip-tile-f .bip-tile-i { color: var(--pt-accent) !important; }
-body .bip-tile-f .bip-tile-n { color: var(--pt-muted); }
-body .bip-tile-f:hover { border-color: var(--pt-accent); background: var(--pt-sand) !important; filter: none; }
+/* Spis działów i szybkie przejścia (strona startowa BIP bez kafli) w kolorach szablonu. Kontrast: #57534e na bieli 7,6:1. */
+body .bip-index { border-top: 3px solid var(--pt-orange); }
+body .bip-index > li { border-bottom-color: var(--pt-line); }
+body .bip-index a { color: var(--pt-ink); border-radius: .5rem; }
+body .bip-index a:hover { background: var(--pt-cream); }
+body .bip-index-i { color: var(--pt-accent); }
+body .bip-index-t { font-family: 'Roboto Slab', Georgia, serif; }
+body .bip-index-n, body .bip-index-a { color: var(--pt-muted); }
+body .bip-quick a { color: var(--pt-accent); }
+body .bip-quick a:hover { color: var(--pt-ink); }
 body .bip-cat { border-bottom: 3px solid var(--pt-orange); font-family: 'Roboto Slab', Georgia, serif; font-size: 1.15rem; font-weight: 700; color: var(--pt-ink); }
 body .bip-doc { border: 1px solid var(--pt-line); border-radius: 1rem; }
 body .bip-doc:hover, body .bip-doc:focus-within { border-color: var(--pt-accent); background: var(--pt-cream); }

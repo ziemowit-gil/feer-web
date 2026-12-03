@@ -79,57 +79,59 @@ HTML;
                 </div>
                 @endif
 
-                {{-- ── Kafle: działy BIP (z liczbą dokumentów) + szybkie przejścia ── --}}
+                {{-- ── Spis działów BIP (lista z liczbą dokumentów) + szybkie przejścia jako linki tekstowe, bez kafli ── --}}
                 @unless ($isExternal)
                     @php
                         $catIcons = ['subject_status' => 'fa-scale-balanced', 'subject_scope' => 'fa-bullseye', 'subject_persons' => 'fa-user-tie', 'subject_structure' => 'fa-sitemap', 'property' => 'fa-building', 'public_projects' => 'fa-diagram-project', 'operations' => 'fa-list-check', 'registers' => 'fa-book', 'official_docs' => 'fa-file-signature', 'procurement' => 'fa-file-contract', 'finance' => 'fa-coins', 'other' => 'fa-folder-open'];
                         $catTiles = collect(\App\Models\BipDocument::CATEGORIES)->filter(fn ($l, $k) => $documents->has($k));
                         $quick = array_values(array_filter([
-                            ($siteSettings->bip_show_reports ?? true) && $siteSettings->isModuleEnabled('reports') && $reports->isNotEmpty() ? ['Sprawozdania roczne', 'Merytoryczne i finansowe, do pobrania', bip_route('bip').'#sprawozdania', 'fa-file-invoice'] : null,
-                            ['Rejestr zmian', 'Co i kiedy zmieniliśmy w BIP', bip_route('bip.changelog'), 'fa-clock-rotate-left'],
-                            ['Instrukcja korzystania', 'Jak poruszać się po BIP', bip_route('bip.instructions'), 'fa-circle-info'],
-                            ['Deklaracja dostępności', 'Dostępność serwisu', route('accessibility.show'), 'fa-universal-access'],
+                            ($siteSettings->bip_show_reports ?? true) && $siteSettings->isModuleEnabled('reports') && $reports->isNotEmpty() ? ['Sprawozdania roczne', bip_route('bip').'#sprawozdania', 'fa-file-invoice'] : null,
+                            ['Rejestr zmian', bip_route('bip.changelog'), 'fa-clock-rotate-left'],
+                            ['Instrukcja korzystania', bip_route('bip.instructions'), 'fa-circle-info'],
+                            ['Deklaracja dostępności', route('accessibility.show'), 'fa-universal-access'],
                         ]));
-                        $pal = \App\Support\ThemePalette::tiles();
                     @endphp
                     <style>
-                        .bip-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
-                        .bip-tile { display: flex; min-height: 7rem; flex-direction: column; justify-content: space-between; gap: .75rem; padding: 1rem; border: 2px solid #1d1d1a; border-radius: .5rem; background: #fff; color: #1d1d1a; text-decoration: none; }
-                        .bip-tile:hover { background: #1d1d1a; color: #fff; } .bip-tile:hover .bip-tile-i { color: #fff; }
-                        .bip-tile:focus-visible { outline: 3px solid var(--color-brand-dark); outline-offset: 3px; }
-                        .bip-tile-i { font-size: 1.35rem; color: var(--color-brand-dark); }
-                        .bip-tile-t { display: block; font-size: 1rem; font-weight: 800; line-height: 1.25; }
-                        .bip-tile-n { display: block; margin-top: .2rem; font-size: .8rem; font-weight: 600; opacity: 1; }
-                        .bip-tile-f { border-color: transparent; }
-                        .bip-tile-f:hover { filter: brightness(.9); }
+                        .bip-index { list-style: none; margin: 0; padding: 0; border-top: 2px solid #1d1d1a; }
+                        @media (min-width: 768px) { .bip-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; } }
+                        .bip-index > li { border-bottom: 1px solid #d1d5db; }
+                        .bip-index a { display: flex; min-height: 3.5rem; align-items: center; gap: .85rem; padding: .6rem .25rem; color: #1d1d1a; text-decoration: none; }
+                        .bip-index a:hover { background: #f3f4f6; }
+                        .bip-index a:hover .bip-index-t { text-decoration: underline; text-underline-offset: 3px; }
+                        .bip-index a:focus-visible { outline: 3px solid #1d1d1a; outline-offset: 2px; }
+                        .bip-index-i { width: 1.25rem; flex: none; text-align: center; color: var(--color-brand-dark); }
+                        .bip-index-t { flex: 1 1 auto; min-width: 0; font-weight: 700; line-height: 1.3; }
+                        .bip-index-n { flex: none; font-size: .8rem; font-weight: 600; color: #4b5563; white-space: nowrap; }
+                        .bip-index-a { flex: none; font-size: .75rem; color: #4b5563; }
+                        .bip-quick { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+                        .bip-quick a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; font-weight: 700; color: var(--color-brand-dark); text-decoration: underline; text-underline-offset: 3px; }
+                        .bip-quick a:hover { color: #1d1d1a; text-decoration-thickness: 2px; }
+                        .bip-quick a:focus-visible { outline: 3px solid #1d1d1a; outline-offset: 2px; }
                     </style>
                     @if ($q === '' && $catTiles->isNotEmpty())
-                        <section class="mt-8" aria-labelledby="bip-tiles-h">
-                            <h2 id="bip-tiles-h" class="bip-h2" style="margin-top:0">Działy BIP</h2>
-                            <p class="mb-3 text-sm text-muted">Wybierz dział, aby przejść do dokumentów.</p>
-                            <ul class="bip-tiles" role="list">
+                        <section class="bip-index-wrap mt-8" aria-labelledby="bip-index-h">
+                            <h2 id="bip-index-h" class="bip-h2" style="margin-top:0">Działy BIP</h2>
+                            <ul class="bip-index" role="list">
                                 @foreach ($catTiles as $ck => $cl)
                                     @php $cnt = $documents[$ck]->count(); @endphp
-                                    <li><a href="#kategoria-{{ $ck }}" class="bip-tile">
-                                        <i class="fa-solid {{ $catIcons[$ck] ?? 'fa-folder' }} bip-tile-i" aria-hidden="true"></i>
-                                        <span><span class="bip-tile-t">{{ $cl }}</span><span class="bip-tile-n">{{ $cnt }} {{ trans_choice('dokument|dokumenty|dokumentów', $cnt) }}</span></span>
+                                    <li><a href="#kategoria-{{ $ck }}">
+                                        <i class="fa-solid {{ $catIcons[$ck] ?? 'fa-folder' }} bip-index-i" aria-hidden="true"></i>
+                                        <span class="bip-index-t">{{ $cl }}</span>
+                                        <span class="bip-index-n">{{ $cnt }} {{ trans_choice('dokument|dokumenty|dokumentów', $cnt) }}</span>
+                                        <i class="fa-solid fa-arrow-down bip-index-a" aria-hidden="true"></i>
                                     </a></li>
                                 @endforeach
                             </ul>
                         </section>
                     @endif
                     @if ($q === '')
-                        <section class="mt-8" aria-label="Szybkie przejścia">
-                            <ul class="bip-tiles" role="list">
-                                @foreach ($quick as $i => [$qt, $qd, $qu, $qi])
-                                    @php $bg = $pal[$i % 4]; $fg = \App\Support\ThemePalette::button($bg)['text']; @endphp
-                                    <li><a href="{{ $qu }}" class="bip-tile bip-tile-f" style="background: {{ $bg }}; color: {{ $fg }}">
-                                        <i class="fa-solid {{ $qi }} bip-tile-i" style="color: {{ $fg }}" aria-hidden="true"></i>
-                                        <span><span class="bip-tile-t">{{ $qt }}</span><span class="bip-tile-n">{{ $qd }}</span></span>
-                                    </a></li>
+                        <nav class="bip-quick-wrap mt-6" aria-label="Szybkie przejścia">
+                            <ul class="bip-quick" role="list">
+                                @foreach ($quick as [$qt, $qu, $qi])
+                                    <li><a href="{{ $qu }}"><i class="fa-solid {{ $qi }}" aria-hidden="true"></i>{{ $qt }}</a></li>
                                 @endforeach
                             </ul>
-                        </section>
+                        </nav>
                     @endif
                 @endunless
 
