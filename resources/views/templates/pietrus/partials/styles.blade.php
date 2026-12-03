@@ -215,7 +215,7 @@
     .pt-prose img { border-radius: 1.25rem; }
     .pt-side { display: grid; gap: 1.25rem; align-content: start; }
     @media (min-width: 1024px) { .pt-side { position: sticky; top: 6.5rem; } }
-    .pt-side nav { background: var(--pt-sand); border-radius: var(--pt-radius); padding: 1.25rem; }
+    .pt-side nav { background: var(--pt-ink); color: #f3ece6; border-radius: var(--pt-radius); border-top: 6px solid var(--pt-orange); padding: 1.25rem; }
     .pt-side-head { display: none; font: 700 1.15rem 'Roboto Slab', serif; color: var(--pt-ink); margin: .25rem .5rem 1rem; padding-bottom: .9rem; border-bottom: 3px solid var(--pt-orange); }
     .pt-side-head a { color: inherit; text-decoration: none; }
     .pt-side-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; background: none; border: 0; padding: .35rem .5rem; font: 700 1.1rem 'Roboto Slab', serif; color: var(--pt-ink); cursor: pointer; min-height: 2.75rem; }
@@ -242,6 +242,20 @@
     .pt-side-cta { border-top: 6px solid var(--pt-orange); }
     /* Na telefonie ramka stała nad treścią strony i spychała ją w dół; „Wesprzyj nas” jest w pasku górnym. */
     @media (max-width: 1023.98px) { .pt-side .pt-side-cta { display: none; } }
+    /* Panel boczny ciemny jak ramka „Chcesz pomóc?” – kolory jasne, kontrast ≥ 4,5:1 na --pt-ink */
+    .pt-side nav .pt-side-head, .pt-side nav .pt-side-toggle { color: #fff; }
+    .pt-side nav .pt-side-toggle i, .pt-side nav .pt-side-list a i { color: #ff8a4c; }
+    .pt-side nav .pt-side-list a { color: #f3ece6; }
+    .pt-side nav .pt-side-list a:hover { background: #fff; color: var(--pt-ink); }
+    .pt-side nav .pt-side-list a:hover i { color: var(--pt-accent); }
+    .pt-side nav .pt-side-list a.is-trail { color: #ff8a4c; }
+    .pt-side nav .pt-side-list a[aria-current="page"] { background: var(--pt-orange); color: var(--pt-ink); }
+    .pt-side nav .pt-side-list a[aria-current="page"] i { color: var(--pt-ink); }
+    .pt-side nav .pt-side-group { color: #cfc4bb; }
+    .pt-side nav .pt-side-sub { border-left-color: rgba(255,255,255,.2); }
+    .pt-side nav .pt-latest small { color: #cfc4bb; }
+    .pt-side nav .pt-side-list a.pt-latest:hover small { color: var(--pt-accent); }
+    .pt-side nav a:focus-visible, .pt-side nav button:focus-visible { outline: 3px solid #ff8a4c; outline-offset: 2px; }
     .pt-side-cta > * { position: relative; }
     .pt-side-cta p { margin: 0 0 1rem; font-size: .92rem; line-height: 1.6; }
     .pt-side-cta p.pt-display { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
