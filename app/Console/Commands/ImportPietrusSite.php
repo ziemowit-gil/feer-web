@@ -120,6 +120,8 @@ class ImportPietrusSite extends Command
         'zajecia-dla-dzieci' => '/wp-content/uploads/2018/05/dla_dzieci.jpg',
         'zajecia-dla-rodzicow' => '/wp-content/uploads/2018/05/dla_rodzicow.jpg',
         'projekty' => '/wp-content/uploads/2018/05/wsparcie.jpg',
+        // Strona PFRON na starej witrynie ma tylko logotypy — zdjęcie dziecka ze slidera strony głównej.
+        'pfron-przystanek-swietlica' => '/wp-content/uploads/2018/05/kid.jpg',
     ];
 
     private function projects(): void
