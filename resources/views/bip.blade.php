@@ -293,4 +293,5 @@ HTML;
             </main>
 
     </div>
+    @include('bip._credit')
 @endsection

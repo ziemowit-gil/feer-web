@@ -46,4 +46,5 @@
                 <p>Ogólnopolski portal Biuletynu Informacji Publicznej: <a href="{{ $siteSettings->bip_gov_url ?: 'https://www.gov.pl/web/bip' }}" target="_blank" rel="noopener">gov.pl/bip<span class="sr-only"> (otwiera się w nowej karcie)</span></a>.</p>
             </article>
     </div>
+    @include('bip._credit')
 @endsection

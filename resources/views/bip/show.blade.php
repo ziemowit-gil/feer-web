@@ -172,4 +172,5 @@
             </article>
 
     </div>
+    @include('bip._credit')
 @endsection
