@@ -350,7 +350,7 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
 @media (max-width: 1279.98px) { .pt-nav > ul { gap: 0; } .pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .55rem .45rem; } }
 /* Większe menu główne na szerokich ekranach (na 1024–1279 px zostaje mniejsze, żeby zmieściło się obok logo). */
 @media (min-width: 1280px) {
-    .pt-nav > ul > li > a, .pt-nav > ul > li > button, .pt-nav > ul > li > div > a, .pt-nav > ul > li > div > button { font-size: 1.15rem; }
+    .pt-nav > ul > li > a, .pt-nav > ul > li > button, .pt-nav > ul > li > div > a, .pt-nav > ul > li > div > button { font-size: 1.2rem; }
     .pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .6rem .8rem; }
 }
 /* Strzałka podmenu tuż przy nazwie i na tej samej wysokości co tekst. */
