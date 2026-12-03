@@ -374,6 +374,14 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
 .pt-side nav .pt-side-list a[aria-current="page"] { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 4px 0 0 var(--pt-orange); }
 .pt-side nav .pt-side-list a[aria-current="page"] i { color: #ff8a4c; }
 .pt-nav > ul > li > a:hover, .pt-nav > ul > li > div > a:hover { background: var(--pt-cream); color: var(--pt-accent); }
+/* Delikatnie inny układ nagłówka (2026-12-03): wyższy pas, większe logo, menu na środku między logo a lupą,
+   od 1440 px (gdy jest zapas) większe logo i cienka kreska oddzielająca lupę od menu. */
+.pt-header-row { min-height: 5.5rem; }
+.pt-nav { margin-inline: auto; }
+@media (min-width: 1440px) {
+    .pt-logo img { height: 3.5rem; max-width: 240px; }
+    .pt-header-row > .flex-none { padding-left: .6rem; border-left: 1px solid var(--pt-line); }
+}
 /* ── BIP w szablonie „pietrus” ─────────────────────────────────────────────────────────────────────────────────
    Wspólne widoki BIP (resources/views/bip*) mają własne style poza warstwą CSS — tu nadpisane selektorami z `body`
    (wyższa szczegółowość), żeby BIP wyglądał jak reszta strony: krem, pomarańczowy akcent, szeryfowe nagłówki,
