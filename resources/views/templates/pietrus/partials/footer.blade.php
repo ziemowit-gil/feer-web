@@ -96,12 +96,7 @@
 
     <div class="pt-footer-bottom">
         <div class="pt-wrap">
-            <span>
-                &copy; {{ now()->year }} {{ $siteSettings->site_name }}
-                @if ($siteSettings->show_cms_credit ?? true)
-                    &middot; Napędzane przez <strong>weCMS</strong>
-                @endif
-            </span>
+            <span>&copy; {{ now()->year }} {{ $siteSettings->site_name }}</span>
             <nav aria-label="Linki stopki">
                 <ul>
                     @if ($ptBipHref)
@@ -114,6 +109,13 @@
                     @endif
                 </ul>
             </nav>
+            @if ($siteSettings->show_cms_credit ?? true)
+                {{-- Jak w szablonie Kreatywnych: znak weCMS i autor (ustawienie „Pokaż nazwę CMS w stopce”). --}}
+                <p class="pt-credit">
+                    @include('partials.wecms-mark', ['bg' => '#fff6ef', 'fg' => '#b83a07'])
+                    <a href="https://ziemowitgil.pl" target="_blank" rel="noopener">Projekt i wykonanie: Ziemowit Gil<span class="sr-only"> (otwiera się w nowej karcie)</span></a>
+                </p>
+            @endif
         </div>
     </div>
 

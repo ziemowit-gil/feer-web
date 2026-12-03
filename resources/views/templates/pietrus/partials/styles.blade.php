@@ -183,8 +183,10 @@
 
     /* ── Partnerzy ─────────────────────────────────────────────── */
     .pt-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 3rem; }
-    .pt-partners img { height: 3.25rem; width: auto; max-width: 10rem; object-fit: contain; filter: grayscale(1); opacity: .75; transition: filter .2s, opacity .2s; }
-    .pt-partners a:hover img, .pt-partners a:focus-visible img { filter: none; opacity: 1; }
+    /* Logotypy w pełnych kolorach (bez wyszarzenia i przezroczystości — tekst w logo musi być czytelny). */
+    .pt-partners { gap: 2rem 4rem; }
+    .pt-partners img { height: 5rem; width: auto; max-width: 15rem; object-fit: contain; }
+    .pt-partners a { display: inline-flex; padding: .35rem; }
 
     /* ── Podstrona: pas z tytułem, menu boczne działu, treść ─────── */
     .pt-page-head { background: var(--pt-cream); padding-block: 2.25rem 2.75rem; border-bottom: 1px solid var(--pt-line); }
@@ -278,6 +280,12 @@
     .pt-footer-bottom ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
     .pt-footer-bottom button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0; }
     .pt-footer-bottom button:hover { color: #ffc9a8; }
+    .pt-credit { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0; }
+    .pt-credit .wecms-mark { display: inline-flex; align-items: center; gap: .45rem; color: #fff; font-weight: 600; font-size: .9rem; }
+    .pt-credit .wecms-mark svg { flex: none; }
+    .pt-credit .wecms-mark-name b { font-weight: 800; }
+    .pt-credit a { display: inline-flex; align-items: center; min-height: 2.25rem; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 4px; }
+    .pt-credit a:hover { text-decoration-color: currentColor; color: #ffc9a8; }
     .pt-top {
         position: fixed; right: 1rem; bottom: 1rem; z-index: 30; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 0;
         background: var(--pt-accent); color: #fff; box-shadow: 0 10px 24px -10px rgba(31,27,24,.6); cursor: pointer;
