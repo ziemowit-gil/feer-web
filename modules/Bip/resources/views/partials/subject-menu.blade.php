@@ -34,6 +34,9 @@
         if (\Modules\Bip\Support\BipSchema::document('archived_at')) {
             $bipTools[] = [bip_route('bip.archive'), 'Archiwum', 'fa-solid fa-box-archive', bip_route_is('bip.archive')];
         }
+        if (\Illuminate\Support\Facades\Route::has('bip.feed')) {
+            $bipTools[] = [bip_route('bip.feed'), 'Kanał RSS zmian', 'fa-solid fa-rss', false];
+        }
     }
 @endphp
 @if ($bipTools)
