@@ -160,12 +160,12 @@
     .pt-card:hover .pt-card-img img { transform: scale(1.04); }
     .pt-card-body { padding: 1.4rem 1.5rem 1.6rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
     .pt-card time { font-size: .8rem; font-weight: 700; color: var(--pt-muted); }
-    .pt-card h3 { font: 700 1.2rem/1.3 'Roboto Slab', Georgia, serif; color: var(--pt-ink); margin: 0; }
-    .pt-card h3 a { color: inherit; text-decoration: none; }
-    .pt-card h3 a::after { content: ""; position: absolute; inset: 0; }
-    .pt-card:hover h3 a { color: var(--pt-accent); }
+    .pt-card h3, .pt-card .pt-card-title { font: 700 1.2rem/1.3 'Roboto Slab', Georgia, serif; color: var(--pt-ink); margin: 0; }
+    .pt-card h3 a, .pt-card .pt-card-title a { color: inherit; text-decoration: none; }
+    .pt-card h3 a::after, .pt-card .pt-card-title a::after { content: ""; position: absolute; inset: 0; }
+    .pt-card:hover h3 a, .pt-card:hover .pt-card-title a { color: var(--pt-accent); }
     .pt-card:focus-within { outline: 3px solid var(--pt-orange); outline-offset: 3px; }
-    .pt-card h3 a:focus-visible { outline: none; }
+    .pt-card h3 a:focus-visible, .pt-card .pt-card-title a:focus-visible { outline: none; }
     .pt-card p { margin: 0; color: var(--pt-muted); line-height: 1.65; font-size: .95rem; }
 
     /* ── Wsparcie (1,5% i darowizny) ───────────────────────────── */
@@ -231,6 +231,32 @@
     .pt-side-cta p.pt-display { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
     .pt-typed { padding-block: 2rem 4rem; }
 
+    /* ── Aktualności (lista i wpis) ────────────────────────────── */
+    .pt-card-img.is-empty { aspect-ratio: auto; height: 5.5rem; }
+    .pt-card-img.is-empty .pt-card-ph { font-size: 1.5rem; }
+    .pt-card-ph { width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(135deg, var(--pt-sand), #f8d4bd); color: var(--pt-accent); font-size: 2.25rem; }
+    .pt-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+    .pt-chips a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .4rem 1.1rem; border-radius: 999px; border: 2px solid var(--pt-line); color: var(--pt-ink); font-weight: 700; text-decoration: none; }
+    .pt-chips a:hover { border-color: var(--pt-accent); color: var(--pt-accent); }
+    .pt-chips a[aria-current="page"] { background: var(--pt-accent); border-color: var(--pt-accent); color: #fff; }
+    .pt-pager { margin-top: 3rem; }
+    @media (min-width: 1024px) { .pt-page-grid.pt-news-grid { grid-template-columns: minmax(0, 1fr) 320px; } }
+    .pt-news-photo { width: 100%; max-height: 30rem; object-fit: cover; border-radius: var(--pt-radius); margin-bottom: 2rem; }
+    .pt-side-list a.pt-latest { align-items: flex-start; font-weight: 700; line-height: 1.35; }
+    .pt-latest small { display: block; font-size: .75rem; font-weight: 700; color: var(--pt-muted); margin-bottom: .2rem; }
+    .pt-side-list a.pt-latest:hover small { color: var(--pt-accent); }
+    .pt-prose iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 1rem; }
+    .pt-prose table { display: block; overflow-x: auto; }
+
+    /* ── Osoby (zespół, władze) w treści strony ────────────────── */
+    .pt-people { display: grid; gap: 1.5rem; margin-block: 1rem; }
+    .pt-person { display: grid; gap: 1.25rem; align-items: start; background: #fff; border: 1px solid var(--pt-line); border-radius: var(--pt-radius); padding: 1.25rem; }
+    @media (min-width: 640px) { .pt-person { grid-template-columns: 180px minmax(0, 1fr); gap: 1.75rem; padding: 1.5rem; } }
+    .pt-prose .pt-person img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.25rem; margin: 0; }
+    .pt-prose .pt-person h2 { margin: 0 0 .25rem; font-size: 1.35rem; }
+    .pt-prose .pt-person-role { margin: 0 0 1rem; color: var(--pt-accent); font-weight: 800; font-size: .95rem; }
+    .pt-prose .pt-person p { margin-block: .6rem; }
+
     /* ── Stopka ────────────────────────────────────────────────── */
     .pt-footer { background: var(--pt-ink); color: #e7ddd5; font-size: .95rem; }
     .pt-footer a { color: #f5efe9; text-decoration: none; }
@@ -255,5 +281,20 @@
     }
     .pt-top:hover { background: var(--pt-accent-dark); }
 }
+
+/* Poza warstwą: wygrywa z globalnymi regułami app.css (nagłówki w Montserracie) i wersalikami podmenu. */
+body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
+.pt-display, .pt-scope h1, .pt-scope h2, .pt-scope h3, #main-content h1, #main-content h2, #main-content h3 {
+    font-family: 'Roboto Slab', Georgia, serif;
+}
+.pt-prose { --tw-prose-links: var(--pt-accent); --tw-prose-headings: var(--pt-ink); --tw-prose-bold: var(--pt-ink); }
+.pt-prose a { color: var(--pt-accent); text-underline-offset: 3px; }
+.pt-prose a:hover { color: var(--pt-accent-dark); }
+.pt-nav > ul { gap: .25rem; }
+.pt-nav > ul > li > a, .pt-nav > ul > li > button, .pt-nav > ul > li > div > a, .pt-nav > ul > li > div > button {
+    text-transform: none; letter-spacing: 0; white-space: nowrap; font-size: .975rem; font-weight: 700;
+}
+.pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .5rem .7rem; border-radius: 999px; }
+.pt-nav > ul > li > a:hover, .pt-nav > ul > li > div > a:hover { background: var(--pt-cream); color: var(--pt-accent); }
 </style>
 @endonce

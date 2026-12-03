@@ -98,4 +98,20 @@ class TemplatePietrusTest extends TestCase
         $this->assertStringNotContainsString('id="pt-side-list"', $html);
         $this->assertStringContainsString('pt-page-title', $html);
     }
+
+    public function test_aktualnosci_maja_wlasny_widok_szablonu(): void
+    {
+        $this->useTemplate();
+        $news = \App\Models\News::create(['title' => 'Kupimy pomoce', 'slug' => 'kupimy-pomoce', 'content' => '<p>Treść wpisu</p>', 'is_published' => true, 'published_at' => now()->subDay()]);
+        \App\Models\News::create(['title' => 'Starszy wpis', 'slug' => 'starszy-wpis', 'content' => '<p>x</p>', 'is_published' => true, 'published_at' => now()->subDays(3)]);
+
+        $list = $this->get('/aktualnosci')->assertOk()->getContent();
+        $this->assertStringContainsString('pt-cards', $list);
+        $this->assertStringContainsString('Kupimy pomoce', $list);
+
+        $show = $this->get('/aktualnosci/kupimy-pomoce')->assertOk()->getContent();
+        $this->assertStringContainsString('pt-news-grid', $show);
+        $this->assertStringContainsString('Treść wpisu', $show);
+        $this->assertStringContainsString('Starszy wpis', $show);
+    }
 }

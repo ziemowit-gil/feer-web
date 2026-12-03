@@ -55,7 +55,11 @@ class NewsController extends Controller
             ->withQueryString();
 
         // Szablon FEER ma własny układ listy aktualności (wyróżniony wpis + płaskie karty).
-        $view = $settings->site_template === 'feer' ? 'news.index-feer' : 'news.index';
+        $view = match ($settings->site_template) {
+            'feer' => 'news.index-feer',
+            'pietrus' => 'templates.pietrus.news-index',
+            default => 'news.index',
+        };
 
         return view($view, compact('news', 'categories', 'activeCategory'));
     }
@@ -84,7 +88,12 @@ class NewsController extends Controller
         }
 
         // Szablon FEER ma własny widok wpisu (nagłówek z zajawką, narzędzia artykułu z boku); „bu2” — jak podstrona.
-        $view = $isFeer ? 'news.show-feer' : (SiteSetting::current()->site_template === 'bu2' ? 'templates.bu2.news-show' : 'news.show');
+        $view = $isFeer ? 'news.show-feer' : match (SiteSetting::current()->site_template) {
+            'bu2' => 'templates.bu2.news-show',
+            // Układ „portal” (kolumna działu) zostaje we wspólnym widoku.
+            'pietrus' => ($news->article_layout ?? 'default') === 'portal' ? 'news.show' : 'templates.pietrus.news-show',
+            default => 'news.show',
+        };
 
         return view($view, compact('news', 'brandColor', 'preview', 'related', 'categoryNews'));
     }
