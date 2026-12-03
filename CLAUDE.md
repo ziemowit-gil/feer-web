@@ -8,6 +8,7 @@ Po każdej ukończonej zmianie dopisz ją na górę sekcji „Ostatnie zmiany”
 
 ## Ostatnie zmiany
 
+- 2026-12-03: **Piętrus — delikatnie inny układ nagłówka** (55129c42): pas menu wyższy (5,5rem), menu na środku między logo a lupą; od 1440 px logo 3,5rem i cienka kreska przed lupą. Sprawdzone 1024/1280/1440 px. Wgrane na wecms-pietrus.
 - 2026-12-03: **Piętrus — menu główne nieco większe** (99019a56): od 1280 px 1,2rem (było 1,15); na 1024–1279 bez zmian (1rem, więcej się nie mieści). Wgrane na wecms-pietrus.
 - 2026-12-03: **Piętrus — BIP w osobnym, nowym wyglądzie** (e33463d5): biały wąski nagłówek z przyciskiem powrotu, ciemny pas z logo BIP na białej plakietce i dużym tytułem, karty menu (z danymi podmiotu) i treści wchodzące na pas, menu z liniami i pomarańczową kreską; dotyczy /bip, dokumentów, rejestru, instrukcji; poprawka siatki na telefonie (kolumna minmax(0,1fr)). Tylko CSS w `templates/pietrus/partials/styles`. Wgrane na wecms-pietrus.
 - 2026-12-03: **podpis piktogramów w stopce — gałąź kreatywni** (18cc5118, cherry-pick a6be2eee + stopka Kreatywnych, konflikt w `partials/footer` rozwiązany): wgrane na wecms-kreatywni-dev (kopia `storage/kopie-wdrozen/przed-piktogramy-w-stopce/`, stopka ngo łatana na miejscu); 03.12 wgrane też na knc.org.pl (kopia `storage/kopie-wdrozen/przed-piktogramy-w-stopce/`, stopka ngo łatana na miejscu; podpis w stopce, kontrast 13:1).
