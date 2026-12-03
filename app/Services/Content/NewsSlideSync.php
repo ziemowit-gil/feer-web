@@ -19,7 +19,7 @@ class NewsSlideSync
     /** Lead: zajawka, a bez niej początek treści (bez powtórzonego tytułu), do ok. 220 znaków na granicy słowa. */
     public static function lead(News $news): ?string
     {
-        $plain = fn (?string $html) => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<\/(p|div|h[1-6]|li)\s*>|<br\s*\/?>/i', ' ', (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $plain = fn (?string $html) => self::withoutPartnerNote(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<\/(p|div|h[1-6]|li)\s*>|<br\s*\/?>/i', ' ', self::withoutPartnerNote((string) $html))), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
         $text = $plain($news->excerpt);
         if ($text === '') {
             $text = $plain($news->content);
@@ -37,6 +37,19 @@ class NewsSlideSync
         }
 
         return $text;
+    }
+
+    /**
+     * Bez ramki „Materiał partnera – innej organizacji … Nie jesteśmy organizatorem tego wydarzenia.”
+     * (blok partnerevent / wstawka „Ramka partnera”) — w leadzie slajdu nigdy jej nie pokazujemy.
+     */
+    public static function withoutPartnerNote(string $text): string
+    {
+        $text = preg_replace('#<div[^>]*\bpartner-event-box\b[^>]*>.*?</div>#isu', ' ', $text);
+        $text = preg_replace('/Materiał partnera\s*[–—-]\s*innej organizacji.*?Nie jesteśmy organizatorem tego wydarzenia\.?/isu', ' ', $text);
+        $text = preg_replace('/Materiał partnera\s*[–—-]\s*innej organizacji\.?/iu', ' ', $text);
+
+        return trim(preg_replace('/\s+/u', ' ', $text));
     }
 
     /** Wszystkie slajdy witryny (dowolny slider), których przycisk prowadzi do aktualności o danym slugu. */

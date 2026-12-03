@@ -23,7 +23,7 @@
                     $sImage    = $slide->image_url ?? $slide->mission_img_url ?? null;
                     $sTitle    = $isMission ? $slide->mission_text : ($slide->title ?? null);
                     $sKicker   = $isMission ? 'Nasza misja' : ($slide->mission_text ?? null);
-                    $sText     = $slide->text ?? null;
+                    $sText     = $slide->text ? (\App\Services\Content\NewsSlideSync::withoutPartnerNote($slide->text) ?: null) : null;
                     $sBtnUrl   = $slide->button_url ?? null;
                     $sBtnLabel = $slide->button_label ?? null;
                     $sAlt      = $slide->image_alt ?? '';
