@@ -1,6 +1,6 @@
 {{--
     Działanie (moduł „Działania”) w szablonie „pietrus” — własny układ, inny niż podstrony i działania FEER:
-    ciemny pas z okruszkami, numerem działania, tytułem i zajawką; pod nim treść na białej karcie wchodzącej na pas
+    ciemny pas z okruszkami, tytułem, zajawką i zdjęciem w ramce z pomarańczowym przesunięciem; pod nim treść na białej karcie wchodzącej na pas
     i z prawej panel „W skrócie” (poddziałania albo działanie nadrzędne, kontakt, wsparcie), na dole „Inne działania”.
     Kontrast: biały na #1f1b18 ≈ 17:1, #e7ddd5 ≈ 13:1, #ff8a4c ≈ 7,4:1.
 --}}
@@ -45,25 +45,20 @@
                         <li aria-current="page">{{ $project->title }}</li>
                     </ol>
                 </nav>
-                <p class="pt-act-kicker">
-                    @if ($ptParent)
-                        Część działania „{{ $ptParent->title }}”
-                    @elseif ($ptIndex !== false)
-                        Działanie {{ str_pad((string) ($ptIndex + 1), 2, '0', STR_PAD_LEFT) }} z {{ str_pad((string) $ptTop->count(), 2, '0', STR_PAD_LEFT) }}
-                    @else
-                        Działanie
+                <div @class(['pt-act-hero-in', 'has-photo' => $ptImg])>
+                    <div>
+                        <h1 class="pt-act-h1">{{ $project->title }}</h1>
+                        @if ($ptLead !== '')<p class="pt-act-lead">{{ $ptLead }}</p>@endif
+                    </div>
+                    @if ($ptImg)
+                        <figure class="pt-act-hero-photo"><img src="{{ $ptImg }}" alt="{{ $project->image_alt ?? '' }}"></figure>
                     @endif
-                </p>
-                <h1 class="pt-act-h1">{{ $project->title }}</h1>
-                @if ($ptLead !== '')<p class="pt-act-lead">{{ $ptLead }}</p>@endif
+                </div>
             </div>
         </header>
 
         <div class="pt-wrap pt-act-grid">
             <article class="pt-act-main">
-                @if ($ptImg)
-                    <img src="{{ $ptImg }}" alt="{{ $project->image_alt ?? '' }}" class="pt-act-photo">
-                @endif
                 @if (trim(strip_tags($ptContent, '<img><iframe>')) !== '')
                     <div class="pt-prose prose max-w-none">{!! $ptContent !!}</div>
                 @endif
