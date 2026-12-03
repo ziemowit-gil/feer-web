@@ -23,7 +23,9 @@ final class DocumentFields
 
         return [
             'bip_category_id' => SubjectMenu::available()
-                ? ['nullable', 'integer', \Illuminate\Validation\Rule::exists('bip_categories', 'id')->where('site_id', \App\Models\SiteSetting::current()->id)]
+                ? array_values(array_filter(['nullable', 'integer', \Illuminate\Validation\Rule::exists('bip_categories', 'id')->where('site_id', \App\Models\SiteSetting::current()->id),
+                    // Redaktor przypisany do działów zapisuje tylko w nich.
+                    ($allowed = BipRoles::allowedCategoryIds($request->user())) !== null ? \Illuminate\Validation\Rule::in($allowed) : null]))
                 : ['nullable'],
             'author_name' => ['nullable', 'string', 'max:255'],
             // Harmonogram: publikacja w przyszłości i zaplanowane przeniesienie do archiwum.

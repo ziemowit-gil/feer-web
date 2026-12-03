@@ -16,8 +16,8 @@
         'Informację wprowadził(a)' => e($doc->creator?->name ?? 'redakcja'),
         'Data wprowadzenia' => '<time datetime="'.$doc->created_at->toIso8601String().'">'.e($when($doc->created_at)).'</time>',
     ];
-    if ($doc->approver ?? null) {
-        $rows['Zatwierdził(a)'] = e($doc->approver->name);
+    if (\Modules\Bip\Support\BipSchema::document('approved_by') && $doc->approver) {
+        $rows['Zatwierdził(a)'] = e($doc->approver->name).($doc->approved_at ? ', <time datetime="'.$doc->approved_at->toIso8601String().'">'.e($when($doc->approved_at)).'</time>' : '');
     }
     $published = $doc->published_at ?? $doc->created_at;
     $rows['Data udostępnienia'] = '<time datetime="'.$published->toIso8601String().'">'.e($when($published)).'</time>';

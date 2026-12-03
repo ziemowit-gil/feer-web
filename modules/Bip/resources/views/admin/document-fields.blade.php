@@ -7,6 +7,27 @@
     $inputCls = 'w-full rounded border-gray-500 focus:border-brand-dark focus-visible:ring-2 focus-visible:ring-brand-dark';
 @endphp
 
+{{-- Obieg akceptacji: stan dokumentu i co się stanie po zapisie. --}}
+@if ($bipHas('pending_approval'))
+    @php
+        $bipNeedsApproval = \Modules\Bip\Support\BipRoles::requiresApproval(auth()->user());
+        $bipChanges = json_decode((string) $document->pending_changes, true) ?: [];
+    @endphp
+    @if ($document->pending_approval || $document->rejection_reason || $bipNeedsApproval)
+        <div class="p-4 rounded-md bg-white text-sm text-ink" role="status" style="border-left:4px solid #1d1d1a">
+            @if ($document->pending_approval)
+                <p><strong>{{ $bipChanges ? 'Zmiana czeka na zatwierdzenie' : 'Dokument czeka na zatwierdzenie' }}</strong> — zgłosił(a) {{ $document->submittedBy?->name ?? '—' }}.</p>
+            @elseif ($document->rejection_reason)
+                <p><strong>Zgłoszenie odrzucone.</strong> Powód: {{ $document->rejection_reason }}</p>
+            @endif
+            @if ($bipNeedsApproval)
+                <p class="mt-1">Jesteś redaktorem wprowadzającym: zaznacz „Widoczny na stronie BIP”, aby zgłosić dokument do publikacji. Opublikuje go redaktor zatwierdzający.
+                    @if ($document->exists && $document->is_published) Zmiana opublikowanego dokumentu wejdzie po zatwierdzeniu; nowe pliki dodasz, gdy zmiana zostanie zatwierdzona. @endif</p>
+            @endif
+        </div>
+    @endif
+@endif
+
 @if ($bipHas('author_name'))
     <fieldset class="p-6 space-y-5 rounded-md bg-white">
         <legend class="px-2 text-sm font-bold text-ink">Metryczka informacji</legend>

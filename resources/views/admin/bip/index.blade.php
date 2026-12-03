@@ -48,6 +48,11 @@
                             </span>
                         </td>
                         <td class="px-4 py-3">
+                            @if (\Modules\Bip\Support\BipSchema::document('pending_approval') && $document->pending_approval)
+                                <span class="mb-1 block text-xs font-bold text-ink"><i class="fa-solid fa-hourglass-half mr-1" aria-hidden="true"></i>{{ $document->pending_changes ? 'Zmiana do zatwierdzenia' : 'Do zatwierdzenia' }}</span>
+                            @elseif (\Modules\Bip\Support\BipSchema::document('pending_approval') && $document->rejection_reason)
+                                <span class="mb-1 block text-xs font-bold text-red-800">Odrzucony: {{ \Illuminate\Support\Str::limit($document->rejection_reason, 60) }}</span>
+                            @endif
                             @if (\Modules\Bip\Support\BipSchema::document('archived_at') && $document->isArchived())
                                 <span class="text-xs font-bold text-ink"><i class="fa-solid fa-box-archive mr-1" aria-hidden="true"></i>Archiwalny</span>
                             @elseif (\Modules\Bip\Support\BipSchema::document('archived_at') && $document->isScheduled())

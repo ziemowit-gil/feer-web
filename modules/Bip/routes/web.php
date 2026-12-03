@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Bip\Http\Controllers\Admin\BipArchiveController as AdminBipArchiveController;
+use Modules\Bip\Http\Controllers\Admin\BipApprovalController;
 use Modules\Bip\Http\Controllers\Admin\BipCategoryController as AdminBipCategoryController;
+use Modules\Bip\Http\Controllers\Admin\BipEditorController;
 use Modules\Bip\Http\Controllers\BipArchiveController;
 use Modules\Bip\Http\Controllers\BipCategoryController;
 use Modules\Bip\Http\Controllers\BipSearchController;
@@ -34,6 +36,11 @@ Route::group(['middleware' => ['web', 'module:bip'], 'module' => 'bip'], functio
             Route::resource('bip-dzialy', AdminBipCategoryController::class)
                 ->parameters(['bip-dzialy' => 'category'])
                 ->only(['index', 'store', 'edit', 'update', 'destroy']);
+            Route::get('bip-akceptacja', [BipApprovalController::class, 'index'])->name('bip-akceptacja.index');
+            Route::post('bip-akceptacja/{bipDocument}/zatwierdz', [BipApprovalController::class, 'approve'])->name('bip-akceptacja.approve');
+            Route::post('bip-akceptacja/{bipDocument}/odrzuc', [BipApprovalController::class, 'reject'])->name('bip-akceptacja.reject');
+            Route::get('bip-redaktorzy', [BipEditorController::class, 'index'])->name('bip-redaktorzy.index');
+            Route::put('bip-redaktorzy/{user}', [BipEditorController::class, 'update'])->name('bip-redaktorzy.update');
             Route::patch('bip-dokumenty/{bipDocument}/z-archiwum', [AdminBipArchiveController::class, 'restore'])->name('bip-dokumenty.z-archiwum');
         });
 });

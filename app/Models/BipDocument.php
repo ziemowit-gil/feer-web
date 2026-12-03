@@ -67,6 +67,7 @@ class BipDocument extends Model implements HasMedia
         'is_published', 'published_at', 'order', 'created_by', 'updated_by',
         // Moduł BIP (modules/Bip) — kolumny z migracji 2026_12_03_6…; bez nich pomijane (BipSchema).
         'author_name', 'produced_at', 'bip_category_id', 'archived_at', 'archive_reason',
+        'pending_approval', 'submitted_by_id',
     ];
 
     protected $casts = [
@@ -74,6 +75,8 @@ class BipDocument extends Model implements HasMedia
         'published_at' => 'datetime',
         'produced_at'  => 'datetime',
         'archived_at'  => 'datetime',
+        'approved_at'  => 'datetime',
+        'pending_approval' => 'boolean',
         'order'        => 'integer',
     ];
 
@@ -180,6 +183,17 @@ class BipDocument extends Model implements HasMedia
     public function bipCategory()
     {
         return $this->belongsTo(\Modules\Bip\Models\BipCategory::class, 'bip_category_id');
+    }
+
+    /** Redaktor zatwierdzający publikację (obieg akceptacji modułu BIP). */
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function submittedBy()
+    {
+        return $this->belongsTo(User::class, 'submitted_by_id');
     }
 
     public function creator()

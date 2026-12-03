@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BipDocumentRequest;
 use App\Models\BipDocument;
 use Illuminate\Support\Str;
+use Modules\Bip\Support\BipRoles;
 use Modules\Bip\Support\DocumentFields;
+use Modules\Bip\Support\Workflow;
 
 /**
  * Panel admin: CRUD dokumentów BIP (Biuletyn Informacji Publicznej).
@@ -20,7 +22,8 @@ class BipDocumentController extends Controller
     /** Lista wszystkich dokumentów BIP. */
     public function index()
     {
-        $documents = BipDocument::forCurrentSite()->orderBy('category')->orderBy('order')->orderBy('title')
+        // Moduł BIP: redaktor przypisany do działów widzi tylko ich dokumenty.
+        $documents = BipRoles::scope(BipDocument::forCurrentSite(), auth()->user())->orderBy('category')->orderBy('order')->orderBy('title')
             ->with(['creator', 'updater', 'media'])
             ->get();
 
@@ -36,25 +39,34 @@ class BipDocumentController extends Controller
     /** Zapisuje nowy dokument BIP wraz z załącznikami. */
     public function store(BipDocumentRequest $request)
     {
-        $document = new BipDocument($this->prepare($request));
+        // Redaktor wprowadzający nie publikuje sam — dokument „do publikacji” czeka na zatwierdzenie (moduł BIP).
+        $document = new BipDocument(Workflow::prepareNew($this->prepare($request), $request->user()));
         DocumentFields::beforeSave($document, $request);
         $document->save();
         $this->syncFiles($document, $request);
 
         return redirect()->route('admin.bip-dokumenty.index')
-            ->with('status', 'Dokument BIP "' . $document->title . '" został dodany.');
+            ->with('status', 'Dokument BIP "' . $document->title . '" został dodany.'
+                .($document->pending_approval ? ' Czeka na zatwierdzenie przez redaktora zatwierdzającego.' : ''));
     }
 
     /** Formularz edycji dokumentu BIP. */
     public function edit(BipDocument $bipDocument)
     {
+        abort_unless(BipRoles::canWorkOn(auth()->user(), $bipDocument), 403, 'Ten dokument jest w dziale, do którego nie masz przypisania.');
         return view('admin.bip.form', ['document' => $bipDocument->load('media')]);
     }
 
     /** Aktualizuje dokument BIP wraz z załącznikami. */
     public function update(BipDocumentRequest $request, BipDocument $bipDocument)
     {
-        $bipDocument->fill($this->prepare($request, $bipDocument->id));
+        abort_unless(BipRoles::canWorkOn($request->user(), $bipDocument), 403);
+
+        // Zmiana opublikowanego dokumentu przez redaktora wprowadzającego tylko się zgłasza (moduł BIP).
+        if (Workflow::update($bipDocument, $this->prepare($request, $bipDocument->id), $request)) {
+            return redirect()->route('admin.bip-dokumenty.index')
+                ->with('status', 'Zmianę dokumentu BIP "'.$bipDocument->title.'" zgłoszono do zatwierdzenia. Do tego czasu publicznie widać poprzednią wersję.');
+        }
         DocumentFields::beforeSave($bipDocument, $request);
         $bipDocument->save();
         $this->syncFiles($bipDocument, $request);
@@ -66,6 +78,7 @@ class BipDocumentController extends Controller
     /** W BIP nic się nie kasuje: z modułem BIP „usuń” przenosi do archiwum; bez niego — do kosza (soft-delete). */
     public function destroy(BipDocument $bipDocument)
     {
+        abort_if(BipRoles::requiresApproval(auth()->user()) || ! BipRoles::canWorkOn(auth()->user(), $bipDocument), 403, 'Archiwizuje redaktor zatwierdzający.');
         if (\Modules\Bip\Support\BipSchema::document('archived_at')) {
             \Modules\Bip\Support\Archive::archive($bipDocument, request('archive_reason'));
 
@@ -83,6 +96,7 @@ class BipDocumentController extends Controller
     /** Przełącza widoczność dokumentu BIP na stronie publicznej. */
     public function toggleVisibility(BipDocument $bipDocument)
     {
+        abort_if(BipRoles::requiresApproval(auth()->user()) || ! BipRoles::canWorkOn(auth()->user(), $bipDocument), 403, 'Publikuje redaktor zatwierdzający.');
         $nowPublished = ! $bipDocument->is_published;
 
         $bipDocument->update([
