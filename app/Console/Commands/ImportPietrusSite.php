@@ -333,9 +333,10 @@ class ImportPietrusSite extends Command
         NavItem::query()->where('location', 'main')->where(fn ($q) => $q->where('site_id', $this->site->id)->orWhereNull('site_id'))->delete();
 
         $tree = [
-            ['O Fundacji', '/o-fundacji', [['Nasza misja', '/nasza-misja'], ['Władze fundacji', '/wladze-fundacji'], ['Nasi specjaliści', '/nasi-specjalisci']]],
+            // Podmenu „O Fundacji” i „Działania” CMS buduje sam z podstron powiązanej strony (bez ręcznych podpozycji).
+            ['O Fundacji', '/o-fundacji', []],
             ['Aktualności', '/aktualnosci', []],
-            ['Działania', '/nasze-dzialania', [['Zajęcia dla dzieci', '/zajecia-dla-dzieci'], ['Zajęcia dla rodziców', '/zajecia-dla-rodzicow'], ['Projekty', '/projekty']]],
+            ['Działania', '/nasze-dzialania', []],
             ['Przystanek Świetlica', '/projekt-autyzm', []],
             ['Projekt PFRON', '/pfron-przystanek-swietlica', []],
             ['BIP', '/bip', []],
