@@ -1,7 +1,6 @@
 {{--
-    Lista działań (moduł „Działania”) w szablonie „pietrus” — własny układ, inny niż lista FEER i podstrony:
-    kremowy pas z tytułem, potem duże wiersze naprzemiennie (panel z numerem i ikoną albo zdjęciem po jednej stronie,
-    opis po drugiej), poddziałania jako lista linków, przycisk „Poznaj działanie”. Na telefonie panel nad opisem.
+    Lista działań (moduł „Działania”) w szablonie „pietrus” — prosty widok: kremowy pas z tytułem, potem siatka
+    kart (zdjęcie, tytuł, krótki opis). Cała karta to jeden link; poddziałania są na stronie działania.
 --}}
 @extends('layouts.site')
 
@@ -19,45 +18,30 @@
                         <li aria-current="page">Działania</li>
                     </ol>
                 </nav>
-                <span class="pt-eyebrow">Jak pomagamy</span>
                 <h1 class="pt-page-title">Działania</h1>
-                @if ($projects->isNotEmpty())
-                    <p class="pt-lead max-w-3xl">{{ $projects->count() }} {{ trans_choice('obszar|obszary|obszarów', $projects->count()) }} naszej pracy z dziećmi, rodzicami i specjalistami.</p>
-                @endif
             </div>
         </header>
 
-        <div class="pt-wrap pt-section" style="padding-top:3rem">
+        <div class="pt-wrap pt-section" style="padding-top:2.5rem">
             @if ($projects->isEmpty())
                 <p class="pt-lead">Nie ma jeszcze opisanych działań.</p>
             @else
-                <ol class="pt-acts" role="list">
+                <ul class="pt-sa-grid" role="list">
                     @foreach ($projects as $project)
-                        @php $img = $project->image_url; $num = str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT); @endphp
-                        <li class="pt-act pt-act-{{ $loop->iteration % 3 }}">
-                            <div class="pt-act-panel" aria-hidden="true">
-                                @if ($img)
-                                    <img src="{{ $img }}" alt="" loading="lazy">
+                        <li>
+                            <a href="{{ site_route('projects.show', $project) }}" class="pt-sa-card">
+                                @if ($project->image_url)
+                                    <img src="{{ $project->image_url }}" alt="" loading="lazy" class="pt-sa-img">
                                 @endif
-                                <span class="pt-act-num">{{ $num }}</span>
-                            </div>
-                            <div class="pt-act-body">
-                                <h2 class="pt-act-title"><a href="{{ site_route('projects.show', $project) }}">{{ $project->title }}</a></h2>
+                                <h2 class="pt-sa-title">{{ $project->title }}</h2>
                                 @if ($project->excerpt)
-                                    <p>{{ \Illuminate\Support\Str::limit(strip_tags($project->excerpt), 260) }}</p>
+                                    <p>{{ \Illuminate\Support\Str::limit(strip_tags($project->excerpt), 160) }}</p>
                                 @endif
-                                @if ($project->publishedChildren->isNotEmpty())
-                                    <ul class="pt-act-subs" aria-label="W ramach działania {{ $project->title }}">
-                                        @foreach ($project->publishedChildren as $child)
-                                            <li><a href="{{ site_route('projects.show', $child) }}">{{ $child->title }}</a></li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                                <a href="{{ site_route('projects.show', $project) }}" class="pt-btn pt-btn-primary pt-act-more" aria-hidden="true" tabindex="-1">Poznaj działanie <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                            </div>
+                                <span class="pt-sa-more">Więcej <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                            </a>
                         </li>
                     @endforeach
-                </ol>
+                </ul>
             @endif
 
             @if ($hasArchive)
