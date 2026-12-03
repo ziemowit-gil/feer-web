@@ -405,87 +405,29 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
     .pt-logo img { height: 3.5rem; max-width: 240px; }
     .pt-header-row > .flex-none { padding-left: .6rem; border-left: 1px solid var(--pt-line); }
 }
-/* ── Działania (moduł) — własny układ (2026-12-03) ──────────────────────────────────────────────────────────────
-   Lista: duże wiersze naprzemiennie (panel z numerem po jednej stronie, opis po drugiej). Działanie: ciemny pas,
-   treść na białej karcie wchodzącej na pas, panel „W skrócie” z prawej, „Inne działania” na dole.
-   Kontrast: biały na #1f1b18 ≈ 17:1, #e7ddd5 ≈ 13:1, #ff8a4c ≈ 7,4:1; biały na #b83a07 5,9:1; grafit na #fdeadc ≈ 15:1. */
-.pt-acts { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); }
-.pt-act { display: grid; gap: 1.5rem; align-items: center; }
-@media (min-width: 900px) {
-    .pt-act { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3.5rem; }
-    .pt-act:nth-child(even) .pt-act-panel { order: 2; }
-}
-.pt-act-panel { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--pt-radius) var(--pt-radius) var(--pt-radius) 0; background: var(--pt-sand); }
-.pt-act-1 .pt-act-panel { background: var(--pt-accent); }
-.pt-act-2 .pt-act-panel { background: var(--pt-ink); }
-.pt-act-0 .pt-act-panel { background: var(--pt-sand); }
-.pt-act-panel img { width: 100%; height: 100%; object-fit: cover; }
-.pt-act-num { position: absolute; left: 1.5rem; bottom: .5rem; font: 700 clamp(4.5rem, 10vw, 8rem)/1 'Roboto Slab', Georgia, serif; letter-spacing: -.04em; color: #fff; }
-.pt-act-0 .pt-act-num { color: var(--pt-accent); }
-.pt-act-panel img + .pt-act-num { text-shadow: 0 2px 18px rgba(0,0,0,.45); color: #fff; }
-.pt-act-title { margin: 0 0 .9rem; font: 700 clamp(1.6rem, 3vw, 2.25rem)/1.15 'Roboto Slab', Georgia, serif; color: var(--pt-ink); }
-.pt-act-title a { color: inherit; text-decoration: none; }
-.pt-act-title a:hover { color: var(--pt-accent); text-decoration: underline; text-underline-offset: 4px; }
-.pt-act-title a:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 4px; border-radius: .25rem; }
-.pt-act-body > p { margin: 0 0 1.25rem; font-size: 1.05rem; line-height: 1.75; color: var(--pt-text); }
-.pt-act-subs { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 1.5rem; padding: 0; }
-.pt-act-subs a { display: inline-flex; min-height: 2.5rem; align-items: center; padding: .35rem 1rem; border-radius: 999px; background: var(--pt-sand); color: var(--pt-ink); font-weight: 700; font-size: .9rem; text-decoration: none; }
-.pt-act-subs a:hover { background: var(--pt-ink); color: #fff; }
-.pt-act-subs a:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 2px; }
-
-.pt-act-hero { position: relative; overflow: hidden; background: var(--pt-ink); color: #fff; border-top: 6px solid var(--pt-orange); padding-block: 2.25rem 7.5rem; }
-.pt-act-hero::after { content: ""; position: absolute; width: 30rem; height: 30rem; right: -10rem; top: -12rem; border-radius: 50%; background: var(--pt-ink-2); pointer-events: none; }
-.pt-act-hero .pt-wrap { position: relative; z-index: 1; }
-.pt-act-hero .pt-crumbs ol { color: #e7ddd5; }
-.pt-act-hero .pt-crumbs a { color: #ff8a4c; }
-.pt-act-hero .pt-crumbs li + li::before { color: #a8a29e; }
-.pt-act-kicker { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #ff8a4c; }
-.pt-act-h1 { margin: 0 0 .75rem; max-width: 52rem; font: 700 clamp(2.1rem, 4.6vw, 3.4rem)/1.1 'Roboto Slab', Georgia, serif; color: #fff !important; }
-.pt-act-lead { max-width: 48rem; margin: 0; font-size: 1.1rem; line-height: 1.7; color: #e7ddd5; }
-.pt-act-hero-in { display: grid; gap: 2rem; align-items: center; }
-@media (min-width: 900px) { .pt-act-hero-in.has-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 3rem; } }
-.pt-act-hero-photo { margin: 0; max-width: 24rem; border-radius: var(--pt-radius) var(--pt-radius) var(--pt-radius) 0; box-shadow: 14px 14px 0 var(--pt-orange); overflow: hidden; aspect-ratio: 3 / 2; }
-.pt-act-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 899.98px) { .pt-act-hero-photo { max-width: 20rem; } }
-/* Panel listy ze zdjęciem: ciemny gradient u dołu, żeby biały numer był czytelny na każdym zdjęciu. */
-.pt-act-panel img + .pt-act-num { text-shadow: none; }
-.pt-act-panel:has(img)::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgba(31,27,24,.85), rgba(31,27,24,0)); }
-.pt-act-panel:has(img) .pt-act-num { z-index: 1; color: #fff; }
-.pt-act-panel:has(img) { box-shadow: 14px 14px 0 var(--pt-sand); }
-.pt-act:nth-child(3n+1) .pt-act-panel:has(img) { box-shadow: 14px 14px 0 var(--pt-orange); }
-.pt-act:nth-child(3n+2) .pt-act-panel:has(img) { box-shadow: 14px 14px 0 var(--pt-ink); }
-.pt-act-grid { position: relative; z-index: 2; display: grid; gap: 1.75rem; margin-top: -5rem; padding-bottom: clamp(3rem, 6vw, 5rem); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .pt-act-grid { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
-.pt-act-main { background: #fff; border: 1px solid var(--pt-line); border-radius: var(--pt-radius); padding: clamp(1.5rem, 4vw, 3rem); box-shadow: 0 24px 50px -36px rgba(31,27,24,.55); }
-.pt-act-photo { width: 100%; max-height: 28rem; object-fit: cover; border-radius: 1.25rem; margin-bottom: 2rem; }
-.pt-act-aside { display: grid; gap: 1rem; }
-@media (min-width: 1024px) { .pt-act-aside { position: sticky; top: 7rem; } }
-.pt-act-aside-h { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-accent); }
-@media (min-width: 1024px) { .pt-act-aside-h { min-height: 1.5rem; color: #ff8a4c; } }
-.pt-act-box { padding: 1.25rem 1.35rem; border-radius: 1.25rem; background: var(--pt-cream); border: 1px solid var(--pt-line); }
-.pt-act-box h2 { margin: 0 0 .6rem; font: 700 1.05rem/1.3 'Roboto Slab', Georgia, serif; color: var(--pt-ink); }
-.pt-act-box p { margin: 0; font-size: .95rem; line-height: 1.6; color: var(--pt-text); }
-.pt-act-box ul { list-style: none; margin: 0; padding: 0; }
-.pt-act-box li + li { border-top: 1px solid var(--pt-line); }
-.pt-act-box li a { display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; color: var(--pt-ink); text-decoration: none; }
-.pt-act-box li a i { color: var(--pt-accent); font-size: .8rem; }
-.pt-act-box li a:hover { color: var(--pt-accent); }
-.pt-act-box p a { color: var(--pt-accent); font-weight: 700; }
-.pt-act-box a:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 2px; border-radius: .25rem; }
-.pt-act-support { background: var(--pt-accent); border-color: var(--pt-accent); }
-.pt-act-support h2, .pt-act-support p { color: #fff; }
-
-.pt-act-others { background: var(--pt-sand); padding-block: clamp(2.5rem, 5vw, 4rem); }
-.pt-act-others h2 { margin: 0 0 1.25rem; font-size: 1.6rem; color: var(--pt-ink); }
-.pt-act-others-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
-@media (min-width: 768px) { .pt-act-others-list { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
-.pt-act-others-list a { display: flex; min-height: 5.5rem; align-items: center; gap: 1rem; padding: 1rem 1.35rem; border-radius: 1.25rem; background: #fff; color: var(--pt-ink); text-decoration: none; }
-.pt-act-others-list a:hover { background: var(--pt-ink); color: #fff; }
-.pt-act-others-list a:hover .pt-act-others-num, .pt-act-others-list a:hover i { color: #ff8a4c; }
-.pt-act-others-list a:focus-visible { outline: 3px solid var(--pt-ink); outline-offset: 3px; }
-.pt-act-others-num { font: 700 1.9rem/1 'Roboto Slab', Georgia, serif; color: var(--pt-accent); }
-.pt-act-others-t { flex: 1 1 auto; font: 700 1.1rem/1.3 'Roboto Slab', Georgia, serif; }
-.pt-act-others-list i { color: var(--pt-accent); }
+/* ── Działania (moduł) — prosty widok (2026-12-03) ──────────────────────────────────────────────────────────────
+   Lista: siatka kart (zdjęcie, tytuł, opis), płasko, bez ramek. Działanie: kremowy pas jak podstrony, jedna kolumna
+   treści, pod nią zwykłe listy linków. Kontrast: grafit na bieli ≥ 15:1, akcent #b83a07 na bieli 5,8:1. */
+.pt-sa-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .pt-sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .pt-sa-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pt-sa-card { display: flex; flex-direction: column; height: 100%; color: var(--pt-ink); text-decoration: none; }
+.pt-sa-img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--pt-radius); margin-bottom: 1rem; }
+.pt-sa-title { margin: 0 0 .5rem; font: 700 1.35rem/1.25 'Roboto Slab', Georgia, serif; color: var(--pt-ink); }
+.pt-sa-card p { margin: 0 0 .75rem; line-height: 1.65; color: var(--pt-text); }
+.pt-sa-more { margin-top: auto; font-weight: 700; color: var(--pt-accent); }
+.pt-sa-card:hover .pt-sa-title, .pt-sa-card:hover .pt-sa-more { color: var(--pt-accent); text-decoration: underline; text-underline-offset: 4px; }
+.pt-sa-card:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 4px; border-radius: var(--pt-radius); }
+.pt-sa-body { max-width: 52rem; }
+.pt-sa-photo { width: 100%; max-height: 28rem; object-fit: cover; border-radius: var(--pt-radius); margin-bottom: 2rem; }
+.pt-sa-links { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--pt-line); }
+.pt-sa-links h2 { margin: 0 0 .75rem; font: 700 1.25rem/1.3 'Roboto Slab', Georgia, serif; color: var(--pt-ink); }
+.pt-sa-links ul { list-style: none; margin: 0; padding: 0; }
+.pt-sa-links li a { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 700; color: var(--pt-accent); text-decoration: underline; text-underline-offset: 3px; }
+.pt-sa-links p { margin: 0; line-height: 1.7; color: var(--pt-text); }
+.pt-sa-links p a { color: var(--pt-accent); font-weight: 700; }
+.pt-sa-links a:hover { color: var(--pt-ink); }
+.pt-sa-links a:focus-visible { outline: 3px solid var(--pt-orange); outline-offset: 2px; border-radius: .25rem; }
 /* ── BIP w szablonie „pietrus” ─────────────────────────────────────────────────────────────────────────────────
    Wspólne widoki BIP (resources/views/bip*) mają własne style poza warstwą CSS — tu nadpisane selektorami z `body`
    (wyższa szczegółowość), żeby BIP wyglądał jak reszta strony: krem, pomarańczowy akcent, szeryfowe nagłówki,

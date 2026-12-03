@@ -147,4 +147,19 @@ class TemplatePietrusTest extends TestCase
         $this->assertStringContainsString('Treść wpisu', $show);
         $this->assertStringContainsString('Starszy wpis', $show);
     }
+
+    public function test_dzialania_maja_prosty_widok(): void
+    {
+        $this->useTemplate();
+        $c = \App\Models\Category::create(['name' => 'Działania', 'slug' => 'dzialania'])->id;
+        $parent = \App\Models\Project::create(['category_id' => $c, 'title' => 'Dla dzieci', 'slug' => 'dla-dzieci', 'excerpt' => 'Zajęcia po szkole.', 'content' => '<p>Opis zajęć.</p>', 'is_published' => true]);
+        \App\Models\Project::create(['category_id' => $c, 'title' => 'Świetlica', 'slug' => 'swietlica', 'content' => '<p>x</p>', 'is_published' => true, 'parent_id' => $parent->id]);
+        \App\Models\Project::create(['category_id' => $c, 'title' => 'Dla rodziców', 'slug' => 'dla-rodzicow', 'content' => '<p>y</p>', 'is_published' => true]);
+
+        $this->get('/dzialania')->assertOk()->assertSee('pt-sa-grid', false)->assertSee('Dla dzieci')->assertSee('Zajęcia po szkole.')
+            ->assertDontSee('pt-act-num', false);
+        $this->get('/dzialania/dla-dzieci')->assertOk()->assertSee('Opis zajęć.', false)
+            ->assertSee('W ramach działania')->assertSee('Świetlica')->assertSee('Inne działania')->assertSee('Dla rodziców')
+            ->assertDontSee('W skrócie');
+    }
 }
