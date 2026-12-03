@@ -9,6 +9,7 @@ use App\Models\NavItem;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Partner;
+use App\Models\Project;
 use App\Models\Redirect;
 use App\Models\SiteSetting;
 use DOMDocument;
@@ -33,10 +34,11 @@ use Illuminate\Support\Str;
  *   php artisan pietrus:import            # dopisuje/aktualizuje (po slugu)
  *   php artisan pietrus:import --fresh    # najpierw usuwa strony, aktualności, slajdy i menu witryny
  *   php artisan pietrus:import --redirects # tylko przekierowania 301 ze starych adresów (bez importu treści)
+ *   php artisan pietrus:import --dzialania # podstrony „Działania” → moduł Działania (+ menu i przekierowania)
  */
 class ImportPietrusSite extends Command
 {
-    protected $signature = 'pietrus:import {--source=https://www.pietrus.org.pl} {--fresh} {--redirects : tylko przekierowania ze starych adresów}';
+    protected $signature = 'pietrus:import {--source=https://www.pietrus.org.pl} {--fresh} {--redirects : tylko przekierowania ze starych adresów} {--dzialania : tylko przeniesienie stron „Działania” do modułu Działania}';
 
     protected $description = 'Import treści i danych z pietrus.org.pl (WordPress) do weCMS w szablonie „pietrus”';
 
@@ -69,6 +71,15 @@ class ImportPietrusSite extends Command
         $posts = $this->wp('posts', ['_fields' => 'id,slug,title,link,content,excerpt,featured_media,date,modified']);
         $this->info('WordPress: '.count($pages).' stron, '.count($posts).' wpisów.');
 
+        if ($this->option('dzialania')) {
+            $this->planLinks($pages, $posts);
+            $this->projects();
+            $this->menu([]);
+            $this->redirects();
+
+            return self::SUCCESS;
+        }
+
         if ($this->option('redirects')) {
             $this->planLinks($pages, $posts);
             $this->redirects();
@@ -85,6 +96,7 @@ class ImportPietrusSite extends Command
         $pageIds = $this->importPages($pages);
         $this->importPosts($posts, $postSlugs);
         $this->slides($pages);
+        $this->projects();
         $this->menu($pageIds);
         $this->bip();
         $this->partners();
@@ -93,6 +105,57 @@ class ImportPietrusSite extends Command
         $this->info('Gotowe: '.count($pageIds).' stron, '.count($posts).' aktualności, '.count($this->files).' plików.');
 
         return self::SUCCESS;
+    }
+
+    // ── Działania: podstrony „Działania” jako moduł Działania ────────
+
+    /**
+     * Podstrony strony „Działania” (nasze-dzialania) przenosi do modułu Działania (Project): tytuł, adres, opis,
+     * zajawka (opis meta albo początek treści) i kolejność; podstrony podstron to poddziałania. Strony zostają
+     * jako szkice (bez usuwania), moduł jest włączany dla witryny. Adresy działań /dzialania/{slug} to te same adresy,
+     * pod którymi działania były na pietrus.org.pl.
+     */
+    private function projects(): void
+    {
+        $root = Page::query()->where('slug', 'nasze-dzialania')->first();
+        if (! $root) {
+            $this->warn('Działania: brak strony nasze-dzialania.');
+
+            return;
+        }
+
+        // Działanie musi mieć kategorię (kolumna NOT NULL) — jedna wspólna „Działania”.
+        $category = \App\Models\Category::query()->firstOrCreate(['slug' => 'dzialania'], ['name' => 'Działania', 'order' => 1]);
+
+        $n = 0;
+        $convert = function (Page $page, ?Project $parent) use (&$convert, &$n, $category): void {
+            $content = (string) $page->content;
+            $project = Project::query()->firstOrNew(['site_id' => $this->site->id, 'slug' => $page->slug]);
+            $project->fill([
+                'category_id' => $project->category_id ?: $category->id,
+                'title' => $page->title,
+                'nav_title' => $page->nav_title ?? null,
+                'excerpt' => $page->meta_description ?: Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 220),
+                'content' => $content,
+                'meta_description' => $page->meta_description,
+                'is_published' => true,
+                'is_completed' => false,
+                'order' => (int) ($page->order ?? 0),
+                'parent_id' => $parent?->id,
+            ])->save();
+            $page->forceFill(['is_published' => false])->saveQuietly();
+            $n++;
+            foreach (Page::query()->where('parent_id', $page->id)->orderBy('order')->get() as $child) {
+                $convert($child, $project);
+            }
+        };
+        foreach (Page::query()->where('parent_id', $root->id)->orderBy('order')->get() as $page) {
+            $convert($page, null);
+        }
+        $root->forceFill(['is_published' => false])->saveQuietly();
+
+        $this->site->forceFill(['disabled_modules' => array_values(array_diff($this->site->disabled_modules ?? [], ['projects']))])->save();
+        $this->info('Działania: '.$n.' (strony zostały jako szkice).');
     }
 
     // ── Przekierowania ze starych adresów ────────────────────────────
@@ -120,9 +183,30 @@ class ImportPietrusSite extends Command
             $map['/wp-content/uploads/'.Str::after($rel, 'wp/')] ??= '/storage/'.$rel;
         }
 
-        // Adresy, które działają w weCMS (strony, BIP), nie mogą być przekierowane — HandleRedirects działa przed trasami.
-        $live = collect(Page::query()->pluck('slug'))->map(fn ($slug) => '/'.$slug)
-            ->push('/'.config('bip.path', 'bip'), '/aktualnosci', '/kontakt', '/sprawozdania')->flip();
+        // Strony przeniesione do modułu Działania: stary adres strony → adres działania.
+        $projectSlugs = Project::query()->where('site_id', $this->site->id)->pluck('slug')->flip();
+        foreach ($map as $from => $to) {
+            $slug = ltrim((string) $to, '/');
+            if (isset($projectSlugs[$slug])) {
+                $map[$from] = '/dzialania/'.$slug;
+            } elseif ($to === '/nasze-dzialania' && $projectSlugs->isNotEmpty()) {
+                $map[$from] = '/dzialania';
+            }
+        }
+        foreach ($projectSlugs->keys() as $slug) {
+            $map['/'.$slug] ??= '/dzialania/'.$slug;
+        }
+        if ($projectSlugs->isNotEmpty()) {
+            $map['/nasze-dzialania'] = '/dzialania';
+        }
+
+        // Adresy, które działają w weCMS (opublikowane strony, działania, BIP), nie mogą być przekierowane —
+        // HandleRedirects działa przed trasami. Wcześniej zapisane przekierowania z takich adresów są usuwane.
+        $live = collect(Page::query()->where('is_published', true)->pluck('slug'))->map(fn ($slug) => '/'.$slug)
+            ->merge($projectSlugs->keys()->map(fn ($slug) => '/dzialania/'.$slug))
+            ->push('/'.config('bip.path', 'bip'), '/aktualnosci', '/kontakt', '/sprawozdania', ...($projectSlugs->isNotEmpty() ? ['/dzialania'] : []))
+            ->flip();
+        Redirect::query()->whereIn('from_path', $live->keys())->delete();
 
         $n = 0;
         foreach ($map as $from => $to) {
@@ -389,12 +473,13 @@ class ImportPietrusSite extends Command
         NavItem::query()->where('location', 'main')->where(fn ($q) => $q->where('site_id', $this->site->id)->orWhereNull('site_id'))->delete();
 
         $tree = [
-            // Podmenu „O Fundacji” i „Działania” CMS buduje sam z podstron powiązanej strony (bez ręcznych podpozycji).
+            // Podmenu „O Fundacji” CMS buduje sam z podstron powiązanej strony; „Działania” to działania z modułu.
             ['O Fundacji', '/o-fundacji', []],
             ['Aktualności', '/aktualnosci', []],
-            ['Działania', '/nasze-dzialania', []],
+            ['Działania', '/dzialania', Project::query()->where('site_id', $this->site->id)->where('is_published', true)->whereNull('parent_id')
+                ->orderBy('order')->get()->map(fn (Project $p) => [$p->nav_title ?: $p->title, '/dzialania/'.$p->slug])->all()],
             ['Przystanek Świetlica', '/projekt-autyzm', []],
-            ['Projekt PFRON', '/pfron-przystanek-swietlica', []],
+            ['Projekt PFRON', Project::query()->where('slug', 'pfron-przystanek-swietlica')->exists() ? '/dzialania/pfron-przystanek-swietlica' : '/pfron-przystanek-swietlica', []],
             ['BIP', '/'.config('bip.path', 'bip'), []],
             ['Kontakt', '/kontakt', []],
         ];
