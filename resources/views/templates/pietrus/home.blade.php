@@ -32,15 +32,17 @@
     $ptBipExternal = filled($ptBipHref) && $siteSettings->bipIsExternal();
     $ptAboutUrl = \App\Models\Page::forCurrentSite()->where('type', 'about')->where('is_published', true)->value('slug');
     $ptAboutUrl = $ptAboutUrl ? url($ptAboutUrl) : null;
-    // Misja: pierwszy akapit opublikowanej strony „Nasza misja” — edytuje się ją w Stronach, bez nowego pola.
+    // Misja: akapity opublikowanej strony „Nasza misja” (do 5) jako slajdy — edytuje się ją w Stronach, bez nowego pola.
     $ptMissionPage = \App\Models\Page::forCurrentSite()->where('is_published', true)
         ->where(fn ($q) => $q->where('slug', 'nasza-misja')->orWhere('slug', 'misja')->orWhere('slug', 'like', '%-misja'))
         ->orderByRaw("slug = 'nasza-misja' desc")->first();
-    $ptMission = null;
+    $ptMission = [];
     if ($ptMissionPage) {
-        preg_match('#<p[^>]*>(.*?)</p>#si', (string) $ptMissionPage->content, $ptM);
-        $ptMission = trim(html_entity_decode(strip_tags($ptM[1] ?? (string) $ptMissionPage->content), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        $ptMission = $ptMission !== '' ? \Illuminate\Support\Str::limit($ptMission, 600) : null;
+        preg_match_all('#<p[^>]*>(.*?)</p>#si', (string) $ptMissionPage->content, $ptM);
+        $ptMission = collect($ptM[1] ?: [(string) $ptMissionPage->content])
+            ->map(fn ($p) => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($p), ENT_QUOTES | ENT_HTML5, 'UTF-8'))))
+            ->filter(fn ($p) => mb_strlen($p) >= 40)
+            ->take(5)->map(fn ($p) => \Illuminate\Support\Str::limit($p, 600))->values()->all();
     }
 @endphp
 
@@ -107,11 +109,33 @@
                 <h2 id="pt-mission-title" class="pt-mission-label">
                     <i class="fa-solid fa-heart" aria-hidden="true"></i> Nasza misja
                 </h2>
-                <div>
-                    <p class="pt-mission-text">{{ $ptMission }}</p>
-                    <a href="{{ $ptMissionPage->publicUrl() }}" class="pt-btn pt-btn-light pt-mission-more">
-                        Poznaj fundację <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
+                {{-- Slider bez automatycznego przewijania (WCAG 2.2.2): strzałki i kropki; wszystkie slajdy w jednej komórce
+                     siatki, więc wysokość = najdłuższy akapit i nic nie skacze. Bez JS widać pierwszy slajd. --}}
+                @php $ptN = count($ptMission); @endphp
+                <div @if ($ptN > 1) x-data="{ i: 0, n: {{ $ptN }}, go(k) { this.i = (k + this.n) % this.n } }" role="region" aria-roledescription="karuzela" aria-label="Nasza misja" @endif>
+                    <div class="pt-mission-slides" @if ($ptN > 1) aria-live="polite" @endif>
+                        @foreach ($ptMission as $k => $ptText)
+                            <p class="pt-mission-text pt-mission-slide {{ $k === 0 ? 'is-on' : '' }}"
+                               @if ($ptN > 1) :class="{ 'is-on': i === {{ $k }} }" :aria-hidden="(i !== {{ $k }}).toString()" @if ($k > 0) aria-hidden="true" @endif
+                               role="group" aria-roledescription="slajd" aria-label="{{ $k + 1 }} z {{ $ptN }}" @endif>{{ $ptText }}</p>
+                        @endforeach
+                    </div>
+                    <div class="pt-mission-foot">
+                        <a href="{{ $ptMissionPage->publicUrl() }}" class="pt-btn pt-btn-light">
+                            Poznaj fundację <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        @if ($ptN > 1)
+                            <div class="pt-mission-nav">
+                                <button type="button" class="pt-mission-arrow" @click="go(i - 1)" aria-label="Poprzedni slajd misji"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                                <ul class="pt-mission-dots" role="list">
+                                    @foreach ($ptMission as $k => $ptText)
+                                        <li><button type="button" @click="go({{ $k }})" :aria-current="(i === {{ $k }}).toString()" aria-current="{{ $k === 0 ? 'true' : 'false' }}"><span class="sr-only">Slajd {{ $k + 1 }} z {{ $ptN }}</span></button></li>
+                                    @endforeach
+                                </ul>
+                                <button type="button" class="pt-mission-arrow" @click="go(i + 1)" aria-label="Następny slajd misji"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </section>

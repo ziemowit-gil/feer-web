@@ -177,7 +177,20 @@
     @media (min-width: 900px) { .pt-mission-grid { grid-template-columns: minmax(14rem, 1fr) 3fr; gap: 3.5rem; } }
     .pt-mission-label { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 0; font-size: .95rem; font-weight: 800; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
     .pt-mission-label i { font-size: 1.1rem; }
-    .pt-mission-more { margin-top: 2rem; }
+    .pt-mission-slides { display: grid; }
+    .pt-mission-slide { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility .35s; }
+    .pt-mission-slide.is-on { visibility: visible; opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .pt-mission-slide { transition: none; } }
+    .pt-mission-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2rem; }
+    .pt-mission-nav { display: flex; align-items: center; gap: .5rem; }
+    .pt-mission-arrow { width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background-color .15s, color .15s; }
+    .pt-mission-arrow:hover { background: #fff; color: var(--pt-accent); }
+    .pt-mission-dots { list-style: none; display: flex; margin: 0; padding: 0; }
+    .pt-mission-dots button { width: 2.75rem; height: 2.75rem; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .pt-mission-dots button::before { content: ""; width: .8rem; height: .8rem; border-radius: 999px; border: 2px solid #fff; transition: background-color .15s, transform .15s; }
+    .pt-mission-dots button[aria-current="true"]::before { background: #fff; transform: scale(1.15); }
+    .pt-mission-dots button:hover::before { background: rgba(255,255,255,.55); }
+    .pt-mission-arrow:focus-visible, .pt-mission-dots button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     .pt-mission-text { margin: 0; max-width: 62rem; font: 600 clamp(1.3rem, 2.4vw, 1.95rem)/1.5 'Roboto Slab', Georgia, serif; color: #fff; }
     @media (max-width: 899px) { .pt-mission::after { font-size: 11rem; top: -1.5rem; } }
     .pt-support { position: relative; overflow: hidden; border-radius: calc(var(--pt-radius) + .5rem); background: var(--pt-ink); color: #f5efe9; padding: clamp(2rem, 5vw, 4rem); display: grid; gap: 2rem; align-items: center; }
