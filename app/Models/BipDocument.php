@@ -65,17 +65,47 @@ class BipDocument extends Model implements HasMedia
     protected $fillable = [
         'title', 'slug', 'category', 'content', 'summary',
         'is_published', 'published_at', 'order', 'created_by', 'updated_by',
+        // Moduł BIP (modules/Bip) — kolumny z migracji 2026_12_03_6…; bez nich pomijane (BipSchema).
+        'author_name', 'produced_at',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
         'published_at' => 'datetime',
+        'produced_at'  => 'datetime',
         'order'        => 'integer',
     ];
+
+    /** Powód zmiany podany przez redaktora — zapisywany w wersji (HasRevisions) i w rejestrze zmian. */
+    public ?string $revisionReason = null;
 
     public function revisionFields(): array
     {
         return ['title', 'slug', 'category', 'content', 'summary'];
+    }
+
+    /** Metryczka zapisywana w każdej wersji (bez porównywania w historii). */
+    public function revisionExtraFields(): array
+    {
+        return array_values(array_filter(['author_name', 'produced_at'], fn ($c) => \Modules\Bip\Support\BipSchema::document($c)));
+    }
+
+    /** W BIP nic się nie kasuje — także starsze wersje treści. */
+    public function revisionLimit(): ?int
+    {
+        return null;
+    }
+
+    /** Kto wytworzył informację: osoba lub komórka z metryczki, a bez niej — wprowadzający. */
+    public function producerName(): string
+    {
+        return trim((string) ($this->author_name ?? '')) ?: ($this->creator?->name ?? 'redakcja');
+    }
+
+    /** Data i godzina wytworzenia informacji (bez osobnej daty — data wprowadzenia). */
+    public function producedAt(): \Illuminate\Support\Carbon
+    {
+        return $this->produced_at ?? $this->created_at ?? now();
     }
 
     public function scopePublished(Builder $query): Builder

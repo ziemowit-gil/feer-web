@@ -98,6 +98,9 @@
             </div>
         </div>
 
+        {{-- Moduł BIP: metryczka, powód zmiany i dalsze pola modułu (modules/Bip). --}}
+        @include('bip::admin.document-fields', ['document' => $document])
+
         {{-- Treść --}}
         <div class="p-6 rounded-md bg-white">
             <h2 class="mb-4 text-sm font-bold text-ink">Treść dokumentu</h2>

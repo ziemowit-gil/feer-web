@@ -43,6 +43,7 @@
                                     <th scope="col" class="px-4 py-3">Operacja</th>
                                     <th scope="col" class="px-4 py-3">Dokument</th>
                                     <th scope="col" class="px-4 py-3">Autor zmiany</th>
+                                    <th scope="col" class="px-4 py-3">Powód zmiany</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
@@ -82,6 +83,9 @@
                                         </td>
                                         <td class="px-4 py-3 text-muted">
                                             {{ $entry->user_name ?: '—' }}
+                                        </td>
+                                        <td class="px-4 py-3 text-muted">
+                                            {{ data_get($entry->properties, 'reason') ?: '—' }}
                                         </td>
                                     </tr>
                                 @endforeach

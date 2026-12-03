@@ -14,7 +14,7 @@ class ContentRevision extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['revisionable_type', 'revisionable_id', 'user_id', 'data'];
+    protected $fillable = ['revisionable_type', 'revisionable_id', 'user_id', 'reason', 'data'];
 
     protected $casts = ['data' => 'array'];
 

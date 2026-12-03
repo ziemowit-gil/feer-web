@@ -30,7 +30,7 @@ class BipDocumentRequest extends FormRequest
             'files.*'        => ['file', 'mimes:pdf,doc,docx,odt,xls,xlsx,ods,csv,zip,jpg,jpeg,png,webp', 'max:10240'],
             'remove_files'   => ['nullable', 'array'],
             'remove_files.*' => ['integer'],
-        ];
+        ] + \Modules\Bip\Support\DocumentFields::rules($this);
     }
 
     public function attributes(): array
@@ -40,6 +40,6 @@ class BipDocumentRequest extends FormRequest
             'slug'     => 'adres URL (slug)',
             'category' => 'kategoria',
             'summary'  => 'skrót',
-        ];
+        ] + \Modules\Bip\Support\DocumentFields::attributes();
     }
 }

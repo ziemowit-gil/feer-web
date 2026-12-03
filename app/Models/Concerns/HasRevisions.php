@@ -56,13 +56,27 @@ trait HasRevisions
             ->mapWithKeys(fn ($field) => [$field => $this->getAttribute($field)])
             ->all();
 
-        $this->revisions()->create([
-            'user_id' => auth()->id(),
-            'data' => $data,
-        ]);
+        $attributes = ['user_id' => auth()->id(), 'data' => $data];
+        // Powód zmiany (np. BIP: obywatel widzi przy każdej wersji, kto i dlaczego zmienił informację).
+        if (property_exists($this, 'revisionReason') && filled($this->revisionReason) && self::revisionReasonStored()) {
+            $attributes['reason'] = mb_substr((string) $this->revisionReason, 0, 500);
+        }
+        $this->revisions()->create($attributes);
 
-        $keep = $this->revisions()->take($this->maxRevisions)->pluck('id');
-        $this->revisions()->whereNotIn('id', $keep)->delete();
+        // Model może wyłączyć przycinanie (revisionLimit() === null — np. BIP, gdzie nic się nie kasuje).
+        $limit = method_exists($this, 'revisionLimit') ? $this->revisionLimit() : $this->maxRevisions;
+        if ($limit !== null) {
+            $keep = $this->revisions()->take($limit)->pluck('id');
+            $this->revisions()->whereNotIn('id', $keep)->delete();
+        }
+    }
+
+    /** Czy tabela wersji ma kolumnę `reason` (wdrożenie bywa bez migracji). */
+    private static function revisionReasonStored(): bool
+    {
+        static $stored = null;
+
+        return $stored ??= \Illuminate\Support\Facades\Schema::hasColumn('content_revisions', 'reason');
     }
 
     /** Przywróć pola z danej wersji (tworzy przy tym nową wersję bieżącą). */

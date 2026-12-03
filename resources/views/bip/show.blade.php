@@ -37,46 +37,9 @@
                         <p class="mt-4 text-lg text-muted leading-relaxed">{{ $bipDocument->summary }}</p>
                     @endif
 
-                    {{-- Metadane BIP — wymóg ustawowy --}}
-                    <dl class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted border-t border-gray-100 pt-4">
-                        <div class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-user text-[0.65rem]" aria-hidden="true"></i>
-                            <dt class="font-semibold">Wytworzył/-a i udostępnił/-a:</dt>
-                            <dd>{{ $bipDocument->creator?->name ?? 'redakcja' }}</dd>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-check text-[0.65rem]" aria-hidden="true"></i>
-                            <dt class="font-semibold">Data udostępnienia:</dt>
-                            <dd>
-                                <time datetime="{{ ($bipDocument->published_at ?? $bipDocument->created_at)->toIso8601String() }}">
-                                    {{ ($bipDocument->published_at ?? $bipDocument->created_at)->locale('pl')->isoFormat('D MMMM YYYY') }}
-                                </time>
-                            </dd>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-plus text-[0.65rem]" aria-hidden="true"></i>
-                            <dt class="font-semibold">Data wytworzenia (wprowadzenia):</dt>
-                            <dd>
-                                <time datetime="{{ $bipDocument->created_at->toIso8601String() }}">
-                                    {{ $bipDocument->created_at->locale('pl')->isoFormat('D MMMM YYYY') }}
-                                </time>
-                            </dd>
-                        </div>
-                        @if ($bipDocument->updated_at->ne($bipDocument->created_at))
-                            <div class="flex items-center gap-1.5">
-                                <i class="fa-solid fa-calendar-pen text-[0.65rem]" aria-hidden="true"></i>
-                                <dt class="font-semibold">Ostatnia zmiana:</dt>
-                                <dd>
-                                    <time datetime="{{ $bipDocument->updated_at->toIso8601String() }}">
-                                        {{ $bipDocument->updated_at->locale('pl')->isoFormat('D MMMM YYYY') }}
-                                    </time>
-                                    @if ($bipDocument->updater)
-                                        — {{ $bipDocument->updater->name }}
-                                    @endif
-                                </dd>
-                            </div>
-                        @endif
-                    </dl>
+                    {{-- Data udostępnienia w nagłówku; pełna metryczka (moduł BIP) pod treścią i plikami. --}}
+                    @php $bipPub = $bipDocument->published_at ?? $bipDocument->created_at; @endphp
+                    <p class="mt-5 text-sm text-muted">Udostępniono: <time datetime="{{ $bipPub->toIso8601String() }}">{{ $bipPub->locale('pl')->isoFormat('D MMMM YYYY, HH:mm') }}</time></p>
                 </header>
 
                 {{-- Treść dokumentu --}}
@@ -114,6 +77,8 @@
                         </ul>
                     </section>
                 @endif
+
+                @include('bip::partials.metryczka', ['bipDocument' => $bipDocument])
 
                 {{-- ── Historia edycji dokumentu ── --}}
                 @if ($history->isNotEmpty())

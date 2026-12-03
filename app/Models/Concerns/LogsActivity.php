@@ -18,6 +18,10 @@ trait LogsActivity
     public function recordActivity(string $event): void
     {
         $properties = ['label' => $this->activityLabel()];
+        // Powód zmiany podany przy zapisie (np. dokument BIP) — widoczny w rejestrze zmian.
+        if (property_exists($this, 'revisionReason') && filled($this->revisionReason)) {
+            $properties['reason'] = mb_substr((string) $this->revisionReason, 0, 500);
+        }
         // Edycja: które pola i z czego na co (jak sys_log w TYPO3). Pomijamy znaczniki czasu i dane wrażliwe,
         // a długie treści (HTML, bloki) tylko odnotowujemy — pełne wersje są w historii zmian.
         if ($event === 'updated') {

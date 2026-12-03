@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BipDocumentRequest;
 use App\Models\BipDocument;
 use Illuminate\Support\Str;
+use Modules\Bip\Support\DocumentFields;
 
 /**
  * Panel admin: CRUD dokumentów BIP (Biuletyn Informacji Publicznej).
@@ -35,7 +36,9 @@ class BipDocumentController extends Controller
     /** Zapisuje nowy dokument BIP wraz z załącznikami. */
     public function store(BipDocumentRequest $request)
     {
-        $document = BipDocument::create($this->prepare($request));
+        $document = new BipDocument($this->prepare($request));
+        DocumentFields::beforeSave($document, $request);
+        $document->save();
         $this->syncFiles($document, $request);
 
         return redirect()->route('admin.bip-dokumenty.index')
@@ -51,7 +54,9 @@ class BipDocumentController extends Controller
     /** Aktualizuje dokument BIP wraz z załącznikami. */
     public function update(BipDocumentRequest $request, BipDocument $bipDocument)
     {
-        $bipDocument->update($this->prepare($request, $bipDocument->id));
+        $bipDocument->fill($this->prepare($request, $bipDocument->id));
+        DocumentFields::beforeSave($bipDocument, $request);
+        $bipDocument->save();
         $this->syncFiles($bipDocument, $request);
 
         return redirect()->route('admin.bip-dokumenty.index')
@@ -91,7 +96,7 @@ class BipDocumentController extends Controller
      */
     private function prepare(BipDocumentRequest $request, ?int $currentId = null): array
     {
-        $data = $request->safe()->except(['files', 'remove_files']);
+        $data = DocumentFields::data($request->safe()->except(['files', 'remove_files']));
         $data['is_published'] = $request->boolean('is_published');
         $data['order'] = (int) ($data['order'] ?? 0);
 
