@@ -95,9 +95,18 @@ final class HubClient
         } catch (Throwable) {
         }
 
-        $template = null;
+        $moduleNames = [];
         try {
-            $template = \App\Models\SiteSetting::current()->site_template ?? null;
+            $moduleNames = app(ModuleManager::class)->active()->map(fn ($m) => (string) $m->name)->all();
+        } catch (Throwable) {
+        }
+
+        $template = null;
+        $siteName = null;
+        try {
+            $settings = \App\Models\SiteSetting::current();
+            $template = $settings->site_template ?? null;
+            $siteName = $settings->site_name ?? null;
         } catch (Throwable) {
         }
 
@@ -107,7 +116,10 @@ final class HubClient
             'edition' => Edition::current(),
             'edition_reason' => Edition::reason(),
             'modules' => $modules,
+            'module_names' => $moduleNames,
             'template' => $template,
+            'site_name' => $siteName,
+            'demo_gate' => DemoGate::active(),
             'php' => PHP_VERSION,
             'laravel' => app()->version(),
             'branch' => self::branch(),

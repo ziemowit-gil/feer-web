@@ -17,7 +17,7 @@ class SsoController extends Controller
     public function __invoke(Request $request): RedirectResponse
     {
         $data = HubSso::verify((string) $request->query('t', ''), $request->getHost());
-        abort_if($data === null, 403, 'Link logowania z usługi weCMS jest nieprawidłowy albo wygasł. Kliknij przycisk w usłudze jeszcze raz.');
+        abort_if($data === null || $data['act'] !== '', 403, 'Link logowania z usługi weCMS jest nieprawidłowy albo wygasł. Kliknij przycisk w usłudze jeszcze raz.');
 
         $user = HubSso::adminFor($data['email']);
         abort_if($user === null, 403, 'W tej instalacji nie ma aktywnego konta administratora.');
