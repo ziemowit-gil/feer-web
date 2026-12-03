@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AnnualReport;
+use App\Models\BipDocument;
 use App\Models\HeroSlide;
 use App\Models\NavItem;
 use App\Models\News;
@@ -74,6 +76,7 @@ class ImportPietrusSite extends Command
         $this->importPosts($posts, $postSlugs);
         $this->slides($pages);
         $this->menu($pageIds);
+        $this->bip();
 
         $this->info('Gotowe: '.count($pageIds).' stron, '.count($posts).' aktualności, '.count($this->files).' plików.');
 
@@ -339,7 +342,7 @@ class ImportPietrusSite extends Command
             ['Działania', '/nasze-dzialania', []],
             ['Przystanek Świetlica', '/projekt-autyzm', []],
             ['Projekt PFRON', '/pfron-przystanek-swietlica', []],
-            ['BIP', '/bip', []],
+            ['BIP', '/bip#sprawozdania', []],
             ['Kontakt', '/kontakt', []],
         ];
         foreach ($tree as $i => [$label, $url, $children]) {
@@ -351,12 +354,75 @@ class ImportPietrusSite extends Command
         $this->line('Menu główne: '.count($tree).' pozycji.');
     }
 
+    // ── BIP: sprawozdania roczne i dokumenty ze strony /bip ──────────
+
+    /**
+     * Strona /bip na pietrus.org.pl to lista plików: statut, standardy ochrony małoletnich, sprawozdania
+     * finansowe i merytoryczne z lat. Sprawozdania trafiają do modułu „Sprawozdania” (tabela „Sprawozdania
+     * roczne” na /bip), pozostałe pliki do dokumentów BIP. Link, którego nazwa pliku wskazuje inny rok niż
+     * opis (pomyłka na starej stronie), jest pomijany z ostrzeżeniem.
+     */
+    private function bip(): void
+    {
+        $page = $this->wp('pages', ['slug' => 'bip', '_fields' => 'content'])[0] ?? null;
+        if (! $page) {
+            $this->warn('BIP: brak strony /bip w WordPressie.');
+
+            return;
+        }
+        preg_match_all('~<a[^>]+href="([^"#][^"]*)"[^>]*>(.*?)</a>~su', $page['content']['rendered'], $m, PREG_SET_ORDER);
+
+        $reports = 0;
+        $docs = [];
+        foreach ($m as [, $href, $label]) {
+            $label = trim(html_entity_decode(strip_tags($label), ENT_QUOTES, 'UTF-8'));
+            if (! str_contains($href, '/wp-content/uploads/') || $label === '') {
+                continue;
+            }
+            if (preg_match('~Sprawozdanie\s+(finansowe|merytoryczne).*?(\d{4})~iu', $label, $r)) {
+                $type = mb_strtolower($r[1]) === 'finansowe' ? 'financial' : 'substantive';
+                $year = (int) $r[2];
+                $fileName = basename(parse_url($href, PHP_URL_PATH));
+                if (preg_match('~(20\d\d)~', $fileName, $fy) && (int) $fy[1] !== $year) {
+                    $this->warn("  BIP: pomijam „{$label}” — plik {$fileName} jest z innego roku.");
+                    continue;
+                }
+                $report = AnnualReport::firstOrCreate(['year' => $year], [
+                    'is_published' => true, 'substantive_status' => 'not_yet', 'financial_status' => 'not_yet',
+                ]);
+                try {
+                    $report->addMediaFromUrl($this->absolute($href))->toMediaCollection($type);
+                    $report->update([$type.'_status' => 'published', 'is_published' => true]);
+                    $reports++;
+                } catch (\Throwable $e) {
+                    $this->warn('  BIP '.$href.': '.$e->getMessage());
+                }
+
+                continue;
+            }
+            $docs[] = [$label, $href];
+        }
+
+        foreach ($docs as $i => [$label, $href]) {
+            $category = Str::contains(mb_strtolower($label), 'statut') ? 'subject_status' : 'operations';
+            $doc = BipDocument::withoutGlobalScopes()->updateOrCreate(
+                ['site_id' => $this->site->id, 'slug' => Str::slug($label)],
+                ['title' => $label, 'category' => $category, 'content' => '<p>Dokument do pobrania poniżej.</p>',
+                    'is_published' => true, 'published_at' => now(), 'order' => $i + 1],
+            );
+            $doc->clearMediaCollection('files');
+            $this->attach($doc, $href, 'files');
+        }
+        $this->line('BIP: '.$reports.' plików sprawozdań, '.count($docs).' dokumentów.');
+    }
+
     private function fresh(): void
     {
         $sid = $this->site->id;
         Page::withoutGlobalScopes()->where('site_id', $sid)->orderByDesc('parent_id')->get()->each->forceDelete();
         News::withoutGlobalScopes()->where('site_id', $sid)->get()->each->forceDelete();
         HeroSlide::query()->where('site_id', $sid)->get()->each->delete();
+        AnnualReport::query()->get()->each->delete();
         $this->warn('Usunięto dotychczasowe strony, aktualności i slajdy witryny.');
     }
 
