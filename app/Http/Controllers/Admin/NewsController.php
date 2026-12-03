@@ -53,7 +53,19 @@ class NewsController extends Controller
             ->paginate(30)
             ->withQueryString();
 
+        // Adresy przycisków slajdów strony głównej — do przycisku „Przenieś na slider / Usuń ze slidera”.
+        $sliderEnabled = SiteSetting::current()->isModuleEnabled('hero');
+        $sliderUrls = [];
+        if ($sliderEnabled) {
+            $sliderId = \Illuminate\Support\Facades\Schema::hasTable('sliders') ? \App\Models\Slider::forPlacement('home')?->id : null;
+            $sliderUrls = \App\Models\HeroSlide::query()->forCurrentSite()
+                ->when($sliderId, fn ($q) => $q->where('slider_id', $sliderId), fn ($q) => $q->whereNull('slider_id'))
+                ->whereNotNull('button_url')->pluck('button_url')->flip()->all();
+        }
+
         return view('admin.news.index', [
+            'sliderEnabled' => $sliderEnabled,
+            'sliderUrls' => $sliderUrls,
             'news' => $news,
             'categories' => NewsCategory::orderBy('order')->orderBy('name')->get(),
             'q' => $search,
@@ -268,6 +280,69 @@ class NewsController extends Controller
         $news->delete();
 
         return redirect()->route('admin.newsy.index')->with('status', 'News został usunięty.');
+    }
+
+    /**
+     * Slajdy slidera strony głównej, które prowadzą do tej aktualności (rozpoznawane po adresie przycisku:
+     * pełny adres albo sama ścieżka). Bez kolumny news_id — działa bez migracji.
+     */
+    public static function sliderSlidesFor(News $news): \Illuminate\Support\Collection
+    {
+        if (! SiteSetting::current()->isModuleEnabled('hero')) {
+            return collect();
+        }
+        $url = $news->publicUrl();
+        $path = parse_url($url, PHP_URL_PATH) ?: $url;
+        $sliderId = \Illuminate\Support\Facades\Schema::hasTable('sliders') ? \App\Models\Slider::forPlacement('home')?->id : null;
+
+        return \App\Models\HeroSlide::query()->forCurrentSite()
+            ->when($sliderId, fn ($q) => $q->where('slider_id', $sliderId), fn ($q) => $q->whereNull('slider_id'))
+            ->whereIn('button_url', array_unique([$url, $path]))
+            ->get();
+    }
+
+    /**
+     * „Przenieś na slider / Usuń ze slidera” z listy aktualności: dodaje na początek slidera strony głównej slajd
+     * ze zdjęciem, tytułem i zajawką aktualności z przyciskiem do artykułu albo usuwa taki slajd.
+     */
+    public function toggleSlider(News $news)
+    {
+        if (! SiteSetting::current()->isModuleEnabled('hero')) {
+            return back()->with('error', 'Moduł slidera jest wyłączony w tej witrynie.');
+        }
+
+        $existing = self::sliderSlidesFor($news);
+        if ($existing->isNotEmpty()) {
+            $existing->each(fn ($slide) => $slide->delete());
+
+            return back()->with('status', 'Aktualność „'.$news->title.'” usunięto ze slidera.');
+        }
+
+        $media = $news->getFirstMedia('image');
+        if (! $media) {
+            return back()->with('error', 'Aktualność „'.$news->title.'” nie ma zdjęcia — dodaj je, zanim przeniesiesz ją na slider.');
+        }
+
+        $sliderId = \Illuminate\Support\Facades\Schema::hasTable('sliders') ? \App\Models\Slider::forPlacement('home')?->id : null;
+        $siblings = \App\Models\HeroSlide::query()->forCurrentSite()
+            ->when($sliderId, fn ($q) => $q->where('slider_id', $sliderId), fn ($q) => $q->whereNull('slider_id'));
+        (clone $siblings)->increment('order');
+
+        $data = [
+            'slider_id' => $sliderId,
+            'title' => Str::limit($news->title, 255, ''),
+            'text' => Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode((string) $news->excerpt)))), 300) ?: null,
+            'button_label' => 'Czytaj więcej',
+            'button_url' => $news->publicUrl(),
+            'order' => 0,
+        ];
+        if (\App\Models\HeroSlide::supportsImageAlt()) {
+            $data['image_alt'] = $news->image_alt;
+        }
+        $slide = \App\Models\HeroSlide::create($data);
+        $media->copy($slide, 'image');
+
+        return back()->with('status', 'Aktualność „'.$news->title.'” jest teraz pierwszym slajdem na stronie głównej.');
     }
 
     /**

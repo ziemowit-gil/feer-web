@@ -115,6 +115,19 @@
                                 @else
                                     <a href="{{ $item->previewUrl() }}" target="_blank" rel="noopener" class="{{ $iconBtn }}" title="Podgląd wersji roboczej (link ważny 14 dni)"><i class="fa-solid fa-eye" aria-hidden="true"></i><span class="sr-only">Podgląd wersji roboczej: {{ $item->title }} (nowa karta)</span></a>
                                 @endif
+                                @if ($sliderEnabled)
+                                    @php
+                                        $itemUrl = $item->publicUrl();
+                                        $onSlider = isset($sliderUrls[$itemUrl]) || isset($sliderUrls[parse_url($itemUrl, PHP_URL_PATH) ?: $itemUrl]);
+                                    @endphp
+                                    <button type="submit" form="slider-{{ $item->id }}" aria-pressed="{{ $onSlider ? 'true' : 'false' }}"
+                                        class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark {{ $onSlider ? 'bg-brand-light text-brand-dark hover:bg-gray-100 hover:text-red-700' : 'text-muted hover:bg-gray-100 hover:text-brand-dark' }}"
+                                        title="{{ $onSlider ? 'Usuń slajd tej aktualności ze slidera strony głównej' : 'Dodaj aktualność jako pierwszy slajd na stronie głównej' }}">
+                                        <i class="fa-solid fa-images" aria-hidden="true"></i>
+                                        <span class="hidden lg:inline">{{ $onSlider ? 'Usuń ze slidera' : 'Przenieś na slider' }}</span>
+                                        <span class="sr-only lg:hidden">{{ $onSlider ? 'Usuń ze slidera' : 'Przenieś na slider' }}</span><span class="sr-only">: {{ $item->title }}</span>
+                                    </button>
+                                @endif
                                 <button type="submit" form="clone-{{ $item->id }}" class="{{ $iconBtn }}" title="Utwórz kopię"><i class="fa-solid fa-copy" aria-hidden="true"></i><span class="sr-only">Utwórz kopię: {{ $item->title }}</span></button>
                                 @include('admin.partials.copy-to-site', ['action' => route('admin.newsy.copy-to-site', $item), 'siteId' => $item->site_id, 'label' => $item->title, 'note' => 'Kopia będzie szkicem w wybranej witrynie.', 'options' => [['name' => 'copy_image', 'label' => 'Zdjęcie'], ['name' => 'copy_tags', 'label' => 'Tagi']]])
                                 <button type="submit" form="delete-{{ $item->id }}" class="{{ $iconBtn }} hover:text-red-700" title="Przenieś do kosza"><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="sr-only">Przenieś do kosza: {{ $item->title }}</span></button>
@@ -132,6 +145,9 @@
     {{-- Formularze kopii i usuwania poza formularzem zbiorczym (formularze nie mogą być zagnieżdżone). --}}
     @foreach ($news as $item)
         <form id="clone-{{ $item->id }}" method="POST" action="{{ route('admin.newsy.klonuj', $item) }}" class="hidden">@csrf</form>
+        @if ($sliderEnabled)
+            <form id="slider-{{ $item->id }}" method="POST" action="{{ route('admin.newsy.slider', $item) }}" class="hidden">@csrf</form>
+        @endif
         <form id="delete-{{ $item->id }}" method="POST" action="{{ route('admin.newsy.destroy', $item) }}" class="hidden"
               data-confirm="Przenieść aktualność „{{ $item->title }}” do kosza?" @if ($item->clones_count > 0) data-clone-count="{{ $item->clones_count }}" @endif>
             @csrf
