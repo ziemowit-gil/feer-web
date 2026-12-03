@@ -311,6 +311,9 @@
     .pt-credit .wecms-mark-name b { font-weight: 800; }
     .pt-credit a { display: inline-flex; align-items: center; min-height: 2.25rem; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 4px; }
     .pt-credit a:hover { text-decoration-color: currentColor; color: #ffc9a8; }
+    .pt-pictograms { flex-basis: 100%; order: 3; margin: 0; padding-top: .75rem; border-top: 1px solid rgba(255,255,255,.12); font-size: .78rem; color: #cfc4bb; }
+    .pt-pictograms a { color: #f5efe9; text-decoration: underline; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 3px; }
+    .pt-pictograms a:hover { color: #ffc9a8; text-decoration-color: currentColor; }
     .pt-top {
         position: fixed; right: 1rem; bottom: 1rem; z-index: 30; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 0;
         background: var(--pt-accent); color: #fff; box-shadow: 0 10px 24px -10px rgba(31,27,24,.6); cursor: pointer;
@@ -328,9 +331,15 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
 .pt-prose a:hover { color: var(--pt-accent-dark); }
 .pt-nav > ul { gap: .25rem; }
 .pt-nav > ul > li > a, .pt-nav > ul > li > button, .pt-nav > ul > li > div > a, .pt-nav > ul > li > div > button {
-    text-transform: none; letter-spacing: 0; white-space: nowrap; font-size: .975rem; font-weight: 700;
+    text-transform: none; letter-spacing: 0; white-space: nowrap; font-size: 1rem; font-weight: 700;
 }
-.pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .5rem .7rem; }
+.pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .55rem .7rem; }
+@media (max-width: 1279.98px) { .pt-nav > ul { gap: 0; } .pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .55rem .45rem; } }
+/* Większe menu główne na szerokich ekranach (na 1024–1279 px zostaje mniejsze, żeby zmieściło się obok logo). */
+@media (min-width: 1280px) {
+    .pt-nav > ul > li > a, .pt-nav > ul > li > button, .pt-nav > ul > li > div > a, .pt-nav > ul > li > div > button { font-size: 1.15rem; }
+    .pt-nav > ul > li > a, .pt-nav > ul > li > div > a { padding: .6rem .8rem; }
+}
 /* Strzałka podmenu tuż przy nazwie i na tej samej wysokości co tekst. */
 .pt-nav > ul > li > div { gap: 0; }
 .pt-nav > ul > li > div > a:has(+ button) { padding-right: .25rem; }

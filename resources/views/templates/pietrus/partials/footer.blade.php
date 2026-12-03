@@ -116,6 +116,8 @@
                     <a href="https://ziemowitgil.pl" target="_blank" rel="noopener">Projekt i wykonanie: Ziemowit Gil<span class="sr-only"> (otwiera się w nowej karcie)</span></a>
                 </p>
             @endif
+            {{-- Podpis piktogramów dostępności (wymóg licencji CC BY-SA 4.0), w stopce zamiast paska pod nią. --}}
+            <p class="pt-pictograms">{!! \App\Support\AccessibilityPictograms::attribution() !!}</p>
         </div>
     </div>
 
