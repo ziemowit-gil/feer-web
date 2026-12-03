@@ -326,5 +326,54 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
 .pt-side-list a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--pt-accent-dark); }
 .pt-side-sub { border-left-width: 2px; }
 .pt-nav > ul > li > a:hover, .pt-nav > ul > li > div > a:hover { background: var(--pt-cream); color: var(--pt-accent); }
+/* ── BIP w szablonie „pietrus” ─────────────────────────────────────────────────────────────────────────────────
+   Wspólne widoki BIP (resources/views/bip*) mają własne style poza warstwą CSS — tu nadpisane selektorami z `body`
+   (wyższa szczegółowość), żeby BIP wyglądał jak reszta strony: krem, pomarańczowy akcent, szeryfowe nagłówki,
+   zaokrąglenia. Kontrast: tekst akcentu #b83a07 na bieli 5,8:1, na kremie 5,5:1; grafit na kremie ≥ 14:1. */
+body .bip-head { border-top: 6px solid var(--pt-orange); border-bottom: 1px solid var(--pt-line); background: var(--pt-cream); }
+body .bip-head-in { max-width: var(--pt-wrap); padding: 1.75rem 1.25rem; }
+body .bip-head-k { color: var(--pt-accent); letter-spacing: .12em; }
+body .bip-head-k a { color: var(--pt-accent); }
+body .bip-head-t { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 1.9rem); color: var(--pt-ink); }
+body .bip-head-s { color: var(--pt-muted); }
+body .bip-back { border: 2px solid var(--pt-accent); border-radius: 999px; color: var(--pt-accent); background: #fff; }
+body .bip-back:hover { background: var(--pt-accent); color: #fff; }
+body .bip-back:focus-visible { outline-color: var(--pt-ink); }
+body .bip-wrap { max-width: var(--pt-wrap); padding: 2.5rem 1.25rem 4rem; gap: 2.5rem; }
+@media (min-width: 1024px) { body .bip-wrap { grid-template-columns: 17rem minmax(0, 1fr); } }
+body .bm-nav { border-radius: 1.25rem; background: var(--pt-cream); }
+body .bm-group-h { color: var(--pt-muted); }
+body .bm-link { border-radius: 0 .75rem .75rem 0; color: var(--pt-ink); }
+body .bm-link i { color: var(--pt-accent); }
+body .bm-link:hover { background: var(--pt-sand); }
+body .bm-link[aria-current="page"] { border-left-color: var(--pt-accent); background: #fff; }
+body .bip-search { border-radius: 1.25rem; background: var(--pt-sand); padding: 1.5rem 1.75rem; }
+body .bip-search-label { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; color: var(--pt-ink); }
+body .bip-search-input { border: 2px solid var(--pt-ink); border-radius: 999px; padding: .5rem 1.25rem; }
+body .bip-search-btn { border-color: var(--pt-accent); border-radius: 999px; background: var(--pt-accent); }
+body .bip-search-btn:hover { border-color: var(--pt-accent-dark); background: var(--pt-accent-dark); }
+body .bip-search-hint { color: var(--pt-text); }
+body .bip-search-hint a { color: var(--pt-accent); }
+body .bip-intro h2, body .bip-intro h3 { font-family: 'Roboto Slab', Georgia, serif; color: var(--pt-ink); }
+body .bip-intro li::marker { color: var(--pt-accent); }
+body .bip-intro a { color: var(--pt-accent); }
+body .bip-h2 { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; color: var(--pt-ink); }
+body .bip-tile { border: 1px solid var(--pt-line); border-radius: 1.25rem; background: #fff; color: var(--pt-ink); transition: border-color .15s, background .15s; }
+body .bip-tile:hover { border-color: var(--pt-accent); background: var(--pt-cream); color: var(--pt-ink); }
+body .bip-tile:hover .bip-tile-i, body .bip-tile-i { color: var(--pt-accent); }
+body .bip-tile:focus-visible { outline: 3px solid var(--pt-ink); }
+body .bip-tile-f { border-color: transparent; }
+body .bip-tile-f:hover { border-color: transparent; filter: brightness(.92); }
+body .bip-cat { border-bottom: 3px solid var(--pt-orange); font-family: 'Roboto Slab', Georgia, serif; font-size: 1.15rem; font-weight: 700; color: var(--pt-ink); }
+body .bip-doc { border: 1px solid var(--pt-line); border-radius: 1rem; }
+body .bip-doc:hover, body .bip-doc:focus-within { border-color: var(--pt-accent); background: var(--pt-cream); }
+body .bip-doc-t { color: var(--pt-ink); }
+body .bip-doc-t:hover { color: var(--pt-accent); }
+body .bip-doc-files { border-radius: 999px; background: var(--pt-ink); }
+body .bip-doc-s, body .bip-doc-meta { color: var(--pt-text); }
+body .bip-tbl th { border-bottom-color: var(--pt-orange); }
+body .bip-tbl td { border-bottom-color: var(--pt-line); }
+body .bip-tbl tbody tr:hover { background: var(--pt-cream); }
+body .bip-tbl a { color: var(--pt-accent); }
 </style>
 @endonce
