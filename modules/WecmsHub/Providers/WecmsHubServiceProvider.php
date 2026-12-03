@@ -30,6 +30,9 @@ class WecmsHubServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'wecms-hub');
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
+        // Wersja demo (login i hasło na stronie zamiast HTTP Basic) — działa tylko, gdy są ustawione dane.
+        $this->app['router']->pushMiddlewareToGroup('web', \Modules\WecmsHub\Http\Middleware\DemoGateMiddleware::class);
+
         if (config('wecms-hub.apply_keys')) {
             $this->applyKeys();
         }

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
  */
 final class HubSso
 {
-    /** @return array{email: string, by: string}|null */
+    /** @return array{email: string, by: string, act: string}|null act: '' = logowanie, 'sync' = synchronizacja teraz */
     public static function verify(string $link, string $host): ?array
     {
         $token = HubClient::token();
@@ -42,7 +42,7 @@ final class HubSso
             return null;
         }
 
-        return ['email' => (string) ($payload['email'] ?? ''), 'by' => (string) ($payload['by'] ?? '')];
+        return ['email' => (string) ($payload['email'] ?? ''), 'by' => (string) ($payload['by'] ?? ''), 'act' => (string) ($payload['act'] ?? '')];
     }
 
     /** Administrator o tym samym adresie co osoba w usłudze, inaczej pierwszy aktywny administrator. */
