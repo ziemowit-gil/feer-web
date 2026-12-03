@@ -22,10 +22,11 @@ class DemoGateMiddleware
             return $next($request);
         }
 
-        $next = $request->isMethod('GET') ? $request->getRequestUri() : '/';
+        $read = in_array($request->method(), ['GET', 'HEAD'], true);
+        $next = $read ? $request->getRequestUri() : '/';
 
         return response()
-            ->view('wecms-hub::demo-gate', ['next' => $next, 'siteName' => self::siteName()], $request->isMethod('GET') ? 200 : 403)
+            ->view('wecms-hub::demo-gate', ['next' => $next, 'siteName' => self::siteName()], $read ? 200 : 403)
             ->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Cache-Control', 'no-store');
     }
