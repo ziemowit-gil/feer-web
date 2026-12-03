@@ -1,0 +1,92 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\HeroSlide;
+use App\Models\Page;
+use App\Models\SiteSetting;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Szablon „pietrus”: rejestracja, strona główna (hero z pierwszego slajdu, „Jak pomagamy” z kolejnych, blok 1,5%)
+ * i podstrony z menu bocznym działu zamiast kafelków podstron.
+ */
+class TemplatePietrusTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function useTemplate(array $extra = []): void
+    {
+        $reset = fn () => \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
+        $reset();
+        SiteSetting::current()->forceFill(['site_template' => 'pietrus'] + $extra)->save();
+        $reset();
+    }
+
+    private function page(string $title, string $slug, array $extra = []): Page
+    {
+        return Page::create($extra + ['title' => $title, 'slug' => $slug, 'type' => 'standard', 'is_published' => true]);
+    }
+
+    public function test_szablon_jest_w_ustawieniach(): void
+    {
+        $this->assertArrayHasKey('pietrus', SiteSetting::SITE_TEMPLATES);
+        $this->assertArrayHasKey('pietrus', SiteSetting::SITE_TEMPLATE_BRIEF);
+        $this->assertContains('pietrus', config('editions.paid_templates'));
+    }
+
+    public function test_strona_glowna_ma_hero_jak_pomagamy_i_krs(): void
+    {
+        $this->useTemplate(['krs_number' => '0000123456', 'tagline' => 'Wspieramy dzieci i rodziców']);
+        HeroSlide::create(['title' => 'Razem dla dzieci', 'text' => 'Terapia i edukacja.', 'order' => 1]);
+        HeroSlide::create(['title' => 'Wsparcie dla dzieci', 'text' => 'Zajęcia pozaszkolne.', 'button_url' => '/dzialania/dzieci', 'order' => 2]);
+        HeroSlide::create(['title' => 'Wsparcie dla rodziców', 'text' => 'Warsztaty i psycholog.', 'order' => 3]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('pt-hero', $html);
+        $this->assertMatchesRegularExpression('~<h1[^>]*>\s*Razem dla dzieci\s*</h1>~', $html);
+        $this->assertStringContainsString('Jak pomagamy', $html);
+        $this->assertStringContainsString('Wsparcie dla rodziców', $html);
+        $this->assertStringContainsString('0000123456', $html);
+        $this->assertStringContainsString('class="pt-header pt-scope"', $html);
+        $this->assertStringContainsString('class="pt-footer pt-scope"', $html);
+        // Styl wstawiony raz, mimo że dołączają go i nagłówek, i stopka.
+        $this->assertSame(1, substr_count($html, '--pt-orange: #eb5310'));
+    }
+
+    public function test_podstrona_dzialu_ma_menu_boczne_zamiast_kafelkow(): void
+    {
+        $this->useTemplate();
+        $root = $this->page('Nasze działania', 'nasze-dzialania', ['content' => '<p>Nasze działania</p>']);
+        $kids = $this->page('Zajęcia dla dzieci', 'zajecia-dla-dzieci', ['parent_id' => $root->id, 'order' => 1]);
+        $parents = $this->page('Zajęcia dla rodziców', 'zajecia-dla-rodzicow', ['parent_id' => $root->id, 'order' => 2, 'content' => '<p>Wsparcie psychologów</p>']);
+        $this->page('Warsztaty', 'warsztaty', ['parent_id' => $parents->id, 'order' => 1]);
+
+        $html = $this->get('/zajecia-dla-rodzicow')->assertOk()->getContent();
+
+        $this->assertStringContainsString('pt-side', $html);
+        $this->assertStringContainsString('Wsparcie psychologów', $html);
+        $this->assertMatchesRegularExpression('~<a href="[^"]*zajecia-dla-rodzicow"[^>]*aria-current="page"~', $html);
+        $this->assertStringContainsString('zajecia-dla-dzieci', $html);
+        // Gałąź bieżącej strony rozwinięta.
+        $this->assertStringContainsString('Warsztaty', $html);
+        $this->assertStringNotContainsString('kc-child-card', $html);
+
+        // Strona działu: menu z jej podstronami.
+        $rootHtml = $this->get('/nasze-dzialania')->assertOk()->getContent();
+        $this->assertStringContainsString('id="pt-side-list"', $rootHtml);
+        $this->assertStringContainsString('Zajęcia dla dzieci', $rootHtml);
+    }
+
+    public function test_strona_bez_podstron_nie_ma_menu_bocznego(): void
+    {
+        $this->useTemplate();
+        $this->page('Kontakt z nami', 'kontakt-z-nami', ['content' => '<p>Napisz</p>']);
+
+        $html = $this->get('/kontakt-z-nami')->assertOk()->getContent();
+        $this->assertStringNotContainsString('id="pt-side-list"', $html);
+        $this->assertStringContainsString('pt-page-title', $html);
+    }
+}

@@ -1,0 +1,216 @@
+{{--
+    Strona główna szablonu „pietrus”.
+    Treść pochodzi z istniejących modułów, bez nowych pól w ustawieniach:
+      • hero — pierwszy slajd (Slider: tytuł, tekst, zdjęcie, dwa przyciski); bez slajdów: nazwa i opis witryny,
+      • „Jak pomagamy” — kolejne slajdy jako naprzemienne bloki zdjęcie + tekst (np. „Wsparcie dla dzieci”, „…dla rodziców”),
+      • aktualności — trzy najnowsze wpisy,
+      • wsparcie — KRS do 1,5% podatku, numer konta i przycisk „Wesprzyj nas” (moduł „Wsparcie”),
+      • partnerzy — logotypy z modułu Partnerzy.
+    Pusta sekcja się nie pokazuje.
+--}}
+@extends('layouts.site')
+
+@section('title', $siteSettings->site_name)
+@section('meta_description', $siteSettings->meta_description)
+
+@section('content')
+@php
+    $ptSlides = $slides->values();
+    $hero = $ptSlides->first();
+    $pillars = $ptSlides->slice(1)->values();
+    $ptSupportUrl = $siteSettings->isModuleEnabled('support') && \Illuminate\Support\Facades\Route::has('support.show')
+        ? route('support.show') : null;
+    $ptAboutUrl = \App\Models\Page::forCurrentSite()->where('type', 'about')->where('is_published', true)->value('slug');
+    $ptAboutUrl = $ptAboutUrl ? url($ptAboutUrl) : null;
+@endphp
+
+<div class="pt-scope">
+
+    {{-- ── Hero ─────────────────────────────────────────────── --}}
+    <section class="pt-hero" aria-labelledby="pt-hero-title">
+        <div class="pt-wrap pt-hero-grid">
+            <div>
+                @if ($siteSettings->tagline && $hero?->title)
+                    <span class="pt-eyebrow">{{ $siteSettings->site_name }}</span>
+                @endif
+                <h1 id="pt-hero-title">{{ $hero?->title ?: $siteSettings->site_name }}</h1>
+                @if ($hero?->text || $siteSettings->tagline)
+                    <p class="pt-lead max-w-xl">{{ $hero?->text ?: $siteSettings->tagline }}</p>
+                @endif
+
+                <div class="pt-hero-actions">
+                    @if ($hero?->button_url && $hero?->button_label)
+                        <a href="{{ $hero->button_url }}" class="pt-btn pt-btn-primary">
+                            {{ $hero->button_label }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    @elseif ($ptSupportUrl)
+                        <a href="{{ $ptSupportUrl }}" class="pt-btn pt-btn-primary">
+                            <i class="fa-solid fa-heart" aria-hidden="true"></i> Wesprzyj nas
+                        </a>
+                    @endif
+                    @if ($hero?->button2_url && $hero?->button2_label)
+                        <a href="{{ $hero->button2_url }}" class="pt-btn pt-btn-ghost">{{ $hero->button2_label }}</a>
+                    @elseif ($ptAboutUrl)
+                        <a href="{{ $ptAboutUrl }}" class="pt-btn pt-btn-ghost">Poznaj nas</a>
+                    @endif
+                </div>
+            </div>
+
+            <div class="pt-hero-media">
+                <svg class="pt-hero-dots" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                    <defs><pattern id="pt-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="currentColor"/></pattern></defs>
+                    <rect width="120" height="120" fill="url(#pt-dots)"/>
+                </svg>
+                <span class="pt-hero-blob b1" aria-hidden="true"></span>
+                <span class="pt-hero-blob b2" aria-hidden="true"></span>
+                <div class="pt-hero-photo">
+                    @if ($hero?->image_url)
+                        <img src="{{ $hero->image_url }}" alt="{{ $hero->image_alt ?? '' }}" fetchpriority="high">
+                    @elseif ($siteSettings->logoUrl())
+                        <img src="{{ $siteSettings->logoUrl() }}" alt="" style="object-fit:contain;padding:18%">
+                    @endif
+                </div>
+                @if ($siteSettings->krs_number)
+                    <div class="pt-hero-badge">
+                        <span class="i" aria-hidden="true"><i class="fa-solid fa-hand-holding-heart"></i></span>
+                        <span><strong>Przekaż 1,5% podatku</strong><small>KRS {{ $siteSettings->krs_number }}</small></span>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- ── Jak pomagamy ─────────────────────────────────────── --}}
+    @if ($pillars->isNotEmpty())
+        <section class="pt-section" aria-labelledby="pt-help-title">
+            <div class="pt-wrap">
+                <div class="mb-12 max-w-2xl">
+                    <span class="pt-eyebrow">Nasze działania</span>
+                    <h2 id="pt-help-title" class="pt-title">Jak pomagamy</h2>
+                </div>
+                <div>
+                    @foreach ($pillars as $i => $slide)
+                        <article class="pt-pillar">
+                            <div class="pt-pillar-media">
+                                @if ($slide->image_url)
+                                    <img src="{{ $slide->image_url }}" alt="{{ $slide->image_alt ?? '' }}" loading="lazy">
+                                @else
+                                    <div class="ph" aria-hidden="true"><i class="fa-solid fa-hands-holding-child"></i></div>
+                                @endif
+                            </div>
+                            <div>
+                                <span class="pt-pillar-num" aria-hidden="true">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                                @if ($slide->title)
+                                    <h3 class="pt-title" style="font-size:clamp(1.5rem,2.6vw,2.1rem)">{{ $slide->title }}</h3>
+                                @endif
+                                @if ($slide->text)
+                                    <p class="pt-lead mt-4">{{ $slide->text }}</p>
+                                @endif
+                                @if ($slide->button_url)
+                                    <a href="{{ $slide->button_url }}" class="pt-btn pt-btn-ghost mt-6">
+                                        {{ $slide->button_label ?: 'Czytaj więcej' }}<span class="sr-only">: {{ $slide->title }}</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ── Aktualności ──────────────────────────────────────── --}}
+    @if ($newsItems->isNotEmpty())
+        <section class="pt-section" style="background:var(--pt-cream)" aria-labelledby="pt-news-title">
+            <div class="pt-wrap">
+                <div class="pt-section-head">
+                    <div>
+                        <span class="pt-eyebrow">Co u nas słychać</span>
+                        <h2 id="pt-news-title" class="pt-title">Aktualności</h2>
+                    </div>
+                    <a href="{{ route('news.index') }}" class="pt-link">Wszystkie aktualności <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="pt-cards">
+                    @foreach ($newsItems as $item)
+                        <article class="pt-card">
+                            <div class="pt-card-img">
+                                @if ($img = $item->imageUrlOrDefault())
+                                    <img src="{{ $img }}" alt="" loading="lazy">
+                                @endif
+                            </div>
+                            <div class="pt-card-body">
+                                @if ($item->published_at)
+                                    <time datetime="{{ $item->published_at->toDateString() }}">{{ $item->published_at->translatedFormat('j F Y') }}</time>
+                                @endif
+                                <h3><a href="{{ route('news.show', $item) }}">{{ $item->title }}</a></h3>
+                                @if ($item->excerpt)
+                                    <p>{{ \Illuminate\Support\Str::limit(strip_tags($item->excerpt), 140) }}</p>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ── Wsparcie: 1,5% i darowizny ───────────────────────── --}}
+    @if ($siteSettings->krs_number || $siteSettings->bank_account_number || $ptSupportUrl)
+        <section class="pt-section" aria-labelledby="pt-support-title">
+            <div class="pt-wrap">
+                <div class="pt-support">
+                    <div>
+                        <span class="pt-eyebrow">Każda pomoc ma znaczenie</span>
+                        <h2 id="pt-support-title" class="pt-title">Wesprzyj naszą fundację</h2>
+                        <p class="mt-4 max-w-xl">
+                            Przekaż 1,5% podatku albo darowiznę. Dzięki Twojemu wsparciu możemy prowadzić zajęcia, terapię
+                            i pomagać całym rodzinom.
+                        </p>
+                        @if ($ptSupportUrl)
+                            <a href="{{ $ptSupportUrl }}" class="pt-btn pt-btn-light mt-6">
+                                <i class="fa-solid fa-heart" aria-hidden="true" style="color:var(--pt-accent)"></i> Wesprzyj nas
+                            </a>
+                        @endif
+                    </div>
+                    @if ($siteSettings->krs_number || $siteSettings->bank_account_number)
+                        <dl class="pt-krs">
+                            @if ($siteSettings->krs_number)
+                                <dt>Numer KRS do 1,5%</dt>
+                                <dd>{{ $siteSettings->krs_number }}</dd>
+                            @endif
+                            @if ($siteSettings->bank_account_number)
+                                <dt>Numer konta</dt>
+                                <dd class="small">{{ $siteSettings->bank_account_number }}</dd>
+                            @endif
+                        </dl>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ── Partnerzy ────────────────────────────────────────── --}}
+    @if ($partners->isNotEmpty())
+        <section class="pt-section" style="padding-top:0" aria-labelledby="pt-partners-title">
+            <div class="pt-wrap text-center">
+                <span class="pt-eyebrow">Razem możemy więcej</span>
+                <h2 id="pt-partners-title" class="pt-title mb-10">Partnerzy i darczyńcy</h2>
+                <ul class="pt-partners">
+                    @foreach ($partners as $partner)
+                        <li>
+                            @if ($partner->url)
+                                <a href="{{ $partner->url }}" target="_blank" rel="noopener">
+                                    <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }} (otwiera się w nowej karcie)" loading="lazy">
+                                </a>
+                            @else
+                                <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" loading="lazy">
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+</div>
+@endsection

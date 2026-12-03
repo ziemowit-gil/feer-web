@@ -154,6 +154,8 @@
         @include('templates.podcasts.partials.header')
     @elseif ($siteTemplate === 'bu2')
         @include('templates.bu2.partials.header')
+    @elseif ($siteTemplate === 'pietrus')
+        @include('templates.pietrus.partials.header')
     @elseif ($siteTemplate === 'wrzos')
         @include('templates.wrzos.partials.topbar')
         @include('templates.wrzos.partials.header')

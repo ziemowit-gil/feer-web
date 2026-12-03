@@ -302,6 +302,20 @@ class HomeController extends Controller
         return view('templates.bu2.home', compact('slides', 'newsItems'));
     }
 
+    /**
+     * Strona główna szablonu „pietrus”: pierwszy slajd jako hero, kolejne jako „Jak pomagamy”, trzy aktualności,
+     * blok wsparcia (KRS, konto) i partnerzy.
+     */
+    private function pietrusHome(SiteSetting $settings, Collection $slides, Collection $partners)
+    {
+        $newsItems = $settings->isModuleEnabled('news')
+            ? News::published()->forCurrentSite()->with('category')->orderByDesc('published_at')->limit(3)->get()
+            : collect();
+        $slides = $settings->isModuleEnabled('hero') ? $slides->values() : collect();
+
+        return view('templates.pietrus.home', compact('slides', 'newsItems', 'partners'));
+    }
+
     /** Renderuje stronę główną w szablonie "wrzos" (siatka aktualności 4×2, blok "Kim jesteśmy?", karty wartości). */
     private function wrzosHome(SiteSetting $settings, Collection $partners)
     {
@@ -479,6 +493,9 @@ class HomeController extends Controller
         }
         if ($template === 'bu2') {
             return $this->bu2Home($settings, $slides);
+        }
+        if ($template === 'pietrus') {
+            return $this->pietrusHome($settings, $slides, $partners);
         }
         if ($template === 'wrzos') {
             return $this->wrzosHome($settings, $partners);

@@ -131,6 +131,11 @@ class PageController extends Controller
             return response()->view('templates.bu2.page', $data);
         }
 
+        // Szablon „pietrus”: podstrony z menu bocznym działu zamiast kafelków (templates/pietrus/page).
+        if (SiteSetting::current()->site_template === 'pietrus') {
+            return response()->view('templates.pietrus.page', $data);
+        }
+
         // Szablon „Strona działu": aktualności (opcjonalnie z jednej kategorii) do sekcji pod sliderem.
         if ($page->page_template === 'section' && $page->usesStandardLayout()) {
             $data['sectionPosts'] = $this->sectionPosts($page);
