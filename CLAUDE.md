@@ -8,7 +8,7 @@ Po każdej ukończonej zmianie dopisz ją na górę sekcji „Ostatnie zmiany”
 
 ## Ostatnie zmiany
 
-- 2026-12-03: **Piętrus — zespół w pasie misji jako lista** (): „Nasz zespół” — do 4 osób na ciemniejszej karcie (zdjęcie albo inicjały, gdy zdjęcie zastępcze z WP, imię, rola z .pt-person-role), linki „Poznaj cały zespół (+N)” i „Poznaj naszą misję”; na telefonie pod sliderem. Wgrane na wecms-pietrus.
+- 2026-12-03: **Piętrus — zespół w pasie misji jako lista** (7320a615): „Nasz zespół” — do 4 osób na ciemniejszej karcie (zdjęcie albo inicjały, gdy zdjęcie zastępcze z WP, imię, rola z .pt-person-role), linki „Poznaj cały zespół (+N)” i „Poznaj naszą misję”; na telefonie pod sliderem. Wgrane na wecms-pietrus.
 - 2026-12-03: **Piętrus — „Poznaj misję i zespół”** (6ef4ee8b): w pasie misji pod etykietą twarze do 5 osób (z kart `.pt-person` strony „Nasi specjaliści”), zdanie z liczbą specjalistów i linki „Poznaj naszą misję” / „Poznaj zespół”; „Poznaj fundację” prowadzi teraz do strony nadrzędnej misji (O Fundacji). Wgrane na wecms-pietrus.
 - 2026-12-03: **Piętrus — delikatnie inny układ nagłówka** (55129c42): pas menu wyższy (5,5rem), menu na środku między logo a lupą; od 1440 px logo 3,5rem i cienka kreska przed lupą. Sprawdzone 1024/1280/1440 px. Wgrane na wecms-pietrus.
 - 2026-12-03: **Piętrus — menu główne nieco większe** (99019a56): od 1280 px 1,2rem (było 1,15); na 1024–1279 bez zmian (1rem, więcej się nie mieści). Wgrane na wecms-pietrus.
