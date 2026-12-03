@@ -348,6 +348,18 @@ body { font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif; }
 .pt-nav *:not(.pt-btn), .pt-mobile nav *, .pt-side nav, .pt-side nav *, .pt-side-cta { border-radius: 0 !important; }
 .pt-side-list a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--pt-accent-dark); }
 .pt-side-sub { border-left-width: 2px; }
+/* Menu boczne inaczej niż ramka „Chcesz pomóc?”: pasek z lewej zamiast z góry, cienki podział pod nagłówkiem,
+   pozycje oddzielone liniami, bieżąca — jaśniejsze tło z pomarańczową kreską (biały tekst na #3a3531 ≈ 12:1). */
+.pt-side nav { border-top: 0; border-left: 6px solid var(--pt-orange); padding: 1.5rem 1.25rem 1rem; }
+.pt-side nav .pt-side-head { font-size: .8rem; font-family: inherit; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #ff8a4c; border-bottom: 1px solid rgba(255,255,255,.15); padding-bottom: .75rem; margin: 0 0 .5rem; }
+.pt-side nav .pt-side-list { gap: 0; }
+.pt-side nav .pt-side-list > li + li { border-top: 1px solid rgba(255,255,255,.1); }
+.pt-side nav .pt-side-list a { padding-inline: .75rem; }
+.pt-side nav .pt-side-list a:hover { background: rgba(255,255,255,.1); color: #fff; }
+.pt-side nav .pt-side-list a:hover i { color: #ff8a4c; }
+.pt-side nav .pt-side-list a.pt-latest:hover small { color: #cfc4bb; }
+.pt-side nav .pt-side-list a[aria-current="page"] { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 4px 0 0 var(--pt-orange); }
+.pt-side nav .pt-side-list a[aria-current="page"] i { color: #ff8a4c; }
 .pt-nav > ul > li > a:hover, .pt-nav > ul > li > div > a:hover { background: var(--pt-cream); color: var(--pt-accent); }
 /* ── BIP w szablonie „pietrus” ─────────────────────────────────────────────────────────────────────────────────
    Wspólne widoki BIP (resources/views/bip*) mają własne style poza warstwą CSS — tu nadpisane selektorami z `body`
