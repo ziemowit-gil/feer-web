@@ -177,6 +177,22 @@
     @media (min-width: 900px) { .pt-mission-grid { grid-template-columns: minmax(14rem, 1fr) 3fr; gap: 3.5rem; } }
     .pt-mission-label { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 0; font-size: .95rem; font-weight: 800; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
     .pt-mission-label i { font-size: 1.1rem; }
+    /* „Poznaj misję i zespół” pod etykietą misji: twarze zespołu, jedno zdanie, dwa linki (biały na #b83a07 ≈ 6:1). */
+    .pt-mission-side { display: grid; gap: 1.75rem; align-content: start; }
+    .pt-mission-team { display: grid; gap: 1rem; max-width: 19rem; }
+    .pt-team-faces { list-style: none; display: flex; margin: 0; padding: 0 0 0 .6rem; }
+    .pt-team-faces li { width: 3.5rem; height: 3.5rem; margin-left: -.6rem; border-radius: 999px; border: 3px solid var(--pt-accent); overflow: hidden; background: var(--pt-accent-dark); flex: none; }
+    .pt-team-faces img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pt-team-faces .pt-team-more { display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--pt-accent); font-weight: 800; font-size: .9rem; }
+    .pt-team-lead { margin: 0; color: #fff; font-size: .98rem; line-height: 1.55; }
+    .pt-team-links { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgba(255,255,255,.3); }
+    .pt-team-links li { border-bottom: 1px solid rgba(255,255,255,.3); }
+    .pt-team-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; color: #fff; font-weight: 800; text-decoration: none; }
+    .pt-team-links a i { transition: transform .15s; }
+    .pt-team-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .pt-team-links a:hover i { transform: translateX(4px); }
+    .pt-team-links a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .pt-team-links a i { transition: none; } }
     .pt-mission-slides { display: grid; }
     .pt-mission-slide { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility .35s; }
     .pt-mission-slide.is-on { visibility: visible; opacity: 1; }

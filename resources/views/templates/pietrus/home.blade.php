@@ -44,6 +44,16 @@
             ->filter(fn ($p) => mb_strlen($p) >= 40)
             ->take(5)->map(fn ($p) => \Illuminate\Support\Str::limit($p, 600))->values()->all();
     }
+    // Zespół do pasa misji: osoby (zdjęcie + imię) ze strony z kartami .pt-person (np. „Nasi specjaliści”) — bez nowego pola.
+    $ptTeamPage = \App\Models\Page::forCurrentSite()->where('is_published', true)->where('content', 'like', '%pt-person%')
+        ->orderByRaw("slug = 'nasi-specjalisci' desc")->first();
+    $ptTeam = [];
+    $ptTeamCount = 0;
+    if ($ptTeamPage) {
+        $ptTeamCount = substr_count((string) $ptTeamPage->content, 'class="pt-person"');
+        preg_match_all('#<article class="pt-person"><img src="([^"]+)" alt="([^"]*)"#u', (string) $ptTeamPage->content, $ptTm, PREG_SET_ORDER);
+        $ptTeam = array_slice(array_map(fn ($m) => ['src' => $m[1], 'name' => html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8')], $ptTm), 0, 5);
+    }
 @endphp
 
 <div class="pt-scope">
@@ -106,9 +116,31 @@
     @if ($ptMission)
         <section class="pt-mission" aria-labelledby="pt-mission-title">
             <div class="pt-wrap pt-mission-grid">
-                <h2 id="pt-mission-title" class="pt-mission-label">
-                    <i class="fa-solid fa-heart" aria-hidden="true"></i> Nasza misja
-                </h2>
+                <div class="pt-mission-side">
+                    <h2 id="pt-mission-title" class="pt-mission-label">
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i> Nasza misja
+                    </h2>
+                    @if ($ptTeamPage)
+                        {{-- „Poznaj misję i zespół”: zdjęcia kilku osób (dekoracyjne, nazwa w linku) i dwa odnośniki. --}}
+                        <div class="pt-mission-team">
+                            @if ($ptTeam !== [])
+                                <ul class="pt-team-faces" role="list" aria-hidden="true">
+                                    @foreach ($ptTeam as $ptP)
+                                        <li><img src="{{ $ptP['src'] }}" alt="" loading="lazy" width="56" height="56"></li>
+                                    @endforeach
+                                    @if ($ptTeamCount > count($ptTeam))
+                                        <li class="pt-team-more">+{{ $ptTeamCount - count($ptTeam) }}</li>
+                                    @endif
+                                </ul>
+                            @endif
+                            <p class="pt-team-lead">Za misją stoją ludzie: {{ $ptTeamCount }} {{ trans_choice('specjalista|specjalistów|specjalistów', $ptTeamCount) }}, którzy pracują z dziećmi na co dzień.</p>
+                            <ul class="pt-team-links" role="list">
+                                <li><a href="{{ $ptMissionPage->publicUrl() }}">Poznaj naszą misję <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+                                <li><a href="{{ $ptTeamPage->publicUrl() }}">Poznaj zespół <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+                            </ul>
+                        </div>
+                    @endif
+                </div>
                 {{-- Slider bez automatycznego przewijania (WCAG 2.2.2): strzałki i kropki; wszystkie slajdy w jednej komórce
                      siatki, więc wysokość = najdłuższy akapit i nic nie skacze. Bez JS widać pierwszy slajd. --}}
                 @php $ptN = count($ptMission); @endphp
@@ -121,7 +153,8 @@
                         @endforeach
                     </div>
                     <div class="pt-mission-foot">
-                        <a href="{{ $ptMissionPage->publicUrl() }}" class="pt-btn pt-btn-light">
+                        {{-- „Poznaj fundację” prowadzi do strony nadrzędnej misji (np. „O Fundacji”); misja i zespół mają linki obok. --}}
+                        <a href="{{ ($ptMissionPage->parent_id ? \App\Models\Page::where('is_published', true)->find($ptMissionPage->parent_id) : null)?->publicUrl() ?? $ptMissionPage->publicUrl() }}" class="pt-btn pt-btn-light">
                             Poznaj fundację <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
                         @if ($ptN > 1)
