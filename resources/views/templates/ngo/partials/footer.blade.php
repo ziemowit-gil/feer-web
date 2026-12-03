@@ -160,4 +160,5 @@
         </div>
     </div>
 
+    @include('partials.pictograms-credit-inline')
 </footer>
