@@ -313,11 +313,14 @@
 
     /* ── Osoby (zespół, władze) w treści strony ────────────────── */
     .pt-people { display: grid; gap: 1.5rem; margin-block: 1rem; }
-    .pt-person { display: grid; gap: 1.25rem; align-items: start; background: #fff; border: 1px solid var(--pt-line); border-radius: var(--pt-radius); padding: 1.25rem; }
-    @media (min-width: 640px) { .pt-person { grid-template-columns: 180px minmax(0, 1fr); gap: 1.75rem; padding: 1.5rem; } }
-    .pt-prose .pt-person img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.25rem; margin: 0; }
-    .pt-prose .pt-person h2 { margin: 0 0 .25rem; font-size: 1.35rem; }
-    .pt-prose .pt-person-role { margin: 0 0 1rem; color: var(--pt-accent); font-weight: 800; font-size: .95rem; }
+    /* Karty specjalistów bez ramki i tła (2026-12-03): osoby rozdzielone cienką linią, zdjęcie z kremowym „cieniem”
+       przesuniętym w prawo-dół, rola małymi wersalikami. Kontrast roli #b83a07 na bieli 5,8:1. */
+    .pt-person { display: grid; gap: 1.25rem; align-items: start; padding: 2rem 0; }
+    .pt-person + .pt-person { border-top: 1px solid var(--pt-line); }
+    @media (min-width: 640px) { .pt-person { grid-template-columns: 170px minmax(0, 1fr); gap: 2.25rem; padding: 2.5rem 0; } }
+    .pt-prose .pt-person img { width: calc(100% - 10px); max-width: 220px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.25rem 1.25rem 1.25rem 0; margin: 0; box-shadow: 10px 10px 0 var(--pt-sand); }
+    .pt-prose .pt-person h2 { margin: 0 0 .35rem; font-size: 1.45rem; }
+    .pt-prose .pt-person-role { display: inline-block; margin: 0 0 1rem; padding-bottom: .35rem; border-bottom: 3px solid var(--pt-orange); color: var(--pt-accent); font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
     .pt-prose .pt-person p { margin-block: .6rem; }
 
     /* ── Stopka ────────────────────────────────────────────────── */
