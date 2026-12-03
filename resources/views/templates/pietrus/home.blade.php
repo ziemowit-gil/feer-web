@@ -143,9 +143,12 @@
                 <div class="pt-cards">
                     @foreach ($newsItems as $item)
                         <article class="pt-card">
-                            <div class="pt-card-img">
-                                @if ($img = $item->imageUrlOrDefault())
+                            @php $img = $item->imageUrlOrDefault(); @endphp
+                            <div @class(['pt-card-img', 'is-empty' => ! $img])>
+                                @if ($img)
                                     <img src="{{ $img }}" alt="" loading="lazy">
+                                @else
+                                    <div class="pt-card-ph" aria-hidden="true"><i class="fa-regular fa-newspaper"></i></div>
                                 @endif
                             </div>
                             <div class="pt-card-body">
