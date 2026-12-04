@@ -54,4 +54,12 @@ class FeerNewsCardsTest extends TestCase
         $this->assertMatchesRegularExpression('/Wszystkie aktualności<span aria-hidden="true">→<\/span>/u', $html);
         $this->assertStringNotContainsString('aria-label="Zobacz wszystkie aktualności"', $html);
     }
+
+    public function test_zdjecie_aktualnosci_wypelnia_ramke_bez_szarych_pasow(): void
+    {
+        $view = file_get_contents(resource_path('views/templates/feer/partials/news.blade.php'));
+        $this->assertStringContainsString('class="aspect-[16/9] w-full object-cover"', $view);
+        $this->assertStringNotContainsString('object-contain', $view);
+        $this->assertStringNotContainsString('bg-gray-100', $view);
+    }
 }

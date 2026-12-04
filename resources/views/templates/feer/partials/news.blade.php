@@ -1,6 +1,6 @@
 {{--
     Szablon FEER — Aktualności: trzy równe, płaskie karty jak „Na skróty” (feer-card).
-    Kolejność w karcie: zdjęcie 16:9 (punkt ostrości z panelu; bez zdjęcia — jasny kafel z ikoną, żeby rząd był równy),
+    Kolejność w karcie: zdjęcie 16:9 wypełniające całą ramkę (object-cover, bez szarych pasów; kadr wg punktu ostrości z panelu; bez zdjęcia — jasny kafel z ikoną, żeby rząd był równy),
     wiersz meta „data · kategoria” zawsze na tej samej wysokości, tytuł (link na całą kartę), krótki zajawek
     (3 linie) i strzałka w prawym dolnym rogu. Bez cieni na stałe i bez przezroczystości treści.
 --}}
@@ -23,7 +23,7 @@
                     <article class="feer-card group relative flex w-full flex-col overflow-hidden rounded-md bg-gray-50 hover:bg-brand-light focus-within:ring-2 focus-within:ring-brand-dark" data-news-card>
                         @if ($item->image_url)
                             <img src="{{ $item->image_url }}" alt="{{ $item->image_alt ?? '' }}" loading="lazy"
-                                 class="aspect-[16/9] w-full bg-gray-100 object-contain"
+                                 class="aspect-[16/9] w-full object-cover"
                                  style="object-position: {{ (int) ($item->image_focal_x ?? 50) }}% {{ (int) ($item->image_focal_y ?? 50) }}%">
                         @else
                             <div class="flex aspect-[16/9] w-full items-center justify-center bg-brand-light text-4xl text-brand-dark" aria-hidden="true" data-news-placeholder>
