@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * 1) Opis slajdu bywa dłuższy niż 255 znaków (formularz slajdu przyjmuje 500, lead z „Zakończ leada” do 500) — kolumna text → TEXT.
- * 2) Slajdy zrobione z aktualności dostają aktualny lead (oznaczony lead → zajawka → początek treści, bez ramki partnera):
+ * 2) Slajdy zrobione z aktualności dostają aktualny opis: tylko lead oznaczony „Zakończ leada”, bez niego pusty (bez ramki partnera);
  *    wcześniej zapisane opisy były ucięte razem z ramką „Materiał partnera…” i po jej wycięciu zostawało samo „Gdy…”.
  */
 return new class extends Migration

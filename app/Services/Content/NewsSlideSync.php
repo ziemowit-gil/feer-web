@@ -16,25 +16,18 @@ use Illuminate\Support\Str;
  */
 class NewsSlideSync
 {
-    /** Lead: akapity oznaczone jako lead, potem zajawka, a bez niej początek treści (bez powtórzonego tytułu), do ok. 220 znaków na granicy słowa. */
+    /** Opis slajdu: tylko akapity oznaczone „Zakończ leada” (do 500 znaków, bez ramki partnera); bez nich null — slajd bez opisu. */
     public static function lead(News $news): ?string
     {
         $plain = fn (?string $html) => self::withoutPartnerNote(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<\/(p|div|h[1-6]|li)\s*>|<br\s*\/?>/i', ' ', self::withoutPartnerNote((string) $html))), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
-        // 1) Akapity oznaczone jako lead („Zakończ leada” w edytorze blokowym) — pokazujemy w całości (do 500 znaków).
+        // Akapity oznaczone jako lead („Zakończ leada” w edytorze blokowym) — pokazujemy w całości (do 500 znaków).
         $marked = self::markedLead($news);
         if ($marked !== '') {
             return self::cut($plain($marked), 500);
         }
 
-        // 2) Zajawka, 3) początek treści — do ok. 220 znaków.
-        $text = $plain($news->excerpt);
-        if ($text === '') {
-            $text = $plain($news->content);
-            if ($news->title !== '' && Str::startsWith($text, $news->title)) {
-                $text = ltrim(Str::after($text, $news->title), ' .:–-');
-            }
-        }
-        return self::cut($text, 220);
+        // Bez zakończonego leada slajd nie ma opisu (bez zajawki i początku treści).
+        return null;
     }
 
     /** HTML akapitów leada: z bloków (attrs.lead), a bez bloków — akapity <p class="is-lead"> w treści. */
