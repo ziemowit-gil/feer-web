@@ -66,6 +66,7 @@ class PageTypeRegistryTest extends TestCase
             'training_catalog' => 'Katalog szkoleń (lista szkoleń z podstron, slider wyróżnionych)',
             'trainer_profile' => 'Trener (specjalizacje, kwalifikacje, prowadzone szkolenia)',
             'training_accreditations' => 'Akredytacje i jakość kształcenia (wpisy, certyfikaty, wyniki ankiet)',
+            'training_participants' => 'Dla uczestników szkoleń (aktualności, najważniejsze linki i dokumenty)',
             'team' => 'Zespół (osoby z rolą i krótkim opisem)',
             'documents' => 'Dokumenty (grupy odnośników do plików i stron)',
             'regulation' => 'Regulamin lub dokument (data obowiązywania, spis treści)',
@@ -85,7 +86,7 @@ class PageTypeRegistryTest extends TestCase
 
         $this->assertSame([
             'Treść i informacja' => ['standard', 'faq', 'glossary', 'guide', 'documents', 'regulation'],
-            'Oferta i edukacja' => ['service', 'pricing', 'case_study', 'training_institution', 'recruitment', 'tyflo_consultations', 'tyflo_trainings', 'training_offer', 'training_catalog', 'trainer_profile', 'training_accreditations'],
+            'Oferta i edukacja' => ['service', 'pricing', 'case_study', 'training_institution', 'recruitment', 'tyflo_consultations', 'tyflo_trainings', 'training_offer', 'training_catalog', 'trainer_profile', 'training_accreditations', 'training_participants'],
             'Organizacja' => ['about', 'about_person', 'team', 'wspolpraca', 'legacy', 'brand_assets', 'reports', 'partners', 'tender'],
             'Kafelki i nawigacja' => ['links_hub', 'tiles_grid'],
             // Dawny typ „Książka telefoniczna” (phone_book) jest wycofany z wyboru — zastąpił go „Kontakt — książka” z modułu Kontakt.
@@ -103,13 +104,13 @@ class PageTypeRegistryTest extends TestCase
             'tiles_grid' => 'fa-table-cells', 'internal' => 'fa-lock', 'internal_hub' => 'fa-user-lock', 'bip_move' => 'fa-landmark',
             'about' => 'fa-building', 'contact' => 'fa-envelope', 'wspolpraca' => 'fa-handshake', 'brand_assets' => 'fa-palette', 'legacy' => 'fa-clock-rotate-left',
             'training_institution' => 'fa-graduation-cap', 'form_page' => 'fa-pen-to-square', 'phone_book' => 'fa-address-book', 'contact_book' => 'fa-address-book',
-            'training_offer' => 'fa-chalkboard-user', 'training_catalog' => 'fa-graduation-cap', 'trainer_profile' => 'fa-user-tie', 'training_accreditations' => 'fa-award',
+            'training_offer' => 'fa-chalkboard-user', 'training_catalog' => 'fa-graduation-cap', 'trainer_profile' => 'fa-user-tie', 'training_accreditations' => 'fa-award', 'training_participants' => 'fa-user-graduate',
         ];
         ksort($expected);
         $this->assertSame($expected, $icons);
 
         $this->assertSame(
-            ['contact_book', 'form_page', 'phone_book', 'service', 'guide', 'glossary', 'case_study', 'pricing', 'training_offer', 'training_catalog', 'trainer_profile', 'training_accreditations', 'team', 'documents', 'regulation', 'shortcut', 'redirect', 'menu_link', 'reports', 'partners', 'recruitment', 'tender', 'tyflo_consultations', 'tyflo_trainings'],
+            ['contact_book', 'form_page', 'phone_book', 'service', 'guide', 'glossary', 'case_study', 'pricing', 'training_offer', 'training_catalog', 'trainer_profile', 'training_accreditations', 'training_participants', 'team', 'documents', 'regulation', 'shortcut', 'redirect', 'menu_link', 'reports', 'partners', 'recruitment', 'tender', 'tyflo_consultations', 'tyflo_trainings'],
             Page::typeDataTypes(),
         );
 
@@ -120,7 +121,7 @@ class PageTypeRegistryTest extends TestCase
 
         $listKeys = PageTypeRegistry::listKeys();
         sort($listKeys);
-        $this->assertSame(['accreditations', 'audience', 'benefits', 'bonus', 'consultants', 'contacts', 'criteria', 'docs', 'editions', 'faq', 'members', 'notices', 'outcomes', 'partner_groups', 'partners', 'price_rows', 'program', 'qualifications', 'quality_stats', 'rec_faq', 'requirements', 'results', 'slots', 'specializations', 'steps', 'terms', 'testimonials', 'trainers', 'tt_program', 'versions'], $listKeys);
+        $this->assertSame(['accreditations', 'audience', 'benefits', 'bonus', 'consultants', 'contacts', 'criteria', 'docs', 'editions', 'faq', 'links', 'members', 'notices', 'outcomes', 'partner_groups', 'partners', 'price_rows', 'program', 'qualifications', 'quality_stats', 'rec_faq', 'requirements', 'results', 'slots', 'specializations', 'steps', 'terms', 'testimonials', 'trainers', 'tt_program', 'versions'], $listKeys);
 
         // Każdy typ `type_data` ma widok publiczny i sekcję pól w panelu, które istnieją.
         foreach (PageTypeRegistry::all() as $key => $type) {
