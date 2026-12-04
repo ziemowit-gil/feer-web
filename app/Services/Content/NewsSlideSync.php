@@ -16,10 +16,17 @@ use Illuminate\Support\Str;
  */
 class NewsSlideSync
 {
-    /** Lead: zajawka, a bez niej początek treści (bez powtórzonego tytułu), do ok. 220 znaków na granicy słowa. */
+    /** Lead: akapity oznaczone jako lead, potem zajawka, a bez niej początek treści (bez powtórzonego tytułu), do ok. 220 znaków na granicy słowa. */
     public static function lead(News $news): ?string
     {
         $plain = fn (?string $html) => self::withoutPartnerNote(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<\/(p|div|h[1-6]|li)\s*>|<br\s*\/?>/i', ' ', self::withoutPartnerNote((string) $html))), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+        // 1) Akapity oznaczone jako lead („Zakończ leada” w edytorze blokowym) — pokazujemy w całości (do 500 znaków).
+        $marked = self::markedLead($news);
+        if ($marked !== '') {
+            return self::cut($plain($marked), 500);
+        }
+
+        // 2) Zajawka, 3) początek treści — do ok. 220 znaków.
         $text = $plain($news->excerpt);
         if ($text === '') {
             $text = $plain($news->content);
@@ -27,11 +34,31 @@ class NewsSlideSync
                 $text = ltrim(Str::after($text, $news->title), ' .:–-');
             }
         }
+        return self::cut($text, 220);
+    }
+
+    /** HTML akapitów leada: z bloków (attrs.lead), a bez bloków — akapity <p class="is-lead"> w treści. */
+    public static function markedLead(News $news): string
+    {
+        $blocks = is_array($news->blocks) ? $news->blocks : [];
+        if ($blocks) {
+            return implode(' ', array_map(
+                fn ($b) => '<p>'.($b['attrs']['text'] ?? '').'</p>',
+                array_filter($blocks, fn ($b) => ($b['type'] ?? '') === 'paragraph' && ! empty($b['attrs']['lead']))
+            ));
+        }
+        preg_match_all('#<p[^>]*class="[^"]*\bis-lead\b[^"]*"[^>]*>.*?</p>#isu', (string) $news->content, $m);
+
+        return implode(' ', $m[0]);
+    }
+
+    private static function cut(string $text, int $max): ?string
+    {
         if ($text === '') {
             return null;
         }
-        if (mb_strlen($text) > 220) {
-            $cut = mb_substr($text, 0, 220);
+        if (mb_strlen($text) > $max) {
+            $cut = mb_substr($text, 0, $max);
             $space = mb_strrpos($cut, ' ');
             $text = rtrim($space ? mb_substr($cut, 0, $space) : $cut, ' ,;:–-').'…';
         }

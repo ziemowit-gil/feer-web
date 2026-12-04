@@ -3807,9 +3807,33 @@ function start(config) {
             return h('div', {}, ...parts);
         }
         switch (b.type) {
-            case 'paragraph':
+            case 'paragraph': {
+                // „Zakończ leada”: lead to ciągły ciąg akapitów kończący się na tym bloku (wstecz do pierwszego bloku innego typu).
+                // Pozostałe akapity tracą oznaczenie. Lead pokazuje się większy w artykule i trafia na slider strony głównej.
+                const hasLead = S.blocks.some((x) => x.type === 'paragraph' && x.attrs.lead);
+                const endLeadHere = () => {
+                    const idx = S.blocks.findIndex((x) => x.id === b.id);
+                    if (idx < 0) return;
+                    pushHistory();
+                    let start = idx;
+                    while (start > 0 && S.blocks[start - 1].type === 'paragraph') start--;
+                    S.blocks.forEach((x, i) => { if (x.type === 'paragraph') x.attrs.lead = i >= start && i <= idx && !!textOf(x.attrs.text || ''); });
+                    markDirty(); renderCanvas(); renderSidebar();
+                    announce('Lead kończy się na tym akapicie');
+                };
+                const clearLead = () => {
+                    pushHistory();
+                    S.blocks.forEach((x) => { if (x.type === 'paragraph') x.attrs.lead = false; });
+                    markDirty(); renderCanvas(); renderSidebar();
+                    announce('Usunięto oznaczenie leada');
+                };
+                parts.push(panelSection('Lead',
+                    h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: endLeadHere }, icon('flag-checkered'), ' Zakończ leada'),
+                    h('p', { class: 'be-help' }, 'Akapity od początku wstępu do tego miejsca staną się leadem: większy tekst w artykule i opis slajdu na stronie głównej.'),
+                    hasLead ? h('button', { type: 'button', class: 'be-btn be-btn--ghost', onClick: clearLead }, icon('eraser'), ' Usuń oznaczenie leada') : null));
                 parts.push(panelSection('Wygląd', checkbox('Tekst wprowadzający (większy)', a.lead, (v) => set({ lead: v }), 'Dla pierwszego akapitu streszczającego stronę.')));
                 break;
+            }
             case 'heading':
                 parts.push(panelSection('Ustawienia',
                     field('Poziom', select(a.level, [[2, 'H2 — sekcja'], [3, 'H3 — podsekcja'], [4, 'H4 — szczegół']], (v) => set({ level: Number(v) })), 'Tytuł strony to H1. Nie pomijaj poziomów.'),
