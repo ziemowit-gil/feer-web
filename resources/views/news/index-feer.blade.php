@@ -62,11 +62,14 @@
             {{-- Wyróżniony najnowszy wpis --}}
             @if ($featured)
                 @php $fImg = $featured->imageUrlOrDefault(); @endphp
-                <article class="group relative mb-12 grid items-center gap-8 {{ $fImg ? 'lg:grid-cols-2' : '' }}">
+                <article class="group relative mb-12 grid gap-8 {{ $fImg ? 'lg:grid-cols-2' : '' }}">
                     @if ($fImg)
-                        <img src="{{ $fImg }}" alt="" class="aspect-[16/10] w-full rounded-lg bg-gray-100 object-contain">
+                        {{-- Zdjęcie wypełnia całą swoją część paska: co najmniej 16:10, a gdy tekst jest wyższy — do wysokości aktualności --}}
+                        <div class="relative overflow-hidden rounded-lg bg-gray-100" style="aspect-ratio:16/10;align-self:stretch">
+                            <img src="{{ $fImg }}" alt="" class="absolute inset-0 h-full w-full object-cover" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+                        </div>
                     @endif
-                    <div class="min-w-0">
+                    <div class="min-w-0" style="align-self:center">
                         <p class="text-xs font-bold uppercase tracking-widest text-brand-dark">
                             {{ $featured->category?->name ?? 'Aktualności' }}
                             <span class="font-medium text-muted"> · <time datetime="{{ $featured->published_at->toDateString() }}">{{ $featured->published_at->translatedFormat('j F Y') }}</time></span>
