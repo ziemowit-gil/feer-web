@@ -51,7 +51,7 @@
 
     <div class="grid gap-10 {{ $hasAside ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : '' }}">
         @if ($hasAside)
-            <aside class="space-y-8 lg:order-last" aria-label="Menu działu i kontakt">
+            <aside class="space-y-8 lg:order-last" aria-label="{{ $localNav && $hasContact ? 'Menu działu i kontakt' : ($hasContact ? 'Kontakt' : 'Menu działu') }}">
                 @if ($hasContact)
                     <section class="rounded-md bg-gray-50 p-5" aria-labelledby="tp-contact">
                         <h2 id="tp-contact" class="mb-3 text-lg font-bold text-ink">Kontakt w sprawie szkoleń</h2>
