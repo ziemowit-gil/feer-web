@@ -67,6 +67,16 @@ class TrainingParticipantsPageTest extends TestCase
             ->assertSee('mailto:szkolenia@example.org', false);
     }
 
+    public function test_page_has_no_side_section_menu(): void
+    {
+        $parent = $this->page([]);
+        Page::create(['title' => 'Plany zajęć dla grup', 'slug' => 'plany-zajec', 'type' => 'standard', 'is_published' => true, 'parent_id' => $parent->id]);
+
+        $this->get('/dla-kursantow')->assertOk()
+            ->assertDontSee('Plany zajęć dla grup')
+            ->assertDontSee('<aside', false);
+    }
+
     public function test_news_section_can_be_hidden_and_empty_lists_render_nothing(): void
     {
         News::create(['title' => 'Jakaś aktualność', 'slug' => 'jakas', 'is_published' => true, 'published_at' => now()->subDay()]);

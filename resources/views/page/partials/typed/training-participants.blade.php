@@ -1,7 +1,7 @@
 {{--
     Typ „Dla uczestników szkoleń": najważniejsze linki (kafelki), aktualności z wybranej
     kategorii, treść strony, dokumenty do pobrania, pliki strony i kontakt.
-    Płasko: kafelki na jasnym tle marki, bez ramek i etykiet; kontrast ≥ 4,5:1.
+    Bez menu bocznego działu. Płasko: kafelki na jasnym tle marki, bez ramek i etykiet; kontrast ≥ 4,5:1.
 --}}
 @php
     $td = $page->typeData();
@@ -19,8 +19,8 @@
     $newsAllUrl = site_route('news.index').($newsCategory ? '?kategoria='.urlencode($newsCategory->slug) : '');
 
     $hasContact = filled($td['contact_name'] ?? null) || filled($td['contact_email'] ?? null) || filled($td['contact_phone'] ?? null);
-    $localNav = ($menuSiblings ?? collect())->isNotEmpty();
-    $hasAside = $localNav || $hasContact;
+    // Bez menu bocznego działu — podstrony są w kafelkach „Najważniejsze linki”.
+    $hasAside = $hasContact;
     $link = 'inline-flex min-h-11 items-center gap-2 font-bold text-brand-dark underline underline-offset-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark';
     $isExternal = fn (string $url) => \Illuminate\Support\Str::startsWith($url, ['http://', 'https://']) && parse_url($url, PHP_URL_HOST) !== request()->getHost();
 @endphp
@@ -51,7 +51,7 @@
 
     <div class="grid gap-10 {{ $hasAside ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : '' }}">
         @if ($hasAside)
-            <aside class="space-y-8 lg:order-last" aria-label="{{ $localNav && $hasContact ? 'Menu działu i kontakt' : ($hasContact ? 'Kontakt' : 'Menu działu') }}">
+            <aside class="space-y-8 lg:order-last" aria-label="Kontakt">
                 @if ($hasContact)
                     <section class="rounded-md bg-gray-50 p-5" aria-labelledby="tp-contact">
                         <h2 id="tp-contact" class="mb-3 text-lg font-bold text-ink">Kontakt w sprawie szkoleń</h2>
@@ -65,9 +65,6 @@
                             @endif
                         </ul>
                     </section>
-                @endif
-                @if ($localNav)
-                    <div class="lg:sticky lg:top-24">@include('partials.page-local-nav', ['menuSiblings' => $menuSiblings])</div>
                 @endif
             </aside>
         @endif
