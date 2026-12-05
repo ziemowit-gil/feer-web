@@ -40,12 +40,26 @@ class WecmsHubServiceProvider extends ServiceProvider
         if (config('wecms-hub.apply_keys')) {
             $this->applyKeys();
         }
+        $this->applyDemoBar();
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncCommand::class]);
             $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
                 $schedule->command('wecms-hub:sync')->dailyAt('05:40')->withoutOverlapping();
             });
+        }
+    }
+
+    /** Napis paska „Wersja demo” z panelu cmslicense (snapshot demo.bar) ma pierwszeństwo przed APP_PREVIEW_BAR; pusty = bez paska. */
+    private function applyDemoBar(): void
+    {
+        try {
+            $demo = (HubState::snapshot() ?? [])['demo'] ?? null;
+        } catch (Throwable) {
+            return;
+        }
+        if (is_array($demo) && array_key_exists('bar', $demo)) {
+            config(['app.preview_bar' => filled($demo['bar']) ? (string) $demo['bar'] : null]);
         }
     }
 
