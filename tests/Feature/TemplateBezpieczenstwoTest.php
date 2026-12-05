@@ -50,6 +50,7 @@ class TemplateBezpieczenstwoTest extends TestCase
         $this->assertStringNotContainsString('alert(1)', $html);
         $this->assertStringContainsString('id="bz-help-title"', $html);
         $this->assertStringContainsString('Sprawdzimy stan bezpieczeństwa.', $html);
+        $this->assertStringContainsString('fa-solid fa-shield-halved', $html);
         $this->assertStringContainsString('class="bz-header bz-scope"', $html);
         $this->assertStringContainsString('class="bz-footer bz-scope"', $html);
         $this->assertSame(1, substr_count($html, '--bz-red: #b82105'));

@@ -147,7 +147,7 @@
                 <ul class="bz-services" role="list">
                     @foreach ($services as $svc)
                         <li class="bz-service">
-                            <span class="bz-service-icon" aria-hidden="true">{{ icon_html(filled($svc['icon']) ? $svc['icon'] : 'fa-shield-halved') }}</span>
+                            <span class="bz-service-icon" aria-hidden="true">{{ icon_html(preg_replace('/^fa-(?!solid |regular |brands )/', 'fa-solid fa-', filled($svc['icon']) ? $svc['icon'] : 'fa-shield-halved')) }}</span>
                             <h3><a href="{{ $svc['url'] }}">{{ $svc['title'] }}</a></h3>
                             @if ($svc['text'])
                                 <p>{{ $svc['text'] }}</p>
