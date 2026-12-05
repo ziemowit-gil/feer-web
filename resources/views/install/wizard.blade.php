@@ -84,7 +84,7 @@ tailwind.config = {
                     {{ $currentIdx + 1 }}
                 </span>
                 <span class="text-sm font-semibold text-gray-600">
-                    Krok {{ $currentIdx + 1 }} z {{ count($steps) }} &mdash; {{ $steps[$step]['title'] }}
+                    Krok {{ $currentIdx + 1 }} z {{ count($steps) }}: {{ $steps[$step]['title'] }}
                 </span>
             </div>
 
@@ -124,7 +124,7 @@ tailwind.config = {
                 </div>
 
                 <p class="mb-6 text-sm leading-relaxed text-gray-500 text-center">
-                    Kreator przeprowadzi Cię przez konfigurację bazy danych, konta administratora i podstawowych ustawień serwisu.
+                    Ustawisz tu bazę danych, konto administratora i podstawowe dane serwisu.
                 </p>
 
                 <form method="POST" action="{{ route('install.post') }}">
@@ -142,14 +142,14 @@ tailwind.config = {
             @elseif ($step === 'edition')
             @php
                 $chosen = old('edition', session('install_edition', filled(config('editions.license_key')) ? 'pro' : 'free'));
-                $paidLabels = array_values((array) config('editions.features', []));
+                $paidLabels = array_values(\App\Http\Controllers\InstallController::paidFeatureLabels());
             @endphp
             <form method="POST" action="{{ route('install.post') }}" class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-100" x-data="{ edition: '{{ $chosen }}' }">
                 @csrf
                 <input type="hidden" name="_step" value="edition">
                 <fieldset>
                     <legend class="mb-2 text-center text-2xl font-extrabold text-gray-900">Którą wersję instalujesz?</legend>
-                    <p class="mb-6 text-center text-sm text-gray-600">Z bezpłatnej przejdziesz na płatną w każdej chwili, wpisując klucz licencji. Nic nie trzeba instalować od nowa.</p>
+                    <p class="mb-6 text-center text-sm text-gray-600">Na płatną przejdziesz później, wpisując klucz licencji, bez ponownej instalacji.</p>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <label class="flex cursor-pointer flex-col rounded-xl border-2 p-5 transition focus-within:ring-2 focus-within:ring-brand"
@@ -196,7 +196,7 @@ tailwind.config = {
             @php $allPass = collect($requirements)->every(fn($r) => $r['pass']); @endphp
             <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-100">
                 <h1 class="mb-1 text-2xl font-extrabold text-gray-900">Wymagania systemowe</h1>
-                <p class="mb-6 text-sm text-gray-500">Sprawdzamy czy serwer spełnia minimalne wymagania weCMS.</p>
+                <p class="mb-6 text-sm text-gray-500">Sprawdzamy, czy serwer ma wszystko, czego potrzebuje weCMS.</p>
 
                 <div class="divide-y divide-gray-100 rounded-xl border border-gray-100 overflow-hidden mb-6">
                     @foreach ($requirements as $req)
@@ -253,7 +253,7 @@ tailwind.config = {
                 <i class="fa-solid fa-flask-vial mt-0.5 text-amber-500 text-lg flex-none"></i>
                 <div>
                     <p class="text-sm font-bold text-amber-800">Tryb demonstracyjny</p>
-                    <p class="text-xs text-amber-700 mt-0.5">Po instalacji zostaną automatycznie załadowane przykładowe dane (aktualności, projekty, hero slajdy itp.).</p>
+                    <p class="text-xs text-amber-700 mt-0.5">Po instalacji kreator doda przykładowe aktualności, projekty i slajdy.</p>
                 </div>
             </div>
             @endif
@@ -281,7 +281,7 @@ tailwind.config = {
                     @endif
                 </h2>
                 <p class="mb-4 text-xs text-gray-500">
-                    Klucz otrzymujesz od wydawcy weCMS (FEER). W środowisku developerskim (brak LICENSE_PUBLIC_KEY) pole jest opcjonalne.
+                    Klucz dostajesz od FEER. Bez LICENSE_PUBLIC_KEY (środowisko developerskie) pole można zostawić puste.
                 </p>
                 <input type="text" name="license_key" value="{{ old('license_key', config('editions.license_key')) }}"
                     placeholder="WCMS-XXXXXXXX-XXXXXXXX-XXXXXXXX-..."
@@ -307,7 +307,7 @@ tailwind.config = {
                             <input type="radio" name="db_type" value="sqlite" x-model="db" class="accent-brand">
                             <span>
                                 <span class="block text-sm font-bold text-gray-900">SQLite</span>
-                                <span class="text-xs text-gray-500">Zalecana: plik lokalny, zero konfiguracji</span>
+                                <span class="text-xs text-gray-500">Plik na serwerze, nic nie trzeba ustawiać</span>
                             </span>
                         </label>
                         <label class="flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition"
@@ -315,7 +315,7 @@ tailwind.config = {
                             <input type="radio" name="db_type" value="mysql" x-model="db" class="accent-brand">
                             <span>
                                 <span class="block text-sm font-bold text-gray-900">MySQL / MariaDB</span>
-                                <span class="text-xs text-gray-500">Dla środowisk produkcyjnych</span>
+                                <span class="text-xs text-gray-500">Dla serwisów z dużym ruchem</span>
                             </span>
                         </label>
                     </div>
@@ -395,7 +395,7 @@ tailwind.config = {
                                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand">
                         </div>
                         <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-600">Tagline / misja <span class="font-normal text-gray-400">(opcjonalnie)</span></label>
+                            <label class="mb-1 block text-xs font-semibold text-gray-600">Hasło lub misja <span class="font-normal text-gray-400">(opcjonalnie)</span></label>
                             <input type="text" name="site_tagline" value="{{ old('site_tagline') }}"
                                 placeholder="Razem tworzymy dostępny świat"
                                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand">
@@ -456,7 +456,7 @@ tailwind.config = {
                     <p class="mb-4 text-xs text-gray-500">Wybierz, które funkcje serwisu mają być włączone. Możesz to zmienić później w panelu.</p>
                     <div class="grid gap-2.5 sm:grid-cols-2">
                         @php $disabledByDefault = ['strategy']; @endphp
-                        @foreach (\App\Models\SiteSetting::MODULES as $mKey => $mLabel)
+                        @foreach (array_diff_key(\App\Models\SiteSetting::MODULES, array_flip(\App\Http\Controllers\InstallController::feerOnly())) as $mKey => $mLabel)
                             @php $mLocked = $isFree && in_array($mKey, $paidModules, true); @endphp
                             <label class="flex items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5 transition {{ $mLocked ? 'cursor-not-allowed bg-gray-50' : 'cursor-pointer hover:border-gray-300' }}">
                                 <input type="checkbox" name="modules[]" value="{{ $mKey }}"
@@ -513,8 +513,8 @@ tailwind.config = {
                         Certyfikat głównego administratora
                     </h2>
                     <p class="mb-4 text-xs text-gray-500">
-                        Kreator wygeneruje certyfikat klienta (.pfx) do logowania pod adresem <code class="rounded bg-gray-100 px-1 py-0.5">/super</code> —
-                        niezależnego od zwykłego logowania hasłem. Certyfikat będzie można pobrać tylko raz, zaraz po instalacji.
+                        Kreator utworzy plik certyfikatu (.pfx), którym zalogujesz się pod adresem <code class="rounded bg-gray-100 px-1 py-0.5">/super</code>,
+                        niezależnie od zwykłego hasła. Pobierzesz go tylko raz, zaraz po instalacji.
                     </p>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
@@ -544,7 +544,7 @@ tailwind.config = {
                                 <i class="fa-solid fa-seedling text-brand mr-1"></i>
                                 Załaduj przykładowe dane demonstracyjne
                             </span>
-                            <span class="text-xs text-gray-500">Aktualności, projekty, slajdy i partnerzy do szybkiego podglądu systemu.</span>
+                            <span class="text-xs text-gray-500">Aktualności, projekty, slajdy i partnerzy, żeby od razu zobaczyć, jak wygląda serwis.</span>
                         </span>
                     </label>
                 </div>
@@ -562,8 +562,8 @@ tailwind.config = {
                 <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
                     <i class="fa-solid fa-circle-check text-4xl text-green-500"></i>
                 </div>
-                <h1 class="mb-2 text-3xl font-extrabold text-gray-900">Instalacja zakończona!</h1>
-                <p class="mb-8 text-gray-500">weCMS jest gotowy do działania. Zaloguj się do panelu i zacznij budować serwis.</p>
+                <h1 class="mb-2 text-3xl font-extrabold text-gray-900">Gotowe</h1>
+                <p class="mb-8 text-gray-500">weCMS działa. Zaloguj się do panelu i dodaj pierwsze treści.</p>
 
                 @if (session('install_edition_result') === 'free')
                 <div class="mb-8 rounded-xl bg-slate-50 p-5 text-left text-sm text-gray-700">
@@ -593,12 +593,12 @@ tailwind.config = {
                 <div class="mb-8 rounded-xl border-2 border-amber-300 bg-amber-50 p-5 text-left">
                     <p class="mb-1 flex items-center gap-2 text-sm font-bold text-amber-900">
                         <i class="fa-solid fa-triangle-exclamation"></i>
-                        Pobierz certyfikat super-admina: teraz albo nigdy
+                        Pobierz teraz certyfikat super-admina
                     </p>
                     <p class="mb-4 text-xs text-amber-800">
-                        Ten plik .pfx (chroniony hasłem, które podałeś/aś w kreatorze) służy do logowania pod
-                        <code class="rounded bg-white px-1 py-0.5">/super</code>. Nie jest zapisywany na serwerze —
-                        po pobraniu (lub opuszczeniu tej strony) zniknie bezpowrotnie.
+                        Plik .pfx, chroniony hasłem z kreatora, służy do logowania pod
+                        <code class="rounded bg-white px-1 py-0.5">/super</code>. Serwer go nie przechowuje: po pobraniu
+                        albo po wyjściu z tej strony nie da się go odzyskać.
                     </p>
                     <a href="{{ route('install.certificate') }}"
                         class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-extrabold text-white shadow transition hover:bg-amber-600">
@@ -612,13 +612,13 @@ tailwind.config = {
                 @if ($demoSeeded || session('demo_done'))
                 <div class="rounded-xl bg-green-50 border border-green-200 p-4 text-sm text-green-800 flex items-center gap-2">
                     <i class="fa-solid fa-seedling text-green-600"></i>
-                    Przykładowe dane zostały załadowane pomyślnie.
+                    Przykładowe dane są już w serwisie.
                 </div>
                 @else
                 <div class="rounded-xl border border-dashed border-gray-200 p-5">
                     <p class="mb-3 text-sm text-gray-500">
                         <i class="fa-solid fa-seedling text-brand mr-1"></i>
-                        Chcesz zobaczyć jak wygląda wypełniony serwis?
+                        Możesz dodać przykładowe treści i zobaczyć wypełniony serwis.
                     </p>
                     <form method="POST" action="{{ route('install.post') }}">
                         @csrf

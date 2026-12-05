@@ -67,6 +67,10 @@ return [
         'helpdesk_tickets' => 'Zgłoszenia do Helpdesku z gwarancją odpowiedzi',
     ],
 
+    // Rozwiązania tylko dla FEER: poza always_full_hosts niedostępne w żadnej wersji
+    // i ukryte w instalatorze (klucze z features albo moduły z SiteSetting::MODULES).
+    'feer_only' => ['szo', 'podcast_subscribers', 'strategy'],
+
     // Szablony witryny dostępne tylko w wersji płatnej (klucze SiteSetting::SITE_TEMPLATES).
     // Witryna, która już ma taki szablon, dalej z nim działa — blokowany jest tylko wybór.
     'paid_templates' => ['municipality', 'federation', 'wrzos', 'vm', 'ngo_mix', 'ngo_3', 'feer', 'test2', 'test3', 'elearning', 'podcasts', 'bu2', 'pietrus', 'bezpieczenstwo'],

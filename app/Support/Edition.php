@@ -45,7 +45,35 @@ final class Edition
     /** Czy funkcja (klucz z editions.features) jest dostępna w tej instalacji. */
     public static function allows(string $feature): bool
     {
+        if (self::isFeerOnly($feature) && ! self::isFeerInstall()) {
+            return false;
+        }
+
         return ! self::isPaid($feature) || self::isPro();
+    }
+
+    /** Rozwiązanie tylko dla FEER (editions.feer_only) — poza instalacjami FEER niedostępne. */
+    public static function isFeerOnly(string $feature): bool
+    {
+        return in_array($feature, (array) config('editions.feer_only', []), true);
+    }
+
+    /** Instalacja FEER: host z APP_URL na liście always_full_hosts (z subdomenami) albo środowisko lokalne. */
+    public static function isFeerInstall(): bool
+    {
+        $host = strtolower((string) parse_url((string) config('app.url', ''), PHP_URL_HOST));
+
+        if (self::isLocalHost($host)) {
+            return true;
+        }
+
+        foreach ((array) config('editions.always_full_hosts', []) as $fullHost) {
+            if ($host === $fullHost || str_ends_with($host, '.'.$fullHost)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function isPaid(string $feature): bool

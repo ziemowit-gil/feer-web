@@ -26,8 +26,8 @@ printf 'weCMS %s (%s)' "${VERSION:-?}" "$COMMIT" | zip -qz "$OUT"
 echo "Paczka: $OUT ($(du -h "$OUT" | cut -f1))"
 
 if [[ "${1:-}" == "--upload" ]]; then
-    ssh mydevil 'mkdir -p ~/wecms-licencje/storage/app/private/packages'
-    scp -q "$OUT" mydevil:wecms-licencje/storage/app/private/packages/wecms.zip.new
-    ssh mydevil 'mv ~/wecms-licencje/storage/app/private/packages/wecms.zip.new ~/wecms-licencje/storage/app/private/packages/wecms.zip'
+    ssh -o ControlPath=/tmp/ssh-mydevil-%r mydevil 'mkdir -p ~/wecms-licencje/storage/app/private/packages'
+    scp -q -o ControlPath=/tmp/ssh-mydevil-%r "$OUT" mydevil:wecms-licencje/storage/app/private/packages/wecms.zip.new
+    ssh -o ControlPath=/tmp/ssh-mydevil-%r mydevil 'mv ~/wecms-licencje/storage/app/private/packages/wecms.zip.new ~/wecms-licencje/storage/app/private/packages/wecms.zip'
     echo "Wgrano na cmslicense."
 fi

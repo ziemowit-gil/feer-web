@@ -83,4 +83,23 @@ class InstallEditionTest extends TestCase
         $this->withSession(['install_step' => 'configure', 'install_edition' => 'pro'])->get(route('install.index'))
             ->assertSee('WCMS-TEST-KEY');
     }
+
+    public function test_feer_only_features_hidden_outside_feer(): void
+    {
+        config(['app.url' => 'https://klient.pl']);
+
+        $this->withSession(['install_step' => 'edition'])->get(route('install.index'))
+            ->assertDontSee('Integracja z SZO')->assertDontSee('Podcasty dla subskrybentów')->assertDontSee('Strategia organizacji');
+
+        $this->withSession(['install_step' => 'configure', 'install_edition' => 'pro'])->get(route('install.index'))
+            ->assertDontSee('value="strategy"', false);
+
+        \App\Support\Edition::flush();
+        $this->assertFalse(\App\Support\Edition::allows('strategy'));
+        $this->assertFalse(\App\Support\Edition::allows('szo'));
+
+        config(['app.url' => 'https://feer.org.pl']);
+        \App\Support\Edition::flush();
+        $this->assertTrue(\App\Support\Edition::allows('strategy'));
+    }
 }

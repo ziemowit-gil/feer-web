@@ -206,6 +206,7 @@ class InstallController extends Controller
             if ($edition === Edition::FREE) {
                 $enabledModules = array_values(array_diff($enabledModules, self::paidModules()));
             }
+            $enabledModules = array_values(array_diff($enabledModules, self::feerOnly()));
             $disabledModules = array_values(array_diff(array_keys(SiteSetting::MODULES), $enabledModules));
 
             $blockedOptions = [];
@@ -290,6 +291,18 @@ class InstallController extends Controller
     public static function paidModules(): array
     {
         return array_values(array_filter(array_keys(SiteSetting::MODULES), fn ($m) => Edition::isPaid($m)));
+    }
+
+    /** @return list<string> rozwiązania tylko dla FEER — w instalatorze ukryte i wyłączone (poza instalacją FEER) */
+    public static function feerOnly(): array
+    {
+        return Edition::isFeerInstall() ? [] : array_values((array) config('editions.feer_only', []));
+    }
+
+    /** @return array<string, string> funkcje płatne do pokazania w kreatorze (bez rozwiązań tylko dla FEER) */
+    public static function paidFeatureLabels(): array
+    {
+        return array_diff_key((array) config('editions.features', []), array_flip(self::feerOnly()));
     }
 
     /** @return list<string> */
