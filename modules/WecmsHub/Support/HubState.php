@@ -67,6 +67,20 @@ final class HubState
         self::put(['token' => Crypt::encryptString($token), 'snapshot' => null, 'error' => null, 'synced_at' => null]);
     }
 
+    /**
+     * Samodzielna administracja: usługa nie loguje się do panelu (SSO) i nie zakłada ani nie zmienia kont.
+     * Włącza ją administrator w CMS albo usługa (snapshot self_admin), wyłączyć może tylko administrator w CMS.
+     */
+    public static function selfAdmin(): bool
+    {
+        return (bool) self::get('self_admin', false);
+    }
+
+    public static function setSelfAdmin(bool $on): void
+    {
+        self::put(['self_admin' => $on, 'self_admin_at' => $on ? now()->toIso8601String() : null]);
+    }
+
     public static function snapshot(): ?array
     {
         $s = self::get('snapshot');

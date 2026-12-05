@@ -26,6 +26,8 @@ class HubController extends Controller
             'hubUrl' => HubClient::url(),
             'edition' => Edition::current(),
             'editionReason' => Edition::reason(),
+            'selfAdmin' => HubState::selfAdmin(),
+            'selfAdminAt' => HubState::get('self_admin_at'),
         ]);
     }
 
@@ -51,6 +53,35 @@ class HubController extends Controller
         HubState::forget();
 
         return redirect()->route('admin.wecms-hub.index')->with('status', 'Rozłączono. Klucze pobrane z usługi przestały być używane.');
+    }
+
+    /** Oddaj do samodzielnej administracji: usługa traci logowanie do panelu i zarządzanie kontami. */
+    public function selfAdmin(): RedirectResponse
+    {
+        HubState::setSelfAdmin(true);
+        $this->reportQuietly();
+
+        return back()->with('status', 'Witryna jest w samodzielnej administracji. Usługa weCMS nie zaloguje się już do panelu ani nie zmieni kont.');
+    }
+
+    public function restoreAccess(): RedirectResponse
+    {
+        HubState::setSelfAdmin(false);
+        $this->reportQuietly();
+
+        return back()->with('status', 'Usługa weCMS znowu może logować się do panelu i zarządzać kontami demo.');
+    }
+
+    /** Raport do usługi po zmianie, bez komunikatu o błędzie (usługa dowie się przy następnej synchronizacji). */
+    private function reportQuietly(): void
+    {
+        if (! HubClient::connected()) {
+            return;
+        }
+        try {
+            HubClient::sync();
+        } catch (\Throwable) {
+        }
     }
 
     public function sync(): RedirectResponse
