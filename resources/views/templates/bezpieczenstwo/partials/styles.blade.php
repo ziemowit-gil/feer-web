@@ -144,6 +144,7 @@
     .bz-statement h2 { font-family: 'Work Sans', ui-sans-serif, sans-serif !important; font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1.2; font-weight: 800; color: var(--bz-ink); max-width: 50rem; letter-spacing: -.01em; }
     .bz-feature { display: grid; gap: 0; margin-top: 2.5rem; background: var(--bz-mist); }
     @media (min-width: 900px) { .bz-feature { grid-template-columns: 1fr 1fr; align-items: stretch; } .bz-feature.is-rev .bz-feature-media { order: 2; } }
+    @media (min-width: 900px) { .bz-feature.is-text { grid-template-columns: 1fr; } }
     .bz-feature-media { min-height: 16rem; position: relative; }
     .bz-feature-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .bz-feature-card { background: var(--bz-navy); color: #fff; padding: clamp(1.75rem, 4vw, 3rem); display: flex; flex-direction: column; justify-content: center; }
