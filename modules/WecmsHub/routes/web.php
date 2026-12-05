@@ -16,6 +16,8 @@ Route::middleware(['web', 'auth', 'verified', '2fa', 'admin-site', 'admin'])
         Route::post('polacz', [HubController::class, 'connect'])->name('connect');
         Route::post('rozlacz', [HubController::class, 'disconnect'])->name('disconnect');
         Route::post('odswiez', [HubController::class, 'sync'])->name('sync');
+        Route::post('samodzielna', [HubController::class, 'selfAdmin'])->name('self-admin');
+        Route::post('przywroc-dostep', [HubController::class, 'restoreAccess'])->name('restore-access');
         Route::post('zamow', [HubController::class, 'order'])->middleware('throttle:10,1')->name('order');
     });
 

@@ -64,7 +64,10 @@ final class HubClient
         $snapshot = $response->json();
         HubState::put(['snapshot' => $snapshot, 'synced_at' => now()->toIso8601String(), 'error' => null]);
         Edition::flush();
-        if (is_array($snapshot['demo'] ?? null) && array_key_exists('accounts', $snapshot['demo'])) {
+        if (! empty($snapshot['self_admin']) && ! HubState::selfAdmin()) {
+            HubState::setSelfAdmin(true);
+        }
+        if (! HubState::selfAdmin() && is_array($snapshot['demo'] ?? null) && array_key_exists('accounts', $snapshot['demo'])) {
             DemoAccounts::apply($snapshot['demo']['accounts']);
         }
 
@@ -125,6 +128,7 @@ final class HubClient
             'template' => $template,
             'site_name' => $siteName,
             'demo_gate' => DemoGate::active(),
+            'self_admin' => HubState::selfAdmin(),
             'php' => PHP_VERSION,
             'laravel' => app()->version(),
             'branch' => self::branch(),
