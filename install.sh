@@ -187,6 +187,24 @@ if [[ "$CONFIGURE_ENV" == "true" ]]; then
     env_set        "APP_ENV"   "$APP_ENV"
     env_set        "APP_DEBUG" "$([[ "$APP_ENV" == "production" ]] && echo false || echo true)"
     echo
+
+    echo -e "  Wybierz wersję weCMS:"
+    echo -e "    ${BOLD}1${RESET}) Bezpłatna  ${CYAN}— bez klucza licencji, moduły i szablony płatne zablokowane${RESET}"
+    echo -e "    ${BOLD}2${RESET}) Płatna     ${CYAN}— z kluczem licencji WCMS-… od FEER${RESET}"
+    echo
+    EDITION_CHOICE=$(ask "Wybór" "1")
+    if [[ "$EDITION_CHOICE" == "2" ]]; then
+        LICENSE_KEY_VAL=$(ask "Klucz licencji (WCMS-…)" "")
+        if [[ -n "$LICENSE_KEY_VAL" ]]; then
+            env_set "LICENSE_KEY" "$LICENSE_KEY_VAL"
+            ok "Klucz licencji zapisany (sprawdzany przy starcie aplikacji)."
+        else
+            warn "Bez klucza zostanie wersja bezpłatna — dopisz LICENSE_KEY do .env później."
+        fi
+    else
+        ok "Wersja bezpłatna. Na płatną przejdziesz, dopisując LICENSE_KEY do .env."
+    fi
+    echo
 fi
 
 # ── baza danych ────────────────────────────────────────────────────────────────

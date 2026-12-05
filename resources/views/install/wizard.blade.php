@@ -138,6 +138,59 @@ tailwind.config = {
                 </form>
             </div>
 
+            {{-- ════ STEP: edition ════ --}}
+            @elseif ($step === 'edition')
+            @php
+                $chosen = old('edition', session('install_edition', 'free'));
+                $paidLabels = array_values((array) config('editions.features', []));
+            @endphp
+            <form method="POST" action="{{ route('install.post') }}" class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-100" x-data="{ edition: '{{ $chosen }}' }">
+                @csrf
+                <input type="hidden" name="_step" value="edition">
+                <fieldset>
+                    <legend class="mb-2 text-center text-2xl font-extrabold text-gray-900">Którą wersję instalujesz?</legend>
+                    <p class="mb-6 text-center text-sm text-gray-600">Z bezpłatnej przejdziesz na płatną w każdej chwili, wpisując klucz licencji. Nic nie trzeba instalować od nowa.</p>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="flex cursor-pointer flex-col rounded-xl border-2 p-5 transition focus-within:ring-2 focus-within:ring-brand"
+                            :class="edition === 'free' ? 'border-brand bg-blue-50' : 'border-gray-200 hover:border-gray-300'">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="edition" value="free" x-model="edition" class="h-4 w-4 accent-brand" {{ $chosen === 'free' ? 'checked' : '' }}>
+                                <span class="text-lg font-extrabold text-gray-900">Bezpłatna</span>
+                            </span>
+                            <span class="mt-2 text-sm text-gray-700">Bez klucza licencji. Strony, aktualności, galeria, wydarzenia, FAQ, podstawowe szablony, pełna dostępność (WCAG), 2FA i eksport treści.</span>
+                        </label>
+
+                        <label class="flex cursor-pointer flex-col rounded-xl border-2 p-5 transition focus-within:ring-2 focus-within:ring-brand"
+                            :class="edition === 'pro' ? 'border-brand bg-blue-50' : 'border-gray-200 hover:border-gray-300'">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="edition" value="pro" x-model="edition" class="h-4 w-4 accent-brand" {{ $chosen === 'pro' ? 'checked' : '' }}>
+                                <span class="text-lg font-extrabold text-gray-900">Płatna</span>
+                            </span>
+                            <span class="mt-2 text-sm text-gray-700">Z kluczem licencji od FEER. Wszystko z bezpłatnej plus moduły i szablony płatne.</span>
+                        </label>
+                    </div>
+                    @error('edition')
+                        <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
+                    @enderror
+                </fieldset>
+
+                <details class="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-gray-700">
+                    <summary class="cursor-pointer font-bold text-gray-900">Co jest tylko w wersji płatnej?</summary>
+                    <ul class="mt-3 grid list-disc gap-1 pl-5 sm:grid-cols-2">
+                        @foreach ($paidLabels as $label)
+                            <li>{{ $label }}</li>
+                        @endforeach
+                    </ul>
+                </details>
+
+                <button type="submit"
+                    class="mt-6 w-full rounded-xl bg-brand py-3 text-sm font-extrabold text-white shadow transition hover:bg-brand-dark">
+                    Dalej
+                    <i class="fa-solid fa-arrow-right ml-2" aria-hidden="true"></i>
+                </button>
+            </form>
+
             {{-- ════ STEP: requirements ════ --}}
             @elseif ($step === 'requirements')
             @php $allPass = collect($requirements)->every(fn($r) => $r['pass']); @endphp
@@ -205,6 +258,18 @@ tailwind.config = {
             </div>
             @endif
 
+            @php
+                $installEdition = \App\Http\Controllers\InstallController::chosenEdition();
+                $isFree = $installEdition === 'free';
+                $paidTemplates = \App\Http\Controllers\InstallController::paidTemplates();
+                $paidModules = \App\Http\Controllers\InstallController::paidModules();
+            @endphp
+            <div class="flex items-center justify-between rounded-2xl bg-white px-6 py-4 shadow-sm ring-1 ring-gray-100 text-sm">
+                <span class="text-gray-700">Instalujesz wersję <strong class="text-gray-900">{{ $isFree ? 'bezpłatną' : 'płatną' }}</strong>.</span>
+                <span class="text-gray-600">Zmienisz ją, wracając do początku kreatora.</span>
+            </div>
+
+            @unless ($isFree)
             {{-- Klucz licencyjny --}}
             @php $devMode = \App\Support\LicenseValidator::isDevMode(); @endphp
             <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100 {{ $devMode ? 'opacity-60' : '' }}">
@@ -227,6 +292,7 @@ tailwind.config = {
                     <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
+            @endunless
 
             {{-- Baza danych --}}
                 <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100">
@@ -358,16 +424,22 @@ tailwind.config = {
                                         'federation' => 'Federacja organizacji: wielobarwna, nowoczesna',
                                     ];
                                 @endphp
-                                <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 p-4 text-center transition"
-                                    :class="tpl === '{{ $tKey }}' ? 'border-brand bg-blue-50' : 'border-gray-200 hover:border-gray-300'">
+                                @php $tLocked = $isFree && in_array($tKey, $paidTemplates, true); @endphp
+                                <label class="flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center transition focus-within:ring-2 focus-within:ring-brand {{ $tLocked ? 'cursor-not-allowed bg-gray-50' : 'cursor-pointer' }}"
+                                    :class="tpl === '{{ $tKey }}' ? 'border-brand bg-blue-50' : 'border-gray-200 {{ $tLocked ? '' : 'hover:border-gray-300' }}'">
                                     <input type="radio" name="site_template" value="{{ $tKey }}"
                                         x-model="tpl" class="sr-only"
+                                        {{ $tLocked ? 'disabled' : '' }}
                                         {{ old('site_template', 'default') === $tKey ? 'checked' : '' }}>
-                                    <i class="fa-solid {{ $icons[$tKey] }} text-2xl" :class="tpl === '{{ $tKey }}' ? 'text-brand' : 'text-gray-400'"></i>
-                                    <span class="text-xs font-bold" :class="tpl === '{{ $tKey }}' ? 'text-brand' : 'text-gray-700'">
+                                    <i class="fa-solid {{ $icons[$tKey] ?? 'fa-palette' }} text-2xl" :class="tpl === '{{ $tKey }}' ? 'text-brand' : 'text-gray-500'" aria-hidden="true"></i>
+                                    <span class="text-xs font-bold" :class="tpl === '{{ $tKey }}' ? 'text-brand' : 'text-gray-800'">
                                         {{ explode(' ', $tLabel)[0] }}
                                     </span>
-                                    <span class="text-[11px] text-gray-500 leading-tight">{{ $descs[$tKey] }}</span>
+                                    @if ($tLocked)
+                                        <span class="text-[11px] font-semibold text-gray-700 leading-tight"><i class="fa-solid fa-lock" aria-hidden="true"></i> W wersji płatnej</span>
+                                    @elseif (isset($descs[$tKey]))
+                                        <span class="text-[11px] text-gray-600 leading-tight">{{ $descs[$tKey] }}</span>
+                                    @endif
                                 </label>
                                 @endforeach
                             </div>
@@ -385,11 +457,19 @@ tailwind.config = {
                     <div class="grid gap-2.5 sm:grid-cols-2">
                         @php $disabledByDefault = ['strategy']; @endphp
                         @foreach (\App\Models\SiteSetting::MODULES as $mKey => $mLabel)
-                            <label class="flex cursor-pointer items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5 transition hover:border-gray-300">
+                            @php $mLocked = $isFree && in_array($mKey, $paidModules, true); @endphp
+                            <label class="flex items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5 transition {{ $mLocked ? 'cursor-not-allowed bg-gray-50' : 'cursor-pointer hover:border-gray-300' }}">
                                 <input type="checkbox" name="modules[]" value="{{ $mKey }}"
-                                    {{ old('modules') ? (in_array($mKey, old('modules', [])) ? 'checked' : '') : (in_array($mKey, $disabledByDefault) ? '' : 'checked') }}
+                                    @if ($mLocked)
+                                        disabled
+                                    @else
+                                        {{ old('modules') ? (in_array($mKey, old('modules', [])) ? 'checked' : '') : (in_array($mKey, $disabledByDefault) ? '' : 'checked') }}
+                                    @endif
                                     class="h-4 w-4 flex-none rounded accent-brand">
-                                <span class="text-sm font-medium text-gray-700">{{ $mLabel }}</span>
+                                <span class="text-sm font-medium text-gray-800">{{ $mLabel }}</span>
+                                @if ($mLocked)
+                                    <span class="ml-auto whitespace-nowrap text-xs font-semibold text-gray-700"><i class="fa-solid fa-lock" aria-hidden="true"></i> Płatna</span>
+                                @endif
                             </label>
                         @endforeach
                     </div>
@@ -484,6 +564,16 @@ tailwind.config = {
                 </div>
                 <h1 class="mb-2 text-3xl font-extrabold text-gray-900">Instalacja zakończona!</h1>
                 <p class="mb-8 text-gray-500">weCMS jest gotowy do działania. Zaloguj się do panelu i zacznij budować serwis.</p>
+
+                @if (session('install_edition_result') === 'free')
+                <div class="mb-8 rounded-xl bg-slate-50 p-5 text-left text-sm text-gray-700">
+                    <p class="mb-1 font-bold text-gray-900">Zainstalowano wersję bezpłatną</p>
+                    <p>Żeby przejść na płatną, dopisz w pliku <code class="rounded bg-white px-1 py-0.5">.env</code> otrzymany klucz:
+                        <code class="rounded bg-white px-1 py-0.5">LICENSE_KEY=WCMS-…</code>. Moduły i szablony płatne włączysz potem w panelu (Ustawienia → Moduły).</p>
+                </div>
+                @elseif (session('install_edition_result') === 'pro')
+                <p class="mb-8 text-sm font-semibold text-gray-800">Zainstalowano wersję płatną.</p>
+                @endif
 
                 <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
                     <a href="{{ route('admin.dashboard') }}"

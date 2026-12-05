@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Page;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Support\Edition;
 use App\Support\LicenseValidator;
 use App\Support\SuperAdminCertificate;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class InstallController extends Controller
 {
     const STEPS = [
         'welcome'      => ['title' => 'Witamy',        'icon' => 'fa-house'],
+        'edition'      => ['title' => 'Wersja',        'icon' => 'fa-tags'],
         'requirements' => ['title' => 'Wymagania',     'icon' => 'fa-list-check'],
         'configure'    => ['title' => 'Konfiguracja',  'icon' => 'fa-sliders'],
         'done'         => ['title' => 'Gotowe',         'icon' => 'fa-circle-check'],
@@ -55,6 +57,7 @@ class InstallController extends Controller
 
         return match ($step) {
             'welcome'      => $this->handleWelcome($request),
+            'edition'      => $this->handleEdition($request),
             'requirements' => $this->handleRequirements($request),
             'configure'    => $this->handleConfigure($request),
             'demo'         => $this->handleDemo($request),
@@ -66,7 +69,16 @@ class InstallController extends Controller
 
     private function handleWelcome(Request $request)
     {
-        session(['install_step' => 'requirements']);
+        session(['install_step' => 'edition']);
+        return redirect()->route('install.index');
+    }
+
+    private function handleEdition(Request $request)
+    {
+        $request->validate(['edition' => ['required', Rule::in([Edition::FREE, Edition::PRO])]]);
+
+        session(['install_step' => 'requirements', 'install_edition' => $request->input('edition')]);
+
         return redirect()->route('install.index');
     }
 
@@ -87,15 +99,24 @@ class InstallController extends Controller
 
     private function handleConfigure(Request $request)
     {
-        // Walidacja licencji (pomijana w trybie dev gdy LICENSE_PUBLIC_KEY nie ustawiony)
-        if (! LicenseValidator::isDevMode()) {
+        $chosenEdition = self::chosenEdition();
+        $licenseKey = $chosenEdition === Edition::PRO ? trim((string) $request->input('license_key', '')) : '';
+
+        // Wersja płatna: klucz wymagany (pomijane w trybie dev, gdy LICENSE_PUBLIC_KEY nie ustawiony).
+        if ($chosenEdition === Edition::PRO && ! LicenseValidator::isDevMode()) {
             $licenseError = LicenseValidator::errorMessage(
-                $request->input('license_key', ''),
+                $licenseKey,
                 $request->input('app_url', config('app.url'))
             );
             if ($licenseError) {
                 return back()->withInput()->withErrors(['license_key' => $licenseError]);
             }
+        }
+
+        $edition = self::editionFromKey($chosenEdition, $licenseKey);
+        $templateKeys = array_keys(SiteSetting::SITE_TEMPLATES);
+        if ($edition === Edition::FREE) {
+            $templateKeys = array_values(array_diff($templateKeys, self::paidTemplates()));
         }
 
         $request->validate([
@@ -110,7 +131,7 @@ class InstallController extends Controller
             'admin_password'   => ['required', 'confirmed', Password::min(8)],
             'site_name'        => ['required', 'string', 'max:120'],
             'site_tagline'     => ['nullable', 'string', 'max:200'],
-            'site_template'    => ['required', Rule::in(array_keys(SiteSetting::SITE_TEMPLATES))],
+            'site_template'    => ['required', Rule::in($templateKeys)],
             'modules'          => ['nullable', 'array'],
             'modules.*'        => ['string', 'in:'.implode(',', array_keys(SiteSetting::MODULES))],
             'super_admin_cert_password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -147,8 +168,9 @@ class InstallController extends Controller
             }
 
             // Klucz licencji — z niego App\Support\Edition ustala edycję (darmowa/płatna).
-            if (filled($request->input('license_key'))) {
-                $this->setEnvValue('LICENSE_KEY', trim((string) $request->input('license_key')));
+            // W wersji bezpłatnej klucza nie zapisujemy — przejście na płatną to dopisanie LICENSE_KEY.
+            if ($licenseKey !== '') {
+                $this->setEnvValue('LICENSE_KEY', $licenseKey);
             }
 
             // 3. Migracje
@@ -181,6 +203,9 @@ class InstallController extends Controller
 
             // 5. Moduły, dozwolone warianty (nagłówek/typy podstron/kontakt) i ustawienia serwisu
             $enabledModules = $request->input('modules', array_keys(SiteSetting::MODULES));
+            if ($edition === Edition::FREE) {
+                $enabledModules = array_values(array_diff($enabledModules, self::paidModules()));
+            }
             $disabledModules = array_values(array_diff(array_keys(SiteSetting::MODULES), $enabledModules));
 
             $blockedOptions = [];
@@ -216,6 +241,7 @@ class InstallController extends Controller
                 'install_step' => 'done',
                 'install_error' => null,
                 'install_demo_seeded' => $request->boolean('seed_demo'),
+                'install_edition_result' => $edition,
             ]);
             return redirect()->route('install.index');
 
@@ -241,6 +267,36 @@ class InstallController extends Controller
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    /** Wersja wybrana na kroku „Wersja” (domyślnie płatna — jak przed wprowadzeniem wyboru). */
+    public static function chosenEdition(): string
+    {
+        return session('install_edition') === Edition::FREE ? Edition::FREE : Edition::PRO;
+    }
+
+    /** Klucz z polem „x” = free daje wersję bezpłatną, mimo wyboru płatnej. */
+    private static function editionFromKey(string $chosen, string $licenseKey): string
+    {
+        if ($chosen === Edition::FREE) {
+            return Edition::FREE;
+        }
+
+        $payload = $licenseKey !== '' ? LicenseValidator::validate($licenseKey) : null;
+
+        return ($payload['x'] ?? null) === Edition::FREE ? Edition::FREE : Edition::PRO;
+    }
+
+    /** @return list<string> moduły z SiteSetting::MODULES, które są funkcją płatną */
+    public static function paidModules(): array
+    {
+        return array_values(array_filter(array_keys(SiteSetting::MODULES), fn ($m) => Edition::isPaid($m)));
+    }
+
+    /** @return list<string> */
+    public static function paidTemplates(): array
+    {
+        return (array) config('editions.paid_templates', []);
+    }
 
     private function render(string $step)
     {
