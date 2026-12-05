@@ -21,6 +21,8 @@ use Illuminate\Support\Str;
  */
 class EducationalMaterialController extends Controller
 {
+    public const LATEST_LIMIT = 8;
+
     public const SORTS = [
         '' => 'Polecana kolejność',
         'najnowsze' => 'Najnowsze',
@@ -50,7 +52,16 @@ class EducationalMaterialController extends Controller
 
             $visibleIds = $materials->filter(fn ($m) => $this->matches($m, $filters))->pluck('id')->flip();
 
-            return view('educational-materials.index-feer', compact('materials', 'userCanAccessPremium', 'filters', 'visibleIds'));
+            // Slider „Najnowsze materiały” nad listą: do 8 ostatnio dodanych, bez archiwalnych; od 3 materiałów.
+            $latest = $materials->reject(fn ($m) => $m->is_archival)
+                ->sortByDesc(fn ($m) => [$m->created_at?->timestamp ?? 0, $m->id])
+                ->take(self::LATEST_LIMIT)
+                ->values();
+            if ($latest->count() < 3) {
+                $latest = collect();
+            }
+
+            return view('educational-materials.index-feer', compact('materials', 'userCanAccessPremium', 'filters', 'visibleIds', 'latest'));
         }
 
         return view('educational-materials.index', compact('materials', 'userCanAccessPremium'));

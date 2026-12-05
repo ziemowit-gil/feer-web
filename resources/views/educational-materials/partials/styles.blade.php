@@ -63,6 +63,21 @@
     .mat-groups > * + * { margin-top: 4rem; }
     .mat-group-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-bottom: 1.25rem; font-size: 1.5rem; font-weight: 800; line-height: 1.25; color: var(--color-ink, #1a1a1a); }
     .mat-group-count { font-family: var(--font-sans); font-size: .9375rem; font-weight: 400; color: var(--color-muted, #4b5563); }
+    .mat-slider-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+    .mat-slider-h { margin-bottom: 0; }
+    .mat-slider-nav { display: flex; gap: .5rem; }
+    .mat-slider-nav[hidden] { display: none; }
+    .mat-slider-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: .375rem; background: var(--color-ink, #1a1a1a); color: #fff; transition: background-color .15s; }
+    .mat-slider-btn:hover:not(:disabled) { background: var(--color-brand-dark, #1752bf); }
+    .mat-slider-btn:focus-visible { outline: 2px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
+    .mat-slider-btn:disabled { background: #e5e7eb; color: #4b5563; cursor: default; }
+    .mat-slider { display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: .75rem; scrollbar-width: thin; }
+    .mat-slider:focus-visible { outline: 2px solid var(--color-brand-dark, #1752bf); outline-offset: 4px; border-radius: .5rem; }
+    .mat-slide { display: flex; flex: 0 0 85%; scroll-snap-align: start; }
+    @media (min-width: 640px) { .mat-slide { flex-basis: calc((100% - 1.5rem) / 2); } }
+    @media (min-width: 1024px) { .mat-slide { flex-basis: calc((100% - 3rem) / 3); } }
+    @media (min-width: 1280px) { .mat-slide { flex-basis: calc((100% - 4.5rem) / 4); } }
+    @media (prefers-reduced-motion: reduce) { .mat-slider { scroll-behavior: auto; } }
     .mat-grid { display: grid; gap: 1.5rem; }
     @media (min-width: 640px) { .mat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 1280px) { .mat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

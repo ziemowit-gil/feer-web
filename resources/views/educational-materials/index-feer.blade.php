@@ -64,6 +64,24 @@
         </div>
     </section>
 
+    @if ($latest->isNotEmpty())
+        {{-- Najnowsze materiały jako slider: lista przewijana w poziomie (dotyk, klawiatura po fokusie, przyciski ze skryptem). --}}
+        <section class="mx-auto max-w-6xl px-4 pt-10 md:pt-12" aria-labelledby="mat-latest-h" data-mat-slider>
+            <div class="mat-slider-head">
+                <h2 id="mat-latest-h" class="mat-group-h mat-slider-h">Najnowsze materiały</h2>
+                <div class="mat-slider-nav" data-mat-slider-nav hidden>
+                    <button type="button" class="mat-slider-btn" data-mat-slider-prev aria-label="Poprzednie materiały"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                    <button type="button" class="mat-slider-btn" data-mat-slider-next aria-label="Następne materiały"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <ul class="mat-slider" role="list" tabindex="0" aria-label="Najnowsze materiały, przewijana lista" data-mat-slider-track>
+                @foreach ($latest as $material)
+                    <li class="mat-slide">@include('partials.material-card-feer', ['material' => $material])</li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <div id="lista" class="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 md:py-12">
         @if ($materials->isEmpty())
             <p class="text-muted">Brak materiałów do wyświetlenia.</p>
@@ -306,6 +324,26 @@
                 input.focus();
             }));
         })();
+    </script>
+    <script>
+        document.querySelectorAll('[data-mat-slider]').forEach(function (slider) {
+            const track = slider.querySelector('[data-mat-slider-track]');
+            const nav = slider.querySelector('[data-mat-slider-nav]');
+            const prev = slider.querySelector('[data-mat-slider-prev]');
+            const next = slider.querySelector('[data-mat-slider-next]');
+            const step = () => (track.querySelector('.mat-slide')?.getBoundingClientRect().width || track.clientWidth) + 24;
+            const update = () => {
+                const overflow = track.scrollWidth - track.clientWidth > 4;
+                nav.hidden = !overflow;
+                prev.disabled = track.scrollLeft <= 4;
+                next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
+            };
+            prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+            next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+            track.addEventListener('scroll', update, { passive: true });
+            window.addEventListener('resize', update);
+            update();
+        });
     </script>
     @include('partials.material-preview-dialog')
 @endsection

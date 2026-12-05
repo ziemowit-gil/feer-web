@@ -68,7 +68,8 @@ class MaterialsFeerLayoutTest extends TestCase
         $this->assertMatchesRegularExpression('~<a href="' . preg_quote(route('login'), '~') . '" class="mat-link"\s*>Dzień dobry, dziękuję<span class="sr-only"> — materiał Premium, zaloguj się, aby otworzyć</span></a>~u', $html);
         $this->assertStringContainsString('Zaloguj się, aby otworzyć', $html);
         // Jedno widoczne wezwanie na kartę, dekoracyjne dla czytników (nazwę niesie link).
-        $this->assertSame(2, substr_count($html, 'class="mat-cta" aria-hidden="true"')); // PDF bez pliku nie ma działania
+        $list = \Illuminate\Support\Str::after($html, 'id="lista"'); // karty bez slidera „Najnowsze”
+        $this->assertSame(2, substr_count($list, 'class="mat-cta" aria-hidden="true"')); // PDF bez pliku nie ma działania
         // Podgląd jest dekoracyjny, bez osobnych przycisków „Pobierz PDF” / „Podgląd” na karcie.
         $this->assertStringContainsString('class="mat-thumb mat-thumb--video mat-thumb--video" aria-hidden="true"', $html);
         $this->assertStringNotContainsString('Obejrzyj nagranie<span class="sr-only">', $html);
@@ -237,5 +238,26 @@ class MaterialsFeerLayoutTest extends TestCase
         $this->assertStringContainsString('<div class="mat-hero-intro"><p>Wstęp.</p></div>', $html);
         $this->assertStringContainsString('<aside class="mat-hero-note" aria-labelledby="mat-note-h">', $html);
         $this->assertStringContainsString('Szukasz starszych materiałów?</h2>', $html);
+    }
+
+    public function test_slider_najnowszych_materialow_bez_archiwalnych(): void
+    {
+        $this->seedMaterials();
+        $old = EducationalMaterial::create(['title' => 'Stary poradnik', 'description' => 'x', 'type' => 'pdf', 'is_published' => true, 'is_archival' => true, 'target_group' => 'ogolny']);
+        $new = EducationalMaterial::create(['title' => 'Świeży scenariusz', 'description' => 'x', 'type' => 'scenariusz', 'is_published' => true, 'target_group' => 'ogolny']);
+        $new->forceFill(['created_at' => now()->addDay()])->save();
+
+        $html = $this->get(route('materials.index'))->assertOk()->getContent();
+        $this->assertStringContainsString('<h2 id="mat-latest-h"', $html);
+        $slider = \Illuminate\Support\Str::betweenFirst($html, 'data-mat-slider-track>', '</ul>');
+        $this->assertStringContainsString('Świeży scenariusz', \Illuminate\Support\Str::before($slider, 'Webinar'));
+        $this->assertStringNotContainsString($old->title, $slider);
+    }
+
+    public function test_bez_slidera_przy_malej_liczbie_materialow(): void
+    {
+        EducationalMaterial::create(['title' => 'Jedyny', 'description' => 'x', 'type' => 'pdf', 'is_published' => true, 'target_group' => 'ogolny']);
+
+        $this->get(route('materials.index'))->assertOk()->assertDontSee('mat-latest-h');
     }
 }
