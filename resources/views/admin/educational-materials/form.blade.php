@@ -74,6 +74,24 @@
             <input type="file" id="file" name="file" accept="application/pdf"
                 class="block w-full cursor-pointer text-sm text-muted file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-brand-dark file:px-4 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-brand-dark">
             @error('file') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            <input type="hidden" name="thumbnail_data" value="" data-pdf-thumb-input data-pdf-thumb-file="#file"
+                data-pdf-thumb-current="{{ $material->exists ? $material->fileUrl : '' }}" data-pdf-thumb-refresh="#refresh_thumbnail">
+
+            <div class="mt-3">
+                <p class="mb-1 text-sm font-bold">Miniaturka</p>
+                @if ($material->exists && $material->thumbnailUrl())
+                    <img src="{{ $material->thumbnailUrl() }}?v={{ $material->getFirstMedia('thumbnail')?->updated_at?->timestamp }}" alt="Miniaturka pierwszej strony pliku"
+                        class="mb-2 w-48 rounded border border-gray-200 bg-white">
+                @else
+                    <p class="mb-2 text-sm text-muted">Powstaje sama z pierwszej strony PDF przy wgraniu pliku.</p>
+                @endif
+                @if ($material->exists && $material->fileUrl)
+                    <label class="inline-flex items-center gap-2 text-sm">
+                        <input type="checkbox" id="refresh_thumbnail" name="refresh_thumbnail" value="1" class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                        Odśwież miniaturkę z obecnego pliku
+                    </label>
+                @endif
+            </div>
         </div>
 
         <div>

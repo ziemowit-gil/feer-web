@@ -1057,6 +1057,11 @@ if (pdfThumbs.length) {
     import('./pdf-thumbs.js').then((module) => module.renderPdfThumbs(pdfThumbs));
 }
 
+const pdfThumbInput = document.querySelector('[data-pdf-thumb-input]');
+if (pdfThumbInput) {
+    import('./pdf-thumbs.js').then((module) => module.bindPdfThumbInput(pdfThumbInput));
+}
+
 // Mapa pomocy (Leaflet) — ładowana leniwie tylko na stronie /mapa-pomocy.
 const helpMapEl = document.getElementById('help-map');
 if (helpMapEl) {

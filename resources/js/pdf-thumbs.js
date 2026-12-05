@@ -36,3 +36,46 @@ export async function renderPdfThumbs(canvases) {
         }
     }
 }
+
+/**
+ * Pierwsza strona PDF (plik z formularza albo adres) jako data URL JPEG — zapasowa miniaturka
+ * wysyłana z panelu, gdy serwer nie umie sam wyrenderować PDF.
+ */
+export async function pdfFirstPageDataUrl(source, width = 800) {
+    const data = source instanceof Blob ? { data: new Uint8Array(await source.arrayBuffer()) } : source;
+    const pdf = await pdfjsLib.getDocument(data).promise;
+    const page = await pdf.getPage(1);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: width / base.width });
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    return canvas.toDataURL('image/jpeg', 0.82);
+}
+
+/** Panel materiałów: po wybraniu pliku lub zaznaczeniu „Odśwież miniaturkę” wypełnia ukryte pole obrazem. */
+export function bindPdfThumbInput(input) {
+    const fileInput = document.querySelector(input.dataset.pdfThumbFile);
+    const refresh = document.querySelector(input.dataset.pdfThumbRefresh);
+
+    const fill = async (source) => {
+        input.value = '';
+        if (!source) return;
+        try {
+            input.value = await pdfFirstPageDataUrl(source);
+        } catch (error) {
+            input.value = '';
+        }
+    };
+
+    fileInput?.addEventListener('change', () => fill(fileInput.files?.[0] ?? null));
+    refresh?.addEventListener('change', () => {
+        if (fileInput?.files?.length) return;
+        fill(refresh.checked ? input.dataset.pdfThumbCurrent : null);
+    });
+}

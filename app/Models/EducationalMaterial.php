@@ -68,6 +68,40 @@ class EducationalMaterial extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('file')->singleFile();
+        $this->addMediaCollection('thumbnail')->singleFile();
+    }
+
+    /** Zapisana miniaturka pierwszej strony PDF albo null (wtedy karta rysuje ją w przeglądarce). */
+    public function thumbnailUrl(): ?string
+    {
+        return $this->hasFile() ? ($this->getFirstMediaUrl('thumbnail') ?: null) : null;
+    }
+
+    /**
+     * Tworzy od nowa miniaturkę z bieżącego pliku PDF: na serwerze (pdftoppm/Imagick),
+     * a gdy się nie da — z obrazu przysłanego przez przeglądarkę. Zwraca true, gdy miniaturka jest zapisana.
+     */
+    public function refreshPdfThumbnail(?string $browserDataUrl = null): bool
+    {
+        $media = $this->hasFile() ? $this->getFirstMedia('file') : null;
+        if (! $media) {
+            $this->clearMediaCollection('thumbnail');
+
+            return false;
+        }
+
+        $path = \App\Support\PdfThumbnail::generate($media->getPath())
+            ?? \App\Support\PdfThumbnail::fromDataUrl($browserDataUrl);
+
+        if (! $path) {
+            return false;
+        }
+
+        $this->addMedia($path)
+            ->usingFileName(\Illuminate\Support\Str::slug(pathinfo($media->file_name, PATHINFO_FILENAME) ?: 'material').'-miniatura.'.pathinfo($path, PATHINFO_EXTENSION))
+            ->toMediaCollection('thumbnail');
+
+        return true;
     }
 
     protected function fileUrl(): Attribute

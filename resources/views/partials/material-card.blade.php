@@ -22,7 +22,10 @@
             <span class="absolute inset-0 flex items-center justify-center text-6xl text-brand/30" aria-hidden="true">
                 <i class="fa-solid {{ $material->typeIcon() }}"></i>
             </span>
-            @if ($material->fileUrl)
+            @if ($thumbUrl = $material->thumbnailUrl())
+                <img src="{{ $thumbUrl }}" alt="" loading="lazy" aria-hidden="true"
+                    class="relative z-10 mx-auto h-full w-full object-contain">
+            @elseif ($material->fileUrl)
                 <canvas data-pdf-thumb="{{ $material->fileUrl }}" aria-hidden="true"
                     class="relative z-10 mx-auto h-full w-full object-contain"></canvas>
             @endif

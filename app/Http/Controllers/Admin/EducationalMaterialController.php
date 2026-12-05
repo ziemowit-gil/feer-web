@@ -42,6 +42,8 @@ class EducationalMaterialController extends Controller
             $material->addMediaFromRequest('file')->toMediaCollection('file');
         }
 
+        $this->syncThumbnail($request, $material, fileChanged: $request->hasFile('file'));
+
         return redirect()->route('admin.materialy-edukacyjne.index')->with('status', 'Materiał został dodany.');
     }
 
@@ -62,6 +64,8 @@ class EducationalMaterialController extends Controller
         if ($request->hasFile('file')) {
             $material->addMediaFromRequest('file')->toMediaCollection('file');
         }
+
+        $this->syncThumbnail($request, $material, fileChanged: $request->hasFile('file') || $request->boolean('refresh_thumbnail'));
 
         return redirect()->route('admin.materialy-edukacyjne.index')->with('status', 'Materiał został zaktualizowany.');
     }
@@ -112,6 +116,25 @@ class EducationalMaterialController extends Controller
         return back()->with('status', $message);
     }
 
+    /**
+     * Miniaturka PDF: tworzona przy wgraniu pliku i na żądanie („Odśwież miniaturkę”), dorabiana,
+     * gdy jej brak; usuwana, gdy materiał nie ma pliku (np. zmieniony na nagranie).
+     */
+    private function syncThumbnail(Request $request, EducationalMaterial $material, bool $fileChanged): void
+    {
+        $material->refresh();
+
+        if (! $material->hasFile() || ! $material->getFirstMedia('file')) {
+            $material->clearMediaCollection('thumbnail');
+
+            return;
+        }
+
+        if ($fileChanged || ! $material->getFirstMedia('thumbnail')) {
+            $material->refreshPdfThumbnail($request->string('thumbnail_data')->toString() ?: null);
+        }
+    }
+
     private function validated(Request $request, bool $isCreate): array
     {
         $data = $request->validate([
@@ -127,13 +150,15 @@ class EducationalMaterialController extends Controller
             ],
             'order' => ['nullable', 'integer', 'min:0'],
             'price_pln' => ['nullable', 'numeric', 'min:0', 'max:99999'],
+            'thumbnail_data' => ['nullable', 'string', 'max:3000000'],
         ]);
+        unset($data['thumbnail_data']);
 
         $data['order'] = $data['order'] ?? 0;
         $data['is_published'] = $request->boolean('is_published');
         $data['is_archival'] = $request->boolean('is_archival');
         $data['is_premium'] = $request->boolean('is_premium');
-        $data['price_grosze'] = $data['price_pln'] !== null ? (int) round($data['price_pln'] * 100) : null;
+        $data['price_grosze'] = ($data['price_pln'] ?? null) !== null ? (int) round($data['price_pln'] * 100) : null;
         unset($data['price_pln']);
 
         if ($data['type'] !== 'video') {

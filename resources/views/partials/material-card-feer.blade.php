@@ -53,7 +53,9 @@
             <span class="mat-play"><i class="fa-solid fa-play"></i></span>
         @else
             <span class="mat-doc-icon"><i class="fa-regular {{ $material->type === 'scenariusz' ? 'fa-clipboard' : 'fa-file-lines' }}"></i></span>
-            @if ($material->fileUrl)
+            @if ($thumbUrl = $material->thumbnailUrl())
+                <img src="{{ $thumbUrl }}" alt="" loading="lazy" class="mat-thumb-canvas">
+            @elseif ($material->fileUrl)
                 <canvas data-pdf-thumb="{{ $material->fileUrl }}" class="mat-thumb-canvas"></canvas>
             @endif
         @endif
