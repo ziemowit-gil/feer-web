@@ -38,22 +38,71 @@ class EducationalMaterial extends Model implements HasMedia
 
     protected $fillable = [
         'title', 'description', 'target_group', 'category', 'type', 'video_url', 'order', 'is_published', 'is_archival', 'is_premium',
-        'price_grosze', 'currency',
+        'price_grosze', 'currency', 'visible_from', 'window_series',
     ];
+
+    /** Strefa czasu, w której liczy się dzień odsłonięcia okienka. */
+    public const REVEAL_TIMEZONE = 'Europe/Warsaw';
 
     protected $casts = [
         'is_published' => 'boolean',
         'is_archival' => 'boolean',
         'is_premium' => 'boolean',
         'price_grosze' => 'integer',
+        'visible_from' => 'date:Y-m-d',
     ];
+
+    /** Dzisiejsza data (Y-m-d) w strefie Europe/Warsaw. */
+    public static function revealToday(): string
+    {
+        return now(self::REVEAL_TIMEZONE)->toDateString();
+    }
+
+    /** Czy baza ma kolumny okienek (wdrożenie bywa bez migracji — wtedy materiały działają po staremu). */
+    public static function hasRevealColumns(): bool
+    {
+        static $has = null;
+
+        return $has ??= \Illuminate\Support\Facades\Schema::hasColumn('educational_materials', 'visible_from');
+    }
+
+    /** Opublikowane i już odsłonięte (bez daty albo z datą nie późniejszą niż dziś). */
+    public function scopeVisible($query)
+    {
+        $query->where('is_published', true);
+
+        return ! self::hasRevealColumns() ? $query : $query->where(fn ($q) => $q->whereNull('visible_from')->orWhereDate('visible_from', '<=', self::revealToday()));
+    }
+
+    public function isRevealed(): bool
+    {
+        return $this->visible_from === null || $this->visible_from->toDateString() <= self::revealToday();
+    }
+
+    public function isVisible(): bool
+    {
+        return $this->is_published && $this->isRevealed();
+    }
+
+    /**
+     * Plik materiału z datą odsłonięcia leży na dysku prywatnym (pobierany przez materials.file,
+     * który przed dniem odsłonięcia daje 404); bez daty wraca na dysk publiczny.
+     */
+    public function syncFileDisk(): void
+    {
+        $media = $this->getFirstMedia('file');
+        $target = $this->visible_from ? 'local' : config('media-library.disk_name', 'public');
+        if ($media && $media->disk !== $target) {
+            $media->copy($this, 'file', $target);
+        }
+    }
 
     /**
      * Czy materiał jest sprzedawany w sklepie (ma ustaloną cenę i jest widoczny publicznie).
      */
     public function isPurchasable(): bool
     {
-        return $this->price_grosze !== null && $this->is_published && ! $this->is_archival;
+        return $this->price_grosze !== null && $this->isVisible() && ! $this->is_archival;
     }
 
     protected function priceFormatted(): Attribute
@@ -107,7 +156,14 @@ class EducationalMaterial extends Model implements HasMedia
     protected function fileUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->getFirstMediaUrl('file') ?: null,
+            get: function () {
+                $media = $this->getFirstMedia('file');
+                if (! $media) {
+                    return null;
+                }
+
+                return $media->disk === 'local' ? route('materials.file', $this) : ($media->getUrl() ?: null);
+            },
         );
     }
 

@@ -27,7 +27,7 @@ class SklepController extends Controller
 
     public function index(): View
     {
-        $materials = EducationalMaterial::where('is_published', true)
+        $materials = EducationalMaterial::visible()
             ->where('is_archival', false)
             ->whereNotNull('price_grosze')
             ->orderBy('order')

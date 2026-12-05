@@ -41,6 +41,7 @@ class EducationalMaterialController extends Controller
         if ($request->hasFile('file')) {
             $material->addMediaFromRequest('file')->toMediaCollection('file');
         }
+        $material->refresh()->syncFileDisk();
 
         $this->syncThumbnail($request, $material, fileChanged: $request->hasFile('file'));
 
@@ -64,6 +65,7 @@ class EducationalMaterialController extends Controller
         if ($request->hasFile('file')) {
             $material->addMediaFromRequest('file')->toMediaCollection('file');
         }
+        $material->refresh()->syncFileDisk();
 
         $this->syncThumbnail($request, $material, fileChanged: $request->hasFile('file') || $request->boolean('refresh_thumbnail'));
 
@@ -151,10 +153,19 @@ class EducationalMaterialController extends Controller
             'order' => ['nullable', 'integer', 'min:0'],
             'price_pln' => ['nullable', 'numeric', 'min:0', 'max:99999'],
             'thumbnail_data' => ['nullable', 'string', 'max:3000000'],
+            'visible_from' => ['nullable', 'date_format:Y-m-d'],
+            'window_series' => ['nullable', 'string', 'regex:/^'.\App\Support\MaterialWindows::SERIES_PATTERN.'$/'],
+        ], [
+            'window_series.regex' => 'Seria okienek: małe litery bez polskich znaków, cyfry i łączniki, np. adwent-2026.',
         ]);
         unset($data['thumbnail_data']);
 
         $data['order'] = $data['order'] ?? 0;
+        $data['visible_from'] = $data['visible_from'] ?? null;
+        $data['window_series'] = filled($data['window_series'] ?? null) ? $data['window_series'] : null;
+        if (! EducationalMaterial::hasRevealColumns()) {
+            unset($data['visible_from'], $data['window_series']);
+        }
         $data['is_published'] = $request->boolean('is_published');
         $data['is_archival'] = $request->boolean('is_archival');
         $data['is_premium'] = $request->boolean('is_premium');

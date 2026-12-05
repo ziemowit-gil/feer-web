@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\View;
  *   [ksiazka-telefoniczna] — wstawia listę osób z modułu „Książka telefoniczna”
  *   [banery:slug]    — strefa z modułu Banery (aktywne banery strefy, kolejność wg priorytetu, statystyki)
  *   [materialy]      — karty materiałów edukacyjnych (grupa, typ, liczba); opcje w App\Support\MaterialList
+ *   [okienka:seria]  — okienka materiałów odsłaniane po dacie (kalendarz adwentowy); App\Support\MaterialWindows
  *   [baner:ID]       — pojedynczy baner z modułu Banery (z harmonogramem i statystykami)
  *   [klauzule-rodo]  — lista klauzul informacyjnych RODO zaimportowanych z SZO
  *                      ([klauzule-rodo:en] — wersje angielskie)
@@ -136,6 +137,13 @@ class ShortcodeParser
             $content,
         );
 
+        // Okienka materiałów (np. kalendarz adwentowy): [okienka:seria]; App\Support\MaterialWindows.
+        $content = preg_replace_callback(
+            '~(?:<p\b[^>]*>\s*)?\[okienka:([a-z0-9-]{1,60})\](?:\s*</p>)?~i',
+            fn ($matches) => \App\Models\SiteSetting::current()->isModuleEnabled('materials') ? MaterialWindows::render($matches[1]) : '',
+            $content,
+        );
+
         // Piktogramy dostępności: [piktogramy:etr,audiodeskrypcja] (klucze plików z public/img/piktogramy-dostepnosci).
         $content = preg_replace_callback(
             '~(?:<p\b[^>]*>\s*)?\[piktogramy:([a-z0-9,\s\-]{1,1000})\](?:\s*</p>)?~i',
@@ -173,7 +181,7 @@ class ShortcodeParser
     }
 
     /** Wzorzec wszystkich shortcodów — do wykrywania (np. wyłączenie edycji inline). */
-    public const DETECT_PATTERN = '/\[(?:(?:formularz|kafelki):[a-z0-9_\-]+|kafelki-zestaw:\d+|blok:\d+|pasek:\d+|ksiazka-telefoniczna|banery:[a-z0-9_\-]+|baner:\d+|klauzule-rodo(?::[a-z]{2})?|nabory|zapytania-ofertowe|piktogramy:[a-z0-9,\s\-]{1,1000}|(?:podstrony|aktualnosci|materialy)(?::[^\]\r\n<]{0,200})?|faq(?::[^\]\r\n<]{0,400})?)\]/i';
+    public const DETECT_PATTERN = '/\[(?:(?:formularz|kafelki):[a-z0-9_\-]+|kafelki-zestaw:\d+|blok:\d+|pasek:\d+|ksiazka-telefoniczna|banery:[a-z0-9_\-]+|baner:\d+|klauzule-rodo(?::[a-z]{2})?|okienka:[a-z0-9-]{1,60}|nabory|zapytania-ofertowe|piktogramy:[a-z0-9,\s\-]{1,1000}|(?:podstrony|aktualnosci|materialy)(?::[^\]\r\n<]{0,200})?|faq(?::[^\]\r\n<]{0,400})?)\]/i';
 
     public static function has(?string $content): bool
     {

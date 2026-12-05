@@ -72,7 +72,7 @@ class SearchController extends Controller
             }
 
             if (($typ === '' || $typ === 'materialy') && $settings->isModuleEnabled('materials')) {
-                $materialsQuery = EducationalMaterial::where('is_published', true)
+                $materialsQuery = EducationalMaterial::visible()
                     ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like)->orWhere('target_group', 'like', $like))
                     ->orderBy('order')->limit(self::PER_GROUP);
 

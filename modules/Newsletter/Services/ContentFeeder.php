@@ -253,7 +253,7 @@ class ContentFeeder
         if (! \Illuminate\Support\Facades\Schema::hasTable('educational_materials')) {
             return collect();
         }
-        $q = EducationalMaterial::query()->where('is_published', true)->orderByDesc('created_at');
+        $q = EducationalMaterial::query()->visible()->orderByDesc('created_at');
         if ($since) {
             $q->where('created_at', '>', $since);
         }

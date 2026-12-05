@@ -56,7 +56,7 @@ class MaterialList
     public static function render(array $options): string
     {
         $o = static::normalize($options);
-        $materials = EducationalMaterial::where('is_published', true)
+        $materials = EducationalMaterial::visible()
             ->when($o['group'], fn ($q) => $q->where('target_group', $o['group']))
             ->when($o['type'], fn ($q) => $q->where('type', $o['type']))
             ->orderBy('order')->orderBy('title')

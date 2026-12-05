@@ -110,6 +110,25 @@
             <p class="mt-1 text-xs text-muted">Puste = materiał nie jest sprzedawany w <a href="{{ route('sklep.index') }}" class="text-brand-dark hover:underline" target="_blank">sklepie</a> (płatność Przelewy24).</p>
         </div>
 
+        <fieldset class="rounded border border-gray-200 p-4">
+            <legend class="px-1 text-sm font-bold">Okienko kalendarza (opcjonalnie)</legend>
+            <div class="flex flex-wrap gap-4">
+                <div>
+                    <label for="visible_from" class="mb-1 block text-sm font-bold">Odsłoń od dnia</label>
+                    <input type="date" id="visible_from" name="visible_from" value="{{ old('visible_from', $material->visible_from?->toDateString()) }}"
+                        aria-describedby="visible_from_help" class="rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
+                    @error('visible_from') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="window_series" class="mb-1 block text-sm font-bold">Seria okienek</label>
+                    <input type="text" id="window_series" name="window_series" maxlength="60" value="{{ old('window_series', $material->window_series) }}"
+                        placeholder="np. adwent-2026" aria-describedby="visible_from_help" class="w-56 rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
+                    @error('window_series') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <p id="visible_from_help" class="mt-2 text-xs text-muted">Do tego dnia (czas polski) materiał jest ukryty, a jego plik niedostępny. Okienka jednej serii wstawisz na stronę wstawką <code>[okienka:nazwa-serii]</code>.</p>
+        </fieldset>
+
         <label class="flex items-center gap-2">
             <input type="checkbox" name="is_published" value="1" {{ old('is_published', $material->is_published ?? true) ? 'checked' : '' }}
                 class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">

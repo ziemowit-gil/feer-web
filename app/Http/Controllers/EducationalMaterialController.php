@@ -49,7 +49,7 @@ class EducationalMaterialController extends Controller
             return redirect()->to(site_home_url() . ($query ? '?' . $query : ''), 301);
         }
 
-        $materials = EducationalMaterial::where('is_published', true)
+        $materials = EducationalMaterial::visible()
             ->orderBy('order')
             ->orderBy('title')
             ->get();
@@ -63,6 +63,31 @@ class EducationalMaterialController extends Controller
         }
 
         return view('educational-materials.index', compact('materials', 'userCanAccessPremium'));
+    }
+
+    /**
+     * Plik materiału z dysku prywatnego (okienka z datą odsłonięcia): 404 przed dniem odsłonięcia
+     * albo dla nieopublikowanego, 403 dla premium bez dostępu.
+     */
+    public function file(Request $request, EducationalMaterial $material)
+    {
+        $media = $material->getFirstMedia('file');
+        abort_unless($media && $material->isVisible(), 404);
+
+        if ($material->is_premium) {
+            $user = $request->user();
+            abort_unless($user && $user->hasFeature('access-premium-materials'), 403);
+        }
+
+        $path = $media->getPath();
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, [
+            'Content-Type' => $media->mime_type ?: 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . addslashes($media->file_name) . '"',
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Robots-Tag' => 'noindex',
+        ]);
     }
 
     /** Podserwis materiałów: pierwsza witryna z szablonem „materialy”, własną domeną i otwarta dla gości (null, gdy jej nie ma). */
@@ -99,7 +124,7 @@ class EducationalMaterialController extends Controller
      */
     public function home(Request $request)
     {
-        $materials = EducationalMaterial::where('is_published', true)->orderBy('order')->orderBy('title')->get();
+        $materials = EducationalMaterial::visible()->orderBy('order')->orderBy('title')->get();
         $user = $request->user();
 
         return view('educational-materials.index-feer', $this->libraryData($request, $materials, $user && $user->hasFeature('access-premium-materials')) + [

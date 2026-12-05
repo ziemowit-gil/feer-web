@@ -188,6 +188,7 @@ Route::post('/ankieta/{poll}/glosuj', [PollVoteController::class, 'store'])->nam
 Route::middleware('module:materials')->group(function () {
     Route::get('/materialy', [EducationalMaterialController::class, 'index'])->name('materials.index');
     Route::post('/materialy/zapis', [MaterialSubscriberController::class, 'store'])->name('materials.subscribe')->middleware('throttle:5,1');
+    Route::get('/materialy/plik/{material}', [EducationalMaterialController::class, 'file'])->name('materials.file')->whereNumber('material');
 });
 
 // Sklep — zakup materiałów edukacyjnych, płatność Przelewy24 (zakup jako gość).
