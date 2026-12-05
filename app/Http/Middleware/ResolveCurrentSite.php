@@ -51,6 +51,11 @@ class ResolveCurrentSite
             return $next($request);
         }
 
+        // Świeża instalacja (brak blokady i tabel) — od razu do kreatora zamiast błędu 500.
+        if (! file_exists(storage_path('app/installed.lock')) && ! \Illuminate\Support\Facades\Schema::hasTable('site_settings')) {
+            return redirect('/install');
+        }
+
         $alreadyBound = app()->bound(SiteSetting::CURRENT_SITE_BINDING);
 
         $domainSite = $alreadyBound

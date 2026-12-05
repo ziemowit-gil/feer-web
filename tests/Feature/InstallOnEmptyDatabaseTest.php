@@ -26,4 +26,19 @@ class InstallOnEmptyDatabaseTest extends TestCase
         $this->withSession(['install_step' => 'configure', 'install_edition' => 'free'])
             ->get(route('install.index'))->assertOk()->assertSee('W wersji płatnej');
     }
+
+    public function test_home_redirects_to_installer_before_install(): void
+    {
+        $lock = storage_path('app/installed.lock');
+        $backup = file_exists($lock) ? file_get_contents($lock) : null;
+        @unlink($lock);
+
+        try {
+            $this->get('/')->assertRedirect('/install');
+        } finally {
+            if ($backup !== null) {
+                file_put_contents($lock, $backup);
+            }
+        }
+    }
 }
