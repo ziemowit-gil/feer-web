@@ -21,6 +21,8 @@
     @include('templates.elearning.partials.footer')
 @elseif (($siteSettings->site_template ?? 'default') === 'podcasts')
     @include('templates.podcasts.partials.footer')
+@elseif (($siteSettings->site_template ?? 'default') === 'materialy')
+    @include('templates.materialy.partials.footer')
 @elseif (($siteSettings->site_template ?? 'default') === 'pietrus')
     @include('templates.pietrus.partials.footer')
 @elseif (($siteSettings->site_template ?? 'default') === 'bezpieczenstwo')

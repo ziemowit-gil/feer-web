@@ -576,6 +576,9 @@ class HomeController extends Controller
         if ($template === 'podcasts') {
             return $this->podcastsHome($settings, $slides, $partners);
         }
+        if ($template === 'materialy') {
+            return app(EducationalMaterialController::class)->home(request());
+        }
         if ($template === 'bu2') {
             return $this->bu2Home($settings, $slides);
         }

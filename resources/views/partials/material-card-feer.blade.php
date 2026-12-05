@@ -3,6 +3,7 @@
     karty: pełny kafelek z ikoną w kolorze typu (nagranie — ink, PDF — brand-dark, scenariusz — akcent #EA8F00 z ikoną ink)
     i nazwa typu tekstem, więc typ nie zależy tylko od koloru. Pod tytułem temat, „Premium” i „Archiwalny” zwykłym tekstem.
     Cała karta to jeden link (tytuł rozciągnięty na kartę) z czytelną nazwą: tytuł + działanie dla czytników ekranu.
+    Przycisk „Kopiuj link” kopiuje adres listy z kotwicą #material-{id} (karta z :target jest podświetlona).
     Atrybuty data-* służą filtrom na /materialy. Style .mat-* w educational-materials/partials/styles (bez budowania Tailwinda).
     Kontrast: ink / muted (#4b5563) / brand-dark na gray-50 i gray-100 — wszystko ≥ 4,5:1.
 --}}
@@ -21,6 +22,8 @@
     $fileExt = $media ? \Illuminate\Support\Str::upper(pathinfo($media->file_name, PATHINFO_EXTENSION)) : null;
     $fileSize = $media && $media->size ? \Illuminate\Support\Number::fileSize($media->size, 1, 1) : null;
     $fileSize = $fileSize ? str_replace(['.', ' B', 'KB'], [',', ' B', 'kB'], $fileSize) : null;
+    // Stały link do materiału: kotwica karty na liście biblioteki (na witrynie „materialy” to strona główna).
+    $materialLink = (($siteSettings->site_template ?? null) === 'materialy' ? site_home_url() : route('materials.index')) . '#material-' . $material->id;
     $categoryLabel = $material->category ? (\App\Models\EducationalMaterial::CATEGORIES[$material->category] ?? $material->category) : null;
 
     // Jedno działanie karty: dokąd prowadzi link, co mówi wezwanie i co słyszy czytnik ekranu.
@@ -43,7 +46,7 @@
         $srAction = $material->type === 'scenariusz' ? 'otwórz podgląd scenariusza' : 'otwórz podgląd PDF';
     }
 @endphp
-<article class="mat-card mat-card--{{ $typeKey }}{{ $compact ? " mat-card--compact" : "" }} group" @unless ($compact) data-material-card @endunless data-type="{{ $material->type }}"
+<article class="mat-card mat-card--{{ $typeKey }}{{ $compact ? " mat-card--compact" : "" }} group" @unless ($compact) id="material-{{ $material->id }}" data-material-card @endunless data-type="{{ $material->type }}"
          data-group="{{ $material->target_group }}" data-category="{{ $material->category }}"
          data-search="{{ $material->title }} {{ $material->description }}">
     {{-- Podgląd (dekoracyjny — nazwę niesie tytuł) --}}
@@ -101,14 +104,50 @@
             <p class="mat-desc">{{ $material->description }}</p>
         @endif
 
-        @if ($href && ! $compact)
+        @unless ($compact)
             <div class="mat-actions-row">
-                <span class="mat-cta" aria-hidden="true">{{ $cta }} <i class="fa-solid fa-arrow-right"></i></span>
-                @if (! $locked && $media)
-                    {{-- Osobne bezpośrednie pobranie (nad linkiem rozciągniętym na kartę). --}}
-                    <a href="{{ $material->fileUrl }}" download class="mat-download"><i class="fa-solid fa-download" aria-hidden="true"></i> Pobierz<span class="sr-only"> {{ $material->title }}</span>@if ($fileExt) <span class="mat-download-meta">{{ $fileExt }}{{ $fileSize ? ', ' . $fileSize : '' }}</span>@endif</a>
+                @if ($href)
+                    <span class="mat-cta" aria-hidden="true">{{ $cta }} <i class="fa-solid fa-arrow-right"></i></span>
                 @endif
+                <div class="mat-actions-btns">
+                    @if ($href && ! $locked && $media)
+                        {{-- Osobne bezpośrednie pobranie (nad linkiem rozciągniętym na kartę). --}}
+                        <a href="{{ $material->fileUrl }}" download class="mat-download"><i class="fa-solid fa-download" aria-hidden="true"></i> Pobierz<span class="sr-only"> {{ $material->title }}</span>@if ($fileExt) <span class="mat-download-meta">{{ $fileExt }}{{ $fileSize ? ', ' . $fileSize : '' }}</span>@endif</a>
+                    @endif
+                    <button type="button" class="mat-download mat-copy" data-copy-link="{{ $materialLink }}"><i class="fa-solid fa-link" aria-hidden="true"></i> <span data-copy-label>Kopiuj link</span><span class="sr-only"> do materiału {{ $material->title }}</span></button>
+                </div>
             </div>
-        @endif
+        @endunless
     </div>
 </article>
+
+@once
+    {{-- Kopiowanie linku do materiału: schowek (z zapasowym execCommand), potwierdzenie na przycisku i w regionie aria-live. --}}
+    <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+    <script>
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-copy-link]');
+            if (! btn) return;
+            var url = btn.getAttribute('data-copy-link');
+            var label = btn.querySelector('[data-copy-label]');
+            var status = document.querySelector('[data-copy-status]');
+            var done = function (ok) {
+                var text = ok ? 'Skopiowano' : 'Nie udało się skopiować';
+                if (label) { label.textContent = text; setTimeout(function () { label.textContent = 'Kopiuj link'; }, 2500); }
+                if (status) status.textContent = ok ? 'Link do materiału skopiowany do schowka.' : 'Nie udało się skopiować linku: ' + url;
+            };
+            var fallback = function () {
+                var ta = document.createElement('textarea');
+                ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                var ok = false; try { ok = document.execCommand('copy'); } catch (err) {}
+                document.body.removeChild(ta); btn.focus(); done(ok);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+            } else {
+                fallback();
+            }
+        });
+    </script>
+@endonce

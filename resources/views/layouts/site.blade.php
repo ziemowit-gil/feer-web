@@ -157,6 +157,8 @@
         @include('templates.elearning.partials.header')
     @elseif ($siteTemplate === 'podcasts')
         @include('templates.podcasts.partials.header')
+    @elseif ($siteTemplate === 'materialy')
+        @include('templates.materialy.partials.header')
     @elseif ($siteTemplate === 'bu2')
         @include('templates.bu2.partials.header')
     @elseif ($siteTemplate === 'pietrus')

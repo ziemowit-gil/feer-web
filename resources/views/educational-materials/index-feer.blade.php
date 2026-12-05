@@ -1,13 +1,20 @@
 @extends('layouts.site')
 
-@section('title', 'Materiały edukacyjne — ' . $siteSettings->site_name)
-@section('meta_description', 'Materiały edukacyjne ' . $siteSettings->site_name . '.')
+@php
+    $libraryHome ??= false;
+    $formAction ??= route('materials.index');
+@endphp
 
-@section('breadcrumbs')
-    @include('partials.breadcrumbs', ['items' => [
-        ['label' => 'Materiały edukacyjne', 'url' => null],
-    ]])
-@endsection
+@section('title', $libraryHome ? $siteSettings->site_name : 'Materiały edukacyjne — ' . $siteSettings->site_name)
+@section('meta_description', $libraryHome && filled($siteSettings->meta_description) ? $siteSettings->meta_description : 'Materiały edukacyjne ' . $siteSettings->site_name . '.')
+
+@unless ($libraryHome)
+    @section('breadcrumbs')
+        @include('partials.breadcrumbs', ['items' => [
+            ['label' => 'Materiały edukacyjne', 'url' => null],
+        ]])
+    @endsection
+@endunless
 
 {{--
     Materiały edukacyjne w układzie FEER. Nagłówek na brand-light: H1 i wstęp, obok komunikat z panelu
@@ -46,13 +53,25 @@
         $actionPrimary = 'inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-bold text-white transition hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
     @endphp
 
-    {{-- Nagłówek: H1 i wstęp po lewej, informacja o archiwum jako osobny kafelek po prawej (bez statystyk). --}}
-    <section class="mat-hero" aria-labelledby="mat-h1">
+    {{-- Nagłówek: H1 i wstęp po lewej, informacja o archiwum jako osobny kafelek po prawej. Na stronie głównej
+         szablonu „materialy” ciemny pas z nazwą witryny, hasłem, liczbą materiałów wg typu i skrótem do listy. --}}
+    <section class="mat-hero @if ($libraryHome) mat-hero--home @endif" aria-labelledby="mat-h1">
         <div class="mx-auto max-w-6xl px-4 mat-hero-grid">
             <div class="mat-hero-main">
-                <h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>
+                @if ($libraryHome && filled($siteSettings->tagline))
+                    <p class="mat-hero-kicker">{{ $siteSettings->tagline }}</p>
+                @endif
+                <h1 id="mat-h1" class="mat-hero-title">{{ $libraryHome ? $siteSettings->site_name : 'Materiały edukacyjne' }}</h1>
                 @if ($siteSettings->materials_intro)
                     <div class="mat-hero-intro">{!! $siteSettings->materials_intro !!}</div>
+                @endif
+                @if ($libraryHome && $total > 0)
+                    <ul class="mat-hero-stats" role="list">
+                        @foreach ($typeCounts as $tKey => $n)
+                            <li><strong>{{ $n }}</strong> {{ $typeCount($tKey, $n) }}</li>
+                        @endforeach
+                    </ul>
+                    <a href="#lista" class="mat-hero-cta">Przeglądaj wszystkie materiały <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
                 @endif
             </div>
             @if ($siteSettings->materials_notice)
@@ -90,7 +109,7 @@
                 {{-- Filtry — zwykły formularz GET; ze skryptem wyniki zmieniają się od razu, bez przycisku. --}}
                 <aside class="mat-aside" aria-labelledby="mat-filters-h">
                     <h2 id="mat-filters-h" class="mat-aside-h">Znajdź materiał</h2>
-                    <form method="GET" action="{{ route('materials.index') }}#lista" role="search" aria-label="Filtry materiałów" class="mat-filters" data-material-form>
+                    <form method="GET" action="{{ $formAction }}#lista" role="search" aria-label="Filtry materiałów" class="mat-filters" data-material-form>
                         <div class="mat-field">
                             <label for="material-search" class="mat-label">Szukaj w tytułach i opisach</label>
                             <div class="mat-search">
@@ -152,7 +171,7 @@
 
                         <div class="mat-actions">
                             <button type="submit" class="mat-btn" data-material-submit>Pokaż materiały</button>
-                            <a href="{{ route('materials.index') }}#lista" class="mat-reset" data-material-reset @if (! $filters['active']) hidden @endif>Wyczyść filtry</a>
+                            <a href="{{ $formAction }}#lista" class="mat-reset" data-material-reset @if (! $filters['active']) hidden @endif>Wyczyść filtry</a>
                         </div>
                     </form>
 
@@ -190,7 +209,7 @@
                     </div>
                     <div class="mat-empty" data-material-empty @if ($visibleCount > 0) hidden @endif>
                         <p>Nie znaleźliśmy materiałów pasujących do filtrów. Zmień słowa wyszukiwania albo wybierz inny typ.</p>
-                        <a href="{{ route('materials.index') }}#lista" class="mat-reset">Pokaż wszystkie materiały</a>
+                        <a href="{{ $formAction }}#lista" class="mat-reset">Pokaż wszystkie materiały</a>
                     </div>
                 </div>
             </div>

@@ -15,13 +15,16 @@ use Illuminate\Support\Str;
  * `sort` — kolejność (domyślna, `najnowsze`, `az`). Renderowane są wszystkie materiały, niepasujące dostają `hidden`,
  * żeby skrypt mógł filtrować na żywo bez przeładowania.
  *
- * Metody: index(), feerFilters(), matches().
+ * Metody: index(), home(), libraryData(), feerFilters(), matches().
  *
  * @author Ziemowit Gil <ziemowit.gil@feer.org.pl>
  */
 class EducationalMaterialController extends Controller
 {
     public const LATEST_LIMIT = 8;
+
+    /** Szablony witryny, w których lista materiałów ma układ biblioteki (filtry, slider, karty w grupach). */
+    public const LIBRARY_TEMPLATES = ['feer', 'materialy'];
 
     public const SORTS = [
         '' => 'Polecana kolejność',
@@ -40,31 +43,51 @@ class EducationalMaterialController extends Controller
         $user = $request->user();
         $userCanAccessPremium = $user && $user->hasFeature('access-premium-materials');
 
-        // Szablon FEER ma własny układ listy materiałów (filtry + karty w grupach).
-        if (\App\Models\SiteSetting::current()->site_template === 'feer') {
-            $filters = $this->feerFilters($request, $materials);
-
-            if ($filters['sort'] === 'najnowsze') {
-                $materials = $materials->sortByDesc(fn ($m) => [$m->created_at?->timestamp ?? 0, $m->id])->values();
-            } elseif ($filters['sort'] === 'az') {
-                $materials = $materials->sortBy(fn ($m) => Str::lower(Str::ascii($m->title)))->values();
-            }
-
-            $visibleIds = $materials->filter(fn ($m) => $this->matches($m, $filters))->pluck('id')->flip();
-
-            // Slider „Najnowsze materiały” nad listą: do 8 ostatnio dodanych, bez archiwalnych; od 3 materiałów.
-            $latest = $materials->reject(fn ($m) => $m->is_archival)
-                ->sortByDesc(fn ($m) => [$m->created_at?->timestamp ?? 0, $m->id])
-                ->take(self::LATEST_LIMIT)
-                ->values();
-            if ($latest->count() < 3) {
-                $latest = collect();
-            }
-
-            return view('educational-materials.index-feer', compact('materials', 'userCanAccessPremium', 'filters', 'visibleIds', 'latest'));
+        // Szablony FEER i „materialy” mają własny układ listy materiałów (filtry + karty w grupach).
+        if (in_array(\App\Models\SiteSetting::current()->site_template, self::LIBRARY_TEMPLATES, true)) {
+            return view('educational-materials.index-feer', $this->libraryData($request, $materials, $userCanAccessPremium));
         }
 
         return view('educational-materials.index', compact('materials', 'userCanAccessPremium'));
+    }
+
+    /**
+     * Biblioteka materiałów jako strona główna witryny z szablonem „materialy” (np. materialy.feer.org.pl):
+     * ten sam układ co /materialy w FEER, ale H1 z nazwą witryny, bez okruszków, filtry wysyłane na stronę główną.
+     */
+    public function home(Request $request)
+    {
+        $materials = EducationalMaterial::where('is_published', true)->orderBy('order')->orderBy('title')->get();
+        $user = $request->user();
+
+        return view('educational-materials.index-feer', $this->libraryData($request, $materials, $user && $user->hasFeature('access-premium-materials')) + [
+            'libraryHome' => true,
+            'formAction' => site_home_url(),
+        ]);
+    }
+
+    /** Dane widoku biblioteki: filtry z adresu, kolejność, widoczne materiały i slider najnowszych (do 8, bez archiwalnych, od 3). */
+    private function libraryData(Request $request, Collection $materials, bool $userCanAccessPremium): array
+    {
+        $filters = $this->feerFilters($request, $materials);
+
+        if ($filters['sort'] === 'najnowsze') {
+            $materials = $materials->sortByDesc(fn ($m) => [$m->created_at?->timestamp ?? 0, $m->id])->values();
+        } elseif ($filters['sort'] === 'az') {
+            $materials = $materials->sortBy(fn ($m) => Str::lower(Str::ascii($m->title)))->values();
+        }
+
+        $visibleIds = $materials->filter(fn ($m) => $this->matches($m, $filters))->pluck('id')->flip();
+
+        $latest = $materials->reject(fn ($m) => $m->is_archival)
+            ->sortByDesc(fn ($m) => [$m->created_at?->timestamp ?? 0, $m->id])
+            ->take(self::LATEST_LIMIT)
+            ->values();
+        if ($latest->count() < 3) {
+            $latest = collect();
+        }
+
+        return compact('materials', 'userCanAccessPremium', 'filters', 'visibleIds', 'latest');
     }
 
     /**

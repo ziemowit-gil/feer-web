@@ -136,6 +136,22 @@
     .mat-download:hover { background: var(--color-ink, #1a1a1a); color: #fff; }
     .mat-download:hover .mat-download-meta { color: #fff; }
     .mat-download:focus-visible { outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
+    .mat-actions-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+    .mat-copy { border: 0; cursor: pointer; font-family: inherit; }
+    .mat-card:target { background: var(--color-brand-light, #e8f0ff); outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
+    .mat-card { scroll-margin-top: 6rem; }
+    /* Strona główna witryny „materialy”: ciemny pas (biały 16,9:1, bursztyn #ea8f00 6,8:1 na #1d1d1a), przycisk bursztynowy z tekstem ink 6,8:1. */
+    .mat-hero--home { background: var(--color-ink, #1d1d1a); color: #fff; padding: 2.5rem 0; }
+    @media (min-width: 768px) { .mat-hero--home { padding: 3.5rem 0; } }
+    .mat-hero--home .mat-hero-title { color: #fff; font-size: clamp(2rem, 5vw, 3.25rem); }
+    .mat-hero--home .mat-hero-intro, .mat-hero--home .mat-hero-intro p { color: #fff; }
+    .mat-hero--home .mat-hero-intro a { color: #fff; }
+    .mat-hero-kicker { margin: 0 0 .5rem; font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ea8f00; }
+    .mat-hero-stats { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; font-size: .9375rem; }
+    .mat-hero-stats strong { font-size: 1.25rem; font-weight: 800; color: #ea8f00; }
+    .mat-hero-cta { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: 1.25rem; padding: 0 1.25rem; border-radius: .375rem; background: #ea8f00; color: #1d1d1a; font-weight: 700; text-decoration: none; }
+    .mat-hero-cta:hover { background: #fff; text-decoration: underline; text-underline-offset: 4px; }
+    .mat-hero-cta:focus-visible, .mat-hero--home a:focus-visible, .mat-hero--home summary:focus-visible { outline: 3px solid #ea8f00; outline-offset: 3px; }
     .mat-download-meta { font-weight: 400; color: var(--color-muted, #4b5563); }
     .mat-card:hover .mat-cta, .mat-card:has(.mat-link:focus-visible) .mat-cta { text-decoration: underline; text-underline-offset: 4px; }
     .mat-empty { margin-top: 1rem; padding: 1.5rem; border-radius: .5rem; background: #f9fafb; color: var(--color-ink, #1a1a1a); }

@@ -1,0 +1,84 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\EducationalMaterial;
+use App\Models\SiteSetting;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** Szablon „materialy” (podserwis materialy.feer.org.pl): biblioteka materiałów jako strona główna i „Kopiuj link”. */
+class TemplateMaterialyTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function useTemplate(string $template, array $extra = []): void
+    {
+        $reset = fn () => \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
+        $reset();
+        SiteSetting::current()->forceFill(['site_template' => $template] + $extra)->save();
+        $reset();
+    }
+
+    private function seedMaterials(): void
+    {
+        foreach (['Poradnik WCAG', 'Mini komiks Autyzm', 'Karta pracy'] as $i => $title) {
+            EducationalMaterial::create(['title' => $title, 'description' => 'Opis ' . $title, 'type' => 'pdf', 'is_published' => true, 'target_group' => 'ogolny', 'order' => $i]);
+        }
+        EducationalMaterial::create(['title' => 'Webinar Office365', 'description' => 'Nagranie', 'type' => 'video', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'is_published' => true, 'target_group' => 'ogolny']);
+        EducationalMaterial::create(['title' => 'Szkic materiału', 'description' => 'Szkic', 'type' => 'pdf', 'is_published' => false, 'target_group' => 'ogolny']);
+    }
+
+    public function test_szablon_jest_w_ustawieniach(): void
+    {
+        $this->assertArrayHasKey('materialy', SiteSetting::SITE_TEMPLATES);
+        $this->assertArrayHasKey('materialy', SiteSetting::SITE_TEMPLATE_BRIEF);
+    }
+
+    public function test_strona_glowna_to_biblioteka_materialow(): void
+    {
+        $this->useTemplate('materialy', ['site_name' => 'Materiały FEER', 'tagline' => 'Biblioteka wiedzy']);
+        $this->seedMaterials();
+
+        $this->get('/')->assertOk()
+            ->assertSee('class="mt mt-header"', false)->assertSee('class="mt mt-foot"', false)
+            ->assertSee('mat-hero--home', false)->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały FEER</h1>', false)
+            ->assertSee('Biblioteka wiedzy')->assertSee('Najnowsze materiały')->assertSee('Znajdź materiał')
+            ->assertSee('3</strong> pliki PDF', false)->assertSee('Przeglądaj wszystkie materiały')
+            ->assertSee('Poradnik WCAG')->assertSee('Webinar Office365')->assertDontSee('Szkic materiału')
+            ->assertSee('--color-brand: #1a5fe0', false);
+    }
+
+    public function test_filtry_dzialaja_na_stronie_glownej(): void
+    {
+        $this->useTemplate('materialy');
+        $this->seedMaterials();
+
+        $response = $this->get('/?q=komiks')->assertOk()->assertSee('Pasujące: 1 materiał z 4.');
+        $this->assertStringContainsString('action="' . url('/') . '#lista"', $response->getContent());
+    }
+
+    public function test_karta_ma_przycisk_kopiuj_link_z_kotwica(): void
+    {
+        $this->useTemplate('materialy');
+        $this->seedMaterials();
+        $material = EducationalMaterial::where('title', 'Poradnik WCAG')->first();
+
+        $this->get('/')->assertOk()
+            ->assertSee('id="material-' . $material->id . '"', false)
+            ->assertSee('data-copy-link="' . url('/') . '#material-' . $material->id . '"', false)
+            ->assertSee('Kopiuj link')->assertSee('do materiału Poradnik WCAG')
+            ->assertSee('data-copy-status', false);
+    }
+
+    public function test_w_szablonie_feer_link_prowadzi_do_listy_materialow(): void
+    {
+        $this->useTemplate('feer');
+        $this->seedMaterials();
+        $material = EducationalMaterial::where('title', 'Poradnik WCAG')->first();
+
+        $this->get(route('materials.index'))->assertOk()
+            ->assertSee('data-copy-link="' . route('materials.index') . '#material-' . $material->id . '"', false)
+            ->assertDontSee('Przeglądaj wszystkie materiały')->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>', false);
+    }
+}
