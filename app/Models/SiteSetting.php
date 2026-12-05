@@ -299,6 +299,7 @@ class SiteSetting extends Model implements HasMedia
         'vm'           => 'VM — fundacja (slider z kartą, blok powitalny, Wiedza, newsletter; styl Vis Maior)',
         'bu2'          => 'BU2 — jednostka uczelni (biały nagłówek z mega menu, menu boczne z drzewa menu, slider z panelem, aktualności, kontakt)',
         'pietrus'      => 'Piętrus — fundacja pomocowa (pomarańcz i grafit, Roboto Slab, hero ze zdjęciem, „Jak pomagamy”, 1,5% podatku, podstrony z menu bocznym)',
+        'bezpieczenstwo' => 'Bezpieczeństwo — instytut/organizacja strażnicza, wzór bezpieczenstwo.org (grafit, niebieski i czerwony, Work Sans, zakładki odbiorców, hero ze zdjęciem i kartą, manifest, „Jak pomagamy”)',
     ];
 
     /**
@@ -321,6 +322,7 @@ class SiteSetting extends Model implements HasMedia
         'vm'           => ['VM — Vis Maior', 'Slider z kartą, blok powitalny, sekcja Wiedza, newsletter.', '#15803d'],
         'bu2'          => ['BU2', 'Uczelniany: mega menu, menu boczne, zakładki i kafle podstron, slider z panelem.', '#00488e'],
         'pietrus'      => ['Piętrus', 'Ciepła fundacja: pomarańcz i grafit, hero ze zdjęciem, „Jak pomagamy”, 1,5% podatku, menu boczne.', '#b83a07'],
+        'bezpieczenstwo' => ['Bezpieczeństwo', 'Jak bezpieczenstwo.org: grafit, niebieski i czerwony, zdjęcie z kartą, manifest, ciemny blok usług.', '#2b6cb0'],
     ];
 
     /**

@@ -303,6 +303,91 @@ class HomeController extends Controller
     }
 
     /**
+     * Strona główna szablonu „bezpieczenstwo”: hero (pierwszy slajd, a bez slajdów najnowsza aktualność ze zdjęciem)
+     * z białą kartą, manifest z akapitów strony „Misja” / „O nas”, ciemny baner (drugi slajd), bloki zdjęcie + karta
+     * (kolejne slajdy), trzy aktualności i partnerzy.
+     */
+    private function bezpieczenstwoHome(SiteSetting $settings, Collection $slides, Collection $partners)
+    {
+        $slides = $settings->isModuleEnabled('hero') ? $slides->values() : collect();
+        $news = $settings->isModuleEnabled('news')
+            ? News::published()->forCurrentSite()->with('category')->orderByDesc('published_at')->limit(4)->get()
+            : collect();
+
+        $slide = $slides->first();
+        $lead = $slide ? null : $news->first(fn (News $item) => filled($item->imageUrlOrDefault())) ?? $news->first();
+        $hero = match (true) {
+            $slide !== null => [
+                'eyebrow' => null, 'title' => $slide->title ?: $settings->site_name, 'text' => $slide->text,
+                'image' => $slide->image_url, 'image_alt' => $slide->image_alt ?? '', 'focal' => null,
+                'url' => $slide->button_url, 'label' => $slide->button_label ?: 'Więcej',
+            ],
+            $lead !== null => [
+                'eyebrow' => $lead->category?->name ?? 'Aktualność', 'title' => $lead->title,
+                'text' => \Illuminate\Support\Str::limit(trim(strip_tags((string) $lead->excerpt)), 220) ?: null,
+                'image' => $lead->imageUrlOrDefault(), 'image_alt' => '',
+                'focal' => ((int) ($lead->image_focal_x ?? 50)).'% '.((int) ($lead->image_focal_y ?? 50)).'%',
+                'url' => route('news.show', $lead), 'label' => 'Więcej',
+            ],
+            default => [
+                'eyebrow' => null, 'title' => $settings->site_name, 'text' => $settings->tagline,
+                'image' => null, 'image_alt' => '', 'focal' => null, 'url' => null, 'label' => null,
+            ],
+        };
+        $newsItems = $news->reject(fn (News $item) => $lead && $item->is($lead))->take(3)->values();
+
+        // Manifest: akapity (do 3) strony misji albo „O nas”; zostają linki i pogrubienia, reszta znaczników znika.
+        $page = Page::forCurrentSite()->where('is_published', true)
+            ->where(fn ($q) => $q->whereIn('slug', ['nasza-misja', 'misja', 'manifest'])->orWhere('type', 'about'))
+            ->orderByRaw("case when slug in ('nasza-misja', 'misja', 'manifest') then 0 else 1 end")->first();
+        $manifesto = [];
+        if ($page) {
+            preg_match_all('#<p[^>]*>(.*?)</p>#si', (string) $page->content, $m);
+            $manifesto = collect($m[1])
+                ->map(fn ($p) => trim(preg_replace('/\s+/u', ' ', strip_tags($p, '<a><strong><em>'))))
+                ->map(fn ($p) => preg_replace('#<(strong|em)\b[^>]*>#i', '<$1>', preg_replace_callback('#<a\b[^>]*>#i',
+                    fn ($a) => preg_match('#href="([^"]*)"#i', $a[0], $h) ? '<a href="'.e(html_entity_decode($h[1])).'">' : '<a>', $p)))
+                ->filter(fn ($p) => mb_strlen(strip_tags($p)) >= 30)
+                ->take(3)->values()->all();
+        }
+        if ($manifesto === [] && filled($settings->meta_description)) {
+            $manifesto = [e($settings->meta_description)];
+        }
+
+        // „Jak pomagamy” (jak na bezpieczenstwo.org): odbiorcy = zakładki z paska górnego, usługi = podstrony strony
+        // „Nasze usługi” (tytuł, opis meta, ikona z pola ikony strony), przycisk do tej strony.
+        $servicesPage = Page::forCurrentSite()->where('is_published', true)
+            ->whereIn('slug', ['nasze-uslugi', 'uslugi', 'jak-pomagamy', 'oferta'])
+            ->orderByRaw("case slug when 'nasze-uslugi' then 0 when 'uslugi' then 1 when 'jak-pomagamy' then 2 else 3 end")->first();
+        $services = $servicesPage
+            ? $servicesPage->publishedChildren()->limit(4)->get()->map(fn (Page $child) => [
+                'title' => $child->title,
+                'text' => $child->meta_description,
+                'icon' => ($child->layout_data ?? [])['icon'] ?? null,
+                'url' => $child->publicUrl(),
+            ])
+            : collect();
+        $audiences = collect($settings->servicesTabs())->map(fn (array $tab) => ['label' => $tab['label'], 'url' => url($tab['slug'])]);
+
+        $projects = $settings->isModuleEnabled('projects')
+            ? Project::forCurrentSite()->where('is_published', true)->where('is_completed', false)->onHome()->orderBy('order')->limit(3)->get()
+            : collect();
+
+        return view('templates.bezpieczenstwo.home', [
+            'servicesPage' => $servicesPage,
+            'services' => $services,
+            'audiences' => $audiences,
+            'projects' => $projects,
+            'hero' => $hero,
+            'band' => $slides->get(1),
+            'features' => $slides->slice(2)->values(),
+            'newsItems' => $newsItems,
+            'manifesto' => $manifesto,
+            'partners' => $partners,
+        ]);
+    }
+
+    /**
      * Strona główna szablonu „pietrus”: pierwszy slajd jako hero, kolejne jako „Jak pomagamy”, trzy aktualności,
      * blok wsparcia (KRS, konto) i partnerzy.
      */
@@ -496,6 +581,9 @@ class HomeController extends Controller
         }
         if ($template === 'pietrus') {
             return $this->pietrusHome($settings, $slides, $partners);
+        }
+        if ($template === 'bezpieczenstwo') {
+            return $this->bezpieczenstwoHome($settings, $slides, $partners);
         }
         if ($template === 'wrzos') {
             return $this->wrzosHome($settings, $partners);

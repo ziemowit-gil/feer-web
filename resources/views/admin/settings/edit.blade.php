@@ -2794,6 +2794,15 @@
                     </div>
                 @endif
 
+                {{-- Szablon „bezpieczenstwo”: zakładki odbiorców w pasku górnym (to samo pole co w FEER IS) --}}
+                <div x-show="tpl === 'bezpieczenstwo'" x-cloak class="p-5 space-y-3 rounded-md bg-gray-50">
+                    <h3 class="text-sm font-bold text-ink">Szablon „Bezpieczeństwo”: zakładki odbiorców</h3>
+                    <label for="services_tabs_bz" class="block text-sm font-bold">Zakładki w granatowym pasku górnym</label>
+                    <textarea id="services_tabs_bz" name="services_tabs" :disabled="tpl !== 'bezpieczenstwo'" disabled rows="4" maxlength="2000" placeholder="O fundacji|o-fundacji&#10;Dla firm|dla-firm&#10;Dla instytucji|dla-instytucji&#10;Dla ciebie|dla-ciebie"
+                        class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('services_tabs', $settings->services_tabs) }}</textarea>
+                    <p class="text-xs text-ink">Jedna zakładka na wiersz: <code>Nazwa|adres strony</code> (sam slug, bez ukośnika). Bez zakładek pasek pokazuje numer KRS. Strona główna: hero z pierwszego slajdu (bez slajdów — najnowsza aktualność), manifest z akapitów strony „nasza-misja” albo „O nas”, „Jak pomagamy” z podstron strony „nasze-uslugi” (tytuł, opis meta, ikona; odbiorcy = te zakładki), działania z modułu Działania, ciemny baner z drugiego slajdu, kolejne slajdy jako bloki zdjęcie + karta.</p>
+                </div>
+
                 {{-- Wariant motywu FEER (podmodel) „FEER IS”: układ strony głównej portalu usług --}}
                 <div x-show="tpl === 'feer'" x-cloak class="p-5 space-y-5 rounded-md bg-gray-50">
                     <h3 class="text-sm font-bold text-ink">Wariant motywu FEER: FEER IS</h3>
@@ -2811,7 +2820,7 @@
 
                     <div>
                         <label for="services_tabs" class="mb-1 block text-sm font-bold">Zakładki odbiorców (portal usług)</label>
-                        <textarea id="services_tabs" name="services_tabs" rows="4" maxlength="2000" placeholder="Dla osób z niepełnosprawnością|dla-osob|mi-accessibility_new&#10;Dla instytucji|dla-instytucji|mi-apartment"
+                        <textarea id="services_tabs" name="services_tabs" :disabled="tpl === 'bezpieczenstwo'" rows="4" maxlength="2000" placeholder="Dla osób z niepełnosprawnością|dla-osob|mi-accessibility_new&#10;Dla instytucji|dla-instytucji|mi-apartment"
                             class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('services_tabs', $settings->services_tabs) }}</textarea>
                         <p class="mt-1 text-xs text-ink">Jedna zakładka na wiersz: <code>Nazwa zakładki|adres strony|ikona</code> (sam slug, bez ukośnika; ikona opcjonalna, np. <code>mi-groups</code>). Usługi w zakładce to opublikowane podstrony tej strony; opis usługi to jej opis meta.</p>
                         @error('services_tabs') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

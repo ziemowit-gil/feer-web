@@ -23,6 +23,8 @@
     @include('templates.podcasts.partials.footer')
 @elseif (($siteSettings->site_template ?? 'default') === 'pietrus')
     @include('templates.pietrus.partials.footer')
+@elseif (($siteSettings->site_template ?? 'default') === 'bezpieczenstwo')
+    @include('templates.bezpieczenstwo.partials.footer')
 @elseif (($siteSettings->site_template ?? 'default') === 'wrzos')
     @include('templates.wrzos.partials.footer')
 @elseif (($siteSettings->site_template ?? 'default') === 'vm')
