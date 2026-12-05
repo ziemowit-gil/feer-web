@@ -179,7 +179,12 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
-        View::composer('*', fn ($view) => $view->with('siteSettings', SiteSetting::current()));
+        // Kreator instalacji (install.*) działa na pustej bazie — bez ustawień witryny.
+        View::composer('*', function ($view) {
+            if (! str_starts_with($view->getName(), 'install.')) {
+                $view->with('siteSettings', SiteSetting::current());
+            }
+        });
     }
 
     /**

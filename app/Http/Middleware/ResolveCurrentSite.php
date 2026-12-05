@@ -46,6 +46,11 @@ class ResolveCurrentSite
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Kreator instalacji działa na pustej bazie — bez tabeli site_settings.
+        if ($request->is('install', 'install/*')) {
+            return $next($request);
+        }
+
         $alreadyBound = app()->bound(SiteSetting::CURRENT_SITE_BINDING);
 
         $domainSite = $alreadyBound
