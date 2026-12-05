@@ -35,6 +35,20 @@ class EducationalMaterialController extends Controller
     /** Wyświetla listę opublikowanych materiałów edukacyjnych posortowaną wg kolejności i tytułu. */
     public function index(Request $request)
     {
+        // Materiały mają własny podserwis (witryna z szablonem „materialy”, np. materialy.feer.org.pl): /materialy przenosi
+        // na jego stronę główną z tymi samymi filtrami (kotwicę #material-… przeglądarka zachowuje sama).
+        $library = self::librarySite();
+        if ($library && $library->id !== \App\Models\SiteSetting::current()->id) {
+            $query = $request->getQueryString();
+
+            return redirect()->away('https://' . $library->domain . '/' . ($query ? '?' . $query : ''), 301);
+        }
+        if ($library && $request->routeIs('materials.index')) {
+            $query = $request->getQueryString();
+
+            return redirect()->to(site_home_url() . ($query ? '?' . $query : ''), 301);
+        }
+
         $materials = EducationalMaterial::where('is_published', true)
             ->orderBy('order')
             ->orderBy('title')
@@ -49,6 +63,29 @@ class EducationalMaterialController extends Controller
         }
 
         return view('educational-materials.index', compact('materials', 'userCanAccessPremium'));
+    }
+
+    /** Podserwis materiałów: pierwsza witryna z szablonem „materialy” i własną domeną (null, gdy go nie ma). */
+    public static function librarySite(): ?\App\Models\SiteSetting
+    {
+        $attributes = request()->attributes;
+        if (! $attributes->has('materials_library_site')) {
+            $attributes->set('materials_library_site', \App\Models\SiteSetting::query()->notTrashed()->where('site_template', 'materialy')
+                ->whereNotNull('domain')->where('domain', '!=', '')->orderBy('id')->first());
+        }
+
+        return $attributes->get('materials_library_site');
+    }
+
+    /** Adres listy materiałów: strona główna podserwisu, a bez niego /materialy bieżącej witryny. */
+    public static function libraryUrl(): string
+    {
+        $site = self::librarySite();
+        if (! $site) {
+            return \App\Models\SiteSetting::current()->site_template === 'materialy' ? site_home_url() : route('materials.index');
+        }
+
+        return $site->id === \App\Models\SiteSetting::current()->id ? site_home_url() : 'https://' . $site->domain . '/';
     }
 
     /**

@@ -66,7 +66,7 @@ class TemplateMaterialyTest extends TestCase
 
         $this->get('/')->assertOk()
             ->assertSee('id="material-' . $material->id . '"', false)
-            ->assertSee('data-copy-link="' . url('/') . '#material-' . $material->id . '"', false)
+            ->assertSee('data-copy-link="' . rtrim(url('/'), '/') . '#material-' . $material->id . '"', false)
             ->assertSee('Kopiuj link')->assertSee('do materiału Poradnik WCAG')
             ->assertSee('data-copy-status', false);
     }
@@ -80,5 +80,22 @@ class TemplateMaterialyTest extends TestCase
         $this->get(route('materials.index'))->assertOk()
             ->assertSee('data-copy-link="' . route('materials.index') . '#material-' . $material->id . '"', false)
             ->assertDontSee('Przeglądaj wszystkie materiały')->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>', false);
+    }
+
+    public function test_materialy_przenosza_na_podserwis_gdy_istnieje(): void
+    {
+        $this->useTemplate('feer');
+        $this->seedMaterials();
+        $main = SiteSetting::current();
+        $sub = $main->replicate(['domain', 'slug']);
+        $sub->forceFill(['parent_site_id' => $main->id, 'site_template' => 'materialy', 'domain' => 'materialy.feer.test', 'slug' => 'biblioteka-materialow'])->save();
+
+        $this->get('/materialy?q=komiks&typ=pdf')->assertStatus(301)->assertRedirect('https://materialy.feer.test/?q=komiks&typ=pdf');
+        $this->get('/materialy')->assertRedirect('https://materialy.feer.test/');
+
+        $material = EducationalMaterial::where('title', 'Poradnik WCAG')->first();
+        $html = $this->get('http://materialy.feer.test/')->assertOk()->assertSee('mat-hero--home', false)->getContent();
+        $this->assertStringContainsString('data-copy-link="http://materialy.feer.test#material-' . $material->id . '"', $html);
+        $this->get('http://materialy.feer.test/materialy?q=x')->assertStatus(301)->assertRedirect('http://materialy.feer.test?q=x');
     }
 }

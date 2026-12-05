@@ -22,8 +22,8 @@
     $fileExt = $media ? \Illuminate\Support\Str::upper(pathinfo($media->file_name, PATHINFO_EXTENSION)) : null;
     $fileSize = $media && $media->size ? \Illuminate\Support\Number::fileSize($media->size, 1, 1) : null;
     $fileSize = $fileSize ? str_replace(['.', ' B', 'KB'], [',', ' B', 'kB'], $fileSize) : null;
-    // Stały link do materiału: kotwica karty na liście biblioteki (na witrynie „materialy” to strona główna).
-    $materialLink = (($siteSettings->site_template ?? null) === 'materialy' ? site_home_url() : route('materials.index')) . '#material-' . $material->id;
+    // Stały link do materiału: kotwica karty na liście biblioteki (podserwis materiałów, a bez niego /materialy).
+    $materialLink = rtrim(\App\Http\Controllers\EducationalMaterialController::libraryUrl(), '/') . '#material-' . $material->id;
     $categoryLabel = $material->category ? (\App\Models\EducationalMaterial::CATEGORIES[$material->category] ?? $material->category) : null;
 
     // Jedno działanie karty: dokąd prowadzi link, co mówi wezwanie i co słyszy czytnik ekranu.
