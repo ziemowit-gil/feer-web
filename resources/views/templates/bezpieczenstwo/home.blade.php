@@ -201,12 +201,12 @@
             <div class="bz-wrap">
                 <h2 id="bz-statement-title">{{ $siteSettings->tagline ?: 'Jak pracujemy' }}</h2>
                 @foreach ($features as $i => $slide)
-                    <article @class(['bz-feature', 'is-rev' => $i % 2 === 1])>
-                        <div class="bz-feature-media">
-                            @if ($slide->image_url)
+                    <article @class(['bz-feature', 'is-rev' => $i % 2 === 1, 'is-text' => ! $slide->image_url])>
+                        @if ($slide->image_url)
+                            <div class="bz-feature-media">
                                 <img src="{{ $slide->image_url }}" alt="{{ $slide->image_alt ?? '' }}" loading="lazy">
-                            @endif
-                        </div>
+                            </div>
+                        @endif
                         <div class="bz-feature-card">
                             @if ($slide->title)
                                 <h3>{{ $slide->title }}</h3>
