@@ -7,6 +7,8 @@
     Kontrast: ink / muted (#4b5563) / brand-dark na gray-50 i gray-100 — wszystko ≥ 4,5:1.
 --}}
 @php
+    // $compact (slider „Najnowsze”): tylko miniatura, typ i tytuł — bez opisu, tematu i przycisków.
+    $compact = $compact ?? false;
     $canAccess = ! $material->is_premium
         || ($userCanAccessPremium ?? false)
         || (auth()->user()?->hasFeature("material:{$material->id}") ?? false);
@@ -41,7 +43,7 @@
         $srAction = $material->type === 'scenariusz' ? 'otwórz podgląd scenariusza' : 'otwórz podgląd PDF';
     }
 @endphp
-<article class="mat-card mat-card--{{ $typeKey }} group" data-material-card data-type="{{ $material->type }}"
+<article class="mat-card mat-card--{{ $typeKey }}{{ $compact ? " mat-card--compact" : "" }} group" @unless ($compact) data-material-card @endunless data-type="{{ $material->type }}"
          data-group="{{ $material->target_group }}" data-category="{{ $material->category }}"
          data-search="{{ $material->title }} {{ $material->description }}">
     {{-- Podgląd (dekoracyjny — nazwę niesie tytuł) --}}
@@ -77,7 +79,11 @@
             @endif
         </h3>
 
-        @if ($categoryLabel || $material->is_premium || $material->is_archival)
+        @if ($compact)
+            @if ($material->is_premium)
+                <p class="mat-meta"><span class="mat-meta-item"><i class="fa-solid {{ $locked ? 'fa-lock' : 'fa-lock-open' }}" aria-hidden="true"></i> Premium</span></p>
+            @endif
+        @elseif ($categoryLabel || $material->is_premium || $material->is_archival)
             <p class="mat-meta">
                 @if ($categoryLabel)
                     <span class="mat-meta-item">{{ $categoryLabel }}</span>
@@ -91,11 +97,11 @@
             </p>
         @endif
 
-        @if ($material->description)
+        @if ($material->description && ! $compact)
             <p class="mat-desc">{{ $material->description }}</p>
         @endif
 
-        @if ($href)
+        @if ($href && ! $compact)
             <div class="mat-actions-row">
                 <span class="mat-cta" aria-hidden="true">{{ $cta }} <i class="fa-solid fa-arrow-right"></i></span>
                 @if (! $locked && $media)

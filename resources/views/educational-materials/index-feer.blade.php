@@ -76,7 +76,7 @@
             </div>
             <ul class="mat-slider" role="list" tabindex="0" aria-label="Najnowsze materiały, przewijana lista" data-mat-slider-track>
                 @foreach ($latest as $material)
-                    <li class="mat-slide">@include('partials.material-card-feer', ['material' => $material])</li>
+                    <li class="mat-slide">@include('partials.material-card-feer', ['material' => $material, 'compact' => true])</li>
                 @endforeach
             </ul>
         </section>

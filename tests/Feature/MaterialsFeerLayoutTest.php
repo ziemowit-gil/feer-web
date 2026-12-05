@@ -252,6 +252,11 @@ class MaterialsFeerLayoutTest extends TestCase
         $slider = \Illuminate\Support\Str::betweenFirst($html, 'data-mat-slider-track>', '</ul>');
         $this->assertStringContainsString('Świeży scenariusz', \Illuminate\Support\Str::before($slider, 'Webinar'));
         $this->assertStringNotContainsString($old->title, $slider);
+        // Uproszczone karty: bez opisu, przycisków i atrybutów filtrów listy.
+        $this->assertStringContainsString('mat-card--compact', $slider);
+        $this->assertStringNotContainsString('mat-desc', $slider);
+        $this->assertStringNotContainsString('mat-cta', $slider);
+        $this->assertStringNotContainsString('data-material-card', $slider);
     }
 
     public function test_bez_slidera_przy_malej_liczbie_materialow(): void
