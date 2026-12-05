@@ -210,5 +210,8 @@
     .bz-footer-bottom button:hover { text-decoration: underline; }
     .bz-footer-bottom p { width: 100%; }
 }
+/* Poza warstwą: menu ze wspólnego partiala ma klasy Tailwinda (uppercase, font-bold) z warstwy utilities. */
+.bz-nav a, .bz-nav button { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: .98rem; }
+.bz-nav a[aria-current="page"] { font-weight: 700 !important; }
 </style>
 @endonce
