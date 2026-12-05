@@ -140,18 +140,36 @@
     .mat-copy { border: 0; cursor: pointer; font-family: inherit; }
     .mat-card:target { background: var(--color-brand-light, #e8f0ff); outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
     .mat-card { scroll-margin-top: 6rem; }
-    /* Strona główna witryny „materialy”: ciemny pas (biały 16,9:1, bursztyn #ea8f00 6,8:1 na #1d1d1a), przycisk bursztynowy z tekstem ink 6,8:1. */
-    .mat-hero--home { background: var(--color-ink, #1d1d1a); color: #fff; padding: 2.5rem 0; }
-    @media (min-width: 768px) { .mat-hero--home { padding: 3.5rem 0; } }
-    .mat-hero--home .mat-hero-title { color: #fff; font-size: clamp(2rem, 5vw, 3.25rem); }
-    .mat-hero--home .mat-hero-intro, .mat-hero--home .mat-hero-intro p { color: #fff; }
-    .mat-hero--home .mat-hero-intro a { color: #fff; }
-    .mat-hero-kicker { margin: 0 0 .5rem; font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ea8f00; }
-    .mat-hero-stats { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; font-size: .9375rem; }
-    .mat-hero-stats strong { font-size: 1.25rem; font-weight: 800; color: #ea8f00; }
-    .mat-hero-cta { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: 1.25rem; padding: 0 1.25rem; border-radius: .375rem; background: #ea8f00; color: #1d1d1a; font-weight: 700; text-decoration: none; }
-    .mat-hero-cta:hover { background: #fff; text-decoration: underline; text-underline-offset: 4px; }
-    .mat-hero-cta:focus-visible, .mat-hero--home a:focus-visible, .mat-hero--home summary:focus-visible { outline: 3px solid #ea8f00; outline-offset: 3px; }
+    /* Strona główna witryny „materialy”: jasny pas (#eaf1ff) z tytułem, wyszukiwarką, skrótami typów i kafelkami.
+       Kontrast: ink na #eaf1ff 15:1, brand-dark #1546c8 na #eaf1ff 6,8:1 i na bieli 7,7:1, biały na #1a5fe0 5,6:1,
+       ramka pola #6b7280 na bieli 4,8:1. */
+    .mat-home { background: var(--color-brand-light, #eaf1ff); color: var(--color-ink, #1d1d1a); padding: 2.5rem 0 3rem; }
+    @media (min-width: 768px) { .mat-home { padding: 3.5rem 0 4rem; } }
+    .mat-home-grid { display: grid; gap: 2rem; align-items: center; }
+    @media (min-width: 1024px) { .mat-home-grid { grid-template-columns: minmax(0, 1fr) 19rem; gap: 4rem; } }
+    .mat-home-title { margin: 0; font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.1; color: var(--color-ink, #1d1d1a); }
+    .mat-home-intro { max-width: 40rem; margin-top: .75rem; font-size: 1.0625rem; line-height: 1.6; }
+    .mat-home-intro p { margin: 0 0 .5rem; }
+    .mat-home-intro a { color: var(--color-brand-dark, #1546c8); text-decoration: underline; text-underline-offset: 3px; }
+    .mat-home-search { max-width: 40rem; margin-top: 1.5rem; }
+    .mat-home-label { display: block; margin-bottom: .5rem; font-size: 1rem; font-weight: 700; }
+    .mat-home-search-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .mat-home-field { flex: 1 1 16rem; }
+    .mat-home-field .mat-input { min-height: 3.25rem; border-radius: .5rem; font-size: 1.0625rem; }
+    .mat-home-btn { min-height: 3.25rem; padding: 0 1.5rem; border: 0; border-radius: .5rem; background: var(--color-brand, #1a5fe0); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .mat-home-btn:hover { background: var(--color-ink, #1d1d1a); }
+    .mat-home-btn:focus-visible { outline: 3px solid var(--color-ink, #1d1d1a); outline-offset: 2px; }
+    .mat-home-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+    .mat-home-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; background: #fff; color: var(--color-brand-dark, #1546c8); font-size: .9375rem; font-weight: 700; text-decoration: none; }
+    .mat-home-chip:hover { background: var(--color-brand-dark, #1546c8); color: #fff; }
+    .mat-home-chip:focus-visible { outline: 3px solid var(--color-ink, #1d1d1a); outline-offset: 2px; }
+    .mat-home-tiles { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+    .mat-home-tile { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: .75rem; background: #fff; font-size: 1rem; }
+    .mat-home-tile strong { display: block; font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
+    .mat-home-tile-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-brand-dark, #1546c8); color: #fff; font-size: 1.25rem; }
+    .mat-home-tile--video .mat-home-tile-icon { background: var(--color-ink, #1d1d1a); }
+    .mat-home-tile--scenariusz .mat-home-tile-icon { background: #ea8f00; color: var(--color-ink, #1d1d1a); }
+    .mat-home-tile--note { display: block; padding: 0; background: transparent; }
     .mat-download-meta { font-weight: 400; color: var(--color-muted, #4b5563); }
     .mat-card:hover .mat-cta, .mat-card:has(.mat-link:focus-visible) .mat-cta { text-decoration: underline; text-underline-offset: 4px; }
     .mat-empty { margin-top: 1rem; padding: 1.5rem; border-radius: .5rem; background: #f9fafb; color: var(--color-ink, #1a1a1a); }

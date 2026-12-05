@@ -5,7 +5,7 @@
     $formAction ??= route('materials.index');
 @endphp
 
-@section('title', $libraryHome ? $siteSettings->site_name : 'Materiały edukacyjne — ' . $siteSettings->site_name)
+@section('title', 'Materiały edukacyjne — ' . ($libraryHome ? ($siteSettings->parentSite?->site_name ?? $siteSettings->site_name) : $siteSettings->site_name))
 @section('meta_description', $libraryHome && filled($siteSettings->meta_description) ? $siteSettings->meta_description : 'Materiały edukacyjne ' . $siteSettings->site_name . '.')
 
 @unless ($libraryHome)
@@ -53,35 +53,83 @@
         $actionPrimary = 'inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-bold text-white transition hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
     @endphp
 
-    {{-- Nagłówek: H1 i wstęp po lewej, informacja o archiwum jako osobny kafelek po prawej. Na stronie głównej
-         szablonu „materialy” ciemny pas z nazwą witryny, hasłem, liczbą materiałów wg typu i skrótem do listy. --}}
-    <section class="mat-hero @if ($libraryHome) mat-hero--home @endif" aria-labelledby="mat-h1">
-        <div class="mx-auto max-w-6xl px-4 mat-hero-grid">
-            <div class="mat-hero-main">
-                @if ($libraryHome && filled($siteSettings->tagline))
-                    <p class="mat-hero-kicker">{{ $siteSettings->tagline }}</p>
-                @endif
-                <h1 id="mat-h1" class="mat-hero-title">{{ $libraryHome ? $siteSettings->site_name : 'Materiały edukacyjne' }}</h1>
-                @if ($siteSettings->materials_intro)
-                    <div class="mat-hero-intro">{!! $siteSettings->materials_intro !!}</div>
-                @endif
-                @if ($libraryHome && $total > 0)
-                    <ul class="mat-hero-stats" role="list">
+    {{-- Nagłówek: H1 i wstęp po lewej, informacja o archiwum jako osobny kafelek po prawej. --}}
+    @if ($libraryHome)
+        {{-- Strona główna podserwisu: jasny pas z tytułem, krótkim wstępem i dużą wyszukiwarką (pole należy do formularza
+             filtrów przez atrybut form, więc filtruje listę na żywo; Enter przewija do wyników), skróty do typów i kafelki
+             z liczbą materiałów. Kontrast: ink na #eaf1ff 15:1, brand-dark 6,8:1, biały na brand #1a5fe0 5,6:1. --}}
+        @php
+            $typeIcons = ['pdf' => 'fa-file-lines', 'video' => 'fa-circle-play', 'scenariusz' => 'fa-clipboard-list'];
+        @endphp
+        <section class="mat-home" aria-labelledby="mat-h1">
+            <div class="mx-auto max-w-6xl px-4 mat-home-grid">
+                <div class="mat-home-main">
+                    <h1 id="mat-h1" class="mat-home-title">Materiały edukacyjne</h1>
+                    <div class="mat-home-intro">
+                        @if ($siteSettings->materials_intro)
+                            {!! $siteSettings->materials_intro !!}
+                        @else
+                            <p>Karty pracy, poradniki i nagrania w jednym miejscu. Wyszukaj materiał, otwórz go w przeglądarce albo pobierz.</p>
+                        @endif
+                    </div>
+                    @if ($total > 0)
+                        <div class="mat-home-search" role="search" aria-label="Szukaj materiałów">
+                            <label for="material-search" class="mat-home-label">Czego szukasz?</label>
+                            <div class="mat-home-search-row">
+                                <div class="mat-search mat-home-field">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    <input type="search" id="material-search" name="q" form="material-form" value="{{ $filters['q'] }}" data-material-search autocomplete="off" maxlength="100" placeholder="np. autyzm, karta pracy, WCAG" class="mat-input">
+                                </div>
+                                <button type="submit" form="material-form" class="mat-home-btn">Szukaj</button>
+                            </div>
+                        </div>
+                        @if ($typeCounts->count() > 1)
+                            <ul class="mat-home-chips" role="list" aria-label="Szybki wybór typu materiału">
+                                @foreach ($typeCounts as $tKey => $n)
+                                    <li><a href="{{ $formAction }}?typ={{ $tKey }}#lista" class="mat-home-chip"><i class="fa-solid {{ $typeIcons[$tKey] ?? 'fa-file' }}" aria-hidden="true"></i> {{ $typeNames[$tKey][0] }}</a></li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    @endif
+                </div>
+                @if ($total > 0)
+                    <ul class="mat-home-tiles" role="list" aria-label="Liczba materiałów">
                         @foreach ($typeCounts as $tKey => $n)
-                            <li><strong>{{ $n }}</strong> {{ $typeCount($tKey, $n) }}</li>
+                            <li class="mat-home-tile mat-home-tile--{{ $tKey }}">
+                                <span class="mat-home-tile-icon" aria-hidden="true"><i class="fa-solid {{ $typeIcons[$tKey] ?? 'fa-file' }}"></i></span>
+                                <span><strong>{{ $n }}</strong> {{ $typeCount($tKey, $n) }}</span>
+                            </li>
                         @endforeach
+                        @if ($siteSettings->materials_notice)
+                            <li class="mat-home-tile mat-home-tile--note">
+                                <details class="mat-hero-note">
+                                    <summary class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów? <i class="fa-solid fa-chevron-down mat-hero-note-chev" aria-hidden="true"></i></summary>
+                                    <div class="mat-hero-note-body">{!! $siteSettings->materials_notice !!}</div>
+                                </details>
+                            </li>
+                        @endif
                     </ul>
-                    <a href="#lista" class="mat-hero-cta">Przeglądaj wszystkie materiały <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
                 @endif
             </div>
-            @if ($siteSettings->materials_notice)
-                <details class="mat-hero-note">
-                    <summary id="mat-note-h" class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów? <i class="fa-solid fa-chevron-down mat-hero-note-chev" aria-hidden="true"></i></summary>
-                    <div class="mat-hero-note-body">{!! $siteSettings->materials_notice !!}</div>
-                </details>
-            @endif
-        </div>
-    </section>
+        </section>
+    @else
+        <section class="mat-hero" aria-labelledby="mat-h1">
+            <div class="mx-auto max-w-6xl px-4 mat-hero-grid">
+                <div class="mat-hero-main">
+                    <h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>
+                    @if ($siteSettings->materials_intro)
+                        <div class="mat-hero-intro">{!! $siteSettings->materials_intro !!}</div>
+                    @endif
+                </div>
+                @if ($siteSettings->materials_notice)
+                    <details class="mat-hero-note">
+                        <summary id="mat-note-h" class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów? <i class="fa-solid fa-chevron-down mat-hero-note-chev" aria-hidden="true"></i></summary>
+                        <div class="mat-hero-note-body">{!! $siteSettings->materials_notice !!}</div>
+                    </details>
+                @endif
+            </div>
+        </section>
+    @endif
 
     @if ($latest->isNotEmpty())
         {{-- Najnowsze materiały jako slider: lista przewijana w poziomie (dotyk, klawiatura po fokusie, przyciski ze skryptem). --}}
@@ -109,7 +157,8 @@
                 {{-- Filtry — zwykły formularz GET; ze skryptem wyniki zmieniają się od razu, bez przycisku. --}}
                 <aside class="mat-aside" aria-labelledby="mat-filters-h">
                     <h2 id="mat-filters-h" class="mat-aside-h">Znajdź materiał</h2>
-                    <form method="GET" action="{{ $formAction }}#lista" role="search" aria-label="Filtry materiałów" class="mat-filters" data-material-form>
+                    <form method="GET" action="{{ $formAction }}#lista" role="search" aria-label="Filtry materiałów" class="mat-filters" data-material-form id="material-form">
+                        @unless ($libraryHome)
                         <div class="mat-field">
                             <label for="material-search" class="mat-label">Szukaj w tytułach i opisach</label>
                             <div class="mat-search">
@@ -117,6 +166,7 @@
                                 <input type="search" id="material-search" name="q" value="{{ $filters['q'] }}" data-material-search autocomplete="off" maxlength="100" placeholder="np. autyzm, karta pracy, WCAG" class="mat-input">
                             </div>
                         </div>
+                        @endunless
 
                         @if ($typeCounts->count() > 1)
                             <fieldset class="mat-field mat-fieldset">
@@ -265,7 +315,7 @@
             const form = document.querySelector('[data-material-form]');
             if (!form) return;
 
-            const input = form.querySelector('[data-material-search]');
+            const input = document.querySelector('[data-material-search]');
             const filters = form.querySelectorAll('[data-material-filter]');
             const sort = form.querySelector('[data-material-sort]');
             const submit = form.querySelector('[data-material-submit]');
@@ -321,6 +371,8 @@
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
                 apply(true);
+                // Wyszukiwarka w nagłówku strony głównej: po Enter / „Szukaj” przejście do wyników.
+                if (! form.contains(input)) document.getElementById('lista')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
             });
             input.addEventListener('input', function () {
                 clearTimeout(timer);

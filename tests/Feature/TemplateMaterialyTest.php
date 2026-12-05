@@ -42,9 +42,10 @@ class TemplateMaterialyTest extends TestCase
 
         $this->get('/')->assertOk()
             ->assertSee('class="mt mt-header"', false)->assertSee('class="mt mt-foot"', false)
-            ->assertSee('mat-hero--home', false)->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały FEER</h1>', false)
-            ->assertSee('Biblioteka wiedzy')->assertSee('Najnowsze materiały')->assertSee('Znajdź materiał')
-            ->assertSee('3</strong> pliki PDF', false)->assertSee('Przeglądaj wszystkie materiały')
+            ->assertSee('<h1 id="mat-h1" class="mat-home-title">Materiały edukacyjne</h1>', false)->assertDontSee('<span>Materiały FEER</span>', false)
+            ->assertSee('Czego szukasz?')->assertSee('form="material-form"', false)->assertSee('id="material-form"', false)
+            ->assertSee('Najnowsze materiały')->assertSee('Znajdź materiał')
+            ->assertSee('3</strong> pliki PDF', false)->assertSee('?typ=video#lista', false)
             ->assertSee('Poradnik WCAG')->assertSee('Webinar Office365')->assertDontSee('Szkic materiału')
             ->assertSee('--color-brand: #1a5fe0', false);
     }
@@ -94,7 +95,8 @@ class TemplateMaterialyTest extends TestCase
         $this->get('/materialy')->assertRedirect('https://materialy.feer.test/');
 
         $material = EducationalMaterial::where('title', 'Poradnik WCAG')->first();
-        $html = $this->get('http://materialy.feer.test/')->assertOk()->assertSee('mat-hero--home', false)->getContent();
+        $html = $this->get('http://materialy.feer.test/')->assertOk()->assertSee('mat-home-title', false)
+            ->assertSee('class="mt-back" href="' . rtrim(config('app.url'), '/') . '/"', false)->getContent();
         $this->assertStringContainsString('data-copy-link="http://materialy.feer.test#material-' . $material->id . '"', $html);
         $this->get('http://materialy.feer.test/materialy?q=x')->assertStatus(301)->assertRedirect('http://materialy.feer.test?q=x');
     }
@@ -108,16 +110,16 @@ class TemplateMaterialyTest extends TestCase
         $main->replicate(['domain', 'slug'])->forceFill(['parent_site_id' => $main->id, 'site_template' => 'materialy', 'domain' => 'materialy.feer.test', 'slug' => 'biblioteka-materialow', 'site_name' => 'Materiały FEER'])->save();
 
         $this->withHeaders(['X-Forwarded-Host' => 'materialy.feer.test', 'X-Feer-Proxy-Key' => 'tajny-klucz'])
-            ->get('/')->assertOk()->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały FEER</h1>', false)
-            ->assertSee('href="https://materialy.feer.test', false);
+            ->get('/')->assertOk()->assertSee('<h1 id="mat-h1" class="mat-home-title">Materiały edukacyjne</h1>', false)
+            ->assertSee('href="https://materialy.feer.test', false)->assertSee('<title>Materiały edukacyjne — Fundacja FEER</title>', false);
 
         $reset = fn () => \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
         $reset();
         $this->withHeaders(['X-Forwarded-Host' => 'materialy.feer.test', 'X-Feer-Proxy-Key' => 'zly'])
-            ->get('http://localhost/')->assertOk()->assertDontSee('<h1 id="mat-h1"', false);
+            ->get('http://localhost/')->assertOk()->assertDontSee('mat-home-title', false);
         $reset();
         $this->withHeaders(['X-Forwarded-Host' => 'zly.example', 'X-Feer-Proxy-Key' => 'tajny-klucz'])
-            ->get('http://localhost/')->assertOk()->assertDontSee('<h1 id="mat-h1"', false);
+            ->get('http://localhost/')->assertOk()->assertDontSee('mat-home-title', false);
     }
 
     public function test_witryna_w_budowie_nie_przejmuje_materialow(): void
@@ -128,5 +130,18 @@ class TemplateMaterialyTest extends TestCase
         $main->replicate(['domain', 'slug'])->forceFill(['parent_site_id' => $main->id, 'site_template' => 'materialy', 'domain' => 'materialy.feer.test', 'slug' => 'biblioteka-materialow', 'under_construction' => true])->save();
 
         $this->get('/materialy')->assertOk()->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>', false);
+    }
+
+    public function test_na_domenie_witryny_pliki_maja_jej_adres(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $this->useTemplate('feer');
+        $main = SiteSetting::current();
+        $main->replicate(['domain', 'slug'])->forceFill(['parent_site_id' => $main->id, 'site_template' => 'materialy', 'domain' => 'materialy.feer.test', 'slug' => 'biblioteka-materialow'])->save();
+        $material = EducationalMaterial::create(['title' => 'Poradnik PDF', 'description' => 'Opis', 'type' => 'pdf', 'is_published' => true, 'target_group' => 'ogolny']);
+        $material->addMedia(\Illuminate\Http\UploadedFile::fake()->create('poradnik.pdf', 10, 'application/pdf'))->toMediaCollection('file');
+
+        $this->get('http://materialy.feer.test/')->assertOk()->assertSee('href="http://materialy.feer.test/storage/', false);
+        $this->assertStringStartsWith(rtrim((string) config('app.url'), '/'), (string) config('filesystems.disks.public.url'));
     }
 }

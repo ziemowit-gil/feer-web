@@ -41,6 +41,8 @@ class ResolveCurrentSite
     /** Korzeń adresów przed zamontowaniem prefiksu (null = brak wymuszonego), do przywrócenia po żądaniu. */
     private static string|false|null $originalRoot = false;
 
+    private static ?string $originalPublicUrl = null;
+
     /** Czy witrynę związał ten middleware (wtedy zwalniamy ją po żądaniu). */
     private static bool $boundHere = false;
 
@@ -70,7 +72,12 @@ class ResolveCurrentSite
             // muszą mieć jej domenę. terminate() przywraca poprzedni adres.
             self::$originalRoot = \Closure::bind(fn () => $this->forcedRoot, app('url'), \Illuminate\Routing\UrlGenerator::class)();
             $secure = $request->isSecure() || str_starts_with((string) config('app.url'), 'https://');
-            URL::forceRootUrl(($secure ? 'https' : $request->getScheme()) . '://' . $request->getHttpHost());
+            $root = ($secure ? 'https' : $request->getScheme()) . '://' . $request->getHttpHost();
+            URL::forceRootUrl($root);
+            // Pliki (dysk public, biblioteka mediów) z tej samej domeny: działa atrybut download i odczyt PDF skryptem (bez CORS).
+            self::$originalPublicUrl = config('filesystems.disks.public.url');
+            config(['filesystems.disks.public.url' => $root . '/storage']);
+            \Illuminate\Support\Facades\Storage::forgetDisk('public');
 
             return $next($request);
         }
@@ -264,6 +271,12 @@ class ResolveCurrentSite
         if (self::$boundHere) {
             app()->forgetInstance(SiteSetting::CURRENT_SITE_BINDING);
             self::$boundHere = false;
+        }
+
+        if (self::$originalPublicUrl !== null) {
+            config(['filesystems.disks.public.url' => self::$originalPublicUrl]);
+            \Illuminate\Support\Facades\Storage::forgetDisk('public');
+            self::$originalPublicUrl = null;
         }
 
         if (self::$originalRoot !== false) {

@@ -23,8 +23,8 @@
     .mt-tool, .mt-back { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: .375rem; background: transparent; color: var(--color-ink); font-size: .875rem; font-weight: 600; text-decoration: none; cursor: pointer; }
     .mt-tool:hover { background: var(--color-brand-light); color: var(--color-brand-dark); }
     .mt-tool[aria-pressed="true"], .mt-tool[aria-expanded="true"] { background: var(--color-ink); color: #fff; }
-    .mt-back { background: var(--color-brand); color: #fff; }
-    .mt-back:hover { background: var(--color-ink); color: #fff; }
+    .mt-back { background: var(--color-brand-light); color: var(--color-brand-dark); font-weight: 700; }
+    .mt-back:hover { background: var(--color-brand-dark); color: #fff; }
 
     .mt-foot { background: var(--color-ink); color: #fff; margin-top: 3rem; }
     .mt-foot-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); padding-top: 2.5rem; padding-bottom: 2.5rem; }
