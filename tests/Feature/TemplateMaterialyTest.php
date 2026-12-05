@@ -119,4 +119,14 @@ class TemplateMaterialyTest extends TestCase
         $this->withHeaders(['X-Forwarded-Host' => 'zly.example', 'X-Feer-Proxy-Key' => 'tajny-klucz'])
             ->get('http://localhost/')->assertOk()->assertDontSee('<h1 id="mat-h1"', false);
     }
+
+    public function test_witryna_w_budowie_nie_przejmuje_materialow(): void
+    {
+        $this->useTemplate('feer');
+        $this->seedMaterials();
+        $main = SiteSetting::current();
+        $main->replicate(['domain', 'slug'])->forceFill(['parent_site_id' => $main->id, 'site_template' => 'materialy', 'domain' => 'materialy.feer.test', 'slug' => 'biblioteka-materialow', 'under_construction' => true])->save();
+
+        $this->get('/materialy')->assertOk()->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały edukacyjne</h1>', false);
+    }
 }

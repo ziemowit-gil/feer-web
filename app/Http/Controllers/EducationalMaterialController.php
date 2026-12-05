@@ -65,13 +65,18 @@ class EducationalMaterialController extends Controller
         return view('educational-materials.index', compact('materials', 'userCanAccessPremium'));
     }
 
-    /** Podserwis materiałów: pierwsza witryna z szablonem „materialy” i własną domeną (null, gdy go nie ma). */
+    /** Podserwis materiałów: pierwsza witryna z szablonem „materialy”, własną domeną i otwarta dla gości (null, gdy jej nie ma). */
     public static function librarySite(): ?\App\Models\SiteSetting
     {
         $attributes = request()->attributes;
         if (! $attributes->has('materials_library_site')) {
             $attributes->set('materials_library_site', \App\Models\SiteSetting::query()->notTrashed()->where('site_template', 'materialy')
                 ->whereNotNull('domain')->where('domain', '!=', '')->orderBy('id')->first());
+            // Witryna w budowie albo w przerwie technicznej nie przejmuje /materialy (goście zobaczyliby stronę 503).
+            $site = $attributes->get('materials_library_site');
+            if ($site && ($site->under_construction || $site->maintenance_mode)) {
+                $attributes->set('materials_library_site', null);
+            }
         }
 
         return $attributes->get('materials_library_site');
