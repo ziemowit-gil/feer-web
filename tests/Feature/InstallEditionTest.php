@@ -72,4 +72,15 @@ class InstallEditionTest extends TestCase
             ->assertSessionHasErrors('site_template')
             ->assertSessionDoesntHaveErrors('license_key');
     }
+
+    public function test_key_from_env_preselects_paid_and_fills_field(): void
+    {
+        config(['editions.license_key' => 'WCMS-TEST-KEY']);
+
+        $this->withSession(['install_step' => 'edition'])->get(route('install.index'))
+            ->assertSee('value="pro" x-model="edition" class="h-4 w-4 accent-brand" checked', false);
+
+        $this->withSession(['install_step' => 'configure', 'install_edition' => 'pro'])->get(route('install.index'))
+            ->assertSee('WCMS-TEST-KEY');
+    }
 }

@@ -141,7 +141,7 @@ tailwind.config = {
             {{-- ════ STEP: edition ════ --}}
             @elseif ($step === 'edition')
             @php
-                $chosen = old('edition', session('install_edition', 'free'));
+                $chosen = old('edition', session('install_edition', filled(config('editions.license_key')) ? 'pro' : 'free'));
                 $paidLabels = array_values((array) config('editions.features', []));
             @endphp
             <form method="POST" action="{{ route('install.post') }}" class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-100" x-data="{ edition: '{{ $chosen }}' }">
@@ -283,7 +283,7 @@ tailwind.config = {
                 <p class="mb-4 text-xs text-gray-500">
                     Klucz otrzymujesz od wydawcy weCMS (FEER). W środowisku developerskim (brak LICENSE_PUBLIC_KEY) pole jest opcjonalne.
                 </p>
-                <input type="text" name="license_key" value="{{ old('license_key') }}"
+                <input type="text" name="license_key" value="{{ old('license_key', config('editions.license_key')) }}"
                     placeholder="WCMS-XXXXXXXX-XXXXXXXX-XXXXXXXX-..."
                     {{ $devMode ? 'disabled' : 'required' }}
                     class="w-full rounded-lg border px-3 py-2.5 font-mono text-sm tracking-widest focus:outline-none focus:ring-1 focus:ring-brand

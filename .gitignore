@@ -35,3 +35,4 @@ Thumbs.db
 # Klucz prywatny licencji (nigdy w repo!)
 scripts/private.pem
 scripts/license_*.txt
+/dist
