@@ -10,12 +10,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Modules\WecmsHub\Support\HubSso;
+use Modules\WecmsHub\Support\HubState;
 
 /** Wejście do panelu z usługi weCMS bez hasła (link jednorazowy, ważny minutę). */
 class SsoController extends Controller
 {
     public function __invoke(Request $request): RedirectResponse
     {
+        abort_if(HubState::selfAdmin(), 403, 'Ta witryna jest w samodzielnej administracji. Usługa weCMS nie ma dostępu do panelu.');
+
         $data = HubSso::verify((string) $request->query('t', ''), $request->getHost());
         abort_if($data === null || $data['act'] !== '', 403, 'Link logowania z usługi weCMS jest nieprawidłowy albo wygasł. Kliknij przycisk w usłudze jeszcze raz.');
 

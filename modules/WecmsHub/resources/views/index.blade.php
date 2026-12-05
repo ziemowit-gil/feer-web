@@ -165,6 +165,29 @@
         @endif
     @endif
 
+    @if ($connected)
+        <section aria-labelledby="hub-self-admin" class="mt-8 rounded-md bg-gray-50 p-4">
+            <h2 id="hub-self-admin" class="text-base font-bold text-ink">Dostęp usługi do panelu</h2>
+            @if ($selfAdmin)
+                <p class="mt-1 text-sm text-ink"><strong>Samodzielna administracja</strong>{{ $selfAdminAt ? ' od '.\Illuminate\Support\Carbon::parse($selfAdminAt)->format('d.m.Y H:i') : '' }}.
+                    Usługa weCMS nie loguje się do panelu i nie zakłada ani nie zmienia kont. Licencje, płatności i synchronizacja działają dalej.</p>
+                <form method="post" action="{{ route('admin.wecms-hub.restore-access') }}" class="mt-3"
+                      onsubmit="return confirm('Przywrócić dostęp usługi weCMS do panelu? Dostawca znów będzie mógł się zalogować jako administrator.')">
+                    @csrf
+                    <button type="submit" class="{{ $btn2 }}">Przywróć dostęp usługi</button>
+                </form>
+            @else
+                <p class="mt-1 text-sm text-ink">Dostawca weCMS może zalogować się do panelu jako administrator (link jednorazowy z usługi) i zakładać konta demo.
+                    Jeśli witryną zarządzacie sami, wyłącz ten dostęp. Licencje, płatności i synchronizacja działają dalej.</p>
+                <form method="post" action="{{ route('admin.wecms-hub.self-admin') }}" class="mt-3"
+                      onsubmit="return confirm('Oddać witrynę do samodzielnej administracji? Usługa weCMS straci dostęp do panelu. Przywrócić go możesz tylko tutaj.')">
+                    @csrf
+                    <button type="submit" class="{{ $btn }}">Oddaj do samodzielnej administracji</button>
+                </form>
+            @endif
+        </section>
+    @endif
+
     @if ($connected && ! $tokenFromEnv)
         <form method="post" action="{{ route('admin.wecms-hub.disconnect') }}" class="mt-8"
               onsubmit="return confirm('Rozłączyć instalację z usługą? Klucze pobrane z usługi przestaną działać.')">
