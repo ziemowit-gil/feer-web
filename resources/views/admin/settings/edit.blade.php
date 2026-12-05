@@ -2794,13 +2794,13 @@
                     </div>
                 @endif
 
-                {{-- Szablon „bezpieczenstwo”: zakładki odbiorców w pasku górnym (to samo pole co w FEER IS) --}}
+                {{-- Szablon „bezpieczenstwo”: odbiorcy w sekcji „Jak pomagamy” (to samo pole co w FEER IS) --}}
                 <div x-show="tpl === 'bezpieczenstwo'" x-cloak class="p-5 space-y-3 rounded-md bg-gray-50">
                     <h3 class="text-sm font-bold text-ink">Szablon „Bezpieczeństwo”: zakładki odbiorców</h3>
-                    <label for="services_tabs_bz" class="block text-sm font-bold">Zakładki w granatowym pasku górnym</label>
+                    <label for="services_tabs_bz" class="block text-sm font-bold">Odbiorcy w sekcji „Jak pomagamy”</label>
                     <textarea id="services_tabs_bz" name="services_tabs" :disabled="tpl !== 'bezpieczenstwo'" disabled rows="4" maxlength="2000" placeholder="O fundacji|o-fundacji&#10;Dla firm|dla-firm&#10;Dla instytucji|dla-instytucji&#10;Dla ciebie|dla-ciebie"
                         class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('services_tabs', $settings->services_tabs) }}</textarea>
-                    <p class="text-xs text-ink">Jedna zakładka na wiersz: <code>Nazwa|adres strony</code> (sam slug, bez ukośnika). Bez zakładek pasek pokazuje numer KRS. Strona główna: hero z pierwszego slajdu (bez slajdów — najnowsza aktualność), manifest z akapitów strony „nasza-misja” albo „O nas”, „Jak pomagamy” z podstron strony „nasze-uslugi” (tytuł, opis meta, ikona; odbiorcy = te zakładki), działania z modułu Działania, ciemny baner z drugiego slajdu, kolejne slajdy jako bloki zdjęcie + karta.</p>
+                    <p class="text-xs text-ink">Jedna zakładka na wiersz: <code>Nazwa|adres strony</code> (sam slug, bez ukośnika) — lista z ptaszkami w ciemnym bloku „Jak pomagamy”. Strona główna: hero z pierwszego slajdu (bez slajdów — najnowsza aktualność), manifest z akapitów strony „nasza-misja” albo „O nas”, „Jak pomagamy” z podstron strony „nasze-uslugi” (tytuł, opis meta, ikona), działania z modułu Działania, ciemny baner z drugiego slajdu, kolejne slajdy jako bloki zdjęcie + karta.</p>
                 </div>
 
                 {{-- Wariant motywu FEER (podmodel) „FEER IS”: układ strony głównej portalu usług --}}
