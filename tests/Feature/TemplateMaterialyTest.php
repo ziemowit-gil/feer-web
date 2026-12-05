@@ -98,4 +98,25 @@ class TemplateMaterialyTest extends TestCase
         $this->assertStringContainsString('data-copy-link="http://materialy.feer.test#material-' . $material->id . '"', $html);
         $this->get('http://materialy.feer.test/materialy?q=x')->assertStatus(301)->assertRedirect('http://materialy.feer.test?q=x');
     }
+
+    public function test_worker_z_kluczem_podmienia_host_a_bez_klucza_nie(): void
+    {
+        config(['forwarded.key' => 'tajny-klucz', 'forwarded.hosts' => ['materialy.feer.test']]);
+        $this->useTemplate('feer');
+        $this->seedMaterials();
+        $main = SiteSetting::current();
+        $main->replicate(['domain', 'slug'])->forceFill(['parent_site_id' => $main->id, 'site_template' => 'materialy', 'domain' => 'materialy.feer.test', 'slug' => 'biblioteka-materialow', 'site_name' => 'Materiały FEER'])->save();
+
+        $this->withHeaders(['X-Forwarded-Host' => 'materialy.feer.test', 'X-Feer-Proxy-Key' => 'tajny-klucz'])
+            ->get('/')->assertOk()->assertSee('<h1 id="mat-h1" class="mat-hero-title">Materiały FEER</h1>', false)
+            ->assertSee('href="https://materialy.feer.test', false);
+
+        $reset = fn () => \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
+        $reset();
+        $this->withHeaders(['X-Forwarded-Host' => 'materialy.feer.test', 'X-Feer-Proxy-Key' => 'zly'])
+            ->get('http://localhost/')->assertOk()->assertDontSee('<h1 id="mat-h1"', false);
+        $reset();
+        $this->withHeaders(['X-Forwarded-Host' => 'zly.example', 'X-Feer-Proxy-Key' => 'tajny-klucz'])
+            ->get('http://localhost/')->assertOk()->assertDontSee('<h1 id="mat-h1"', false);
+    }
 }

@@ -66,6 +66,12 @@ class ResolveCurrentSite
             app()->instance(SiteSetting::CURRENT_SITE_BINDING, $domainSite);
             self::$boundHere = true;
 
+            // Adres główny z panelu (AppServiceProvider::applySiteUrl) wskazuje witrynę główną — linki tej witryny
+            // muszą mieć jej domenę. terminate() przywraca poprzedni adres.
+            self::$originalRoot = \Closure::bind(fn () => $this->forcedRoot, app('url'), \Illuminate\Routing\UrlGenerator::class)();
+            $secure = $request->isSecure() || str_starts_with((string) config('app.url'), 'https://');
+            URL::forceRootUrl(($secure ? 'https' : $request->getScheme()) . '://' . $request->getHttpHost());
+
             return $next($request);
         }
 

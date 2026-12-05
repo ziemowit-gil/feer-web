@@ -42,6 +42,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // SiteSetting::current(). Dlatego jest w stosie globalnym, tuż przed routerem.
         $middleware->append(ResolveCurrentSite::class);
 
+        // Host z Workera Cloudflare (proxy dla domen witryn, np. materialy.feer.org.pl) — przed rozpoznaniem witryny.
+        $middleware->prepend(\App\Http\Middleware\TrustedForwardedHost::class);
+
         $middleware->web(prepend: [
             HandleRedirects::class,
         ]);
