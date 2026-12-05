@@ -40,24 +40,6 @@
         outline: 3px solid var(--bz-blue); outline-offset: 3px;
     }
 
-    /* ── Pasek górny: zakładki odbiorców, KRS, narzędzia ───────── */
-    .bz-topbar { background: var(--bz-navy); color: #fff; font-size: .8125rem; }
-    .bz-topbar .bz-wrap { display: flex; align-items: stretch; gap: 1rem; min-height: 2.75rem; flex-wrap: wrap; }
-    .bz-topbar a, .bz-topbar button { color: #fff; text-decoration: none; }
-    .bz-tabs { display: flex; flex-wrap: wrap; }
-    .bz-tabs a { display: inline-flex; align-items: center; padding: 0 1.1rem; min-height: 2.75rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: .75rem; }
-    .bz-tabs a:hover { background: var(--bz-navy-2); }
-    .bz-tabs a[aria-current="page"] { background: #fff; color: var(--bz-navy); }
-    .bz-krs { display: inline-flex; align-items: center; font-weight: 800; letter-spacing: .03em; }
-    .bz-tools { margin-left: auto; display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; padding-block: .3rem; }
-    .bz-icon-btn {
-        display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 .4rem;
-        background: transparent; border: 0; border-radius: .25rem; cursor: pointer; font-size: .8rem; font-weight: 700;
-    }
-    .bz-icon-btn:hover { background: var(--bz-navy-2); }
-    .bz-icon-btn[aria-pressed="true"] { background: #fff; color: var(--bz-navy) !important; }
-    .bz-sep { width: 1px; height: 1.25rem; background: rgba(255,255,255,.25); margin-inline: .35rem; }
-
     /* ── Przyciski ─────────────────────────────────────────────── */
     .bz-btn {
         display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; padding: .7rem 1.75rem;
@@ -73,19 +55,25 @@
     .bz-btn-sm { min-height: 2.25rem; padding: .35rem 1rem; font-size: .85rem; }
     @media (prefers-reduced-motion: reduce) { .bz-btn { transition: none; } }
 
-    /* ── Nagłówek: logo i menu z separatorami ───────────────────── */
-    .bz-header { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid var(--bz-line); }
-    .bz-header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 5.25rem; }
-    .bz-logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; flex: none; color: var(--bz-navy); }
-    .bz-logo img { height: 3.25rem; width: auto; max-width: 230px; object-fit: contain; }
-    .bz-logo-mark { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: var(--bz-navy); color: #fff; font: 700 1.3rem 'Work Sans', sans-serif; border-radius: .3rem; }
+    /* ── Nagłówek (wzór: bezpieczenstwo.org): jeden jasny pasek, menu zwykłymi literami ── */
+    .bz-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.97); box-shadow: 0 1px 0 var(--bz-line), 0 6px 18px -14px rgba(0,0,0,.35); }
+    .bz-header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 5rem; }
+    .bz-logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; flex: none; color: var(--bz-ink); }
+    .bz-logo img { height: 3rem; width: auto; max-width: 220px; object-fit: contain; }
+    .bz-logo-mark { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: var(--bz-ink); color: #fff; font: 700 1.3rem 'Work Sans', sans-serif; border-radius: .3rem; }
     .bz-logo-name { display: block; font: 700 1.05rem/1.15 'Work Sans', sans-serif; }
-    .bz-logo-tag { display: block; max-width: 16rem; font-size: .75rem; line-height: 1.3; color: var(--bz-muted); font-weight: 600; }
-    .bz-nav { margin-left: auto; }
-    .bz-nav > ul { color: var(--bz-navy); }
-    .bz-nav > ul > li > a, .bz-nav > ul > li > button { font-weight: 800; text-transform: uppercase; font-size: .8rem; letter-spacing: .03em; }
-    .bz-nav > ul > li + li { position: relative; }
-    .bz-nav > ul > li + li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 1rem; transform: translateY(-50%); background: var(--bz-line); }
+    .bz-logo-tag { display: block; max-width: 16rem; font-size: .75rem; line-height: 1.3; color: var(--bz-muted); font-weight: 500; }
+    .bz-nav { display: none; margin-left: auto; }
+    .bz-nav > ul { color: var(--bz-ink); }
+    .bz-nav > ul > li > a, .bz-nav > ul > li > button { font-weight: 500; font-size: .98rem; text-transform: none; letter-spacing: 0; }
+    .bz-nav > ul > li > a[aria-current="page"] { font-weight: 700; color: var(--bz-ink); }
+    .bz-header-tools { display: flex; align-items: center; gap: .25rem; margin-left: auto; flex: none; }
+    .bz-nav + .bz-header-tools { margin-left: .75rem; padding-left: .75rem; border-left: 1px solid var(--bz-line); }
+    .bz-tool { min-width: 2.5rem; height: 2.5rem; padding: 0 .5rem; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: .3rem; background: transparent; color: var(--bz-ink); font-weight: 700; font-size: .85rem; cursor: pointer; }
+    .bz-tool:hover { background: var(--bz-mist); }
+    .bz-tool[aria-pressed="true"] { background: var(--bz-ink); color: #fff; }
+    .bz-header-tools .bz-btn { margin-left: .5rem; }
+    @media (min-width: 1200px) { .bz-nav { display: block; } .bz-burger, .bz-mobile { display: none !important; } }
     .bz-round-btn {
         width: 2.75rem; height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
         background: #fff; color: var(--bz-navy); border: 1px solid var(--bz-line); cursor: pointer;
