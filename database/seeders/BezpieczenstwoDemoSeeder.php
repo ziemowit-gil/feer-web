@@ -12,10 +12,20 @@ use Illuminate\Database\Seeder;
 
 /**
  * Treść demo szablonu „bezpieczenstwo” (wecms-bezpieczenstwo.feer.org.pl): instytut bezpieczeństwa cyfrowego.
- * Teksty własne, układ jak na bezpieczenstwo.org. Bez zdjęć — dodaje się je w panelu.
+ * Teksty własne, układ jak na bezpieczenstwo.org. Logo, tła i zdjęcia pobrane z bezpieczenstwo.org (na prośbę
+ * użytkownika, 5.12.2026) do storage/app/import-bezpieczenstwo — dołączane, gdy pliki są na miejscu.
  */
 class BezpieczenstwoDemoSeeder extends Seeder
 {
+    private function attach($model, string $file, string $collection = 'image'): void
+    {
+        $path = storage_path('app/import-bezpieczenstwo/'.$file);
+        if (is_file($path)) {
+            $model->clearMediaCollection($collection);
+            $model->addMedia($path)->preservingOriginal()->toMediaCollection($collection);
+        }
+    }
+
     public function run(): void
     {
         $site = SiteSetting::current();
@@ -33,6 +43,7 @@ class BezpieczenstwoDemoSeeder extends Seeder
             'allow_indexing' => false,
             'services_tabs' => "Osoby prywatne|dla-osob-prywatnych\nSamorządy|dla-samorzadow\nOrganizacje pozarządowe|dla-ngo\nFirmy|dla-firm",
         ])->save();
+        $this->attach($site, 'instytut-bezpieczenstwa-cyfrowego-logo.png', 'logo');
 
         $page = fn (string $title, string $slug, string $content, array $extra = []) => Page::updateOrCreate(
             ['slug' => $slug],
@@ -58,31 +69,48 @@ class BezpieczenstwoDemoSeeder extends Seeder
         }
 
         HeroSlide::query()->delete();
-        HeroSlide::create(['site_id' => $site->id, 'order' => 1, 'title' => 'Łańcuch bezpieczeństwa jest tak silny, jak jego najsłabsze ogniwo',
+        $s1 = HeroSlide::create(['site_id' => $site->id, 'order' => 1, 'title' => 'Łańcuch bezpieczeństwa jest tak silny, jak jego najsłabsze ogniwo',
             'text' => 'Edukujemy, sprawdzamy i wzmacniamy zabezpieczenia osób, samorządów, organizacji i firm.', 'button_label' => 'Więcej o nas', 'button_url' => '/o-nas']);
-        HeroSlide::create(['site_id' => $site->id, 'order' => 2, 'title' => 'Bezpieczeństwo to proces',
+        $s2 = HeroSlide::create(['site_id' => $site->id, 'order' => 2, 'title' => 'Bezpieczeństwo to proces',
             'text' => 'Pełnego bezpieczeństwa nie ma. Potrzebna jest stała edukacja, ocena rozwiązań i dostosowanie do nowych zagrożeń.', 'button_label' => 'Zobacz, jak pracujemy', 'button_url' => '/nasze-uslugi']);
-        HeroSlide::create(['site_id' => $site->id, 'order' => 3, 'title' => 'Prostota',
+        $s3 = HeroSlide::create(['site_id' => $site->id, 'order' => 3, 'title' => 'Prostota',
             'text' => 'Trudne tematy przedstawiamy w zrozumiały sposób. Każde pytanie o bezpieczeństwo jest dobre.']);
         HeroSlide::create(['site_id' => $site->id, 'order' => 4, 'title' => 'Praktyka',
             'text' => 'Pokazujemy konkretne działania, które można wdrożyć od razu.']);
+        $this->attach($s1, 'hero-tlo-lancuch-bezpieczenstwa.webp');
+        $this->attach($s2, 'dajemy-ci-bezpieczny-swiat-cyfrowy.webp');
+        $this->attach($s3, 'cyfrowe-miasto-chronione-i-bezpieczne.webp');
 
         foreach ([
-            ['Nowe przepisy o sztucznej inteligencji', 'nowe-przepisy-o-ai', 'Co nowa ustawa oznacza dla prywatności i bezpieczeństwa danych.', 1],
-            ['Luka w systemach publicznych poprawiona', 'luka-w-systemach-publicznych', 'Błąd pozwalał zalogować się na cudze konto. Wyjaśniamy, jak się chronić.', 3],
-            ['Jak jedna infekcja otworzyła drzwi do firmy', 'jedna-infekcja', 'Dlaczego świadomość pracowników to pierwsza linia obrony.', 6],
-            ['Oszustwa „na wnuczka” w nowej odsłonie', 'oszustwa-na-wnuczka', 'Rozmawialiśmy z seniorami o deepfake’ach i fałszywych telefonach.', 9],
-        ] as [$t, $s, $e, $days]) {
-            News::updateOrCreate(['slug' => $s], ['site_id' => $site->id, 'title' => $t, 'excerpt' => $e, 'content' => '<p>'.$e.'</p>', 'is_published' => true, 'published_at' => now()->subDays($days)]);
+            ['Nowe przepisy o sztucznej inteligencji', 'nowe-przepisy-o-ai', 'Co nowa ustawa oznacza dla prywatności i bezpieczeństwa danych.', 1, 'ustawa-o-systemach-sztucznej-inteligencji.webp'],
+            ['Luka w systemach publicznych poprawiona', 'luka-w-systemach-publicznych', 'Błąd pozwalał zalogować się na cudze konto. Wyjaśniamy, jak się chronić.', 3, 'krytyczna-podatnosc-w-e-sadzie.webp'],
+            ['Jak jedna infekcja otworzyła drzwi do firmy', 'jedna-infekcja', 'Dlaczego świadomość pracowników to pierwsza linia obrony.', 6, 'github-malware-kradziez-danych.webp'],
+            ['Oszustwa „na wnuczka” w nowej odsłonie', 'oszustwa-na-wnuczka', 'Rozmawialiśmy z seniorami o deepfake’ach i fałszywych telefonach.', 9, 'sztuczna-inteligencja-smykow-1.webp'],
+        ] as [$t, $s, $e, $days, $img]) {
+            $n = News::updateOrCreate(['slug' => $s], ['site_id' => $site->id, 'title' => $t, 'excerpt' => $e, 'content' => '<p>'.$e.'</p>', 'is_published' => true, 'published_at' => now()->subDays($days)]);
+            $this->attach($n, $img);
         }
 
         $category = \App\Models\Category::firstOrCreate(['slug' => 'edukacja'], ['name' => 'Edukacja']);
         foreach ([
-            ['Spotkania z seniorami', 'spotkania-z-seniorami', 'Warsztaty o oszustwach telefonicznych i internetowych w małych miejscowościach.'],
-            ['Forum odporności społecznej', 'forum-odpornosci', 'Wymiana doświadczeń między samorządami, NGO i firmami.'],
-            ['Bezpieczna organizacja', 'bezpieczna-organizacja', 'Audyty i szkolenia dla organizacji pozarządowych.'],
-        ] as $i => [$t, $s, $e]) {
-            Project::updateOrCreate(['slug' => $s], ['site_id' => $site->id, 'category_id' => $category->id, 'title' => $t, 'excerpt' => $e, 'content' => '<p>'.$e.'</p>', 'is_published' => true, 'show_on_home' => true, 'is_completed' => false, 'order' => $i + 1]);
+            ['Spotkania z seniorami', 'spotkania-z-seniorami', 'Warsztaty o oszustwach telefonicznych i internetowych w małych miejscowościach.', 'cyberhigiena-binarowa-1.webp'],
+            ['Forum odporności społecznej', 'forum-odpornosci', 'Wymiana doświadczeń między samorządami, NGO i firmami.', 'forum-2026-niepolomice-1.webp'],
+            ['Bezpieczna organizacja', 'bezpieczna-organizacja', 'Audyty i szkolenia dla organizacji pozarządowych.', 'sztuczna-inteligencja-smykow-1.webp'],
+        ] as $i => [$t, $s, $e, $img]) {
+            $pr = Project::updateOrCreate(['slug' => $s], ['site_id' => $site->id, 'category_id' => $category->id, 'title' => $t, 'excerpt' => $e, 'content' => '<p>'.$e.'</p>', 'is_published' => true, 'show_on_home' => true, 'is_completed' => false, 'order' => $i + 1]);
+            $this->attach($pr, $img);
+        }
+
+        \App\Models\Partner::query()->get()->each->delete();
+        foreach ([
+            ['Kreatywnie Aktywni', 'logo-kreatywnie-aktywni.webp'],
+            ['Działaj Lokalnie', 'dzialaj_lokalnie_logo_cmyk.webp'],
+            ['Centrum Aktywności Seniorów Bronowice', 'logo_cas_bronowice.webp'],
+            ['GOPS Igołomia-Wawrzeńczyce', 'logo-gops-igolomia-wawrzenczyce.webp'],
+            ['Klaster Innowacji Społecznych', 'logo-klaster-innowacji-spolecznych.webp'],
+        ] as $i => [$name, $img]) {
+            $partner = \App\Models\Partner::create(['site_id' => $site->id, 'name' => $name, 'order' => $i + 1]);
+            $this->attach($partner, $img, 'logo');
         }
 
         NavItem::query()->where('location', 'main')->delete();
