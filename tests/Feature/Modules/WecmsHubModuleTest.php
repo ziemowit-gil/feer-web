@@ -123,6 +123,25 @@ class WecmsHubModuleTest extends TestCase
         $this->assertSame('WCMS-ENV', config('editions.license_key'));
     }
 
+    public function test_demo_bar_from_hub_overrides_env(): void
+    {
+        $provider = new \Modules\WecmsHub\Providers\WecmsHubServiceProvider($this->app);
+        config(['app.preview_bar' => 'Z env']);
+
+        HubState::put(['snapshot' => $this->snapshot()]);
+        (fn () => $this->applyDemoBar())->call($provider);
+        $this->assertSame('Z env', config('app.preview_bar'));
+
+        HubState::put(['snapshot' => $this->snapshot(['demo' => ['enabled' => false, 'login' => 'x', 'password_hash' => null, 'bar' => 'Wersja demo']])]);
+        (fn () => $this->applyDemoBar())->call($provider);
+        $this->assertSame('Wersja demo', config('app.preview_bar'));
+        $this->get('/')->assertSee('Wersja demo');
+
+        HubState::put(['snapshot' => $this->snapshot(['demo' => ['enabled' => false, 'login' => 'x', 'password_hash' => null, 'bar' => '']])]);
+        (fn () => $this->applyDemoBar())->call($provider);
+        $this->assertNull(config('app.preview_bar'));
+    }
+
     private function ssoLink(array $payload): string
     {
         $b64 = fn (string $raw) => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
