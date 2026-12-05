@@ -236,8 +236,8 @@ class MaterialsFeerLayoutTest extends TestCase
         $html = $this->get('/materialy')->assertOk()->getContent();
 
         $this->assertStringContainsString('<div class="mat-hero-intro"><p>Wstęp.</p></div>', $html);
-        $this->assertStringContainsString('<aside class="mat-hero-note" aria-labelledby="mat-note-h">', $html);
-        $this->assertStringContainsString('Szukasz starszych materiałów?</h2>', $html);
+        $this->assertStringContainsString('<details class="mat-hero-note">', $html);
+        $this->assertStringContainsString('Szukasz starszych materiałów? <i class="fa-solid fa-chevron-down mat-hero-note-chev" aria-hidden="true"></i></summary>', $html);
     }
 
     public function test_slider_najnowszych_materialow_bez_archiwalnych(): void

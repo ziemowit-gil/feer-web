@@ -11,8 +11,8 @@
 
 {{--
     Materiały edukacyjne w układzie FEER. Nagłówek na brand-light: H1 i wstęp, obok komunikat z panelu
-    (informacja o archiwum). Pod nim po lewej formularz filtrów (GET: q, typ, dla, temat, sort —
-    adres da się udostępnić, działa bez JavaScriptu), po prawej liczba wyników (role="status") i karty w grupach docelowych.
+    (informacja o archiwum, zwinięta w details). Pod nim pasek filtrów nad wynikami (GET: q, typ, dla, temat, sort —
+    adres da się udostępnić, działa bez JavaScriptu), niżej liczba wyników (role="status") i karty w grupach docelowych.
     Wszystkie karty są w HTML-u, niepasujące mają `hidden`, więc skrypt filtruje na żywo i aktualizuje adres
     (history.replaceState); zmiana kolejności wysyła formularz. Style .mat-* w educational-materials/partials/styles.
     Kontrast: ink/muted na bieli, gray-50 i brand-light, linki brand-dark — ≥ 4,5:1 we wszystkich stanach.
@@ -56,10 +56,10 @@
                 @endif
             </div>
             @if ($siteSettings->materials_notice)
-                <aside class="mat-hero-note" aria-labelledby="mat-note-h">
-                    <h2 id="mat-note-h" class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów?</h2>
+                <details class="mat-hero-note">
+                    <summary id="mat-note-h" class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów? <i class="fa-solid fa-chevron-down mat-hero-note-chev" aria-hidden="true"></i></summary>
                     <div class="mat-hero-note-body">{!! $siteSettings->materials_notice !!}</div>
-                </aside>
+                </details>
             @endif
         </div>
     </section>
@@ -93,7 +93,10 @@
                     <form method="GET" action="{{ route('materials.index') }}#lista" role="search" aria-label="Filtry materiałów" class="mat-filters" data-material-form>
                         <div class="mat-field">
                             <label for="material-search" class="mat-label">Szukaj w tytułach i opisach</label>
-                            <input type="search" id="material-search" name="q" value="{{ $filters['q'] }}" data-material-search autocomplete="off" maxlength="100" class="mat-input">
+                            <div class="mat-search">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="material-search" name="q" value="{{ $filters['q'] }}" data-material-search autocomplete="off" maxlength="100" placeholder="np. autyzm, karta pracy, WCAG" class="mat-input">
+                            </div>
                         </div>
 
                         @if ($typeCounts->count() > 1)

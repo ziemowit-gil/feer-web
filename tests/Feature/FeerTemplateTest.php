@@ -378,7 +378,7 @@ class FeerTemplateTest extends TestCase
         \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
 
         $html = $this->get('/materialy')->assertOk()->assertSee('Poradnik A')->assertSee('Poradnik B')->getContent();
-        $this->assertStringContainsString('class="mat-layout"', $html); // filtry po lewej, karty po prawej
+        $this->assertStringContainsString('class="mat-layout"', $html); // pasek filtrów nad kartami
         $this->assertStringContainsString('<label for="material-group" class="mat-label">Dla kogo</label>', $html);
         $this->assertStringContainsString('id="zapis"', $html);
         $this->assertStringContainsString('data-thumb-wrap', $html);
