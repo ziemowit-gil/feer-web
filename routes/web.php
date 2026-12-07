@@ -578,10 +578,13 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
 
     // Zamówienia sklepu — dane finansowe/PII, dostęp tylko dla administratorów.
     Route::middleware(['module:sklep', 'admin'])->prefix('sklep')->name('sklep.')->group(function () {
-        Route::get('/', [AdminSklepOrderController::class, 'index'])->name('orders.index');
+        Route::get('/', \App\Http\Controllers\Admin\SklepDashboardController::class)->name('dashboard');
+        Route::get('zamowienia', [AdminSklepOrderController::class, 'index'])->name('orders.index');
+        Route::get('zamowienia/eksport', [AdminSklepOrderController::class, 'export'])->name('orders.export');
         Route::resource('kody-rabatowe', AdminSklepDiscountCodeController::class)->parameters(['kody-rabatowe' => 'discountCode'])->except('show');
         Route::get('{order}', [AdminSklepOrderController::class, 'show'])->name('orders.show');
         Route::post('{order}/wyslij-ponownie', [AdminSklepOrderController::class, 'resend'])->name('orders.resend');
+        Route::post('{order}/zwrot', [AdminSklepOrderController::class, 'refund'])->name('orders.refund');
     });
 
     Route::middleware(['module:volunteering', 'module-access:volunteering'])->group(function () {

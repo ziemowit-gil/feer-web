@@ -255,9 +255,11 @@ final class AdminMenu
                     children: [
                         $this->child('Zapisy uczestników', 'admin.zapisy-materialy.index', 'admin.zapisy-materialy.*'),
                     ]) : null,
-                $this->can('sklep') ? $this->item('shop', 'Sklep', 'admin.sklep.orders.index', 'fa-cart-shopping',
+                $this->can('sklep') ? $this->item('shop', 'Sklep', 'admin.sklep.dashboard', 'fa-cart-shopping',
                     active: 'admin.sklep.*',
+                    badge: fn () => \App\Models\SklepOrder::where('status', 'pending')->where('created_at', '<', now()->subHour())->count(),
                     children: [
+                        $this->child('Pulpit sklepu', 'admin.sklep.dashboard', 'admin.sklep.dashboard'),
                         $this->child('Zamówienia', 'admin.sklep.orders.index', 'admin.sklep.orders.*'),
                         $this->child('Kody rabatowe', 'admin.sklep.kody-rabatowe.index', 'admin.sklep.kody-rabatowe.*'),
                     ]) : null,

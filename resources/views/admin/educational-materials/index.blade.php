@@ -31,6 +31,7 @@
                         <th class="px-4 py-3">Tytuł</th>
                         <th class="px-4 py-3">Typ</th>
                         <th class="px-4 py-3">Dla kogo</th>
+                        <th class="px-4 py-3">Cena</th>
                         <th class="px-4 py-3">Kolejność</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3 text-right">Akcje</th>
@@ -48,6 +49,7 @@
                                 {{ \App\Models\EducationalMaterial::TYPES[$material->type] ?? $material->type }}
                             </td>
                             <td class="px-4 py-3 text-muted">{{ \App\Models\EducationalMaterial::TARGET_GROUPS[$material->target_group] ?? $material->target_group }}</td>
+                            <td class="px-4 py-3 {{ $material->isPaid() ? 'font-bold text-ink' : 'text-muted' }}">{{ $material->isPaid() ? $material->priceFormatted : 'Bezpłatny' }}</td>
                             <td class="px-4 py-3 text-muted">{{ $material->order }}</td>
                             <td class="px-4 py-3">
                                 @if ($material->is_published)
@@ -68,7 +70,7 @@
                             </td>
                         </tr>
                     @empty
-                            @include('admin.partials.empty-state', ['icon' => 'fa-graduation-cap', 'title' => 'Nie ma jeszcze materiałów', 'text' => 'Materiały edukacyjne można udostępnić do pobrania albo sprzedaży.', 'route' => 'admin.materialy-edukacyjne.create', 'action' => 'Dodaj materiał', 'colspan' => 7])
+                            @include('admin.partials.empty-state', ['icon' => 'fa-graduation-cap', 'title' => 'Nie ma jeszcze materiałów', 'text' => 'Materiały edukacyjne można udostępnić do pobrania albo sprzedaży.', 'route' => 'admin.materialy-edukacyjne.create', 'action' => 'Dodaj materiał', 'colspan' => 8])
                     @endforelse
                 </tbody>
             </table>

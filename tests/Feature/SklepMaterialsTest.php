@@ -87,4 +87,31 @@ class SklepMaterialsTest extends TestCase
         $order->update(['status' => 'pending']);
         $this->get(route('sklep.download.file', [$order->access_token, $paid]))->assertNotFound();
     }
+
+    public function test_panel_sklepu_pulpit_eksport_zwrot_i_filtr_materialow(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_ADMIN]);
+        $paid = $this->material('Platny poradnik', 2900);
+        $this->material('Darmowa karta', null);
+        $order = SklepOrder::create([
+            'buyer_email' => 'kupujacy@example.com', 'session_id' => (string) Str::uuid(), 'status' => 'paid',
+            'subtotal_grosze' => 2900, 'amount_grosze' => 2900, 'currency' => 'PLN', 'access_token' => Str::random(48),
+        ]);
+        $order->items()->create(['educational_material_id' => $paid->id, 'title' => $paid->title, 'unit_price_grosze' => 2900]);
+
+        $this->actingAs($admin)->get(route('admin.sklep.dashboard'))->assertOk()
+            ->assertSee('Sklep z materiałami')->assertSee('Przychód w tym miesiącu')->assertSee('29,00 PLN')
+            ->assertSee('Najczęściej kupowane')->assertSee('data-shop-subnav', false)->assertSee('Opłacone, dostęp niewysłany');
+
+        $csv = $this->get(route('admin.sklep.orders.export'))->assertOk()->streamedContent();
+        $this->assertStringContainsString('kupujacy@example.com', $csv);
+        $this->assertStringContainsString('Platny poradnik', $csv);
+
+        $this->get(route('admin.materialy-edukacyjne.index', ['dostep' => 'paid']))->assertOk()
+            ->assertSee('Platny poradnik')->assertDontSee('Darmowa karta')->assertSee('data-shop-subnav', false);
+
+        $this->post(route('admin.sklep.orders.refund', $order))->assertRedirect();
+        $this->assertSame('refunded', $order->fresh()->status);
+        $this->get(route('sklep.download.file', [$order->access_token, $paid]))->assertNotFound();
+    }
 }

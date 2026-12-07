@@ -3,7 +3,11 @@
 @section('title', 'Sklep — zamówienia')
 
 @section('content')
-    <div class="mb-4 flex justify-end">
+    <div class="mb-4 flex justify-end gap-2">
+        <a href="{{ route('admin.sklep.orders.export', array_filter(['status' => $status])) }}"
+            class="inline-flex items-center gap-2 rounded bg-white px-4 py-2 text-sm font-bold text-ink hover:bg-brand-light">
+            <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Eksportuj CSV
+        </a>
         <a href="{{ route('admin.sklep.kody-rabatowe.index') }}"
             class="inline-flex items-center gap-2 rounded border-2 border-brand-dark px-4 py-2 text-sm font-bold text-brand-dark hover:bg-brand-light">
             <i class="fa-solid fa-tags" aria-hidden="true"></i> Kody rabatowe

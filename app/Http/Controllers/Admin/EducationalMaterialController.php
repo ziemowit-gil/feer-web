@@ -17,9 +17,14 @@ use Illuminate\Validation\Rule;
 class EducationalMaterialController extends Controller
 {
     /** Wyświetla listę materiałów edukacyjnych. */
-    public function index()
+    public function index(Request $request)
     {
-        $materials = EducationalMaterial::orderBy('order')->orderBy('title')->get();
+        // ?dostep=paid|free — widok „Materiały płatne” / „Bezpłatne” z pulpitu sklepu.
+        $access = in_array($request->query('dostep'), ['paid', 'free'], true) ? $request->query('dostep') : null;
+        $materials = EducationalMaterial::orderBy('order')->orderBy('title')
+            ->when($access === 'paid', fn ($q) => $q->where('price_grosze', '>', 0))
+            ->when($access === 'free', fn ($q) => $q->where(fn ($w) => $w->whereNull('price_grosze')->orWhere('price_grosze', '<=', 0)))
+            ->get();
 
         return view('admin.educational-materials.index', compact('materials'));
     }

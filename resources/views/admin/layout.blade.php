@@ -388,6 +388,10 @@
             @if (\App\Support\BlogAdmin::isBlogRoute() && \App\Support\BlogAdmin::canAccess(auth()->user()))
                 @include('admin.partials.blog-subnav')
             @endif
+            @if ((request()->routeIs('admin.sklep.*') || (request()->routeIs('admin.materialy-edukacyjne.index') && request()->filled('dostep')))
+                && auth()->user()?->isAdmin() && \Illuminate\Support\Facades\Route::has('admin.sklep.dashboard'))
+                @include('admin.partials.sklep-subnav')
+            @endif
 
             @include('admin.partials.active-site-bar')
 

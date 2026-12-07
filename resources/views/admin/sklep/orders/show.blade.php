@@ -77,6 +77,13 @@
                     <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Wyślij ponownie e-mail z dostępem
                 </button>
             </form>
+            <form method="POST" action="{{ route('admin.sklep.orders.refund', $order) }}"
+                data-confirm="Oznaczyć zamówienie #{{ $order->id }} jako zwrócone? Zrób najpierw zwrot w panelu Przelewy24. Link z dostępem przestanie działać.">
+                @csrf
+                <button type="submit" class="rounded-md px-4 py-2 text-sm font-bold text-ink bg-gray-100 hover:bg-red-50 hover:text-red-700">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Oznacz jako zwrócone
+                </button>
+            </form>
         @endif
 
         <div>
