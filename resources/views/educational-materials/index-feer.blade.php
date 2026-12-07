@@ -56,13 +56,13 @@
     {{-- Nagłówek: H1 i wstęp po lewej, informacja o archiwum jako osobny kafelek po prawej. --}}
     @if ($libraryHome)
         {{-- Strona główna podserwisu: jasny pas z tytułem, krótkim wstępem i dużą wyszukiwarką (pole należy do formularza
-             filtrów przez atrybut form, więc filtruje listę na żywo; Enter przewija do wyników), skróty do typów i kafelki
-             z liczbą materiałów. Kontrast: ink na #eaf1ff 15:1, brand-dark 6,8:1, biały na brand #1a5fe0 5,6:1. --}}
+             filtrów przez atrybut form, więc filtruje listę na żywo; Enter przewija do wyników) i skróty do typów
+             (bez kafelków z liczbą materiałów). Kontrast: ink na #eaf1ff 15:1, brand-dark 6,8:1, biały na brand #1a5fe0 5,6:1. --}}
         @php
             $typeIcons = ['pdf' => 'fa-file-lines', 'video' => 'fa-circle-play', 'scenariusz' => 'fa-clipboard-list'];
         @endphp
         <section class="mat-home" aria-labelledby="mat-h1">
-            <div class="mx-auto max-w-6xl px-4 mat-home-grid">
+            <div class="mx-auto max-w-6xl px-4 mat-home-grid{{ $siteSettings->materials_notice ? ' mat-home-grid--aside' : '' }}">
                 <div class="mat-home-main">
                     <h1 id="mat-h1" class="mat-home-title">Materiały edukacyjne</h1>
                     <div class="mat-home-intro">
@@ -92,23 +92,13 @@
                         @endif
                     @endif
                 </div>
-                @if ($total > 0)
-                    <ul class="mat-home-tiles" role="list" aria-label="Liczba materiałów">
-                        @foreach ($typeCounts as $tKey => $n)
-                            <li class="mat-home-tile mat-home-tile--{{ $tKey }}">
-                                <span class="mat-home-tile-icon" aria-hidden="true"><i class="fa-solid {{ $typeIcons[$tKey] ?? 'fa-file' }}"></i></span>
-                                <span><strong>{{ $n }}</strong> {{ $typeCount($tKey, $n) }}</span>
-                            </li>
-                        @endforeach
-                        @if ($siteSettings->materials_notice)
-                            <li class="mat-home-tile mat-home-tile--note">
-                                <details class="mat-hero-note">
-                                    <summary class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów? <i class="fa-solid fa-chevron-down mat-hero-note-chev" aria-hidden="true"></i></summary>
-                                    <div class="mat-hero-note-body">{!! $siteSettings->materials_notice !!}</div>
-                                </details>
-                            </li>
-                        @endif
-                    </ul>
+                @if ($siteSettings->materials_notice)
+                    <div class="mat-home-aside">
+                        <details class="mat-hero-note">
+                            <summary class="mat-hero-note-h"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Szukasz starszych materiałów? <i class="fa-solid fa-chevron-down mat-hero-note-chev" aria-hidden="true"></i></summary>
+                            <div class="mat-hero-note-body">{!! $siteSettings->materials_notice !!}</div>
+                        </details>
+                    </div>
                 @endif
             </div>
         </section>

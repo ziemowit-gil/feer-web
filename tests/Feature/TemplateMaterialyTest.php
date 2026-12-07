@@ -45,7 +45,7 @@ class TemplateMaterialyTest extends TestCase
             ->assertSee('<h1 id="mat-h1" class="mat-home-title">Materiały edukacyjne</h1>', false)->assertDontSee('<span>Materiały FEER</span>', false)
             ->assertSee('Czego szukasz?')->assertSee('form="material-form"', false)->assertSee('id="material-form"', false)
             ->assertSee('Najnowsze materiały')->assertSee('Znajdź materiał')
-            ->assertSee('3</strong> pliki PDF', false)->assertSee('?typ=video#lista', false)
+            ->assertDontSee('class="mat-home-tiles"', false)->assertDontSee('3</strong> pliki PDF', false)->assertSee('?typ=video#lista', false)
             ->assertSee('Poradnik WCAG')->assertSee('Webinar Office365')->assertDontSee('Szkic materiału')
             ->assertSee('--color-brand: #1a5fe0', false);
     }

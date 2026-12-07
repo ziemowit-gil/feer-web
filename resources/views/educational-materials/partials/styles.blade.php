@@ -146,7 +146,7 @@
     .mat-home { background: var(--color-brand-light, #eaf1ff); color: var(--color-ink, #1d1d1a); padding: 2.5rem 0 3rem; }
     @media (min-width: 768px) { .mat-home { padding: 3.5rem 0 4rem; } }
     .mat-home-grid { display: grid; gap: 2rem; align-items: center; }
-    @media (min-width: 1024px) { .mat-home-grid { grid-template-columns: minmax(0, 1fr) 19rem; gap: 4rem; } }
+    @media (min-width: 1024px) { .mat-home-grid--aside { grid-template-columns: minmax(0, 1fr) 19rem; gap: 4rem; } }
     .mat-home-title { margin: 0; font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.1; color: var(--color-ink, #1d1d1a); }
     .mat-home-intro { max-width: 40rem; margin-top: .75rem; font-size: 1.0625rem; line-height: 1.6; }
     .mat-home-intro p { margin: 0 0 .5rem; }
@@ -163,13 +163,7 @@
     .mat-home-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; background: #fff; color: var(--color-brand-dark, #1546c8); font-size: .9375rem; font-weight: 700; text-decoration: none; }
     .mat-home-chip:hover { background: var(--color-brand-dark, #1546c8); color: #fff; }
     .mat-home-chip:focus-visible { outline: 3px solid var(--color-ink, #1d1d1a); outline-offset: 2px; }
-    .mat-home-tiles { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
-    .mat-home-tile { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: .75rem; background: #fff; font-size: 1rem; }
-    .mat-home-tile strong { display: block; font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
-    .mat-home-tile-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-brand-dark, #1546c8); color: #fff; font-size: 1.25rem; }
-    .mat-home-tile--video .mat-home-tile-icon { background: var(--color-ink, #1d1d1a); }
-    .mat-home-tile--scenariusz .mat-home-tile-icon { background: #ea8f00; color: var(--color-ink, #1d1d1a); }
-    .mat-home-tile--note { display: block; padding: 0; background: transparent; }
+    .mat-home-aside { align-self: center; }
     .mat-download-meta { font-weight: 400; color: var(--color-muted, #4b5563); }
     .mat-card:hover .mat-cta, .mat-card:has(.mat-link:focus-visible) .mat-cta { text-decoration: underline; text-underline-offset: 4px; }
     .mat-empty { margin-top: 1rem; padding: 1.5rem; border-radius: .5rem; background: #f9fafb; color: var(--color-ink, #1a1a1a); }
