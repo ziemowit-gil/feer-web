@@ -49,7 +49,8 @@ class NewsController extends Controller
             ->when($status === 'published', fn ($q) => $q->where('is_published', true))
             ->when($status === 'draft', fn ($q) => $q->where('is_published', false))
             ->when($category !== '', fn ($q) => $q->where('news_category_id', $category))
-            ->orderBy($col, $dir)
+            ->when($status === 'pinned' && News::hasPinColumns(), fn ($q) => $q->where(fn ($w) => $w->where('is_pinned', true)->orWhere('is_featured', true)))
+            ->when($sort === 'pinned' && News::hasPinColumns(), fn ($q) => $q->orderByDesc('is_featured')->pinnedFirst(), fn ($q) => $q->orderBy($col, $dir))
             ->paginate(30)
             ->withQueryString();
 
@@ -72,6 +73,7 @@ class NewsController extends Controller
             'status' => $status,
             'category' => $category,
             'sort' => $sort,
+            'pinEnabled' => News::hasPinColumns(),
         ]);
     }
 
@@ -159,6 +161,7 @@ class NewsController extends Controller
         $data['slug'] = $this->uniqueSlug($data['slug'] !== '' ? $data['slug'] : $data['title']);
 
         $news = News::create($data);
+        $this->keepSingleFeatured($news);
 
         $this->handleImage($request, $news);
 
@@ -231,6 +234,7 @@ class NewsController extends Controller
 
 
         $news->update($data);
+        $this->keepSingleFeatured($news);
 
         $this->handleImage($request, $news);
 
@@ -354,6 +358,44 @@ class NewsController extends Controller
         return back()->with('status', 'Aktualność „'.$news->title.'” jest teraz pierwszym slajdem na stronie głównej.');
     }
 
+    /** Przypina aktualność na górze listy albo ją odpina (przycisk na liście w panelu). */
+    public function togglePin(News $news)
+    {
+        if (! News::hasPinColumns()) {
+            return back()->with('error', 'Przypinanie wymaga migracji bazy (php84 artisan migrate).');
+        }
+
+        $pin = ! $news->isPinned();
+        $news->update(['is_pinned' => $pin, 'pinned_until' => null]);
+
+        return back()->with('status', $pin
+            ? 'Aktualność „'.$news->title.'” jest przypięta na górze listy.'
+            : 'Aktualność „'.$news->title.'” jest odpięta.');
+    }
+
+    /** Wyróżnia aktualność nad listą (tylko jedna w witrynie) albo zdejmuje wyróżnienie. */
+    public function toggleFeatured(News $news)
+    {
+        if (! News::hasPinColumns()) {
+            return back()->with('error', 'Wyróżnianie wymaga migracji bazy (php84 artisan migrate).');
+        }
+
+        $news->update(['is_featured' => ! $news->is_featured]);
+        $this->keepSingleFeatured($news);
+
+        return back()->with('status', $news->is_featured
+            ? 'Aktualność „'.$news->title.'” jest wyróżniona nad listą aktualności.'
+            : 'Zdjęto wyróżnienie z aktualności „'.$news->title.'”.');
+    }
+
+    /** W witrynie wyróżniona może być jedna aktualność: nowo wyróżniona zdejmuje wyróżnienie z pozostałych. */
+    private function keepSingleFeatured(News $news): void
+    {
+        if (News::hasPinColumns() && $news->is_featured) {
+            News::where('site_id', $news->site_id)->where('id', '!=', $news->id)->where('is_featured', true)->update(['is_featured' => false]);
+        }
+    }
+
     /**
      * Kopiuje aktualność do innej witryny sieci jako szkic — domyślnie ze zdjęciem i tagami; okno „Kopiuj do witryny”
      * pozwala je odznaczyć (pola copy_image i copy_tags: 1/0, brak pola = kopiuj).
@@ -416,7 +458,7 @@ class NewsController extends Controller
     public function bulk(Request $request)
     {
         $data = $request->validate([
-            'action' => ['required', 'in:trash,publish,unpublish,archive'],
+            'action' => ['required', 'in:trash,publish,unpublish,archive,pin,unpin'],
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['integer'],
         ]);
@@ -426,6 +468,9 @@ class NewsController extends Controller
         if ($news->isEmpty()) {
             return redirect()->back()->with('error', 'Nie znaleziono newsów do przetworzenia.');
         }
+        if (in_array($data['action'], ['pin', 'unpin'], true) && ! News::hasPinColumns()) {
+            return redirect()->back()->with('error', 'Przypinanie wymaga migracji bazy (php84 artisan migrate).');
+        }
 
         $count = $news->count();
 
@@ -434,6 +479,8 @@ class NewsController extends Controller
             'publish' => News::whereIn('id', $news->pluck('id'))->update(['is_published' => true]),
             'unpublish' => News::whereIn('id', $news->pluck('id'))->update(['is_published' => false]),
             'archive' => News::whereIn('id', $news->pluck('id'))->update(['is_archived' => true]),
+            'pin' => News::whereIn('id', $news->pluck('id'))->update(['is_pinned' => true, 'pinned_until' => null]),
+            'unpin' => News::whereIn('id', $news->pluck('id'))->update(['is_pinned' => false, 'pinned_until' => null]),
         };
 
         $message = match ($data['action']) {
@@ -441,6 +488,8 @@ class NewsController extends Controller
             'publish' => "Opublikowano newsów: {$count}.",
             'unpublish' => "Cofnięto publikację newsów: {$count}.",
             'archive' => "Zarchiwizowano newsów: {$count}.",
+            'pin' => "Przypięto newsów: {$count}.",
+            'unpin' => "Odpięto newsów: {$count}.",
         };
 
         return redirect()->back()->with('status', $message);
@@ -475,6 +524,7 @@ class NewsController extends Controller
                 Rule::notIn(SiteSetting::current()->blockedOptionsExcept('news_post_types', $news?->post_type ?? 'standard'))],
             'expires_at' => ['nullable', 'date', 'after:published_at', 'required_if:post_type,announcement'],
             'unpublish_at' => ['nullable', 'date'],
+            'pinned_until' => ['nullable', 'date'],
             'type_data.cta_label' => ['nullable', 'string', 'max:80'],
             'type_data.cta_url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://\S+|/(?!/)\S*|#\S*)$~i'],
             'type_data.important' => ['nullable', 'boolean'],
@@ -498,6 +548,7 @@ class NewsController extends Controller
             'type_data.score.required_if' => 'Wybierz ocenę dostępności (1–5).',
         ], [
             'expires_at' => 'ważny do',
+            'pinned_until' => 'przypięty do',
             'type_data.cta_url' => 'adres przycisku',
             'type_data.tool_url' => 'adres narzędzia',
         ]);
@@ -545,6 +596,13 @@ class NewsController extends Controller
             $data['unpublish_at'] = $request->filled('unpublish_at') ? $request->input('unpublish_at') : null;
         } else {
             unset($data['unpublish_at']);
+        }
+        if (News::hasPinColumns()) {
+            $data['is_pinned'] = $request->boolean('is_pinned');
+            $data['pinned_until'] = $data['is_pinned'] && $request->filled('pinned_until') ? $request->input('pinned_until') : null;
+            $data['is_featured'] = $request->boolean('is_featured');
+        } else {
+            unset($data['pinned_until']);
         }
         unset($data['image']);
 

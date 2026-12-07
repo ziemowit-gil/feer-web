@@ -8,6 +8,7 @@
       $categoryId  — (opcjonalnie) bieżąca kategoria
       $q           — (opcjonalnie) fraza wyszukiwania po tytule
       $total       — (opcjonalnie) łączna liczba wyników do wyświetlenia
+      $extraStatuses — (opcjonalnie) dodatkowe statusy [wartość => etykieta]
 --}}
 @php
     $categories ??= null;
@@ -16,6 +17,7 @@
     $total ??= null;
     $typeGroups ??= null;
     $typeValue ??= '';
+    $extraStatuses ??= [];
     $hasFilters = filled($q) || filled($status) || filled($categoryId) || filled($typeValue) || (filled($sort) && $sort !== array_key_first($sortOptions));
 @endphp
 
@@ -50,6 +52,9 @@
             <option value="">Wszystkie</option>
             <option value="published" @selected($status === 'published')>Opublikowane</option>
             <option value="draft" @selected($status === 'draft')>Szkice</option>
+            @foreach ($extraStatuses as $sv => $sl)
+                <option value="{{ $sv }}" @selected($status === $sv)>{{ $sl }}</option>
+            @endforeach
         </select>
     </div>
 

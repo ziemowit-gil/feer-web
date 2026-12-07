@@ -48,12 +48,6 @@ class NewsController extends Controller
             ? $categories->firstWhere('slug', $request->query('kategoria'))
             : null;
 
-        $news = News::published()->forCurrentSite()->with(['category', 'tags'])
-            ->when($activeCategory, fn ($q) => $q->where('news_category_id', $activeCategory->id))
-            ->orderByDesc('published_at')
-            ->paginate(9)
-            ->withQueryString();
-
         // Szablon FEER ma własny układ listy aktualności (wyróżniony wpis + płaskie karty).
         $view = match ($settings->site_template) {
             'feer' => 'news.index-feer',
@@ -61,7 +55,21 @@ class NewsController extends Controller
             default => 'news.index',
         };
 
-        return view($view, compact('news', 'categories', 'activeCategory'));
+        // Wyróżniony wpis stoi nad listą na pierwszej stronie i nie powtarza się niżej (widoki FEER i domyślny).
+        $featured = in_array($view, ['news.index-feer', 'news.index'], true) ? News::featuredFor($activeCategory?->id) : null;
+
+        $news = News::published()->forCurrentSite()->with(['category', 'tags'])
+            ->when($activeCategory, fn ($q) => $q->where('news_category_id', $activeCategory->id))
+            ->when($featured, fn ($q) => $q->where('id', '!=', $featured->id))
+            ->pinnedFirst()
+            ->paginate(9)
+            ->withQueryString();
+
+        if ($featured && ! $news->onFirstPage()) {
+            $featured = null;
+        }
+
+        return view($view, compact('news', 'categories', 'activeCategory', 'featured'));
     }
 
     /** Wyświetla stronę szczegółów aktualności; obsługuje tryb podglądu szkicu. */

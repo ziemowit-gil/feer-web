@@ -30,6 +30,26 @@
             </aside>
 
             <div>
+                @if ($featured ?? null)
+                    @php $fImg = $featured->imageUrlOrDefault(); @endphp
+                    <article class="group relative mb-10 grid gap-6 rounded-xl bg-gray-50 p-4 {{ $fImg ? 'md:grid-cols-2' : '' }}" aria-labelledby="news-featured-title">
+                        @if ($fImg)
+                            <img src="{{ $fImg }}" alt="" class="aspect-[16/10] w-full rounded-lg bg-gray-100 object-cover">
+                        @endif
+                        <div class="min-w-0 self-center">
+                            <p class="text-xs font-bold uppercase tracking-wide text-muted">
+                                Wyróżnione · {{ $featured->category?->name ?? 'Aktualności' }} ·
+                                <time datetime="{{ $featured->published_at->toDateString() }}">{{ $featured->published_at->format('d.m.Y') }}</time>
+                            </p>
+                            <h2 id="news-featured-title" class="mt-2 text-2xl font-bold leading-tight text-ink">
+                                <a href="{{ site_route('news.show', $featured) }}" class="hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ $featured->title }}</a>
+                            </h2>
+                            @if ($featured->excerpt)
+                                <p class="mt-3 line-clamp-4 text-muted">{{ $featured->excerpt }}</p>
+                            @endif
+                        </div>
+                    </article>
+                @endif
                 @if (($siteSettings->news_layout ?? 'grid') === 'list')
                     {{-- ── Widok lista ── --}}
                     <ul class="flex flex-col divide-y divide-gray-100" role="list">
@@ -55,6 +75,7 @@
                                                 </span>
                                             @endif
                                             @include('news._legacy-badge')
+@include('news._pinned-mark')
                                             <time datetime="{{ $item->published_at->toDateString() }}"
                                                 class="text-xs text-muted sm:hidden">
                                                 {{ $item->published_at->format('d.m.Y') }}
@@ -89,7 +110,8 @@
                                 </article>
                             </li>
                         @empty
-                            @if ($activeCategory)
+                            @if ($featured ?? null)
+                            @elseif ($activeCategory)
                                 <li class="py-5 text-muted">
                                     Brak aktualności w kategorii „{{ $activeCategory->name }}".
                                     <a href="{{ site_route('news.index') }}" class="font-bold text-brand hover:text-brand-dark">Zobacz wszystkie →</a>
@@ -122,6 +144,7 @@
                                             </time>
                                         </span>
                                         @include('news._legacy-badge')
+@include('news._pinned-mark')
                                     </div>
 
                                     <h3 class="mb-2 font-bold leading-snug text-ink">
@@ -145,7 +168,8 @@
                                 </div>
                             </article>
                         @empty
-                            @if ($activeCategory)
+                            @if ($featured ?? null)
+                            @elseif ($activeCategory)
                                 <p class="text-muted sm:col-span-3">Brak aktualności w kategorii „{{ $activeCategory->name }}". <a href="{{ site_route('news.index') }}" class="font-bold text-brand hover:text-brand-dark">Zobacz wszystkie →</a></p>
                             @else
                                 <p class="text-muted sm:col-span-3">Brak opublikowanych newsów.</p>
@@ -184,6 +208,7 @@
                                                 </span>
                                             @endif
                                             @include('news._legacy-badge')
+@include('news._pinned-mark')
                                             <time datetime="{{ $item->published_at->toDateString() }}"
                                                 class="text-xs text-muted">
                                                 {{ $item->published_at->format('d.m.Y') }}
@@ -211,7 +236,8 @@
                                 </article>
                             </li>
                         @empty
-                            @if ($activeCategory)
+                            @if ($featured ?? null)
+                            @elseif ($activeCategory)
                                 <li class="py-5 text-muted">
                                     Brak aktualności w kategorii „{{ $activeCategory->name }}".
                                     <a href="{{ site_route('news.index') }}" class="font-bold text-brand hover:text-brand-dark">Zobacz wszystkie →</a>
@@ -244,6 +270,7 @@
                                 <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
                                     {{ $item->published_at->format('d.m.Y') }}
                                     @include('news._legacy-badge')
+@include('news._pinned-mark')
                                 </div>
                                 <h3 class="mt-1 font-bold text-ink group-hover:text-brand">{{ $item->title }}</h3>
                                 @if ($item->excerpt)
@@ -252,7 +279,8 @@
                                 <span class="mt-2 inline-block text-sm font-bold text-brand" aria-hidden="true">Czytaj więcej →</span>
                             </a>
                         @empty
-                            @if ($activeCategory)
+                            @if ($featured ?? null)
+                            @elseif ($activeCategory)
                                 <p class="text-muted sm:col-span-2">Brak aktualności w kategorii „{{ $activeCategory->name }}". <a href="{{ site_route('news.index') }}" class="font-bold text-brand hover:text-brand-dark">Zobacz wszystkie →</a></p>
                             @else
                                 <p class="text-muted sm:col-span-2">Brak opublikowanych newsów.</p>

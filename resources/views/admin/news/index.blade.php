@@ -24,7 +24,8 @@
         'categories' => $categories,
         'categoryId' => $category,
         'sort' => $sort,
-        'sortOptions' => ['date_desc' => 'Najnowsze', 'date_asc' => 'Najstarsze', 'title_asc' => 'Tytuł A–Z', 'title_desc' => 'Tytuł Z–A'],
+        'sortOptions' => ['date_desc' => 'Najnowsze', 'date_asc' => 'Najstarsze', 'title_asc' => 'Tytuł A–Z', 'title_desc' => 'Tytuł Z–A'] + ($pinEnabled ? ['pinned' => 'Jak na stronie (przypięte na górze)'] : []),
+        'extraStatuses' => $pinEnabled ? ['pinned' => 'Przypięte i wyróżnione'] : [],
         'total' => $news->total(),
     ])
 
@@ -37,6 +38,10 @@
                 <option value="publish">Opublikuj</option>
                 <option value="unpublish">Cofnij publikację (szkic)</option>
                 <option value="archive">Zarchiwizuj</option>
+                @if ($pinEnabled)
+                    <option value="pin">Przypnij na górze listy</option>
+                    <option value="unpin">Odepnij</option>
+                @endif
                 <option value="trash">Przenieś do kosza</option>
             </select>
             <button type="button"
@@ -103,6 +108,12 @@
                             @else
                                 <span class="inline-flex items-center gap-1.5 text-muted" title="Niewidoczna na stronie"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <strong>Szkic</strong><span class="sr-only"> — niewidoczna na stronie</span></span>
                             @endif
+                            @if ($pinEnabled && ($item->is_featured || $item->isPinned()))
+                                <span class="mt-1 block text-[0.8125rem] font-bold text-ink">
+                                    @if ($item->is_featured)<i class="fa-solid fa-star text-brand-dark" aria-hidden="true"></i> Wyróżniona @endif
+                                    @if ($item->isPinned())<i class="fa-solid fa-thumbtack text-brand-dark" aria-hidden="true"></i> Przypięta{{ $item->pinned_until ? ' do '.$item->pinned_until->format('d.m H:i') : '' }}@endif
+                                </span>
+                            @endif
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-1">
@@ -128,6 +139,11 @@
                                         <span class="sr-only lg:hidden">{{ $onSlider ? 'Usuń ze slidera' : 'Przenieś na slider' }}</span><span class="sr-only">: {{ $item->title }}</span>
                                     </button>
                                 @endif
+                                @if ($pinEnabled)
+                                    @php $pinned = $item->isPinned(); @endphp
+                                    <button type="submit" form="pin-{{ $item->id }}" aria-pressed="{{ $pinned ? 'true' : 'false' }}" class="{{ $iconBtn }} {{ $pinned ? 'bg-brand-light text-brand-dark' : '' }}" title="{{ $pinned ? 'Odepnij' : 'Przypnij na górze listy' }}"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i><span class="sr-only">Przypnij na górze listy: {{ $item->title }}</span></button>
+                                    <button type="submit" form="feature-{{ $item->id }}" aria-pressed="{{ $item->is_featured ? 'true' : 'false' }}" class="{{ $iconBtn }} {{ $item->is_featured ? 'bg-brand-light text-brand-dark' : '' }}" title="{{ $item->is_featured ? 'Zdejmij wyróżnienie' : 'Wyróżnij nad listą (tylko jedna aktualność)' }}"><i class="fa-{{ $item->is_featured ? 'solid' : 'regular' }} fa-star" aria-hidden="true"></i><span class="sr-only">Wyróżnij nad listą: {{ $item->title }}</span></button>
+                                @endif
                                 <button type="submit" form="clone-{{ $item->id }}" class="{{ $iconBtn }}" title="Utwórz kopię"><i class="fa-solid fa-copy" aria-hidden="true"></i><span class="sr-only">Utwórz kopię: {{ $item->title }}</span></button>
                                 @include('admin.partials.copy-to-site', ['action' => route('admin.newsy.copy-to-site', $item), 'siteId' => $item->site_id, 'label' => $item->title, 'note' => 'Kopia będzie szkicem w wybranej witrynie.', 'options' => [['name' => 'copy_image', 'label' => 'Zdjęcie'], ['name' => 'copy_tags', 'label' => 'Tagi']]])
                                 <button type="submit" form="delete-{{ $item->id }}" class="{{ $iconBtn }} hover:text-red-700" title="Przenieś do kosza"><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="sr-only">Przenieś do kosza: {{ $item->title }}</span></button>
@@ -145,6 +161,10 @@
     {{-- Formularze kopii i usuwania poza formularzem zbiorczym (formularze nie mogą być zagnieżdżone). --}}
     @foreach ($news as $item)
         <form id="clone-{{ $item->id }}" method="POST" action="{{ route('admin.newsy.klonuj', $item) }}" class="hidden">@csrf</form>
+        @if ($pinEnabled)
+            <form id="pin-{{ $item->id }}" method="POST" action="{{ route('admin.newsy.przypnij', $item) }}" class="hidden">@csrf</form>
+            <form id="feature-{{ $item->id }}" method="POST" action="{{ route('admin.newsy.wyroznij', $item) }}" class="hidden">@csrf</form>
+        @endif
         @if ($sliderEnabled)
             <form id="slider-{{ $item->id }}" method="POST" action="{{ route('admin.newsy.slider', $item) }}" class="hidden">@csrf</form>
         @endif

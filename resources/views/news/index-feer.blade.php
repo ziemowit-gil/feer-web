@@ -15,8 +15,10 @@
 --}}
 @section('content')
     @php
-        $featured = $news->onFirstPage() ? $news->first() : null;
-        $rest = $featured ? $news->slice(1) : $news;
+        // Wyróżniony w panelu ma pierwszeństwo; bez niego na górze stoi pierwszy wpis listy (przypięte idą pierwsze).
+        $picked = $featured ?? null;
+        $featured = $picked ?? ($news->onFirstPage() ? $news->first() : null);
+        $rest = $picked ? $news : ($featured ? $news->slice(1) : $news);
         $pill = 'inline-flex min-h-11 items-center rounded-md px-4 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
     @endphp
 
@@ -49,7 +51,7 @@
             </ul>
         </nav>
 
-        @if ($news->isEmpty())
+        @if ($news->isEmpty() && ! $featured)
             <p class="text-muted">
                 @if ($activeCategory)
                     Brak aktualności w kategorii „{{ $activeCategory->name }}".
@@ -59,7 +61,7 @@
                 @endif
             </p>
         @else
-            {{-- Wyróżniony najnowszy wpis --}}
+            {{-- Wyróżniony wpis (z panelu albo najnowszy) --}}
             @if ($featured)
                 @php $fImg = $featured->imageUrlOrDefault(); @endphp
                 <article class="group relative mb-12 grid gap-8 {{ $fImg ? 'lg:grid-cols-2' : '' }}">
@@ -73,6 +75,7 @@
                         <p class="text-xs font-bold uppercase tracking-widest text-brand-dark">
                             {{ $featured->category?->name ?? 'Aktualności' }}
                             <span class="font-medium text-muted"> · <time datetime="{{ $featured->published_at->toDateString() }}">{{ $featured->published_at->translatedFormat('j F Y') }}</time></span>
+                            @include('news._pinned-mark', ['item' => $featured])
                         </p>
                         <h2 class="mt-3 text-2xl font-extrabold leading-tight text-ink md:text-4xl">
                             <a href="{{ site_route('news.show', $featured) }}" class="stretched-link group-hover:text-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{{ $featured->title }}</a>
@@ -100,6 +103,7 @@
                                     <p class="text-xs font-bold uppercase tracking-widest text-brand-dark">
                                         {{ $item->category?->name ?? 'Aktualności' }}
                                         <span class="font-medium text-muted"> · <time datetime="{{ $item->published_at->toDateString() }}">{{ $item->published_at->format('d.m.Y') }}</time></span>
+                                        @include('news._pinned-mark', ['item' => $item])
                                     </p>
                                     <h3 class="mt-2 text-lg font-bold leading-snug text-ink group-hover:text-brand-dark">
                                         <a href="{{ site_route('news.show', $item) }}" class="stretched-link focus-visible:outline-none">{{ $item->title }}</a>

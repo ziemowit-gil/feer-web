@@ -98,6 +98,7 @@ class News extends Model implements HasMedia
         'unpublish_at', 'reviewed_at',
         'site_id', 'created_by', 'news_category_id', 'project_id', 'title', 'slug', 'excerpt', 'audience', 'accent_color', 'image_alt', 'image_focal_x', 'image_focal_y', 'article_layout', 'post_type', 'type_data', 'expires_at', 'content', 'blocks', 'published_at', 'is_published', 'is_archived', 'is_legacy', 'is_clone', 'cloned_from_id',
         'meta_title', 'meta_description', 'pending_approval', 'submitted_by_id',
+        'is_pinned', 'pinned_until', 'is_featured',
     ];
 
     protected $casts = [
@@ -110,6 +111,9 @@ class News extends Model implements HasMedia
         'is_archived' => 'boolean',
         'is_legacy' => 'boolean',
         'is_clone' => 'boolean',
+        'is_pinned' => 'boolean',
+        'pinned_until' => 'datetime',
+        'is_featured' => 'boolean',
         'pending_approval' => 'boolean',
         'blocks' => 'array',
     ];
@@ -201,6 +205,44 @@ class News extends Model implements HasMedia
             ->where('is_archived', false)
             // Komunikat po dacie ważności znika z list od razu (archiwizuje go news:archiwizuj-komunikaty).
             ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    /** Czy baza ma kolumny przypięcia i wyróżnienia (wdrożenie bywa bez migracji). */
+    public static function hasPinColumns(): bool
+    {
+        static $has = null;
+
+        return $has ??= \Illuminate\Support\Facades\Schema::hasColumn('news', 'is_pinned');
+    }
+
+    /** Przypięty wpis, któremu nie minął termin przypięcia. */
+    public function isPinned(): bool
+    {
+        return (bool) $this->is_pinned && ($this->pinned_until === null || $this->pinned_until->isFuture());
+    }
+
+    /** Przypięte (z ważnym terminem) na górze, potem od najnowszych. */
+    public function scopePinnedFirst(Builder $query): Builder
+    {
+        if (static::hasPinColumns()) {
+            $query->orderByRaw('CASE WHEN is_pinned = 1 AND (pinned_until IS NULL OR pinned_until > ?) THEN 0 ELSE 1 END', [now()]);
+        }
+
+        return $query->orderByDesc('published_at');
+    }
+
+    /** Najnowszy opublikowany wpis oznaczony jako wyróżniony (opcjonalnie w danej kategorii). */
+    public static function featuredFor(?int $categoryId = null): ?self
+    {
+        if (! static::hasPinColumns()) {
+            return null;
+        }
+
+        return static::published()->forCurrentSite()->with(['category', 'tags'])
+            ->where('is_featured', true)
+            ->when($categoryId, fn ($q) => $q->where('news_category_id', $categoryId))
+            ->orderByDesc('published_at')
+            ->first();
     }
 
     public function isAnnouncement(): bool

@@ -525,6 +525,8 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
         Route::post('newsy/{news}/pliki', [AdminAttachmentController::class, 'storeForNews'])->name('newsy.pliki.store');
         Route::post('newsy/{news}/klonuj', [AdminNewsController::class, 'clone'])->name('newsy.klonuj');
         Route::post('newsy/{news}/slider', [AdminNewsController::class, 'toggleSlider'])->name('newsy.slider');
+        Route::post('newsy/{news}/przypnij', [AdminNewsController::class, 'togglePin'])->name('newsy.przypnij');
+        Route::post('newsy/{news}/wyroznij', [AdminNewsController::class, 'toggleFeatured'])->name('newsy.wyroznij');
         Route::post('newsy/{news}/kopiuj-do-witryny', [AdminNewsController::class, 'copyToSite'])->name('newsy.copy-to-site');
         Route::post('newsy/zbiorczo', [AdminNewsController::class, 'bulk'])->name('newsy.bulk');
         Route::post('kategorie-newsow/{newsCategory}/przesun', [AdminNewsCategoryController::class, 'move'])->name('kategorie-newsow.move');

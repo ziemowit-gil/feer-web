@@ -759,6 +759,30 @@
                         value="{{ old('published_at', optional($news->published_at ?? now())->format('Y-m-d\TH:i')) }}" required
                         class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
                     @error('published_at') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    @php
+                        $quickDates = [
+                            'Teraz' => now(),
+                            'Jutro 9:00' => now()->addDay()->setTime(9, 0),
+                            'Poniedziałek 9:00' => now()->next(\Carbon\CarbonInterface::MONDAY)->setTime(9, 0),
+                        ];
+                    @endphp
+                    <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Szybkie ustawienie daty publikacji">
+                        @foreach ($quickDates as $qLabel => $qDate)
+                            <button type="button" data-quick-date="{{ $qDate->format('Y-m-d\TH:i') }}"
+                                class="inline-flex min-h-9 items-center rounded-md bg-gray-100 px-2.5 text-xs font-bold text-ink hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">{{ $qLabel }}</button>
+                        @endforeach
+                    </div>
+                    <p class="mt-1 text-xs text-muted" data-quick-date-note aria-live="polite"></p>
+                    <script>
+                        document.querySelectorAll('[data-quick-date]').forEach((btn) => btn.addEventListener('click', () => {
+                            const input = document.getElementById('published_at');
+                            input.value = btn.dataset.quickDate;
+                            const pub = document.querySelector('#news-form input[name="is_published"][type="checkbox"]');
+                            if (pub) pub.checked = true;
+                            input.dispatchEvent(new Event('change', { bubbles: true }));
+                            document.querySelector('[data-quick-date-note]').textContent = 'Ustawiono: ' + btn.textContent.trim() + '. Zapisz, żeby zaplanować.';
+                        }));
+                    </script>
                 </div>
                 </div>
 @endunless
@@ -788,6 +812,37 @@
                     @endif
                 </div>
             </fieldset>
+            @if (\App\Models\News::hasPinColumns())
+            <fieldset class="p-4 rounded-md bg-gray-50" x-data="{ pinned: {{ old('is_pinned', $news->is_pinned ?? false) ? 'true' : 'false' }} }">
+                <legend class="px-1 text-sm font-bold text-ink">Na liście aktualności</legend>
+                <div class="space-y-3">
+                    <label class="flex items-start gap-2">
+                        <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $news->is_featured ?? false) ? 'checked' : '' }}
+                            class="mt-0.5 rounded border-gray-500 text-brand-dark focus:ring-brand-dark" aria-describedby="is_featured_hint">
+                        <span>
+                            <span class="flex items-center gap-1 text-sm font-bold"><i class="fa-solid fa-star text-brand-dark" aria-hidden="true"></i> Wyróżniona</span>
+                            <span id="is_featured_hint" class="block text-xs text-muted">Duży wpis nad listą. Wyróżniona może być jedna — ta zdejmie wyróżnienie z poprzedniej.</span>
+                        </span>
+                    </label>
+                    <label class="flex items-start gap-2">
+                        <input type="checkbox" name="is_pinned" value="1" x-model="pinned" {{ old('is_pinned', $news->is_pinned ?? false) ? 'checked' : '' }}
+                            class="mt-0.5 rounded border-gray-500 text-brand-dark focus:ring-brand-dark" aria-describedby="is_pinned_hint">
+                        <span>
+                            <span class="flex items-center gap-1 text-sm font-bold"><i class="fa-solid fa-thumbtack text-brand-dark" aria-hidden="true"></i> Przypięta na górze</span>
+                            <span id="is_pinned_hint" class="block text-xs text-muted">Stoi przed nowszymi wpisami.</span>
+                        </span>
+                    </label>
+                    <div x-show="pinned" x-cloak>
+                        <label for="pinned_until" class="mb-1 block text-sm font-bold">Przypięta do <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                        <input type="datetime-local" id="pinned_until" name="pinned_until"
+                            value="{{ old('pinned_until', optional($news->pinned_until)->format('Y-m-d\TH:i')) }}"
+                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark" aria-describedby="pinned_until_hint">
+                        <p id="pinned_until_hint" class="mt-1 text-xs text-muted">Puste = do odpięcia ręcznie. Po tej dacie wpis wraca na swoje miejsce.</p>
+                        @error('pinned_until') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </fieldset>
+            @endif
 
 @unless ($embedded)
                 <div class="space-y-2 border-t border-gray-100 pt-4">
@@ -800,6 +855,7 @@
             </div>
 
             @unless ($embedded)
+            @include('admin.news._publish-checklist')
             @include('admin.content-a11y.panel', ['html' => old('content', $news->content), 'formId' => 'news-form'])
             @endunless
 
@@ -849,8 +905,11 @@
                     <div class="space-y-5">
                         <div>
                             <label for="excerpt" class="mb-1 block text-sm font-bold">Krótki opis</label>
-                            <input type="text" id="excerpt" name="excerpt" value="{{ old('excerpt', $news->excerpt) }}"
+                            <input type="text" id="excerpt" name="excerpt" value="{{ old('excerpt', $news->excerpt) }}" maxlength="255"
+                                x-data="{ n: {{ mb_strlen((string) old('excerpt', $news->excerpt)) }} }" @input="n = $el.value.length" aria-describedby="excerpt_count"
+                                x-effect="document.getElementById('excerpt_count').textContent = n + '/255 znaków' + (n > 200 ? ' — na liście może się uciąć' : '')"
                                 class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
+                            <p id="excerpt_count" class="mt-1 text-xs text-muted">{{ mb_strlen((string) old('excerpt', $news->excerpt)) }}/255 znaków</p>
                             @error('excerpt') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
 
