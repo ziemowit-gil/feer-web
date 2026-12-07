@@ -25,12 +25,20 @@
     // Stały link do materiału: kotwica karty na liście biblioteki (podserwis materiałów, a bez niego /materialy).
     $materialLink = rtrim(\App\Http\Controllers\EducationalMaterialController::libraryUrl(), '/') . '#material-' . $material->id;
     $categoryLabel = $material->category ? (\App\Models\EducationalMaterial::CATEGORIES[$material->category] ?? $material->category) : null;
+    // Sklep: płatny materiał prowadzi do strony zakupu, plik dostaje się dopiero po opłaceniu zamówienia.
+    $paid = $material->isPaid();
+    $shopOn = $paid && \App\Models\SiteSetting::current()->isModuleEnabled('sklep') && $material->isPurchasable();
+    $inCart = $shopOn && in_array($material->id, app(\App\Support\SklepCart::class)->ids(), true);
 
     // Jedno działanie karty: dokąd prowadzi link, co mówi wezwanie i co słyszy czytnik ekranu.
     $href = null;
     $newTab = false;
     $preview = false;
-    if ($locked) {
+    if ($paid && ! $locked) {
+        $href = $shopOn ? route('sklep.show', $material) : null;
+        $cta = 'Kup za ' . $material->priceFormatted;
+        $srAction = 'materiał płatny, ' . $material->priceFormatted . ', przejdź do zakupu';
+    } elseif ($locked) {
         $href = auth()->check() ? route('podcasts.index') : route('login');
         $cta = auth()->check() ? 'Kup dostęp' : 'Zaloguj się, aby otworzyć';
         $srAction = auth()->check() ? 'materiał Premium, kup dostęp' : 'materiał Premium, zaloguj się, aby otworzyć';
@@ -46,7 +54,7 @@
         $srAction = $material->type === 'scenariusz' ? 'otwórz podgląd scenariusza' : 'otwórz podgląd PDF';
     }
 @endphp
-<article class="mat-card mat-card--{{ $typeKey }}{{ $compact ? " mat-card--compact" : "" }} group" @unless ($compact) id="material-{{ $material->id }}" data-material-card @endunless data-type="{{ $material->type }}"
+<article class="mat-card mat-card--{{ $typeKey }}{{ $compact ? " mat-card--compact" : "" }} group" @unless ($compact) id="material-{{ $material->id }}" data-material-card @endunless data-type="{{ $material->type }}" data-access="{{ $paid ? 'paid' : 'free' }}"
          data-group="{{ $material->target_group }}" data-category="{{ $material->category }}"
          data-search="{{ $material->title }} {{ $material->description }}">
     {{-- Podgląd (dekoracyjny — nazwę niesie tytuł) --}}
@@ -60,7 +68,7 @@
             <span class="mat-doc-icon"><i class="fa-regular {{ $material->type === 'scenariusz' ? 'fa-clipboard' : 'fa-file-lines' }}"></i></span>
             @if ($thumbUrl = $material->thumbnailUrl())
                 <img src="{{ $thumbUrl }}" alt="" loading="lazy" class="mat-thumb-canvas">
-            @elseif ($material->fileUrl)
+            @elseif ($material->fileUrl && ! $paid)
                 <canvas data-pdf-thumb="{{ $material->fileUrl }}" class="mat-thumb-canvas"></canvas>
             @endif
         @endif
@@ -83,11 +91,15 @@
         </h3>
 
         @if ($compact)
-            @if ($material->is_premium)
-                <p class="mat-meta"><span class="mat-meta-item"><i class="fa-solid {{ $locked ? 'fa-lock' : 'fa-lock-open' }}" aria-hidden="true"></i> Premium</span></p>
-            @endif
-        @elseif ($categoryLabel || $material->is_premium || $material->is_archival)
             <p class="mat-meta">
+                <span class="mat-meta-item mat-price">{{ $paid ? $material->priceFormatted : 'Bezpłatny' }}</span>
+                @if ($material->is_premium)
+                    <span class="mat-meta-item"><i class="fa-solid {{ $locked ? 'fa-lock' : 'fa-lock-open' }}" aria-hidden="true"></i> Premium</span>
+                @endif
+            </p>
+        @else
+            <p class="mat-meta">
+                <span class="mat-meta-item mat-price">@if ($paid)<i class="fa-solid fa-tag" aria-hidden="true"></i> {{ $material->priceFormatted }} @else <i class="fa-solid fa-gift" aria-hidden="true"></i> Bezpłatny @endif</span>
                 @if ($categoryLabel)
                     <span class="mat-meta-item">{{ $categoryLabel }}</span>
                 @endif
@@ -110,7 +122,16 @@
                     <span class="mat-cta" aria-hidden="true">{{ $cta }} <i class="fa-solid fa-arrow-right"></i></span>
                 @endif
                 <div class="mat-actions-btns">
-                    @if ($href && ! $locked && $media)
+                    @if ($shopOn && ! $locked)
+                        @if ($inCart)
+                            <a href="{{ route('sklep.cart') }}" class="mat-download"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> W koszyku<span class="sr-only">: {{ $material->title }}, przejdź do koszyka</span></a>
+                        @else
+                            <form method="POST" action="{{ route('sklep.cart.add', $material) }}" class="mat-cart-form">
+                                @csrf
+                                <button type="submit" class="mat-download mat-copy"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Do koszyka<span class="sr-only">: {{ $material->title }}, {{ $material->priceFormatted }}</span></button>
+                            </form>
+                        @endif
+                    @elseif ($href && ! $locked && ! $paid && $media)
                         {{-- Osobne bezpośrednie pobranie (nad linkiem rozciągniętym na kartę). --}}
                         <a href="{{ $material->fileUrl }}" download class="mat-download"><i class="fa-solid fa-download" aria-hidden="true"></i> Pobierz<span class="sr-only"> {{ $material->title }}</span>@if ($fileExt) <span class="mat-download-meta">{{ $fileExt }}{{ $fileSize ? ', ' . $fileSize : '' }}</span>@endif</a>
                     @endif

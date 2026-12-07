@@ -137,6 +137,8 @@
     .mat-download:hover .mat-download-meta { color: #fff; }
     .mat-download:focus-visible { outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
     .mat-actions-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+    .mat-cart-form { display: contents; }
+    .mat-price { font-weight: 700; color: var(--color-ink, #1d1d1a); }
     .mat-copy { border: 0; cursor: pointer; font-family: inherit; }
     .mat-card:target { background: var(--color-brand-light, #e8f0ff); outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
     .mat-card { scroll-margin-top: 6rem; }

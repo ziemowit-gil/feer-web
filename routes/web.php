@@ -195,6 +195,7 @@ Route::middleware('module:materials')->group(function () {
 Route::middleware('module:sklep')->prefix('sklep')->name('sklep.')->group(function () {
     Route::get('/', [SklepController::class, 'index'])->name('index');
     Route::get('pobierz/{token}', [SklepController::class, 'download'])->name('download');
+    Route::get('pobierz/{token}/plik/{material}', [SklepController::class, 'downloadFile'])->name('download.file')->whereNumber('material');
     Route::get('zamowienie/{order}/potwierdzenie', [SklepController::class, 'confirmation'])->name('confirmation');
     Route::get('koszyk', [SklepController::class, 'cart'])->name('cart');
     Route::post('koszyk/rabat', [SklepController::class, 'applyDiscount'])->name('cart.discount')->middleware('throttle:10,1');

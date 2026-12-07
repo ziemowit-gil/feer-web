@@ -85,16 +85,23 @@ class EducationalMaterial extends Model implements HasMedia
     }
 
     /**
-     * Plik materiału z datą odsłonięcia leży na dysku prywatnym (pobierany przez materials.file,
+     * Plik materiału z datą odsłonięcia albo płatnego leży na dysku prywatnym (pobierany przez materials.file,
      * który przed dniem odsłonięcia daje 404); bez daty wraca na dysk publiczny.
      */
     public function syncFileDisk(): void
     {
         $media = $this->getFirstMedia('file');
-        $target = $this->visible_from ? 'local' : config('media-library.disk_name', 'public');
+        // Płatny plik też jest prywatny: wydaje go tylko link z opłaconego zamówienia.
+        $target = $this->visible_from || $this->isPaid() ? 'local' : config('media-library.disk_name', 'public');
         if ($media && $media->disk !== $target) {
             $media->copy($this, 'file', $target);
         }
+    }
+
+    /** Materiał ma cenę (płatny); bez ceny albo z ceną 0 jest bezpłatny. */
+    public function isPaid(): bool
+    {
+        return (int) $this->price_grosze > 0;
     }
 
     /**
@@ -102,7 +109,7 @@ class EducationalMaterial extends Model implements HasMedia
      */
     public function isPurchasable(): bool
     {
-        return $this->price_grosze !== null && $this->isVisible() && ! $this->is_archival;
+        return $this->isPaid() && $this->isVisible() && ! $this->is_archival;
     }
 
     protected function priceFormatted(): Attribute

@@ -3,6 +3,8 @@
         || ($userCanAccessPremium ?? false)
         || (auth()->user()?->hasFeature("material:{$material->id}") ?? false);
     $isPremiumLocked = ! $canAccessMaterial;
+    $paid = $material->isPaid();
+    $shopOn = $paid && \App\Models\SiteSetting::current()->isModuleEnabled('sklep') && $material->isPurchasable();
 @endphp
 <article class="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg">
     {{-- Miniatura --}}
@@ -25,7 +27,7 @@
             @if ($thumbUrl = $material->thumbnailUrl())
                 <img src="{{ $thumbUrl }}" alt="" loading="lazy" aria-hidden="true"
                     class="relative z-10 mx-auto h-full w-full object-contain">
-            @elseif ($material->fileUrl)
+            @elseif ($material->fileUrl && ! $paid)
                 <canvas data-pdf-thumb="{{ $material->fileUrl }}" aria-hidden="true"
                     class="relative z-10 mx-auto h-full w-full object-contain"></canvas>
             @endif
@@ -81,6 +83,16 @@
                         Zaloguj się
                     </a>
                 @endauth
+            </div>
+        @elseif ($paid)
+            <div class="mt-auto flex flex-wrap items-center gap-3">
+                <span class="text-lg font-bold text-ink">{{ $material->priceFormatted }}</span>
+                @if ($shopOn)
+                    <a href="{{ route('sklep.show', $material) }}"
+                        class="inline-flex w-fit items-center gap-2 rounded bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark">
+                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Kup<span class="sr-only">: {{ $material->title }}</span>
+                    </a>
+                @endif
             </div>
         @elseif ($material->isVideo() && $material->video_url)
             <a href="{{ $material->video_url }}" target="_blank" rel="noopener"

@@ -79,6 +79,19 @@ class EducationalMaterialController extends Controller
             abort_unless($user && $user->hasFeature('access-premium-materials'), 403);
         }
 
+        // Płatny plik wydaje tylko link z opłaconego zamówienia (sklep.download.file); redakcja widzi go w panelu.
+        if ($material->isPaid() && ! ($request->user()?->canAccessModule('materials') ?? false)) {
+            return \App\Models\SiteSetting::current()->isModuleEnabled('sklep') && $material->isPurchasable()
+                ? redirect()->route('sklep.show', $material)
+                : abort(403);
+        }
+
+        return self::streamFile($media);
+    }
+
+    /** Wysyła plik materiału do przeglądarki (podgląd w karcie, bez indeksowania). */
+    public static function streamFile(\Spatie\MediaLibrary\MediaCollections\Models\Media $media): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
         $path = $media->getPath();
         abort_unless(is_file($path), 404);
 
@@ -160,7 +173,7 @@ class EducationalMaterialController extends Controller
     /**
      * Odczytuje filtry z adresu; nieznane wartości są pomijane (nie psują strony ani nie ukrywają wszystkiego).
      *
-     * @return array{q: string, typ: string, dla: string, temat: string, sort: string, active: bool}
+     * @return array{q: string, typ: string, dla: string, temat: string, sort: string, dostep: string, active: bool}
      */
     private function feerFilters(Request $request, Collection $materials): array
     {
@@ -176,8 +189,9 @@ class EducationalMaterialController extends Controller
             'dla' => $pick('dla', $materials->pluck('target_group')->filter()->unique()),
             'temat' => $pick('temat', $materials->pluck('category')->filter()->unique()),
             'sort' => $pick('sort', collect(array_keys(self::SORTS))->filter()),
+            'dostep' => $pick('dostep', collect(['free', 'paid'])),
         ];
-        $filters['active'] = $filters['q'] !== '' || $filters['typ'] !== '' || $filters['dla'] !== '' || $filters['temat'] !== '';
+        $filters['active'] = $filters['q'] !== '' || $filters['typ'] !== '' || $filters['dla'] !== '' || $filters['temat'] !== '' || $filters['dostep'] !== '';
 
         return $filters;
     }
@@ -192,6 +206,9 @@ class EducationalMaterialController extends Controller
             return false;
         }
         if ($filters['temat'] !== '' && $material->category !== $filters['temat']) {
+            return false;
+        }
+        if (($filters['dostep'] ?? '') !== '' && ($material->isPaid() ? 'paid' : 'free') !== $filters['dostep']) {
             return false;
         }
         if ($filters['q'] !== '') {

@@ -46,6 +46,7 @@
         $typeCounts = collect($typeNames)->map(fn ($_, $t) => $materials->where('type', $t)->count())->filter();
         $groupCounts = $materials->filter(fn ($m) => $m->target_group)->countBy('target_group');
         $categoryCounts = $materials->filter(fn ($m) => $m->category)->countBy('category');
+        $accessCounts = $materials->countBy(fn ($m) => $m->isPaid() ? 'paid' : 'free');
         $countText = $filters['active']
             ? 'Pasujące: ' . $visibleCount . ' ' . $plural($visibleCount) . ' z ' . $total . '.'
             : $total . ' ' . $plural($total) . '.';
@@ -166,6 +167,17 @@
                                     @foreach ($typeCounts as $tKey => $n)
                                         <label class="mat-option"><input type="radio" name="typ" value="{{ $tKey }}" @checked($filters['typ'] === $tKey) data-material-filter="typ"> <span>{{ $typeNames[$tKey][0] }}</span> <span class="mat-option-n">{{ $n }}</span></label>
                                     @endforeach
+                                </div>
+                            </fieldset>
+                        @endif
+
+                        @if ($accessCounts->count() > 1)
+                            <fieldset class="mat-field mat-fieldset">
+                                <legend class="mat-label">Dostęp</legend>
+                                <div class="mat-options">
+                                    <label class="mat-option"><input type="radio" name="dostep" value="" @checked(($filters['dostep'] ?? '') === '') data-material-filter="dostep"> <span>Wszystkie</span></label>
+                                    <label class="mat-option"><input type="radio" name="dostep" value="free" @checked(($filters['dostep'] ?? '') === 'free') data-material-filter="dostep"> <span>Bezpłatne</span> <span class="mat-option-n">{{ $accessCounts['free'] }}</span></label>
+                                    <label class="mat-option"><input type="radio" name="dostep" value="paid" @checked(($filters['dostep'] ?? '') === 'paid') data-material-filter="dostep"> <span>Płatne</span> <span class="mat-option-n">{{ $accessCounts['paid'] }}</span></label>
                                 </div>
                             </fieldset>
                         @endif
@@ -322,7 +334,7 @@
 
             function state() {
                 const data = new FormData(form);
-                return { q: (data.get('q') || '').trim(), typ: data.get('typ') || '', dla: data.get('dla') || '', temat: data.get('temat') || '', sort: data.get('sort') || '' };
+                return { q: (data.get('q') || '').trim(), typ: data.get('typ') || '', dla: data.get('dla') || '', temat: data.get('temat') || '', dostep: data.get('dostep') || '', sort: data.get('sort') || '' };
             }
 
             function apply(announce) {
@@ -333,6 +345,7 @@
                     const show = (!s.typ || c.dataset.type === s.typ)
                         && (!s.dla || c.dataset.group === s.dla)
                         && (!s.temat || c.dataset.category === s.temat)
+                        && (!s.dostep || c.dataset.access === s.dostep)
                         && (!q || c.dataset.searchNorm.includes(q));
                     c.closest('li').hidden = !show;
                     if (show) visible++;
@@ -343,7 +356,7 @@
                     const label = g.querySelector('[data-material-group-count]');
                     if (label) label.textContent = n + ' ' + plural(n);
                 });
-                const active = !!(s.q || s.typ || s.dla || s.temat);
+                const active = !!(s.q || s.typ || s.dla || s.temat || s.dostep);
                 empty.hidden = visible !== 0;
                 if (reset) reset.hidden = !active;
                 if (announce) {
@@ -384,6 +397,8 @@
                 form.querySelectorAll('select[data-material-filter]').forEach((sel) => { sel.value = ''; });
                 const all = form.querySelector('input[name="typ"][value=""]');
                 if (all) all.checked = true;
+                const anyAccess = form.querySelector('input[name="dostep"][value=""]');
+                if (anyAccess) anyAccess.checked = true;
                 apply(true);
                 input.focus();
             }));

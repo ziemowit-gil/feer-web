@@ -23,7 +23,7 @@
             </a>
         @endif
     @elseif ($material->fileUrl)
-        <a href="{{ $material->fileUrl }}" target="_blank" rel="noopener" download
+        <a href="{{ isset($order) ? route('sklep.download.file', [$order->access_token, $material]) : $material->fileUrl }}" target="_blank" rel="noopener" download
             class="inline-flex items-center gap-2 rounded bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">
             <i class="fa-solid fa-download" aria-hidden="true"></i> Pobierz plik
         </a>

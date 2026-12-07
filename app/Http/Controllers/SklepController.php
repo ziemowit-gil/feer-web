@@ -135,4 +135,15 @@ class SklepController extends Controller
 
         return view('sklep.download', compact('order'));
     }
+
+    /** Plik zakupionego materiału: tylko z opłaconego zamówienia, które zawiera ten materiał. */
+    public function downloadFile(string $token, EducationalMaterial $material)
+    {
+        $order = SklepOrder::with('items')->where('access_token', $token)->where('status', 'paid')->firstOrFail();
+        abort_unless($order->items->contains('educational_material_id', $material->id), 404);
+        $media = $material->getFirstMedia('file');
+        abort_unless($media, 404);
+
+        return \App\Http\Controllers\EducationalMaterialController::streamFile($media);
+    }
 }
