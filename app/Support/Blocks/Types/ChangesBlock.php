@@ -7,8 +7,8 @@ use App\Support\Blocks\Field;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * „Nowości i zmiany 2027”: wstęp, zdanie z liczbą zmian, filtry (czego i kogo dotyczy), lista w kolumnach
- * (Zmiana | Co się zmienia z Było 2026 → Jest 2027 | Dlaczego | Od kiedy + plik), kwartały i zakończenie. Pozycje pochodzą z modułu (App\Models\OfferDocumentChange), więc blok zapisuje
+ * „Nowości i zmiany 2027”: wstęp, filtry (czego i kogo dotyczy), lista w kolumnach (Zmiana | Co się zmienia z Było → Jest |
+ * Dlaczego | Od kiedy + plik) i zdanie na końcu. Tytuł daje strona, więc blok go nie powtarza. Pozycje pochodzą z modułu (App\Models\OfferDocumentChange), więc blok zapisuje
  * shortcode [zmiany-2027:…] z ustawieniami, a lista składa się przy wyświetlaniu strony (zmiana w panelu od razu widać).
  */
 class ChangesBlock extends ModuleBlock
@@ -36,7 +36,7 @@ class ChangesBlock extends ModuleBlock
 
     public function description(): string
     {
-        return 'Prosta strona ze zmianami w ofercie szkoleniowej i dokumentach na 2027 rok: filtry (czego i kogo dotyczy), lista w kolumnach z porównaniem i plikami do pobrania.';
+        return 'Lista zmian w ofercie szkoleniowej i dokumentach na 2027 rok: filtry (czego i kogo dotyczy), kolumny z porównaniem i plikami do pobrania.';
     }
 
     public function keywords(): array
@@ -47,21 +47,14 @@ class ChangesBlock extends ModuleBlock
     public function fields(): array
     {
         return [
-            Field::text('title', 'Nagłówek', 200)->default('Co nowego wprowadzamy w 2027 r.?')->required(),
-            Field::level('level', 'Poziom nagłówka', 2),
-            Field::textarea('lead', 'Wprowadzenie (opcjonalnie)', 800)
+            Field::textarea('lead', 'Wstęp (opcjonalnie)', 800)
                 ->default('Zebraliśmy w jednym miejscu wszystko, co zmienia się w naszej ofercie szkoleniowej i w dokumentach od 2027 roku.'),
-            Field::text('cta_label', 'Przycisk pod wstępem: napis (opcjonalnie)', 80)
-                ->help('Przycisk pokazuje się, gdy ma napis i adres, np. „Zobacz ofertę szkoleń”.'),
-            Field::url('cta_url', 'Przycisk pod wstępem: adres (opcjonalnie)'),
-            Field::toggle('show_tiles', 'Zdanie z liczbą zmian (oferta, dokumenty)', true),
-            Field::select('filter', 'Na start pokazuj', ['all' => 'Wszystkie', 'offer' => 'Oferta szkoleniowa 2027', 'document' => 'Zmiany w dokumentach'], 'all'),
+            Field::level('level', 'Poziom nagłówków zmian', 2),
+            Field::select('filter', 'Na start pokazuj', ['all' => 'Wszystkie', 'offer' => 'Oferta szkoleniowa', 'document' => 'Dokumenty'], 'all'),
             Field::select('audience', 'Na start pokazuj odbiorców', ['all' => 'Wszystkich', 'institutions' => 'Instytucje i firmy', 'individuals' => 'Osoby prywatne'], 'all'),
-            Field::toggle('show_timeline', 'Oś kwartałów 2027 (co i kiedy wchodzi)', true),
-            Field::text('closing_title', 'Na końcu: nagłówek (opcjonalnie)', 200)->default('Masz pytania o zmiany?'),
-            Field::textarea('closing_text', 'Na końcu: tekst (opcjonalnie)', 600)->default('Napisz albo zadzwoń. Wyjaśnimy, co zmiana oznacza dla Ciebie.'),
-            Field::text('closing_label', 'Na końcu: napis przycisku (opcjonalnie)', 80)->default('Skontaktuj się z nami'),
-            Field::url('closing_url', 'Na końcu: adres przycisku (opcjonalnie)')->default('/kontakt'),
+            Field::textarea('closing_text', 'Na końcu: tekst (opcjonalnie)', 600)->default('Masz pytania o zmiany? Napisz albo zadzwoń.'),
+            Field::text('closing_label', 'Na końcu: napis linku (opcjonalnie)', 80)->default('Skontaktuj się z nami'),
+            Field::url('closing_url', 'Na końcu: adres linku (opcjonalnie)')->default('/kontakt'),
         ];
     }
 
@@ -76,7 +69,7 @@ class ChangesBlock extends ModuleBlock
 
     public function summary(array $attrs): string
     {
-        return ($attrs['title'] ?? '') !== '' ? $attrs['title'] : $this->title();
+        return $this->title();
     }
 
     /** Ustawienia bloku w shortcode: JSON w base64url (bez znaków, które psują tekst strony). */

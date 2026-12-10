@@ -120,25 +120,24 @@ class OfferDocumentChangesTest extends TestCase
         $html = ShortcodeParser::render($saved);
         File::deleteDirectory(public_path('storage-test'));
 
-        $this->assertStringContainsString('Co nowego wprowadzamy w 2027 r.?', $html);
+        $flat = preg_replace('/\s+/', ' ', $html);
+        $this->assertStringNotContainsString('Co nowego wprowadzamy', $html);
+        $this->assertStringContainsString('Zebraliśmy w jednym miejscu', $html);
         $this->assertStringContainsString('aria-pressed="true"', $html);
-        $this->assertStringContainsString('aria-live="polite"', $html);
+        $this->assertStringContainsString('role="status" aria-live="polite"', $html);
         $this->assertStringContainsString('Pokazujemy 2 pozycje.', $html);
         $this->assertStringContainsString('Oferta szkoleniowa (1)', $html);
         $this->assertStringContainsString('Dokumenty (1)', $html);
-        $this->assertStringContainsString('W 2027 roku: <strong>1 zmiana</strong> w ofercie szkoleniowej', preg_replace('/\s+/', ' ', $html));
-        $this->assertStringContainsString('Ważne.', $html);
-        $this->assertStringNotContainsString('content-changes-tile', $html);
-        $this->assertStringContainsString('Było w 2026:', $html);
-        $this->assertStringContainsString('3 dni, w tym 1 online', $html);
-        $this->assertStringContainsString('Obowiązuje od <time datetime="2027-03-01">1 marca 2027</time>', $html);
-        $this->assertStringContainsString('Pobierz Regulamin szkoleń (PDF, 340 KB)', preg_replace('/\s+/', ' ', $html));
-        $this->assertStringContainsString('II kwartał 2027', $html);
-        $this->assertStringContainsString('Kogo dotyczy', $html);
         $this->assertStringContainsString('>Instytucje i firmy</button>', $html);
-        $this->assertStringContainsString('Dotyczy: instytucje i firmy', $html);
-        $this->assertStringContainsString('Dotyczy: instytucje, firmy i osoby prywatne', $html);
-        $this->assertStringContainsString('role="status" aria-live="polite"', $html);
+        $this->assertStringContainsString('<h2 class="content-changes-row-title">Kurs Power Automate</h2>', $html);
+        $this->assertStringContainsString('<strong>Ważne:</strong> Oferta dla wszystkich', $flat);
+        $this->assertStringContainsString('Dokument dla instytucji i firm', $flat);
+        $this->assertStringContainsString('Było: 2 dni<br>Jest: 3 dni, w tym 1 online', $html);
+        $this->assertStringContainsString('<time datetime="2027-03-01">1 marca 2027</time>', $html);
+        $this->assertStringContainsString('II kwartał 2027', $html);
+        $this->assertStringContainsString('Pobierz<span class="sr-only"> Regulamin szkoleń</span> (PDF, 340 KB)', $flat);
+        $this->assertStringNotContainsString('Kiedy co wchodzi', $html);
+        $this->assertStringNotContainsString('W 2027 roku', $html);
         $this->assertStringNotContainsString('Szkic', $html);
         $this->assertStringNotContainsString('[zmiany-2027', $html);
         $this->assertDoesNotMatchRegularExpression('/<i class="[^"]*fa-[^"]*"(?![^>]*aria-hidden)/', $html);
@@ -149,7 +148,7 @@ class OfferDocumentChangesTest extends TestCase
         $html = ShortcodeParser::render('<p>[zmiany-2027:@@@]</p><p>[zmiany-2027:bad]</p>');
 
         $this->assertStringContainsString('Listę zmian na 2027 rok opublikujemy wkrótce.', $html);
-        $this->assertStringContainsString('Co nowego wprowadzamy w 2027 r.?', $html);
+        $this->assertStringContainsString('Masz pytania o zmiany?', $html);
     }
 
     public function test_zapis_zmiany_czysci_cache_danych(): void
