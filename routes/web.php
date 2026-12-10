@@ -925,6 +925,7 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
         Route::delete('mcp/{token}', [\App\Http\Controllers\Admin\McpTokenController::class, 'destroy'])->name('mcp.destroy');
         Route::get('cache', [AdminCacheController::class, 'index'])->name('cache.index');
         Route::put('cache', [AdminCacheController::class, 'update'])->name('cache.update');
+        Route::post('cache/full-page/flush', [AdminCacheController::class, 'flushPages'])->name('cache.flush-pages');
         Route::post('cache/{group}/flush', [AdminCacheController::class, 'flush'])->name('cache.flush');
         Route::post('cache/flush-all', [AdminCacheController::class, 'flushAll'])->name('cache.flush-all');
 

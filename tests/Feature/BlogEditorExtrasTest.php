@@ -69,7 +69,7 @@ class BlogEditorExtrasTest extends BlogTestCase
 
         $html = $this->get('/wiem')->assertOk()->getContent();
 
-        $img = '<img src="' . $withPhoto->photoUrl() . '" alt="" width="32" height="32" loading="lazy" class="h-8 w-8 shrink-0 rounded-md object-cover">';
+        $img = '<img src="' . $withPhoto->photoUrl() . '" alt="" width="32" height="32" loading="lazy" class="h-8 w-8 shrink-0 rounded-md object-cover" decoding="async">';
         // Wpis wyróżniony + karta.
         $this->assertSame(2, substr_count($html, $img));
         $this->assertStringContainsString('Jan Bezzdjęciowy', $html);
