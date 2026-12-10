@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Support\Performance\CacheInvalidator;
+use App\Support\Performance\CloudflarePurger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -78,6 +80,11 @@ class CacheController extends Controller
         }
 
         return view('admin.cache.index', [
+            'pageCache' => [
+                'enabled' => (bool) config('performance.page_cache.enabled'),
+                'ttl'     => (int) config('performance.page_cache.ttl'),
+                'cdn'     => app(CloudflarePurger::class)->enabled(),
+            ],
             'groups'   => $groups,
             'driver'   => $driver,
             'settings' => $settings,
@@ -137,13 +144,23 @@ class CacheController extends Controller
             ->with('status', "Wyczyszczono cache: {$label}.");
     }
 
-    /** Czyści cały cache aplikacji (artisan cache:clear). */
-    public function flushAll(): RedirectResponse
+    /** Czyści cały cache aplikacji (artisan cache:clear) i, gdy skonfigurowano, cały cache Cloudflare. */
+    public function flushAll(CloudflarePurger $cdn): RedirectResponse
     {
         Artisan::call('cache:clear');
+        $purged = $cdn->purgeEverything();
 
         return redirect()->route('admin.cache.index')
-            ->with('status', 'Wyczyszczono cały cache aplikacji.');
+            ->with('status', 'Wyczyszczono cały cache aplikacji'.($purged ? ' i Cloudflare.' : '.'));
+    }
+
+    /** Czyści zapisane strony HTML i fragmenty aktywnej witryny (full-page cache). */
+    public function flushPages(CacheInvalidator $invalidator): RedirectResponse
+    {
+        $invalidator->flushSite((int) SiteSetting::current()->id);
+
+        return redirect()->route('admin.cache.index')
+            ->with('status', 'Wyczyszczono zapisane strony i fragmenty tej witryny.');
     }
 
     // -------------------------------------------------------------------------

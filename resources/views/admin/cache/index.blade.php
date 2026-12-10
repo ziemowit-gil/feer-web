@@ -53,6 +53,29 @@
         </div>
     @endif
 
+    <section aria-labelledby="fpc-heading" class="mb-6 rounded-lg bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 id="fpc-heading" class="text-base font-bold text-ink">Zapisane strony HTML (full-page cache)</h2>
+                <p class="text-sm text-muted">
+                    <span class="mr-1 inline-block h-2 w-2 rounded-full {{ $pageCache['enabled'] ? 'bg-green-600' : 'bg-gray-500' }}" aria-hidden="true"></span>
+                    {{ $pageCache['enabled'] ? 'Włączony' : 'Wyłączony (PAGE_CACHE w .env)' }},
+                    czas życia {{ \App\Http\Controllers\Admin\CacheController::formatTtlStatic($pageCache['ttl']) }},
+                    Cloudflare: {{ $pageCache['cdn'] ? 'czyszczenie włączone' : 'nie podłączony' }}.
+                    Strony i fragmenty czyszczą się same po zapisie treści w panelu.
+                </p>
+            </div>
+            <form method="POST" action="{{ route('admin.cache.flush-pages') }}">
+                @csrf
+                <button type="submit"
+                    class="inline-flex items-center gap-2 rounded-lg bg-brand-dark px-3 py-1.5 text-xs font-bold text-white transition hover:bg-ink focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-1">
+                    <i class="fa-solid fa-broom" aria-hidden="true"></i>
+                    Wyczyść strony tej witryny
+                </button>
+            </form>
+        </div>
+    </section>
+
     <form method="POST" action="{{ route('admin.cache.update') }}">
         @csrf
         @method('PUT')
