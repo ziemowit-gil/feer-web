@@ -73,7 +73,7 @@
         <div class="z2-wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem">
             <span>&copy; {{ now()->year }} {{ $siteSettings->site_name }}
                 @if ($siteSettings->show_cms_credit ?? true)
-                    &middot; Napędzane przez weCMS
+                    &middot; Napędzane przez SektorCMS
                 @endif
             </span>
             @if ($siteSettings->cookie_banner_enabled ?? true)
