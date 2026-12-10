@@ -178,11 +178,10 @@ class BlockPatterns
                     ]]),
                     self::b('heading', ['text' => 'Cel projektu', 'level' => 2]),
                     self::b('paragraph', ['text' => 'Opisz cel projektu prostym językiem: komu pomaga i co się zmieni dzięki niemu.']),
-                    self::b('heading', ['text' => 'Harmonogram', 'level' => 2]),
-                    self::b('timeline', ['level' => 3, 'items' => [
-                        self::step('np. I kwartał 2027', 'Rekrutacja', 'Nabór uczestników i uczestniczek.'),
-                        self::step('np. II–III kwartał 2027', 'Działania', 'Szkolenia, doradztwo, wsparcie.'),
-                        self::step('np. IV kwartał 2028', 'Podsumowanie', 'Efekty projektu i rozliczenie.'),
+                    self::b('schedule', ['title' => 'Harmonogram', 'level' => '2', 'show_status' => true, 'items' => [
+                        ['task' => 'Rekrutacja', 'start' => '', 'end' => '', 'text' => 'Nabór uczestników i uczestniczek.', 'owner' => '', 'status' => 'auto'],
+                        ['task' => 'Działania', 'start' => '', 'end' => '', 'text' => 'Szkolenia, doradztwo, wsparcie.', 'owner' => '', 'status' => 'auto'],
+                        ['task' => 'Podsumowanie', 'start' => '', 'end' => '', 'text' => 'Efekty projektu i rozliczenie.', 'owner' => '', 'status' => 'auto'],
                     ]]),
                     self::b('heading', ['text' => 'Dokumenty do pobrania', 'level' => 2]),
                     self::b('file', ['label' => 'Regulamin projektu (PDF)']),
