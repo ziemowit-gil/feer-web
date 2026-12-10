@@ -30,6 +30,7 @@ class Page extends Model
     use \Illuminate\Database\Eloquent\SoftDeletes;
     use LogsActivity;
     use Searchable;
+    use \App\Models\Concerns\HasExpiry;
 
     public function toSearchableArray(): array
     {
@@ -355,6 +356,7 @@ class Page extends Model
         'person_phone', 'person_role', 'person_bio', 'person_email', 'person_social', 'person_member_label', 'person_name_genitive', 'person_department',
         'page_template', 'layout_data',
         'cooperation_data', 'type_data', 'blocks',
+        'expires_at', 'expiry_action',
     ];
 
     protected $casts = [
@@ -362,6 +364,7 @@ class Page extends Model
         'reviewed_at' => 'datetime',
         'is_published' => 'boolean',
         'publish_at' => 'datetime',
+        'expires_at' => 'datetime',
         'first_published_at' => 'datetime',
         'is_featured' => 'boolean',
         'is_archived' => 'boolean',
@@ -1324,7 +1327,16 @@ class Page extends Model
     public function publishedChildren(): HasMany
     {
         // Strony osób mają własne listy, folder systemowy nie ma widoku publicznego.
-        return $this->children()->where('is_published', true)->whereNotIn('type', ['about_person', 'sys_folder']);
+        return $this->children()->where('is_published', true)->whereNotIn('type', ['about_person', 'sys_folder'])->notExpired();
+    }
+
+    public function expiryNoticeSubject(): string
+    {
+        return match ($this->type) {
+            'recruitment' => 'ten nabór zakończył się',
+            'tender' => 'to zapytanie ofertowe zakończyło się',
+            default => 'ta strona straciła ważność',
+        };
     }
 
     /** Podstrony w menu (menu główne, rozwijane, boczne, drzewo działu, zakładki): opublikowane, bez „Ukryj w menu”. */

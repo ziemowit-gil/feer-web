@@ -10,6 +10,7 @@ class VolunteerAd extends Model
     use \App\Models\Concerns\HasSzoForm;
     use \App\Models\Concerns\RedirectsOldSlug;
     use \App\Models\Concerns\LogsActivity;
+    use \App\Models\Concerns\HasExpiry;
 
     /** Tryb działań wolontariatu (pytanie 3: gdzie/jak). */
     public const MODES = [
@@ -23,7 +24,7 @@ class VolunteerAd extends Model
         'q_beneficiaries', 'q_tasks', 'q_mode', 'q_location', 'q_schedule',
         'q_time_commitment', 'q_benefits', 'q_how_to_apply',
         'application_url', 'application_cta_label', 'szo_form_slug', 'form_definition_id', 'meeting_url', 'meeting_cta_label', 'contact_name', 'contact_email',
-        'audience', 'is_published', 'closes_at', 'order', 'archived_at',
+        'audience', 'is_published', 'closes_at', 'order', 'archived_at', 'expiry_action',
     ];
 
     protected $casts = [
@@ -43,9 +44,7 @@ class VolunteerAd extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_published', true)
-            ->where(function (Builder $q) {
-                $q->whereNull('closes_at')->orWhereDate('closes_at', '>=', now());
-            })
+            ->notExpired()
             ->orderBy('order')
             ->latest('id');
     }
@@ -62,6 +61,9 @@ class VolunteerAd extends Model
      */
     public function applyHref(): ?string
     {
+        if ($this->isClosed()) {
+            return null;
+        }
         if ($this->szoForm()) {
             return '#zgloszenie';
         }
@@ -76,7 +78,18 @@ class VolunteerAd extends Model
     /** Czy termin zgłoszeń już minął (do oznaczenia w panelu). */
     public function isClosed(): bool
     {
-        return $this->closes_at !== null && $this->closes_at->isPast();
+        // Termin obowiązuje do końca dnia (Europe/Warsaw) — tak samo jak na listach (HasExpiry).
+        return $this->isExpired();
+    }
+
+    public function expiryColumn(): string
+    {
+        return 'closes_at';
+    }
+
+    public function expiryNoticeSubject(): string
+    {
+        return 'ten nabór wolontariuszy zakończył się';
     }
 
     /** Publiczny adres — cel przekierowania 301 ze starego adresu po zmianie sluga (RedirectsOldSlug). */

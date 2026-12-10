@@ -137,6 +137,7 @@
                 </section>
             @endif
 
+            @unless ($offer->isClosed())
             <section aria-labelledby="apply-heading" class="rounded-xl border-2 p-6" style="border-color: color-mix(in srgb, var(--accent) 30%, white)">
                 <h2 id="apply-heading" class="flex items-center gap-2 text-xl font-bold text-ink">
                     <i class="fa-solid fa-paper-plane" aria-hidden="true" style="color: var(--accent)"></i> Jak aplikować?
@@ -175,6 +176,7 @@
                     </div>
                 @endif
             </section>
+            @endunless
 
             @if ($offer->attachments->isNotEmpty())
                 <section aria-labelledby="attachments-heading" class="border-t border-gray-100 pt-6">

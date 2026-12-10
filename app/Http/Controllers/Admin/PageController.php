@@ -1133,6 +1133,82 @@ class PageController extends Controller
                 .($withChildren ? "Skopiowano też podstrony: {$children} (jako szkice)." : 'Podstrony nie są kopiowane.'));
     }
 
+    /**
+     * „Duplikuj z podstronami” (Deep Clone): cała gałąź — strona i podstrony w głąb — jako szkice z nowymi slugami,
+     * tuż za oryginałem. Kopiuje treść, bloki, ustawienia i ETR (draftCopy), galerię i załączniki (z plikami),
+     * a skróty wewnątrz gałęzi kierują do kopii. Opcjonalnie podmienia tekst w tytułach (np. 2026 → 2027).
+     * Wszystko w jednej transakcji — błąd w środku nie zostawia połowy drzewa.
+     */
+    public function duplicateBranch(Request $request, Page $page)
+    {
+        abort_unless($this->treeQuery()->whereKey($page->id)->exists(), 404);
+        if ($response = $this->denyIfLocked($page)) {
+            return $response;
+        }
+        $data = $request->validate([
+            'zamien_z' => ['nullable', 'string', 'max:120'],
+            'zamien_na' => ['nullable', 'string', 'max:120', 'required_with:zamien_z'],
+        ], ['zamien_na.required_with' => 'Podaj tekst, którym zastąpić „:values”.']);
+        $from = (string) ($data['zamien_z'] ?? '');
+        $to = (string) ($data['zamien_na'] ?? '');
+        $rename = fn (?string $text) => $text === null ? null : ($from !== '' ? str_replace($from, $to, $text) : $text);
+
+        $tree = $this->subtreeOf($page);
+        if (count($tree) > self::MAX_TREE_COPY) {
+            return $this->indexRedirect($page->id)->with('error', 'Gałąź ma więcej niż '.self::MAX_TREE_COPY.' podstron — skopiuj ją w częściach.');
+        }
+
+        $parentId = $page->parent_id ? (int) $page->parent_id : null;
+        $clone = \Illuminate\Support\Facades\DB::transaction(function () use ($page, $parentId, $tree, $rename, $from) {
+            $rootTitle = $rename($page->title);
+            $rootTitle = ($from !== '' && $rootTitle !== $page->title) ? $rootTitle : "{$rootTitle} (kopia)";
+            $map = [];
+            $copies = [];
+            foreach ([$page, ...$tree] as $source) {      // rodzic zawsze przed dziećmi
+                $copy = $source->is($page)
+                    ? $this->draftCopy($page, $parentId, $rootTitle)
+                    : $this->draftCopy($source, $map[$source->parent_id], $rename($source->title));
+                if (filled($source->nav_title) && $from !== '') {
+                    $copy->nav_title = $rename($source->nav_title);
+                    $copy->save();
+                }
+                $this->copyPageFiles($source, $copy);
+                $map[$source->id] = $copy->id;
+                $copies[] = $copy;
+            }
+            foreach ($copies as $copy) {
+                $target = (int) (($copy->type_data ?? [])['target_page_id'] ?? 0);
+                if ($copy->isShortcut() && isset($map[$target])) {
+                    $copy->type_data = ['target_page_id' => $map[$target]] + (array) $copy->type_data;
+                    $copy->save();
+                }
+            }
+
+            return $copies[0];
+        });
+
+        $siblings = $this->siblingsQuery($parentId, $page->project_id)->where('id', '!=', $clone->id)->pluck('id')->all();
+        $position = array_search($page->id, $siblings, true);
+        [$at, $of] = $this->placePage($clone, $parentId, $position === false ? self::LAST_POSITION : $position + 1);
+
+        return redirect()->route('admin.podstrony.index', ['wybrana' => $clone->id])
+            ->with('status', "Zduplikowano gałąź „{$page->title}” jako szkic „{$clone->title}” (pozycja {$at} z {$of}) razem z podstronami: "
+                .count($tree).'. Kopie są nieopublikowane — sprawdź je i opublikuj.');
+    }
+
+    /** Galeria (zdjęcia z plikami) i załączniki strony przechodzą na kopię; pliki są kopiowane, nie współdzielone. */
+    private function copyPageFiles(Page $source, Page $copy): void
+    {
+        foreach ($source->images()->get() as $image) {
+            $new = $copy->images()->create($image->only(['alt', 'caption', 'title', 'text', 'button_label', 'button_url', 'order']));
+            $image->getFirstMedia('image')?->copy($new, 'image');
+        }
+        foreach ($source->attachments()->get() as $attachment) {
+            $new = $copy->attachments()->create($attachment->only(['label', 'group', 'order']));
+            $attachment->getFirstMedia('file')?->copy($new, 'file');
+        }
+    }
+
     /** Największa gałąź kopiowana razem z podstronami jednym wklejeniem. */
     private const MAX_TREE_COPY = 200;
 
@@ -1285,6 +1361,8 @@ class PageController extends Controller
             'remove_content_image' => ['sometimes', 'boolean'],
             'order' => ['nullable', 'integer', 'min:0'],
             'unpublish_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date'],
+            'expiry_action' => ['nullable', 'in:archive,notice'],
             'disabled_message' => ['nullable', 'string', 'max:2000'],
             'wip_mode' => ['nullable', Rule::in(array_keys(Page::WIP_MODES))],
             'wip_message' => ['nullable', 'string', 'max:2000'],
@@ -1412,6 +1490,13 @@ class PageController extends Controller
         $data['publish_at'] = $request->filled('publish_at') ? $request->input('publish_at') : null;
         // „Zdejmij z publikacji” — content:unpublish-due wyłącza publikację po terminie.
         $data['unpublish_at'] = $request->filled('unpublish_at') ? $request->input('unpublish_at') : null;
+        // Data ważności i akcja po niej (HasExpiry) — kolumny dochodzą z migracją.
+        if (Page::hasExpiryDateColumn() && $request->has('expiry_action')) {
+            $data['expires_at'] = $request->filled('expires_at') ? $request->input('expires_at') : null;
+            $data['expiry_action'] = $request->input('expiry_action') === 'notice' ? 'notice' : 'archive';
+        } else {
+            unset($data['expires_at'], $data['expiry_action']);
+        }
         $data['is_archived'] = $request->boolean('is_archived');
         $data['metka_author'] = trim((string) ($data['metka_author'] ?? '')) ?: null;
         // Osobę publikującą zapisuje system; wskazać ją może tylko konto wspólne (np. strona@…).

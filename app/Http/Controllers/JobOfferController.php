@@ -25,7 +25,8 @@ class JobOfferController extends Controller
 
     public function show(JobOffer $offer)
     {
-        abort_unless($offer->is_published && ! $offer->isClosed(), 404);
+        // Po terminie ogłoszenie zostaje pod swoim adresem z banerem o zakończeniu (bez aplikowania).
+        abort_unless($offer->is_published, 404);
 
         return view('praca.show', compact('offer'));
     }
