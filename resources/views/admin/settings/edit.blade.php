@@ -178,7 +178,7 @@
                             {{ $layoutLabel }}
                             @if ($layoutValue === 'wide_mission' && !$isFeer)
                             <span class="ml-1 text-[0.65rem] font-bold text-muted">🔒 Tylko FEER</span>
-                            <span class="mt-1 block text-xs text-muted">weCMS powstał jako autorskie rozwiązanie dla FEER. Działa tylko na feer.org.pl i localhost.</span>
+                            <span class="mt-1 block text-xs text-muted">SektorCMS powstał jako autorskie rozwiązanie dla FEER. Działa tylko na feer.org.pl i localhost.</span>
                             @endif
                         </span>
                     </label>

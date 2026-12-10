@@ -184,7 +184,7 @@
               class="mt-5 border-t border-gray-100 pt-4">
             @csrf
             <label for="archive" class="mb-1 block text-sm font-bold">Wgraj kopię z pliku</label>
-            <p id="archive-help" class="mb-2 text-xs text-muted">Archiwum ZIP utworzone przez weCMS, np. z innego serwera. Limit serwera: {{ $uploadLimit }} — większe kopie wgraj przez FTP do <code>storage/app/backups</code>.</p>
+            <p id="archive-help" class="mb-2 text-xs text-muted">Archiwum ZIP utworzone przez SektorCMS, np. z innego serwera. Limit serwera: {{ $uploadLimit }} — większe kopie wgraj przez FTP do <code>storage/app/backups</code>.</p>
             <div class="flex flex-wrap items-center gap-3">
                 <input type="file" id="archive" name="archive" accept=".zip,application/zip" required aria-describedby="archive-help"
                     class="block text-sm text-muted file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-brand-dark file:px-4 file:py-2 file:text-sm file:font-bold file:text-white">

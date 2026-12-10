@@ -207,7 +207,7 @@
                 <input type="hidden" name="show_cms_credit" value="1">
             @endif
             <span class="text-sm font-bold">
-                Pokaż nazwę CMS w stopce („weCMS · autor…”; w szablonie Kreatywni ikonka weCMS i „Projekt i wykonanie: Ziemowit Gil” w prawym dolnym rogu)
+                Pokaż nazwę CMS w stopce („SektorCMS · autor…”; w szablonie Kreatywni ikonka weCMS i „Projekt i wykonanie: Ziemowit Gil” w prawym dolnym rogu)
                 @unless ($isFeerInstall)
                     <span class="ml-1 text-[0.65rem] font-bold text-muted">🔒 Zawsze widoczne poza feer.org.pl</span>
                 @endunless

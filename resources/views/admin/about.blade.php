@@ -1,9 +1,9 @@
 @extends('admin.layout')
 
-@section('title', 'O weCMS')
+@section('title', 'O SektorCMS')
 
 {{--
-    O weCMS: wersja główna (config/cms.php), nowości tej wersji z linkami do ekranów, możliwości w 8 obszarach,
+    O SektorCMS: wersja główna (config/cms.php), nowości tej wersji z linkami do ekranów, możliwości w 8 obszarach,
     autor i informacje techniczne. Płasko (karty bg-white — motyw panelu dodaje im ramkę), kolory marki,
     ikony dekoracyjne aria-hidden, linki z widocznym podkreśleniem przy najechaniu i fokusie.
 --}}
@@ -48,7 +48,7 @@
             </div>
             <h1 class="mt-4 text-2xl font-bold leading-snug text-ink">System zarządzania treścią dla organizacji, którym zależy na dostępności</h1>
             <p class="mt-3 max-w-3xl text-base leading-relaxed text-ink">
-                weCMS to aplikacja do prowadzenia serwisu organizacji pozarządowej: stron, aktualności, formularzy, szkoleń,
+                SektorCMS to aplikacja do prowadzenia serwisu organizacji pozarządowej: stron, aktualności, formularzy, szkoleń,
                 wolontariatu, zbiórek i darowizn. Powstał z myślą o redaktorach bez wiedzy technicznej i o odbiorcach
                 z różnymi potrzebami — dostępność i prostota pracy są w nim wymaganiem, a nie dodatkiem.
             </p>
@@ -97,7 +97,7 @@
                     <span class="inline-flex h-14 w-14 flex-none items-center justify-center rounded-full bg-brand-dark text-xl font-bold text-white" aria-hidden="true">ZG</span>
                     <div>
                         <p class="text-xl font-bold text-ink">Ziemowit Gil</p>
-                        <p class="text-sm text-ink">Autor weCMS — projekt, rozwój i utrzymanie systemu.</p>
+                        <p class="text-sm text-ink">Autor SektorCMS — projekt, rozwój i utrzymanie systemu.</p>
                     </div>
                 </div>
                 <p class="mt-4 text-sm leading-relaxed text-ink">
@@ -110,7 +110,7 @@
             <section class="rounded-md bg-white p-6 sm:p-8" aria-labelledby="about-tech">
                 <h2 id="about-tech" class="text-lg font-bold text-ink">Informacje techniczne</h2>
                 <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-                    <div><dt class="text-muted">Wersja weCMS</dt><dd class="mt-0.5 font-bold text-ink" data-cms-version>{{ $version }}</dd></div>
+                    <div><dt class="text-muted">Wersja SektorCMS</dt><dd class="mt-0.5 font-bold text-ink" data-cms-version>{{ $version }}</dd></div>
                     <div><dt class="text-muted">Framework</dt><dd class="mt-0.5 font-bold text-ink">Laravel {{ app()->version() }}</dd></div>
                     <div><dt class="text-muted">PHP</dt><dd class="mt-0.5 font-bold text-ink">{{ PHP_VERSION }}</dd></div>
                     <div><dt class="text-muted">Baza danych</dt><dd class="mt-0.5 font-bold text-ink">{{ $dbDriver }}</dd></div>

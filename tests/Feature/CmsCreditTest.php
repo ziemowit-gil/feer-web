@@ -29,7 +29,7 @@ class CmsCreditTest extends TestCase
     {
         $this->page();
 
-        $this->get('/start')->assertOk()->assertSee('weCMS');
+        $this->get('/start')->assertOk()->assertSee('SektorCMS');
     }
 
     public function test_cms_credit_hidden_when_disabled(): void
@@ -37,6 +37,6 @@ class CmsCreditTest extends TestCase
         $this->page();
         SiteSetting::current()->update(['show_cms_credit' => false]);
 
-        $this->get('/start')->assertOk()->assertDontSee('weCMS');
+        $this->get('/start')->assertOk()->assertDontSee('SektorCMS');
     }
 }
