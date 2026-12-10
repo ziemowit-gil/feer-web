@@ -523,6 +523,7 @@ class NewsController extends Controller
             'post_type' => ['nullable', Rule::in(array_keys(News::POST_TYPES)),
                 Rule::notIn(SiteSetting::current()->blockedOptionsExcept('news_post_types', $news?->post_type ?? 'standard'))],
             'expires_at' => ['nullable', 'date', 'after:published_at', 'required_if:post_type,announcement'],
+            'expiry_action' => ['nullable', 'in:archive,notice'],
             'unpublish_at' => ['nullable', 'date'],
             'pinned_until' => ['nullable', 'date'],
             'type_data.cta_label' => ['nullable', 'string', 'max:80'],
@@ -586,7 +587,13 @@ class NewsController extends Controller
             ], fn ($v) => $v !== null && $v !== '' && $v !== []),
             default => null,
         };
-        $data['expires_at'] = $data['post_type'] === 'announcement' ? ($data['expires_at'] ?? null) : null;
+        // Data ważności dla każdego typu wpisu (HasExpiry); komunikat musi ją mieć.
+        $data['expires_at'] = $data['expires_at'] ?? null;
+        if (News::hasExpiryActionColumn()) {
+            $data['expiry_action'] = ($data['expiry_action'] ?? null) === 'notice' ? 'notice' : 'archive';
+        } else {
+            unset($data['expiry_action']);
+        }
         // „Zapisz wersję roboczą” zapisuje bez publikacji, niezależnie od przełącznika.
         $data['is_published'] = $request->input('after') === 'draft' ? false : $request->boolean('is_published');
         $data['is_archived'] = $request->boolean('is_archived');

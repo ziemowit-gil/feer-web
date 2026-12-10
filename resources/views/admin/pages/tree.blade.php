@@ -650,6 +650,47 @@
                                 @csrf
                                 <button type="submit" class="{{ $ghost }}"><i class="fa-solid fa-clone" aria-hidden="true"></i> Klonuj</button>
                             </form>
+                            {{-- Deep Clone: cała gałąź jako szkice, z galerią i załącznikami; opcjonalna podmiana tekstu w tytułach. --}}
+                            <div class="relative" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
+                                <button type="button" class="{{ $ghost }}" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="duplicate-branch-panel">
+                                    <i class="fa-solid fa-sitemap" aria-hidden="true"></i> Duplikuj z podstronami
+                                </button>
+                                <form id="duplicate-branch-panel" x-show="open" x-cloak method="POST" action="{{ route('admin.podstrony.duplikuj-galaz', $selected) }}"
+                                    class="absolute left-0 z-20 mt-1 w-80 space-y-3 rounded-md bg-white p-4 shadow-lg">
+                                    @csrf
+                                    <p class="text-sm text-ink">Kopia strony „{{ $selected->title }}” i wszystkich podstron (z galerią i załącznikami) jako szkice, tuż za oryginałem.</p>
+                                    <div>
+                                        <label for="zamien_z" class="block text-sm font-bold text-ink">Zamień w tytułach <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                                        <input type="text" id="zamien_z" name="zamien_z" maxlength="120" placeholder="np. 2026" class="mt-1 w-full rounded border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark">
+                                    </div>
+                                    <div>
+                                        <label for="zamien_na" class="block text-sm font-bold text-ink">na</label>
+                                        <input type="text" id="zamien_na" name="zamien_na" maxlength="120" placeholder="np. 2027" class="mt-1 w-full rounded border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark">
+                                    </div>
+                                    <button type="submit" class="rounded bg-brand-dark px-3 py-2 text-sm font-bold text-white hover:bg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark">Duplikuj gałąź</button>
+                                </form>
+                            </div>
+                            @if (\App\Models\ContentTemplate::pageBlocksOf($selected))
+                                <div class="relative" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
+                                    <button type="button" class="{{ $ghost }}" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="save-template-panel">
+                                        <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Zapisz układ jako szablon
+                                    </button>
+                                    <form id="save-template-panel" x-show="open" x-cloak method="POST" action="{{ route('admin.podstrony.zapisz-szablon', $selected) }}"
+                                        class="absolute left-0 z-20 mt-1 w-80 space-y-3 rounded-md bg-white p-4 shadow-lg">
+                                        @csrf
+                                        <p class="text-sm text-ink">Bloki tej strony staną się szablonem do wyboru przy tworzeniu strony i do wstawienia w edytorze blokowym.</p>
+                                        <div>
+                                            <label for="template_name" class="block text-sm font-bold text-ink">Nazwa szablonu</label>
+                                            <input type="text" id="template_name" name="name" required maxlength="120" value="{{ $selected->title }}" class="mt-1 w-full rounded border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark">
+                                        </div>
+                                        <div>
+                                            <label for="template_description" class="block text-sm font-bold text-ink">Opis <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                                            <input type="text" id="template_description" name="description" maxlength="300" placeholder="np. logotypy UE, cel, harmonogram, załączniki" class="mt-1 w-full rounded border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark">
+                                        </div>
+                                        <button type="submit" class="rounded bg-brand-dark px-3 py-2 text-sm font-bold text-white hover:bg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark">Zapisz szablon</button>
+                                    </form>
+                                </div>
+                            @endif
                             {{-- Kopiuj do witryny: kopia trafia do wybranej witryny sieci jako szkic (bez strony nadrzędnej i powiązania z działaniem). --}}
                             @include('admin.partials.copy-to-site', ['action' => route('admin.podstrony.copy-to-site', $selected), 'siteId' => $selected->site_id, 'label' => $selected->title, 'note' => 'Kopia będzie szkicem w wybranej witrynie. Załączniki i galeria nie są kopiowane.', 'variant' => 'button', 'buttonClass' => $ghost])
                             @if ($projectOptions->isNotEmpty() && ! $selected->is_system)

@@ -699,7 +699,9 @@ class BlockEditorController extends Controller
                 if ($postType === 'announcement') {
                     $td = array_merge($td, ['important' => (bool) ($v['important'] ?? false), 'cta_label' => $v['cta_label'] ?? null, 'cta_url' => $v['cta_url'] ?? null]);
                 }
-                $data += ['post_type' => $postType, 'type_data' => $td, 'expires_at' => $postType === 'announcement' ? ($v['expires_at'] ?? null) : null];
+                // Poza komunikatem edytor blokowy nie pokazuje daty ważności — zostaje ta z formularza (HasExpiry).
+                $keep = $record->post_type === 'announcement' ? null : $record->expires_at;
+                $data += ['post_type' => $postType, 'type_data' => $td, 'expires_at' => $postType === 'announcement' ? ($v['expires_at'] ?? null) : $keep];
             }
             if (array_key_exists('slug', $v)) {
                 $data['slug'] = \App\Support\UniqueSlug::news(trim((string) $v['slug']) !== '' ? (string) $v['slug'] : (string) $request->input('title'), $record->id);

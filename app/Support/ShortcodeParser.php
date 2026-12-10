@@ -231,12 +231,15 @@ class ShortcodeParser
         $archive = Page::LISTING_ARCHIVE_STATUSES[$type];
         $farFuture = PHP_INT_MAX;
 
+        // Strona po dacie ważności z akcją „do archiwum” (HasExpiry) trafia do zakończonych bez względu na status.
+        $isArchive = fn (Page $p) => in_array($p->listingStatus(), $archive, true) || $p->isExpiredToArchive();
+
         return [
-            'active' => $pages->filter(fn (Page $p) => in_array($p->listingStatus(), $active, true))
+            'active' => $pages->filter(fn (Page $p) => in_array($p->listingStatus(), $active, true) && ! $p->isExpiredToArchive())
                 ->sortBy(fn (Page $p) => $p->listingDeadline()?->getTimestamp() ?? $farFuture)->values(),
-            'archive' => $pages->filter(fn (Page $p) => in_array($p->listingStatus(), $archive, true))
+            'archive' => $pages->filter($isArchive)
                 ->sortByDesc(fn (Page $p) => ($p->listingDeadline() ?? $p->publish_at ?? $p->created_at)?->getTimestamp() ?? 0)->values(),
-            'other' => $pages->reject(fn (Page $p) => in_array($p->listingStatus(), [...$active, ...$archive], true))->values(),
+            'other' => $pages->reject(fn (Page $p) => in_array($p->listingStatus(), [...$active, ...$archive], true) || $p->isExpiredToArchive())->values(),
         ];
     }
 

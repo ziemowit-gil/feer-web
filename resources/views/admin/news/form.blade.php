@@ -12,10 +12,10 @@
     @php
         // Sekcja z błędem walidacji (np. SEO) otwiera się po nieudanym zapisie.
         $tabFields = [
-            'ogolne' => ['title', 'slug', 'content', 'post_type', 'expires_at', 'type_data.cta_url', 'type_data.tool_name', 'type_data.tool_url', 'type_data.score', 'type_data.tested_at'],
+            'ogolne' => ['title', 'slug', 'content', 'post_type', 'type_data.cta_url', 'type_data.tool_name', 'type_data.tool_url', 'type_data.score', 'type_data.tested_at'],
             'obraz' => ['image', 'image_alt', 'article_layout', 'image_focal_x', 'image_focal_y', 'audience', 'accent_color'],
             'kategorie' => ['news_category_id', 'project_id', 'excerpt', 'tags'],
-            'publikacja' => ['published_at', 'is_published', 'is_archived'],
+            'publikacja' => ['published_at', 'is_published', 'is_archived', 'expires_at', 'expiry_action'],
             'seo' => ['meta_title', 'meta_description'],
         ];
         // ?osadzony=1 — okno „Ustawienia aktualności” w edytorze blokowym: tytuł, treść, opis SEO
@@ -160,13 +160,7 @@
                 <fieldset x-show="type === 'announcement'" x-cloak class="space-y-4 rounded-md bg-gray-50 p-4" :disabled="type !== 'announcement'">
                     <legend class="px-1 text-sm font-bold text-ink"><i class="fa-solid fa-bullhorn mr-1 text-brand-dark" aria-hidden="true"></i> Komunikat</legend>
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="expires_at" class="{{ $lbl }}">Ważny do <span class="text-red-700" aria-hidden="true">*</span></label>
-                            <input type="datetime-local" id="expires_at" name="expires_at" aria-describedby="expires_at_help"
-                                value="{{ old('expires_at', $news->expires_at?->format('Y-m-d\TH:i')) }}" class="{{ $inp }}">
-                            <p id="expires_at_help" class="mt-1 text-xs text-muted">Po tej dacie komunikat zniknie z listy aktualności i trafi do archiwum.</p>
-                            @error('expires_at') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
-                        </div>
+                        <p class="text-sm text-ink sm:col-span-2">Komunikat musi mieć datę ważności — ustawiasz ją w panelu „Publikacja” (pole „Ważne do”).</p>
                         <label class="flex items-center gap-2 self-center text-sm font-bold text-ink">
                             <input type="hidden" name="type_data[important]" value="0">
                             <input type="checkbox" name="type_data[important]" value="1" @checked(! empty($td['important'])) class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
@@ -787,6 +781,7 @@
                 </div>
 @endunless
                 @include('admin.partials.unpublish-field', ['model' => $news])
+                @include('admin.partials.expiry-fields', ['model' => $news, 'dateHelp' => 'Np. koniec naboru albo konkursu; dla komunikatu wymagane. Czas polski.'])
             <fieldset class="p-4 rounded-md bg-gray-50">
                 <legend class="px-1 text-sm font-bold text-ink">Status publikacji</legend>
                 <div class="space-y-3">

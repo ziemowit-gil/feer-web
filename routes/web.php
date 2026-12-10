@@ -400,6 +400,7 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
     Route::get('szablony/{template}/dane', [AdminContentTemplateController::class, 'load'])->name('szablony.load');
     Route::post('szablony', [AdminContentTemplateController::class, 'store'])->name('szablony.store')->middleware('edition:content_templates');
     Route::delete('szablony/{template}', [AdminContentTemplateController::class, 'destroy'])->name('szablony.destroy');
+    Route::put('szablony/{template}', [AdminContentTemplateController::class, 'update'])->name('szablony.update');
 
     // Kalendarz redakcyjny.
     Route::get('kalendarz', [AdminCalendarController::class, 'index'])->name('kalendarz.index');
@@ -453,6 +454,8 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
         Route::delete('podstrony/zdjecia/{image}', [AdminPageImageController::class, 'destroy'])->name('podstrony.zdjecia.destroy');
         Route::post('podstrony/zbiorczo', [AdminPageController::class, 'bulk'])->name('podstrony.bulk');
         Route::post('podstrony/{page}/klonuj', [AdminPageController::class, 'clone'])->name('podstrony.clone');
+        Route::post('podstrony/{page}/duplikuj-z-podstronami', [AdminPageController::class, 'duplicateBranch'])->name('podstrony.duplikuj-galaz');
+        Route::post('podstrony/{page}/zapisz-jako-szablon', [AdminContentTemplateController::class, 'storeFromPage'])->name('podstrony.zapisz-szablon')->middleware('edition:content_templates');
         Route::post('podstrony/{page}/wklej-kopie', [AdminPageController::class, 'pasteCopy'])->name('podstrony.wklej-kopie');
         Route::post('podstrony/{page}/sprawdz-linki', [AdminPageController::class, 'checkLinks'])->name('podstrony.sprawdz-linki');
         Route::post('podstrony/{page}/kopiuj-do-witryny', [AdminPageController::class, 'copyToSite'])->name('podstrony.copy-to-site');

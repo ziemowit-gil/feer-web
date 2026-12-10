@@ -26,6 +26,7 @@ class News extends Model implements HasMedia
     use \App\Models\Concerns\HasPreviewLink;
     use \App\Models\Concerns\HasRevisions;
     use \App\Models\Concerns\LogsActivity;
+    use \App\Models\Concerns\HasExpiry;
     use \Illuminate\Database\Eloquent\SoftDeletes;
     use InteractsWithMedia;
     use Searchable;
@@ -98,7 +99,7 @@ class News extends Model implements HasMedia
         'unpublish_at', 'reviewed_at',
         'site_id', 'created_by', 'news_category_id', 'project_id', 'title', 'slug', 'excerpt', 'audience', 'accent_color', 'image_alt', 'image_focal_x', 'image_focal_y', 'article_layout', 'post_type', 'type_data', 'expires_at', 'content', 'blocks', 'published_at', 'is_published', 'is_archived', 'is_legacy', 'is_clone', 'cloned_from_id',
         'meta_title', 'meta_description', 'pending_approval', 'submitted_by_id',
-        'is_pinned', 'pinned_until', 'is_featured',
+        'is_pinned', 'pinned_until', 'is_featured', 'expiry_action',
     ];
 
     protected $casts = [
@@ -203,8 +204,13 @@ class News extends Model implements HasMedia
         return $query->where('is_published', true)
             ->where('published_at', '<=', now())
             ->where('is_archived', false)
-            // Komunikat po dacie ważności znika z list od razu (archiwizuje go news:archiwizuj-komunikaty).
-            ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+            // Wpis po dacie ważności znika z list od razu (chyba że ma zostać z banerem — HasExpiry).
+            ->notExpired();
+    }
+
+    public function expiryNoticeSubject(): string
+    {
+        return $this->post_type === 'announcement' ? 'ten komunikat stracił ważność' : 'ten wpis stracił ważność';
     }
 
     /** Czy baza ma kolumny przypięcia i wyróżnienia (wdrożenie bywa bez migracji). */
@@ -253,12 +259,6 @@ class News extends Model implements HasMedia
     public function isReview(): bool
     {
         return $this->post_type === 'review';
-    }
-
-    /** Komunikat, którego data ważności minęła. */
-    public function isExpired(): bool
-    {
-        return $this->isAnnouncement() && $this->expires_at !== null && $this->expires_at->isPast();
     }
 
     /** Dane typu wpisu z oczyszczonymi listami (puste wiersze odrzucone). */
