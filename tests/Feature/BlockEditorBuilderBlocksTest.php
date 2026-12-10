@@ -7,7 +7,8 @@ use Tests\TestCase;
 
 /**
  * Moduły z kreatora (zestaw kafelków, przyciski CTA, akordeon, ramka informacyjna, cennik) są zwykłymi blokami
- * edytora blokowego — „Ramka informacyjna” zastępuje starą „Ramkę”; wstawienie otwiera kreator.
+ * edytora blokowego — „Ramka informacyjna” zastępuje starą „Ramkę”; wstawienie otwiera kreator. Od 11.12.2026 kafelki,
+ * CTA, akordeon i cennik mają bloki strukturalne, a te z kreatora są ukryte w wyborze.
  */
 class BlockEditorBuilderBlocksTest extends TestCase
 {
@@ -15,8 +16,11 @@ class BlockEditorBuilderBlocksTest extends TestCase
     {
         $js = file_get_contents(resource_path('js/block-editor.js'));
 
-        foreach (['tileset' => ['Nowy zestaw kafelków', 'modules'], 'cta' => ['Przyciski CTA', 'modules'], 'accordion' => ['Akordeon', 'modules'], 'callout' => ['Ramka informacyjna', 'design'], 'pricing' => ['Cennik', 'modules']] as $kind => [$title, $cat]) {
-            $this->assertMatchesRegularExpression("/as: 'shortcode', title: '{$title}'[^\\n]*cat: '{$cat}'[^\\n]*builder: '{$kind}'/u", $js, $kind);
+        $this->assertMatchesRegularExpression("/as: 'shortcode', title: 'Ramka informacyjna'[^\\n]*cat: 'design'[^\\n]*builder: 'callout'/u", $js);
+        // Kafelki, CTA, akordeon i cennik z kreatora zastąpiły bloki strukturalne (BlockModuleTypesTest); stare zostają
+        // ukryte w wyborze, żeby dało się edytować bloki zapisane wcześniej.
+        foreach (['tileset' => 'Nowy zestaw kafelków', 'cta' => 'Przyciski CTA', 'accordion' => 'Akordeon', 'pricing' => 'Cennik'] as $kind => $title) {
+            $this->assertMatchesRegularExpression("/as: 'shortcode', hidden: true, title: '{$title}'[^\\n]*builder: '{$kind}'/u", $js, $kind);
         }
         // Wstawiony blok od razu otwiera kreator (atrybut „builder” jest jednorazowy).
         $this->assertStringContainsString('if (b.attrs.builder) {', $js);
