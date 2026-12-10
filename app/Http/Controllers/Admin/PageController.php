@@ -645,6 +645,24 @@ class PageController extends Controller
             $page->parent_id = (int) $request->query('parent_id');
         }
 
+        // Krótki kreator (domyślnie przy edytorze blokowym): tytuł, typ, miejsce w serwisie, układ startowy — reszta
+        // ustawień po utworzeniu. Pełny formularz: ?pelny=1, ?klasyczny=1 albo typ podany w adresie (np. Kontakt).
+        $blockFirst = ! $request->boolean('klasyczny') && $request->user()->prefersBlockEditor();
+        if ($blockFirst && ! $request->boolean('pelny') && ! $request->filled('type')) {
+            $allowed = $request->user()->allowedPageIds();
+            $blocked = SiteSetting::current()->blocked_options['page_types'] ?? [];
+
+            return view('admin.pages.create-quick', [
+                'page' => $page,
+                'typeOptions' => collect(Page::types())
+                    ->reject(fn ($label, $type) => in_array($type, $blocked, true) || in_array($type, Page::NON_CONTENT_TYPES, true)
+                        || ! PageTypeFields::hasFreeContent(new Page(['type' => $type])) || $type === 'about_person')
+                    ->all(),
+                'parentOptions' => Page::query()->when($allowed !== null, fn ($q) => $q->whereIn('id', $allowed))->orderBy('title')->get(['id', 'title', 'parent_id']),
+                'topLevelAllowed' => $allowed === null,
+            ]);
+        }
+
         return view('admin.pages.form', [
             'page' => $page,
             'isPersonForm' => false,
@@ -652,7 +670,7 @@ class PageController extends Controller
             'projectOptions' => Project::orderBy('title')->get(),
             'partnerOptions' => \App\Models\Partner::forCurrentSite()->orderBy('order')->orderBy('name')->get(),
             // Domyślny edytor blokowy: nowa strona bez pola treści, po zapisie otwiera się w edytorze blokowym (?klasyczny=1 — formularz).
-            'blockFirst' => ! $request->boolean('klasyczny') && $request->user()->prefersBlockEditor(),
+            'blockFirst' => $blockFirst,
         ]);
     }
 
@@ -671,6 +689,10 @@ class PageController extends Controller
     /** Zapisuje nową podstronę z unikalnym slugiem. */
     public function store(Request $request)
     {
+        // Krótki kreator (create-quick): wybór „Szkic” / „Opublikuj od razu” zamiast przełącznika i przycisku wersji roboczej.
+        if ($request->has('publish')) {
+            $request->merge($request->input('publish') === 'now' ? ['is_published' => 1, 'draft' => 0] : ['is_published' => 0, 'draft' => 1]);
+        }
         $data = $this->validated($request);
 
         // Redaktor z zakresem stron może dodawać nowe strony tylko wewnątrz swoich działów.
