@@ -532,7 +532,7 @@ class SiteController extends Controller
                     if (in_array($value, SiteSetting::current()->blocked_options['site_templates'] ?? [], true)) {
                         $fail('Ten szablon jest wyłączony w tej instalacji.');
                     } elseif (! \App\Support\Edition::allowsTemplate((string) $value)) {
-                        $fail('Ten szablon jest dostępny w wersji płatnej weCMS.');
+                        $fail('Ten szablon jest dostępny w wersji płatnej SektorCMS.');
                     }
                 },
             ],
