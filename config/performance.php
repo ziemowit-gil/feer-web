@@ -57,7 +57,7 @@ return [
         App\Models\Facilitator::class, App\Models\Coordinator::class, App\Models\AnnualReport::class,
         App\Models\BipDocument::class, App\Models\EtrContent::class, App\Models\FeerBand::class, App\Models\HelpPoint::class,
         App\Models\Tag::class, App\Models\Category::class, App\Models\Poll::class, App\Models\Redirect::class,
-        App\Models\SiteAddressRedirect::class,
+        App\Models\SiteAddressRedirect::class, App\Models\OfferDocumentChange::class,
     ],
 
     'media' => [

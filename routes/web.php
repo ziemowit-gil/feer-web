@@ -645,6 +645,13 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
         Route::resource('faq', AdminFaqController::class)->parameters(['faq' => 'faq'])->except('show');
     });
 
+    // Nowości i zmiany na 2027 rok (oferta szkoleniowa i dokumenty); na stronie blok „changes2027”.
+    Route::middleware(['module:changes2027', 'module-access:changes2027'])->group(function () {
+        Route::post('zmiany-2027/kolejnosc', [\App\Http\Controllers\Admin\OfferDocumentChangeController::class, 'reorder'])->name('zmiany-2027.kolejnosc');
+        Route::post('zmiany-2027/{change}/przesun', [\App\Http\Controllers\Admin\OfferDocumentChangeController::class, 'move'])->name('zmiany-2027.przesun');
+        Route::resource('zmiany-2027', \App\Http\Controllers\Admin\OfferDocumentChangeController::class)->parameters(['zmiany-2027' => 'change'])->except('show');
+    });
+
     Route::middleware(['module:reports', 'module-access:reports'])->group(function () {
         Route::resource('sprawozdania', AdminAnnualReportController::class)->parameters(['sprawozdania' => 'annualReport'])->except('show');
     });

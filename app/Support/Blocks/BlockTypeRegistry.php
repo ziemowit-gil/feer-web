@@ -3,6 +3,7 @@
 namespace App\Support\Blocks;
 
 use App\Support\Blocks\Types\AccordionBlock;
+use App\Support\Blocks\Types\ChangesBlock;
 use App\Support\Blocks\Types\ComparisonBlock;
 use App\Support\Blocks\Types\CtaButtonsBlock;
 use App\Support\Blocks\Types\EuFundingBlock;
@@ -43,6 +44,8 @@ final class BlockTypeRegistry
         GdprClausesBlock::class,
         RecruitmentsBlock::class,
         TendersBlock::class,
+        // Landing modułu „Nowości i zmiany 2027” (lista z OfferDocumentChange, shortcode rozwijany przy wyświetlaniu).
+        ChangesBlock::class,
     ];
 
     /** @var array<string, BlockType>|null */
