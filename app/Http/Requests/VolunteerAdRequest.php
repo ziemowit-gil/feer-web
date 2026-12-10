@@ -70,6 +70,7 @@ class VolunteerAdRequest extends FormRequest
             'audience' => ['required', 'string', 'max:60'],
             'is_published' => ['sometimes', 'boolean'],
             'closes_at' => ['nullable', 'date'],
+            'expiry_action' => ['nullable', 'in:archive,notice'],
             'order' => ['nullable', 'integer', 'min:0'],
             'slug' => ['nullable', 'string', 'max:200'],
         ];

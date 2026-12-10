@@ -150,6 +150,12 @@ class VolunteerAdController extends Controller
     private function prepared(VolunteerAdRequest $request): array
     {
         $data = $request->validated();
+        // Co po terminie (HasExpiry); bez migracji kolumny nie ma.
+        if (\App\Models\VolunteerAd::hasExpiryActionColumn()) {
+            $data['expiry_action'] = ($data['expiry_action'] ?? null) === 'notice' ? 'notice' : 'archive';
+        } else {
+            unset($data['expiry_action']);
+        }
         $data['is_published'] = $request->boolean('is_published');
         $data['order'] = $data['order'] ?? 0;
         $data['application_cta_label'] = trim((string) ($data['application_cta_label'] ?? '')) ?: 'Zgłoś się';

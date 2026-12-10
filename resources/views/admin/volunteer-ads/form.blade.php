@@ -210,7 +210,8 @@
                 <label for="closes_at" class="mb-1 block text-sm font-bold">Termin zgłoszeń</label>
                 <input type="date" id="closes_at" name="closes_at" value="{{ old('closes_at', $ad->closes_at?->format('Y-m-d')) }}"
                     class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                <p class="mt-1 text-xs text-muted">Po tej dacie oferta znika ze strony.</p>
+                <p class="mt-1 text-xs text-muted">Oferta jest ważna do końca tego dnia.</p>
+                @include('admin.partials.expiry-fields', ['model' => $ad, 'withDate' => false])
             </div>
             <div>
                 <label for="order" class="mb-1 block text-sm font-bold">Kolejność</label>

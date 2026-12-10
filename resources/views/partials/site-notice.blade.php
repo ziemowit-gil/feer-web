@@ -24,3 +24,4 @@
         </div>
     </div>
 @endif
+@include('partials.expiry-notice')

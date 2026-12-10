@@ -246,7 +246,8 @@
                     <label for="closes_at" class="mb-1 block text-sm font-bold">Termin aplikacji</label>
                     <input type="date" id="closes_at" name="closes_at" value="{{ old('closes_at', $offer->closes_at?->format('Y-m-d')) }}"
                         class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                    <p class="mt-1 text-xs text-muted">Po tej dacie ogłoszenie znika.</p>
+                    <p class="mt-1 text-xs text-muted">Ogłoszenie jest ważne do końca tego dnia.</p>
+                    @include('admin.partials.expiry-fields', ['model' => $offer, 'withDate' => false])
                 </div>
                 <div>
                     <label for="order" class="mb-1 block text-sm font-bold">Kolejność</label>
