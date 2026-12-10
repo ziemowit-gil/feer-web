@@ -12,7 +12,7 @@ use App\Support\BlockRenderer;
  */
 final class Field
 {
-    public const TYPES = ['text', 'textarea', 'inline', 'url', 'image', 'select', 'toggle', 'number', 'repeater', 'cells'];
+    public const TYPES = ['text', 'textarea', 'inline', 'url', 'image', 'date', 'select', 'toggle', 'number', 'repeater', 'cells'];
 
     public bool $required = false;
 
@@ -71,6 +71,12 @@ final class Field
     public static function image(string $key, string $label): self
     {
         return (new self('image', $key, $label))->max(2000)->default('');
+    }
+
+    /** Data RRRR-MM-DD (kalendarz przeglądarki); niepoprawna data daje pusty ciąg. */
+    public static function date(string $key, string $label): self
+    {
+        return (new self('date', $key, $label))->max(10)->default('');
     }
 
     /** @param  array<string, string>  $options */
@@ -167,6 +173,7 @@ final class Field
             'textarea' => self::multiline($str, $this->max),
             'inline' => trim(BlockRenderer::inline(mb_substr($str, 0, $this->max * 2))),
             'url', 'image' => BlockRenderer::url(mb_substr(trim($str), 0, $this->max)),
+            'date' => self::isoDate($str),
             'select' => array_key_exists($str, $this->options) && $value !== null ? $str : (string) $this->default,
             'toggle' => is_bool($value) ? $value : (is_scalar($value) ? in_array(strtolower($str), ['1', 'true', 'on', 'tak'], true) : (bool) $this->default),
             'number' => is_numeric($value) ? max($this->min, min($this->max, (int) $value)) : (int) $this->default,
@@ -268,6 +275,16 @@ final class Field
         }
 
         return $out;
+    }
+
+    private static function isoDate(string $value): string
+    {
+        $value = trim($value);
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return '';
+        }
+
+        return $value;
     }
 
     private static function line(string $value, int $max): string

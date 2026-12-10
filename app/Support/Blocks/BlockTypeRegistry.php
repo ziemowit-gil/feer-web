@@ -3,6 +3,9 @@
 namespace App\Support\Blocks;
 
 use App\Support\Blocks\Types\ComparisonBlock;
+use App\Support\Blocks\Types\EuFundingBlock;
+use App\Support\Blocks\Types\FaqBlock;
+use App\Support\Blocks\Types\ScheduleBlock;
 use App\Support\Blocks\Types\TestimonialBlock;
 
 /**
@@ -16,6 +19,9 @@ final class BlockTypeRegistry
     private static array $classes = [
         TestimonialBlock::class,
         ComparisonBlock::class,
+        ScheduleBlock::class,
+        EuFundingBlock::class,
+        FaqBlock::class,
     ];
 
     /** @var array<string, BlockType>|null */

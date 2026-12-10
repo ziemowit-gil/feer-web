@@ -998,6 +998,39 @@ html.no-animations .nav-mega-panel { transition: none !important; }
     .prose .content-comparison-table th, .prose .content-comparison-table td { border: 1px solid CanvasText; }
     .prose .content-comparison-table thead th.is-highlight { border-top-width: 4px; }
 }
+
+/* Blok „Harmonogram projektu”: płaska lista z linią po lewej; status = kropka + tekst (kolor nie jest jedyną informacją). */
+.prose .content-schedule { margin: 1.5rem 0; }
+.prose .content-schedule-title { margin: 0 0 1rem; }
+.prose ol.content-schedule-list { list-style: none; margin: 0; padding: 0; }
+.prose .content-schedule-item { position: relative; margin: 0; padding: 0 0 1.25rem 1.5rem; border-left: 2px solid #d1d5db; }
+.prose .content-schedule-item:last-child { padding-bottom: 0; }
+.prose .content-schedule-item.is-progress { border-left-color: var(--color-brand, #1e6dff); }
+.prose .content-schedule-task { margin: 0 0 0.25rem; font-size: 1.125rem; }
+.prose .content-schedule-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0 0 0.5rem; font-size: 0.9375rem; color: #374151; }
+.prose .content-schedule-status { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--color-ink, #1d1d1a); }
+.prose .content-schedule-dot { width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: #6b7280; }
+.prose .is-progress .content-schedule-dot { background: var(--color-brand, #1e6dff); }
+.prose .is-done .content-schedule-dot { background: #15803d; }
+.prose .is-planned .content-schedule-dot { background: #ea8f00; }
+.prose .content-schedule-text { margin: 0 0 0.5rem; }
+.prose .content-schedule-owner { margin: 0; font-size: 0.9375rem; color: #374151; }
+
+/* Blok „Logotypy UE”: zestawienie znaków zawsze na białym tle (wymóg zasad oznakowania), pod nim dane projektu. */
+.prose .content-eufunding { margin: 1.5rem 0; }
+.prose .content-eufunding-logos { padding: 1rem; background: #fff; text-align: center; }
+.prose .content-eufunding-logos img { display: inline-block; width: 100%; max-width: 56rem; height: auto; margin: 0; }
+.prose dl.content-eufunding-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin: 1rem 0 0; }
+.prose .content-eufunding-data .is-wide { grid-column: 1 / -1; }
+.prose .content-eufunding-data dt { margin: 0; font-weight: 700; color: var(--color-ink, #1d1d1a); }
+.prose .content-eufunding-data dd { margin: 0.25rem 0 0; padding: 0; }
+.prose .content-eufunding-data dd p { margin: 0 0 0.5rem; }
+.prose .content-eufunding-link { margin: 1rem 0 0; }
+@media (max-width: 640px) { .prose dl.content-eufunding-data { grid-template-columns: 1fr; } }
+
+/* Blok „FAQ”: wygląd pytań jak w „Pytaniach i odpowiedziach” (.content-details), plus wstęp i link do kontaktu. */
+.prose .content-faqlist-intro { margin: 0 0 1rem; }
+.prose .content-faqlist-contact { margin: 1rem 0 0; font-weight: 600; }
 .prose .content-file-desc { font-size: 0.875rem; color: var(--color-muted); }
 
 /* Wymiary banerów: baner sekcji ma stałą wysokość 7rem (112 px; na telefonie 5rem), więc kilka pod rzędem jest równych —
