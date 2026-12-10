@@ -86,7 +86,7 @@
         <div class="bz-wrap">
             <span>&copy; {{ now()->year }} {{ $siteSettings->site_name }}
                 @if ($siteSettings->show_cms_credit ?? true)
-                    &middot; Napędzane przez <strong>weCMS</strong> &middot; Projekt i wykonanie <a href="mailto:ziemowit.gil@gmail.com">Ziemowit Gil</a>
+                    &middot; Napędzane przez <strong>SektorCMS</strong> &middot; Projekt i wykonanie <a href="mailto:ziemowit.gil@gmail.com">Ziemowit Gil</a>
                 @endif
             </span>
             <nav aria-label="Linki stopki">

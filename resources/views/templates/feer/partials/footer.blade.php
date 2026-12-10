@@ -53,7 +53,7 @@
                     <span class="block">
                         {{ $fo['copyright_text'] }}
                         @if ($siteSettings->show_cms_credit ?? true)
-                            {{ $fo['copyright_text'] !== '' ? '·' : '' }} Napędzane przez <span class="font-bold">weCMS</span> · <a href="mailto:ziemowit.gil@gmail.com" class="{{ $footLink }}">Ziemowit Gil</a>
+                            {{ $fo['copyright_text'] !== '' ? '·' : '' }} Napędzane przez <span class="font-bold">SektorCMS</span> · <a href="mailto:ziemowit.gil@gmail.com" class="{{ $footLink }}">Ziemowit Gil</a>
                         @endif
                     </span>
                 </p>

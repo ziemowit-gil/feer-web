@@ -23,7 +23,7 @@ class AboutCmsPageTest extends TestCase
 
         $this->actingAs($editor)->get(route('admin.o-cms'))
             ->assertOk()
-            ->assertSee('weCMS')
+            ->assertSee('SektorCMS')
             ->assertSee('Ziemowit Gil')
             ->assertSee('Laravel '.app()->version())
             ->assertDontSee('Dokumentacja techniczna');

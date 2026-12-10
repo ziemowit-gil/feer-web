@@ -21,7 +21,7 @@ class AboutWecmsTest extends TestCase
         $this->assertStringContainsString('Nowe w wersji '.config('cms.version'), $html);
         $this->assertStringContainsString(route('admin.health.index'), $html);
         $this->assertStringContainsString('Utrzymanie serwisu', $html);
-        $this->assertStringContainsString('Autor weCMS', $html);
+        $this->assertStringContainsString('Autor SektorCMS', $html);
         $this->assertStringNotContainsString('Autor i twórca', $html);
         // Widoczna treść bez słowa „Joomla” (komentarze w CSS motywu się nie liczą).
         $this->assertStringNotContainsString('Joomla', preg_replace('~<style\b.*?</style>~s', '', $html));

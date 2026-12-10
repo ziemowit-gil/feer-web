@@ -186,7 +186,7 @@
                 <input type="hidden" name="show_cms_credit" value="1">
             @endif
             <span class="text-sm font-bold">
-                Pokaż nazwę CMS w stopce („weCMS · autor…")
+                Pokaż nazwę CMS w stopce („SektorCMS · autor…")
                 @unless ($isFeerInstall)
                     <span class="ml-1 text-[0.65rem] font-bold text-muted">🔒 Zawsze widoczne poza feer.org.pl</span>
                 @endunless
