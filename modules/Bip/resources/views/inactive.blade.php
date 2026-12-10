@@ -1,5 +1,5 @@
 {{--
-    BIP podmiotu nie jest uruchomiony w panelu usługi weCMS („Uruchom BIP podmiotu” przy witrynie).
+    BIP podmiotu nie jest uruchomiony w panelu usługi SektorCMS („Uruchom BIP podmiotu” przy witrynie).
     Prosta strona bez zależności od ustawień witryny, kontrast tekstu ≥ 4,5:1.
 --}}
 <!DOCTYPE html>
@@ -22,7 +22,7 @@
     <main id="main-content">
         <h1>Moduł BIP nieaktywny</h1>
         @if ($inAdmin ?? false)
-            <p>Biuletyn Informacji Publicznej nie został uruchomiony dla tej witryny. Uruchamia go administrator usługi weCMS: przy witrynie zaznacza „Uruchom BIP podmiotu”. Zmiana działa po najbliższej synchronizacji z usługą (w panelu: Licencje i płatności → Synchronizuj).</p>
+            <p>Biuletyn Informacji Publicznej nie został uruchomiony dla tej witryny. Uruchamia go administrator usługi SektorCMS: przy witrynie zaznacza „Uruchom BIP podmiotu”. Zmiana działa po najbliższej synchronizacji z usługą (w panelu: Licencje i płatności → Synchronizuj).</p>
             <p><a href="{{ url(config('app.admin_prefix', 'admin')) }}">Wróć do panelu</a></p>
         @else
             <p>Biuletyn Informacji Publicznej tego podmiotu nie jest jeszcze dostępny.</p>

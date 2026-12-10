@@ -12,7 +12,7 @@ class InstallOnEmptyDatabaseTest extends TestCase
     {
         $this->withoutMiddleware(RedirectIfInstalled::class);
 
-        $this->get(route('install.index'))->assertOk()->assertSee('Witamy w weCMS');
+        $this->get(route('install.index'))->assertOk()->assertSee('Witamy w SektorCMS');
         $this->post(route('install.post'), ['_step' => 'welcome'])->assertRedirect(route('install.index'));
         $this->get(route('install.index'))->assertOk()->assertSee('Którą wersję instalujesz?');
         $this->post(route('install.post'), ['_step' => 'edition', 'edition' => 'free'])->assertRedirect(route('install.index'));
