@@ -9,6 +9,7 @@ use App\Support\Blocks\Types\EuFundingBlock;
 use App\Support\Blocks\Types\FaqBlock;
 use App\Support\Blocks\Types\FormEmbedBlock;
 use App\Support\Blocks\Types\GdprClausesBlock;
+use App\Support\Blocks\Types\InfoBoxBlock;
 use App\Support\Blocks\Types\PricingBlock;
 use App\Support\Blocks\Types\RecruitmentsBlock;
 use App\Support\Blocks\Types\ScheduleBlock;
@@ -33,6 +34,7 @@ final class BlockTypeRegistry
         FaqBlock::class,
         // Moduły z klasycznego edytora jako bloki (zamiast kreatora i shortcode'ów).
         CtaButtonsBlock::class,
+        InfoBoxBlock::class,
         AccordionBlock::class,
         PricingBlock::class,
         TilesBlock::class,
