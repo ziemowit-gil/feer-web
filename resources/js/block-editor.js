@@ -254,7 +254,8 @@ function start(config) {
         tabs: { title: 'Zakładki', icon: 'folder', cat: 'design', desc: 'Treść podzielona na zakładki (np. „Dla kogo”, „Program”, „Zapisy”). Bez JavaScriptu — sekcje z nagłówkami jedna pod drugą.', keywords: ['zakładki', 'karty', 'tabs', 'sekcje'], container: true, create: () => ({ level: 2 }), inner: () => [block('tab', { label: 'Zakładka 1' }), block('tab', { label: 'Zakładka 2' })] },
         tab: { title: 'Zakładka', icon: 'folder-open', cat: 'design', desc: 'Jedna zakładka bloku „Zakładki”.', container: true, hidden: true, create: () => ({ label: '' }), inner: () => [block('paragraph')] },
         // Bloki typowane: stała struktura (nagłówki, alt, przyciski) zamiast układania wyglądu z akapitów.
-        faq: { title: 'Pytania i odpowiedzi', icon: 'circle-question', cat: 'text', desc: 'Pytania z rozwijanymi odpowiedziami (FAQ) i opcjonalnym nagłówkiem sekcji.', keywords: ['faq', 'pytania', 'odpowiedzi', 'akordeon'], create: () => ({ title: 'Najczęstsze pytania', level: 2, items: [{ q: '', a: '' }] }) },
+        // Starszy blok FAQ: dalej edytowalny na istniejących stronach, w wyborze zastąpiony typem strukturalnym „FAQ” (faqlist).
+        faq: { hidden: true, title: 'Pytania i odpowiedzi', icon: 'circle-question', cat: 'text', desc: 'Pytania z rozwijanymi odpowiedziami (FAQ) i opcjonalnym nagłówkiem sekcji.', keywords: ['faq', 'pytania', 'odpowiedzi', 'akordeon'], create: () => ({ title: 'Najczęstsze pytania', level: 2, items: [{ q: '', a: '' }] }) },
         cta: { title: 'Wezwanie do działania', icon: 'bullhorn', cat: 'design', desc: 'Nagłówek, krótki tekst i jeden wyraźny przycisk na jasnym tle (np. zapisy, apel o darowiznę).', keywords: ['cta', 'apel', 'zapisy', 'wezwanie', 'darowizna', 'przycisk'], create: () => ({ title: '', level: 2, text: '', label: '', url: '', newTab: false, tone: 'light' }) },
         people: { title: 'Zespół / osoby do kontaktu', icon: 'users', cat: 'design', desc: 'Karty osób: zdjęcie, imię i nazwisko, funkcja, krótki opis, e-mail i telefon.', keywords: ['zespół', 'osoby', 'kontakt', 'pracownicy', 'koordynator'], create: () => ({ level: 3, columns: 3, items: [{ name: '', role: '', photo: '', email: '', phone: '', bio: '' }] }) },
         cards: { title: 'Siatka kart', icon: 'table-cells', cat: 'design', desc: 'Karty z grafiką, tytułem, krótkim opisem i linkiem — np. oferta, programy, obszary działania.', keywords: ['karty', 'siatka', 'kafelki', 'oferta', 'grid'], create: () => ({ level: 3, columns: 3, items: [1, 2, 3].map(() => ({ title: '', text: '', image: '', alt: '', url: '' })) }) },
@@ -2230,6 +2231,7 @@ function start(config) {
                 case 'toggle': return checkbox(f.label, !!obj[f.key], (on) => { pushHistory(); obj[f.key] = on; changed(); }, f.help);
                 case 'select': return field(label(f), select(obj[f.key], f.options || [], (v) => { pushHistory(); obj[f.key] = v; changed(); }), f.help);
                 case 'number': return input(f, obj, { type: 'number' });
+                case 'date': return input(f, obj, { type: 'date' });
                 case 'textarea': return input(f, obj, { multiline: true, rows: 5 });
                 case 'image': return h('div', {}, input(f, obj),
                     h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: async () => {
