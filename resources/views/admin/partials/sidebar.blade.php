@@ -55,7 +55,7 @@
             @endif
             <span class="nav-label min-w-0 leading-tight">
                 <span class="block truncate text-base">
-                    <span style="font-family:'Pacifico',cursive;color:var(--color-brand)">We</span><span style="font-family:'Pacifico',cursive;font-weight:300">CMS</span>
+                    <span style="font-family:'Pacifico',cursive;color:var(--color-brand)">Sektor</span><span style="font-family:'Pacifico',cursive;font-weight:300">CMS</span>
                 </span>
                 <span class="block truncate text-[11px] text-muted">{{ $siteSettings->site_name }}</span>
             </span>
