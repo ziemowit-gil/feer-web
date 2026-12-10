@@ -56,7 +56,8 @@ class BlockSummary
     {
         $type = (string) ($block['type'] ?? '');
         $a = is_array($block['attrs'] ?? null) ? $block['attrs'] : [];
-        [$label, $icon] = self::TYPES[$type] ?? [$type, 'fa-cube'];
+        $structured = Blocks\BlockTypeRegistry::get($type);
+        [$label, $icon] = self::types()[$type] ?? [$type, 'fa-cube'];
         $inner = is_array($block['inner'] ?? null) ? $block['inner'] : [];
 
         $text = match ($type) {
@@ -88,7 +89,7 @@ class BlockSummary
             'pictograms' => implode(' · ', array_map(fn ($it) => (string) (($it['label'] ?? '') ?: (AccessibilityPictograms::ALL[$it['key'] ?? ''] ?? '')), array_slice($a['items'] ?? [], 0, 4))).(count($a['items'] ?? []) > 4 ? ' …' : ''),
             'columns', 'callout' => count($inner).' '.self::plural(count($inner), 'element', 'elementy', 'elementów').': '
                 .implode(' · ', array_map(fn ($b) => self::describe($b)['label'], array_slice(self::flatten($inner), 0, 4))),
-            default => '',
+            default => $structured ? $structured->summary($structured->normalize($a)) : '',
         };
 
         return [
@@ -100,6 +101,16 @@ class BlockSummary
             'schedule' => BlockSchedule::label($block),
             'scheduleState' => BlockSchedule::stateOf($block),
         ];
+    }
+
+    /**
+     * Typy bloków z nazwą i ikoną: wbudowane i strukturalne z rejestru (App\Support\Blocks).
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function types(): array
+    {
+        return self::TYPES + array_map(fn ($t) => [$t->title(), 'fa-'.$t->icon()], Blocks\BlockTypeRegistry::all());
     }
 
     /** Numer bloku wspólnego, gdy blok to sama wstawka [blok:ID] (inaczej null). */
