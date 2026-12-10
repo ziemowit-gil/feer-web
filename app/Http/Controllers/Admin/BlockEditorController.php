@@ -335,8 +335,13 @@ class BlockEditorController extends Controller
             $type = BlockTypeRegistry::get((string) $data['block']['type']);
             abort_unless($type !== null, 422, 'Nieznany typ bloku.');
             $attrs = $type->normalize((array) ($data['block']['attrs'] ?? []));
+            $html = $type->render($attrs);
+            // Bloki list z modułów (nabory, formularz, zestaw kafelków) zapisują shortcode — w podglądzie od razu go rozwijamy.
+            if (ShortcodeParser::has($html)) {
+                $html = preg_replace('~<script\b[^>]*>.*?</script\s*>~is', '', ShortcodeParser::render($html)) ?? '';
+            }
 
-            return response()->json(['html' => $type->render($attrs), 'errors' => $type->errors($attrs)]);
+            return response()->json(['html' => $html, 'errors' => $type->errors($attrs)]);
         }
 
         if (filled($data['page_id'] ?? null)) {
