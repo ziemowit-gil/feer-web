@@ -8,7 +8,7 @@
     <title>@yield('title', 'Panel administracyjny') — {{ $siteSettings->site_name }}</title>
     @php
         $faviconColor = $siteSettings->brandPalette()['color'];
-        $faviconSvg   = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="' . e($faviconColor) . '"/><text x="16" y="24" text-anchor="middle" font-family="serif" font-size="22" font-weight="bold" fill="white">W</text></svg>';
+        $faviconSvg   = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="' . e($faviconColor) . '"/><text x="16" y="24" text-anchor="middle" font-family="serif" font-size="22" font-weight="bold" fill="white">S</text></svg>';
     @endphp
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{{ base64_encode($faviconSvg) }}">
     {{-- Font Awesome: self-hosted via npm (bundled in app.css). --}}

@@ -42,7 +42,7 @@
         <header class="rounded-md bg-white p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <p class="text-3xl" style="font-family:'Pacifico',cursive" aria-hidden="true">
-                    <span style="color:var(--color-brand-dark)">We</span><span style="font-weight:300">CMS</span>
+                    <span style="color:var(--color-brand-dark)">Sektor</span><span style="font-weight:300">CMS</span>
                 </p>
                 <p class="rounded-md bg-brand-light px-3 py-1 text-sm font-bold text-brand-dark">Wersja {{ $version }}</p>
             </div>
