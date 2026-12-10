@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import Cropper from 'cropperjs';
+import { init as initWecmsAjax } from './wecms-ajax.js';
 import 'cropperjs/dist/cropper.css';
 
 window.Alpine = Alpine;
@@ -721,6 +722,8 @@ if (document.body.dataset.adminPickers !== undefined) {
 }
 
 Alpine.start();
+// Deklaratywny AJAX (data-request) w panelu i na stronie — resources/js/wecms-ajax.js.
+initWecmsAjax();
 
 // Ustawienia dostępności panelu są osobne od ustawień strony: panel ma <html data-a11y-scope="admin"> i zapisuje je pod
 // kluczami z przedrostkiem „admin:”. Bez tego np. rozstrzał liter włączony na stronie rozstrzeliwał też cały panel.
