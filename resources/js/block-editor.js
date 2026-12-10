@@ -295,6 +295,13 @@ function start(config) {
         BLOCKS['mod_' + it.key] = { as: 'shortcode', title: it.title, icon: it.icon || 'puzzle-piece', cat: it.cat, desc: it.desc || '', keywords: it.keywords || [], create: () => ({ code: it.code }) };
     });
 
+    // Bloki strukturalne (App\Support\Blocks\BlockTypeRegistry): definicja, schemat pól i wartości startowe z serwera.
+    // Formularz w panelu bocznym powstaje ze schematu (structuredForm), podgląd na płótnie renderuje widok Blade typu.
+    const STRUCTURED = config.structured || {};
+    for (const [key, d] of Object.entries(STRUCTURED)) {
+        BLOCKS[key] = { title: d.title, icon: d.icon, cat: d.cat, desc: d.desc, keywords: d.keywords || [], structured: d, create: () => JSON.parse(JSON.stringify(d.defaults || {})) };
+    }
+
     function block(type, attrs = {}, inner) {
         let def = BLOCKS[type];
         // Skróty modułów („Formularz”, „Zestaw kafelków”…) to bloki „Shortcode” z gotowym kodem.
@@ -2173,6 +2180,108 @@ function start(config) {
         faqmodule: (b) => linkListEditor(b, faqCode(b.attrs), faqSummary(b.attrs)),
     };
 
+    for (const key of Object.keys(STRUCTURED)) editors[key] = (b) => structuredPreview(b);
+
+    // Podgląd bloku strukturalnego: HTML z serwera (ten sam widok Blade co na stronie), z opóźnieniem przy pisaniu.
+    const structuredCache = new Map();
+    const structuredTimers = new Map();
+    function structuredPreview(b) {
+        const def = BLOCKS[b.type];
+        const box = h('div', { class: 'be-structured' });
+        const key = JSON.stringify([b.type, b.attrs]);
+        const fill = (r) => {
+            if (!r.html) {
+                box.replaceChildren(emptyTyped(b, def.icon, def.title, r.errors?.length ? r.errors.join(' ') : 'Uzupełnij pola w panelu po prawej.'));
+                return;
+            }
+            const view = h('div', { inert: true });
+            view.append(sanitizePreview(r.html));
+            box.replaceChildren(view);
+        };
+        const fail = (e) => box.replaceChildren(h('p', { class: 'be-muted' }, e.message || 'Nie udało się wczytać podglądu.'));
+        if (structuredCache.has(key)) {
+            structuredCache.get(key).then(fill, fail);
+            return box;
+        }
+        box.append(h('p', { class: 'be-muted' }, 'Wczytuję podgląd…'));
+        clearTimeout(structuredTimers.get(b.id));
+        structuredTimers.set(b.id, setTimeout(() => {
+            const p = postJson(config.urls.shortcode, { block: { type: b.type, attrs: b.attrs } });
+            p.catch(() => structuredCache.delete(key));
+            structuredCache.set(key, p);
+            p.then(fill, fail);
+        }, 350));
+        return box;
+    }
+
+    // Formularz bloku strukturalnego zbudowany ze schematu pól (Field::toArray po stronie serwera).
+    function structuredForm(b, d) {
+        const a = b.attrs;
+        const changed = (sidebar = false) => { markDirty(); rerenderBlock(b.id); if (sidebar) renderSidebar(); };
+        const typed = (obj, key, v) => { typingHistory(); obj[key] = v; changed(); };
+        const label = (f) => f.label + (f.required ? ' (wymagane)' : '');
+        const input = (f, obj, attrs = {}) => {
+            const el = textInput(obj[f.key], (v) => typed(obj, f.key, f.type === 'number' ? Number(v) : v), { maxlength: f.max, placeholder: f.placeholder, ...attrs });
+            if (f.required) el.setAttribute('aria-required', 'true');
+            return field(label(f), el, f.help);
+        };
+        const control = (f, obj) => {
+            switch (f.type) {
+                case 'toggle': return checkbox(f.label, !!obj[f.key], (on) => { pushHistory(); obj[f.key] = on; changed(); }, f.help);
+                case 'select': return field(label(f), select(obj[f.key], f.options || [], (v) => { pushHistory(); obj[f.key] = v; changed(); }), f.help);
+                case 'number': return input(f, obj, { type: 'number' });
+                case 'textarea': return input(f, obj, { multiline: true, rows: 5 });
+                case 'image': return h('div', {}, input(f, obj),
+                    h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: async () => {
+                        const picked = await openMediaLibrary();
+                        if (!picked?.length) return;
+                        pushHistory(); obj[f.key] = picked[0].url; changed(true);
+                    } }, icon('images'), ' Wybierz z biblioteki'));
+                case 'cells': {
+                    const cols = a[f.columnsFrom] || [];
+                    if (!Array.isArray(obj[f.key])) obj[f.key] = [];
+                    while (obj[f.key].length < cols.length) obj[f.key].push('');
+                    return h('fieldset', { class: 'be-fieldset' }, h('legend', null, f.label),
+                        ...cols.map((c, i) => field(c.name || c.title || ('Kolumna ' + (i + 1)),
+                            textInput(obj[f.key][i], (v) => typed(obj[f.key], i, v), { maxlength: f.max }))),
+                        f.help ? h('p', { class: 'be-help' }, f.help) : null);
+                }
+                case 'repeater': return null;
+                default: return input(f, obj);
+            }
+        };
+        // Repeater, z którego biorą się komórki innych pól: usunięcie i przesunięcie elementu przesuwa też komórki.
+        const cellsOf = (repeaterKey) => d.fields.filter((r) => r.type === 'repeater')
+            .flatMap((r) => (r.fields || []).filter((c) => c.type === 'cells' && c.columnsFrom === repeaterKey).map((c) => [r.key, c.key]));
+        const out = [];
+        const simple = d.fields.filter((f) => f.type !== 'repeater');
+        if (simple.length) out.push(panelSection('Treść', ...simple.map((f) => control(f, a))));
+        for (const f of d.fields.filter((x) => x.type === 'repeater')) {
+            const arr = a[f.key] || (a[f.key] = []);
+            const linked = cellsOf(f.key);
+            const eachCells = (fn) => linked.forEach(([rk, ck]) => (a[rk] || []).forEach((row) => { if (Array.isArray(row[ck])) fn(row[ck]); }));
+            out.push(panelSection(f.label, f.minItems ? h('p', { class: 'be-help' }, `Co najmniej ${f.minItems}, najwyżej ${f.maxItems || 20}. Kolejność zmienisz strzałkami.`) : null));
+            arr.forEach((item, i) => out.push(panelSection(f.itemLabel + ' ' + (i + 1),
+                ...(f.fields || []).map((sf) => control(sf, item)),
+                itemButtons(b, arr, i, f.itemLabel, {
+                    min: f.minItems || 0,
+                    afterRemove: (at, len) => len ? 'section:' + f.itemLabel + ' ' + (Math.min(at, len - 1) + 1) : 'section:' + f.label,
+                    onRemove: (_, at) => eachCells((cells) => cells.splice(at, 1)),
+                    onMove: (from, to) => eachCells((cells) => { const [x] = cells.splice(from, 1); cells.splice(to, 0, x ?? ''); }),
+                }))));
+            if (arr.length < (f.maxItems || 20)) {
+                out.push(panelSection(null, h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: () => {
+                    pushHistory();
+                    arr.push(JSON.parse(JSON.stringify(d.blank?.[f.key] || {})));
+                    changed();
+                    renderSidebar({ focusKey: 'section:' + f.itemLabel + ' ' + arr.length });
+                    announce('Dodano: ' + f.itemLabel.toLowerCase() + ' ' + arr.length);
+                } }, icon('plus'), ' Dodaj: ' + f.itemLabel.toLowerCase())));
+            }
+        }
+        return out;
+    }
+
     function listEditor(b) {
         const tag = b.attrs.ordered ? 'ol' : 'ul';
         const el = h(tag, { contenteditable: 'true', 'data-be-editable': '', role: 'textbox', 'aria-multiline': 'true', 'aria-label': b.attrs.ordered ? 'Lista numerowana' : 'Lista punktowana', class: 'be-rich', 'data-placeholder': 'Element listy' });
@@ -3727,12 +3836,13 @@ function start(config) {
     const HEADING_LEVELS = [[2, 'H2 — sekcja'], [3, 'H3 — podsekcja'], [4, 'H4 — szczegół']];
     // Przesuwanie i usuwanie elementów bloku (zakładki, pytania, osoby, karty) — fokus zostaje przy przesuwanym elemencie,
     // po usunięciu idzie na nagłówek sekcji (nie na „Usuń” sąsiada).
-    function itemButtons(b, arr, i, noun, { min = 1, afterRemove = 'section:' + noun, onRemove = null } = {}) {
+    function itemButtons(b, arr, i, noun, { min = 1, afterRemove = 'section:' + noun, onRemove = null, onMove = null } = {}) {
         const key = (dir, n) => `${b.id}-${dir}-${n}`;
         const move = (to) => {
             pushHistory();
             const [x] = arr.splice(i, 1);
             arr.splice(to, 0, x);
+            onMove?.(i, to);
             markDirty(); rerenderBlock(b.id);
             const canUp = to > 0; const canDown = to < arr.length - 1;
             renderSidebar({ focusKey: to < i ? key(canUp ? 'up' : 'down', to) : key(canDown ? 'down' : 'up', to) });
@@ -4223,7 +4333,16 @@ function start(config) {
                     field('Wygląd', select(a.layout, LIST_LAYOUTS, (v) => set({ layout: v }))),
                     h('p', { class: 'be-help' }, 'Pokazuje tylko opublikowane aktualności; szkice, zaplanowane i zarchiwizowane są pomijane.')));
                 break;
-            default: break;
+            default:
+                if (def.structured) {
+                    const errs = S.blockErrors?.get(b.id);
+                    if (errs?.length) {
+                        parts.push(h('div', { class: 'be-warnings', role: 'alert' }, h('h3', {}, icon('circle-exclamation'), ' Popraw przed zapisem'),
+                            h('ul', {}, ...errs.map((m) => h('li', {}, m)))));
+                    }
+                    parts.push(...structuredForm(b, def.structured));
+                }
+                break;
         }
         if (!PART_OF[b.type]) parts.push(scheduleSection(b));
         parts.push(panelSection(null, h('div', { class: 'be-grid-2' },
@@ -4695,6 +4814,8 @@ function start(config) {
             });
             const json = await res.json().catch(() => ({}));
             if (res.status === 419) throw new Error('Sesja wygasła. Skopiuj zmiany i odśwież stronę.');
+            S.blockErrors = new Map();
+            if (res.status === 422 && json.blockErrors?.length) showBlockErrors(json.blockErrors);
             if (!res.ok) throw new Error(Object.values(json.errors || {})[0]?.[0] || json.message || 'Nie udało się zapisać zmian.');
             await saveNewsSettings();
             // Zmiany wprowadzone w trakcie zapisu nie były w wysłanych danych — zostają „niezapisane” i w kopii roboczej.
@@ -4724,6 +4845,27 @@ function start(config) {
         } finally {
             S.saving = false;
             updateTopbar();
+        }
+    }
+    // Błędy bloków strukturalnych z serwera (ścieżka „blocks.2.inner.0”): komunikaty przy bloku, pierwszy zaznaczony.
+    function showBlockErrors(list) {
+        for (const err of list) {
+            const parts = String(err.path).split('.').slice(1);
+            let blocks = S.blocks; let target = null;
+            for (let i = 0; i < parts.length; i++) {
+                if (parts[i] === 'inner') { blocks = target?.inner || []; continue; }
+                target = blocks[Number(parts[i])];
+                if (!target) break;
+            }
+            if (!target) continue;
+            S.blockErrors.set(target.id, [...(S.blockErrors.get(target.id) || []), err.message]);
+        }
+        const first = S.blockErrors.keys().next().value;
+        if (first) {
+            S.sidebarOpen = true;
+            S.sidebarTab = 'block';
+            S.selectedId = null;
+            selectBlock(first, { focusWrapper: true });
         }
     }
     window.addEventListener('beforeunload', (e) => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
