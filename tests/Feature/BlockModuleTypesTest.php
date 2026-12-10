@@ -32,10 +32,10 @@ class BlockModuleTypesTest extends TestCase
 
     public function test_wszystkie_moduly_sa_w_rejestrze_w_kategorii_modulow(): void
     {
-        foreach (['ctabuttons', 'accordionbox', 'pricelist', 'tilesinline', 'tilesetpick', 'formembed', 'gdprlist', 'recruitmentlist', 'tenderlist'] as $key) {
+        foreach (['infobox', 'ctabuttons', 'accordionbox', 'pricelist', 'tilesinline', 'tilesetpick', 'formembed', 'gdprlist', 'recruitmentlist', 'tenderlist'] as $key) {
             $type = BlockTypeRegistry::get($key);
             $this->assertNotNull($type, $key);
-            $this->assertSame('modules', $type->toEditor()['cat'], $key);
+            $this->assertSame($key === 'infobox' ? 'design' : 'modules', $type->toEditor()['cat'], $key);
         }
     }
 
@@ -64,6 +64,25 @@ class BlockModuleTypesTest extends TestCase
         $this->assertStringContainsString('justify-center', $html);
         $this->assertStringContainsString('href="/zapisy"', $html);
         $this->assertStringContainsString('(otwiera się w nowej karcie)', $html);
+    }
+
+    public function test_ramka_informacyjna_jak_z_kreatora(): void
+    {
+        $html = BlockRenderer::render([['type' => 'infobox', 'attrs' => [
+            'title' => 'Ważny termin', 'text' => "Zgłoszenia do 15 stycznia.\nPóźniej <b>nie</b>.",
+            'variant' => 'gold', 'icon' => 'warning', 'negative' => true,
+        ]]]);
+
+        $this->assertStringContainsString('class="cx-frame cx-gold is-neg not-prose" role="note"', $html);
+        $this->assertStringContainsString('fa-triangle-exclamation', $html);
+        $this->assertStringContainsString('<p class="cx-title">Ważny termin</p>', $html);
+        $this->assertStringContainsString('Później nie.', $html);
+        $this->assertStringNotContainsString('<b>', $html);
+
+        $fallback = BlockRenderer::render([['type' => 'infobox', 'attrs' => ['text' => 'Uwaga', 'variant' => 'fiolet', 'icon' => 'zla']]]);
+        $this->assertStringContainsString('cx-frame cx-blue', $fallback);
+        $this->assertStringContainsString('fa-exclamation', $fallback);
+        $this->assertSame('', BlockRenderer::render([['type' => 'infobox', 'attrs' => ['title' => 'Bez treści']]]));
     }
 
     public function test_akordeon_i_cennik(): void
