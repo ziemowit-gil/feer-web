@@ -166,12 +166,12 @@
   <div>
     <div class="bar" aria-hidden="true"></div>
     <h1>Darowizny i zbiórki<br>krok po kroku</h1>
-    <p class="lead">Moduł weCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
+    <p class="lead">Moduł SektorCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
     <p>Rozdziały od 1 do 23 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 24, jest dla administratora serwisu.</p>
   </div>
   <div class="meta">
     <p><strong>Autor:</strong> Ziemowit Gil</p>
-    <p><strong>Data:</strong> listopad 2026 · moduł weCMS „Darowizny i zbiórki” 1.0</p>
+    <p><strong>Data:</strong> listopad 2026 · moduł SektorCMS „Darowizny i zbiórki” 1.0</p>
     <p>Wersja online z klikalnym spisem treści: ziemowitgil.pl/instrukcje</p>
   </div>
 </div>
@@ -220,7 +220,7 @@
 
 <header class="web-head">
   <h1>Darowizny i zbiórki krok po kroku</h1>
-  <p class="lead">Moduł weCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
+  <p class="lead">Moduł SektorCMS do zbiórek online. Założysz w nim kampanię z formularzem wpłat, przyjmiesz wpłaty przez PayU, Tpay albo Przelewy24 (także co miesiąc), pokażesz numer konta z kodem QR i sprawdzisz całą wpłatę bez pieniędzy.</p>
   <p>Rozdziały od 1 do 23 są dla osób, które prowadzą zbiórki w panelu. Część techniczna, od rozdziału 24, jest dla administratora serwisu.</p>
   <p class="meta">Autor: Ziemowit Gil · listopad 2026</p>
   <dl class="facts">
@@ -236,9 +236,9 @@
 
 
     <div class="warn" role="note">
-      <p><span class="box-title">Ważne: to duży moduł z osobną licencją</span>Moduł „Darowizny i zbiórki” działa z weCMS, ale jest tak zwanym dużym modułem: zastępuje albo rozbudowuje funkcję wbudowaną w CMS. Obsługuje prawdziwe płatności, więc nieumiejętna obsługa może coś popsuć, na przykład przełączenie bramki na produkcję bez płatności testowej albo wyłączenie modułu w trakcie zbiórki.</p>
+      <p><span class="box-title">Ważne: to duży moduł z osobną licencją</span>Moduł „Darowizny i zbiórki” działa z SektorCMS, ale jest tak zwanym dużym modułem: zastępuje albo rozbudowuje funkcję wbudowaną w CMS. Obsługuje prawdziwe płatności, więc nieumiejętna obsługa może coś popsuć, na przykład przełączenie bramki na produkcję bez płatności testowej albo wyłączenie modułu w trakcie zbiórki.</p>
       <ul>
-        <li>Moduł wymaga <strong>osobnej licencji</strong>, której licencja weCMS nie obejmuje. Działa na kluczu szyny danych (tak zwanym kluczu licencji) i potrzebuje wpisów w pliku konfiguracyjnym serwera <code>.env</code>.</li>
+        <li>Moduł wymaga <strong>osobnej licencji</strong>, której licencja SektorCMS nie obejmuje. Działa na kluczu szyny danych (tak zwanym kluczu licencji) i potrzebuje wpisów w pliku konfiguracyjnym serwera <code>.env</code>.</li>
         <li>Zamówienie wymaga <strong>odrębnej umowy i faktury</strong>. Każde wdrożenie jest dostosowywane do serwisu i ma swoją <strong>opłatę wdrożeniową</strong>.</li>
         <li><strong>Instalację i pierwszą konfigurację przeprowadza producent.</strong> Powody opisuje rozdział <a href="#o-module">O module</a>.</li>
         <li>Później każdą zmianę bramek i maili sprawdzaj najpierw w trybie testowym, a przed większymi zmianami rób kopię zapasową.</li>
@@ -249,7 +249,7 @@
     <div class="tip"><p><span class="box-title">W skrócie</span>Ten moduł przejmuje całą część serwisu: zbieranie pieniędzy. Ma własne dane (zbiórki, wpłaty, darczyńców), zastępuje stronę „Wesprzyj nas” i łączy się z operatorem płatności. Dlatego jest dużym modułem.</p>
     <p>Pierwszy raz uruchamia go producent, bo zna wszystkie miejsca, których moduł dotyka. Ustawia go raz i sprawdza płatnością testową, zanim wpłaci pierwszy darczyńca. Organizacja nie ryzykuje zgubionych wpłat ani zepsutej strony i od razu zajmuje się zbiórką.</p></div>
     <h3>Mały i duży moduł</h3>
-    <p>Moduły weCMS dzielą się na małe i duże. Mały moduł wprowadza drobne zmiany i działa na typach treści, które CMS już ma: dokłada na przykład nowy blok albo nowy widok istniejących stron. Duży moduł zastępuje albo rozbudowuje funkcję wbudowaną w CMS i ma własne dane.</p>
+    <p>Moduły SektorCMS dzielą się na małe i duże. Mały moduł wprowadza drobne zmiany i działa na typach treści, które CMS już ma: dokłada na przykład nowy blok albo nowy widok istniejących stron. Duży moduł zastępuje albo rozbudowuje funkcję wbudowaną w CMS i ma własne dane.</p>
     <p>„Darowizny i zbiórki” zastępuje wbudowane zbiórki i darowizny, czyli stronę „Wesprzyj nas” oraz dotychczasowe „Zbiórki” i „Wpłaty” w panelu. Rozbudowuje też edytor blokowy, Strony i stronę główną.</p>
     <h3>Co potrafi</h3>
     <ul>
@@ -271,7 +271,7 @@
       <li>W menu panelu pojawia się sekcja „Zbiórki online”, a stare „Zbiórki” i „Wpłaty” znikają. Strony dostają zakładkę „Strony techniczne”, a edytor blokowy grupę bloków „Zbiórki online”.</li>
       <li>Strona „Wesprzyj nas” pokazuje zbiórkę z modułu, a stary formularz darowizny do niej przekierowuje. Na stronie głównej może się pojawić pasek zbiórki.</li>
       <li>Moduł ma własne tabele w bazie (kampanie, wpłaty, darczyńcy). Kopia zapasowa bazy jest przez to większa i zawiera dane osobowe darczyńców.</li>
-      <li>Moduł korzysta z kilku miejsc w kodzie CMS, więc przy aktualizacji weCMS producent sprawdza, czy działa dalej.</li>
+      <li>Moduł korzysta z kilku miejsc w kodzie CMS, więc przy aktualizacji SektorCMS producent sprawdza, czy działa dalej.</li>
       <li>Wpłaty cykliczne, przypomnienia o kartach i maile idą w tle, przez harmonogram zadań i kolejkę na serwerze. Strona nie zwalnia przez to w zauważalny sposób.</li>
       <li>Wyłączenie modułu da się cofnąć. Panel i „Wesprzyj nas” wracają wtedy do stanu sprzed instalacji, a dane zbiórek zostają w bazie.</li>
     </ul>
@@ -294,7 +294,7 @@
       <thead><tr><th scope="col">Co przygotować</th><th scope="col">Po co</th><th scope="col">Gdzie dalej</th></tr></thead>
       <tbody>
         <tr><td>Konto administratora w CMS</td><td>administrator przejmuje moduł po pierwszej konfiguracji: ustawia licencję i nadaje dostęp innym osobom</td><td><a href="#dostep">Dostęp użytkowników</a></td></tr>
-        <tr><td>Licencja modułu (basic albo PRO) i ustalone wdrożenie</td><td>bez ważnej licencji nie założysz kampanii; licencja jest osobna od licencji weCMS i może być przypisana do domeny serwisu; wdrożenie (dostosowanie do serwisu) jest płatne osobno</td><td><a href="#start">Włączenie i licencja</a></td></tr>
+        <tr><td>Licencja modułu (basic albo PRO) i ustalone wdrożenie</td><td>bez ważnej licencji nie założysz kampanii; licencja jest osobna od licencji SektorCMS i może być przypisana do domeny serwisu; wdrożenie (dostosowanie do serwisu) jest płatne osobno</td><td><a href="#start">Włączenie i licencja</a></td></tr>
         <tr><td>Umowa z operatorem płatności (PayU, Tpay albo Przelewy24)</td><td>bez niej nie przyjmiesz wpłat online; do testów wystarczą klucze sandbox albo testowy dostawca płatności</td><td><a href="#oferta-ngo">Zapytanie o ofertę dla NGO</a></td></tr>
         <tr><td>Dane organizacji: nazwa, adres, KRS, NIP</td><td>trafiają do e-maili z podziękowaniem i do potwierdzenia PDF</td><td><a href="#teksty">Teksty i języki</a></td></tr>
         <tr><td>Numer rachunku bankowego (IBAN)</td><td>do wpłat przelewem bez prowizji i kodu QR na stronie zbiórki</td><td><a href="#kampania">Nowa kampania</a></td></tr>
@@ -322,7 +322,7 @@
 
     <h2 id="start">4. Włączenie modułu i licencja</h2>
     <p>Moduł nie jest wbudowany w CMS. Pierwszą instalację i konfigurację robi producent. Technicznie moduł włącza się w <strong>System → Instalacja modułów</strong> (najpierw „Zainstaluj”, potem „Aktywuj”) albo poleceniami opisanymi w <a href="#t-wdrozenie">części technicznej</a>. Po aktywacji w menu pojawia się <strong>Zbiórki online</strong>.</p>
-    <p>Moduł ma osobną licencję, niezależną od licencji weCMS. Działa na kluczu szyny danych (kluczu licencji), który producent wpisuje przy wdrożeniu razem z ustawieniami w pliku <code>.env</code> serwera (lista w rozdziale <a href="#zmienne">Wykaz zmiennych</a>). Wdrożenie modułu w serwisie jest każdorazowo dostosowywane i płatne osobno (opłata wdrożeniowa). Licencja ma dwa plany:</p>
+    <p>Moduł ma osobną licencję, niezależną od licencji SektorCMS. Działa na kluczu szyny danych (kluczu licencji), który producent wpisuje przy wdrożeniu razem z ustawieniami w pliku <code>.env</code> serwera (lista w rozdziale <a href="#zmienne">Wykaz zmiennych</a>). Wdrożenie modułu w serwisie jest każdorazowo dostosowywane i płatne osobno (opłata wdrożeniowa). Licencja ma dwa plany:</p>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Plan</th><th scope="col">Co obejmuje</th></tr></thead>
       <tbody>
@@ -403,7 +403,7 @@
     <p>Tak samo edytujesz <strong>stronę po płatności</strong> i <strong>stronę zarządzania wpłatami cyklicznymi</strong>: Ustawienia i licencja → Strony modułu.</p>
     <p>Treść leży w nieopublikowanych Stronach CMS z tytułem „[Zbiórki online] …”. Moduł pokazuje je sam, a CMS chroni je przed publikacją i usunięciem (niżej). Edytor blokowy wymaga dostępu do Stron.</p>
     <h3>Strony techniczne w drzewie Stron</h3>
-    <div class="tip"><p><span class="box-title">Osobny moduł, wymagany przez darowizny</span>Grupę „Strony techniczne” dodaje osobny, mały moduł weCMS „Strony techniczne” (<code>technical_pages</code>), wbudowany i włączony od razu. Moduł „Darowizny i zbiórki” go wymaga: bez niego strony zbiórek trafiłyby do drzewa jako zwykłe strony serwisu i łatwo byłoby je przenieść, opublikować albo usunąć. Dopóki darowizny są włączone, CMS nie pozwoli wyłączyć „Stron technicznych”. Moduł ma własną instrukcję, „Strony techniczne w weCMS”, na ziemowitgil.pl/instrukcje.</p></div>
+    <div class="tip"><p><span class="box-title">Osobny moduł, wymagany przez darowizny</span>Grupę „Strony techniczne” dodaje osobny, mały moduł SektorCMS „Strony techniczne” (<code>technical_pages</code>), wbudowany i włączony od razu. Moduł „Darowizny i zbiórki” go wymaga: bez niego strony zbiórek trafiłyby do drzewa jako zwykłe strony serwisu i łatwo byłoby je przenieść, opublikować albo usunąć. Dopóki darowizny są włączone, CMS nie pozwoli wyłączyć „Stron technicznych”. Moduł ma własną instrukcję, „Strony techniczne w SektorCMS”, na ziemowitgil.pl/instrukcje.</p></div>
     <p>W panelu <strong>Treści → Strony</strong> jest zakładka <strong>Strony techniczne</strong> z liczbą stron, obok „Strony Nawigator” i „Strony lista”. Pokazuje treść każdej zbiórki w każdym języku, stronę po płatności i stronę zarządzania wpłatami cyklicznymi. W Nawigatorze te same strony są na dole drzewa, w zwijanej grupie „Strony techniczne → Zbiórki online”. Na zwykłej liście Stron ich nie ma, ale wyszukiwarka je znajduje.</p>
     <p>Strony techniczne są chronione:</p>
     <ul>
@@ -685,7 +685,7 @@
       <thead><tr><th scope="col">Zmienna</th><th scope="col">Domyślnie</th><th scope="col">Znaczenie</th></tr></thead>
       <tbody>
         <tr><td><code>DONATIONS_LICENSE_KEY</code></td><td>puste</td><td>klucz licencji modułu; klucz wpisany w panelu ma pierwszeństwo</td></tr>
-        <tr><td><code>DONATIONS_LICENSE_URL</code></td><td>adres panelu licencji weCMS</td><td>adres serwera weryfikacji licencji</td></tr>
+        <tr><td><code>DONATIONS_LICENSE_URL</code></td><td>adres panelu licencji SektorCMS</td><td>adres serwera weryfikacji licencji</td></tr>
         <tr><td><code>DONATIONS_LICENSE_TIMEOUT</code></td><td><code>5</code></td><td>limit czasu zapytania o licencję, w sekundach</td></tr>
         <tr><td><code>DONATIONS_LICENSE_PANEL</code></td><td><code>false</code></td><td><code>true</code> włącza ustawianie planu i daty ważności licencji w panelu</td></tr>
         <tr><td><code>DONATIONS_PLAN</code></td><td>puste</td><td><code>basic</code> albo <code>pro</code> wymuszone na instalacji testowej; w produkcji (<code>APP_ENV=production</code>) nie działa</td></tr>
@@ -781,7 +781,7 @@ Dziękuję i pozdrawiam
         <tr><th scope="row">Powiadomienie operatora (webhook, IPN)</th><td>Wiadomość, którą operator wysyła do serwisu po zmianie statusu płatności. Moduł sprawdza jej podpis i dopiero wtedy oznacza wpłatę jako opłaconą.</td></tr>
         <tr><th scope="row">Webhook wychodzący</th><td>Wiadomość, którą moduł wysyła do innego systemu (np. Mautic albo CRM) po każdej nowej wpłacie. Podpisana kluczem HMAC.</td></tr>
         <tr><th scope="row">Idempotencja</th><td>Ochrona przed podwójnym zaksięgowaniem: to samo powiadomienie operatora, wysłane kilka razy, zmienia wpłatę tylko raz.</td></tr>
-        <tr><th scope="row">Licencja basic i PRO</th><td>Dwa plany licencji modułu, osobnej od licencji weCMS. Basic wystarcza do wpłat jednorazowych z jedną bramką. PRO dodaje m.in. wpłaty cykliczne, kilka bramek, PDF, XLSX i kreator układów. Wpłaty działają zawsze, także bez ważnej licencji.</td></tr>
+        <tr><th scope="row">Licencja basic i PRO</th><td>Dwa plany licencji modułu, osobnej od licencji SektorCMS. Basic wystarcza do wpłat jednorazowych z jedną bramką. PRO dodaje m.in. wpłaty cykliczne, kilka bramek, PDF, XLSX i kreator układów. Wpłaty działają zawsze, także bez ważnej licencji.</td></tr>
         <tr><th scope="row">Opłata wdrożeniowa</th><td>Jednorazowa opłata za dostosowanie modułu do serwisu (wygląd, operator płatności, teksty, maile). Każde wdrożenie jest robione pod konkretny serwis; opłata jest osobna od licencji.</td></tr>
         <tr><th scope="row">Klucz szyny danych (klucz licencji)</th><td>Klucz, którym moduł potwierdza licencję u producenta. Wpisuje go producent przy wdrożeniu, razem z ustawieniami w pliku <code>.env</code> serwera.</td></tr>
         <tr><th scope="row">Plik .env</th><td>Plik konfiguracyjny serwera z ustawieniami, których nie zmienia się w panelu (np. tryb licencji, poczta, kolejka). Błąd w nim może wyłączyć cały serwis, dlatego edytuje go producent albo administrator serwera.</td></tr>
@@ -867,7 +867,7 @@ Dziękuję i pozdrawiam
     </table></div>
 
     <h2 id="t-zmiany">25. Co moduł zmienia względem wersji bez modułu</h2>
-    <p>Poniżej pełna lista zmian w bazie, na stronie i w plikach CMS. Gdy moduł jest wyłączony, zmiany w plikach CMS nic nie robią i weCMS działa jak wersja bez modułu.</p>
+    <p>Poniżej pełna lista zmian w bazie, na stronie i w plikach CMS. Gdy moduł jest wyłączony, zmiany w plikach CMS nic nie robią i SektorCMS działa jak wersja bez modułu.</p>
     <h3>Baza danych</h3>
     <p>Moduł nie zmienia struktury istniejących tabel CMS. Dodaje 14 własnych tabel z przedrostkiem <code>dn_</code> (przedrostek jest potrzebny, bo CMS ma już własne tabele <code>campaigns</code> i <code>donations</code>; te zostają nietknięte razem z danymi dawnych zbiórek):</p>
     <div class="table-wrap"><table>
@@ -925,7 +925,7 @@ Dziękuję i pozdrawiam
     <h3>Wpływ na działanie CMS</h3>
     <ul>
       <li>Wydajność: Pasek zbiórki jest wstawiany do HTML-a tylko przy włączonym pasku i tylko w odpowiedziach HTML (bez panelu, bez stron modułu). Ochrona stron technicznych dodaje jedno zapytanie przy zapisie Strony. Lista Stron i drzewo pytają moduł o identyfikatory stron technicznych raz na żądanie.</li>
-      <li>Aktualizacje weCMS: Pliki z tabeli wyżej różnią się od wersji bez modułu. Aktualizacja CMS, która je nadpisze bez tych zmian, wyłączy bloki w „Wstaw”, grupę „Strony techniczne” i zastąpienie „Wesprzyj nas”; same wpłaty i panel modułu działają dalej. Po aktualizacji trzeba też przebudować JS (<code>npm run build</code>).</li>
+      <li>Aktualizacje SektorCMS: Pliki z tabeli wyżej różnią się od wersji bez modułu. Aktualizacja CMS, która je nadpisze bez tych zmian, wyłączy bloki w „Wstaw”, grupę „Strony techniczne” i zastąpienie „Wesprzyj nas”; same wpłaty i panel modułu działają dalej. Po aktualizacji trzeba też przebudować JS (<code>npm run build</code>).</li>
       <li>Bezpieczeństwo: Adres powiadomień operatorów jest publiczny, ale przyjmuje tylko wiadomości z poprawnym podpisem i każdą księguje raz. Treści z edytora maili i bloków przechodzą przez białą listę HTML. Klucze bramek są w bazie zaszyfrowane kluczem aplikacji.</li>
       <li>Kopie zapasowe i RODO: Tabele <code>dn_*</code> zawierają dane osobowe darczyńców, więc obejmują je kopie bazy i zasady przechowywania danych organizacji.</li>
       <li>Serwer: Moduł wymaga działającego <code>schedule:run</code> (wpłaty cykliczne, przypomnienia, sprawdzanie licencji) i kolejki (maile, webhook wychodzący).</li>
