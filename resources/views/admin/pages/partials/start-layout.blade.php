@@ -6,9 +6,11 @@
 --}}
 @php
     $startPatterns = collect(\App\Support\BlockPatterns::all())->groupBy('cat');
-    $startTemplates = \App\Models\ContentTemplate::where('type', 'page')->orderBy('name')->get(['id', 'name', 'data'])
+    $startTemplates = \App\Models\ContentTemplate::where('type', 'page')->orderBy('name')->get()
         ->filter(fn ($t) => ! empty($t->data['blocks']) || trim((string) ($t->data['content'] ?? '')) !== '');
-    $startSelected = old('start_layout', request('uklad') ? 'wzor:'.request('uklad') : '');
+    // ?uklad=klucz-wzorca albo ?uklad=szablon:ID (link „Nowa strona z tym szablonem” w Szablonach treści).
+    $startUklad = (string) request('uklad', '');
+    $startSelected = old('start_layout', $startUklad === '' ? '' : (str_starts_with($startUklad, 'szablon:') ? $startUklad : 'wzor:'.$startUklad));
 @endphp
 <div class="mt-3 rounded-md bg-white p-4" data-start-layout>
     <label for="start_layout" class="block text-sm font-bold text-ink">
@@ -32,7 +34,7 @@
         @if ($startTemplates->isNotEmpty())
             <optgroup label="Zapisane szablony stron">
                 @foreach ($startTemplates as $t)
-                    <option value="szablon:{{ $t->id }}" data-desc="Szablon zapisany w panelu — treść jak w szablonie." @selected($startSelected === 'szablon:'.$t->id)>{{ $t->name }}</option>
+                    <option value="szablon:{{ $t->id }}" data-desc="{{ $t->description ?: 'Szablon zapisany w panelu — treść jak w szablonie.' }}" @selected($startSelected === 'szablon:'.$t->id)>{{ $t->name }}</option>
                 @endforeach
             </optgroup>
         @endif

@@ -10,6 +10,7 @@ use App\Models\Attachment;
 class JobOffer extends Model
 {
     use \App\Models\Concerns\LogsActivity;
+    use \App\Models\Concerns\HasExpiry;
     use \App\Models\Concerns\RedirectsOldSlug;
     use \App\Models\Concerns\HasSzoForm;
 
@@ -42,7 +43,7 @@ class JobOffer extends Model
         'contact_name', 'contact_email',
         'application_url', 'application_cta_label', 'szo_form_slug', 'form_definition_id', 'apply_note', 'grant_condition',
         'offer_deadline', 'task_period',
-        'audience', 'is_published', 'closes_at', 'order', 'archived_at',
+        'audience', 'is_published', 'closes_at', 'order', 'archived_at', 'expiry_action',
     ];
 
     protected $casts = [
@@ -82,9 +83,7 @@ class JobOffer extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_published', true)
-            ->where(function (Builder $q) {
-                $q->whereNull('closes_at')->orWhereDate('closes_at', '>=', now());
-            })
+            ->notExpired()
             ->orderBy('order')
             ->latest('id');
     }
@@ -114,6 +113,9 @@ class JobOffer extends Model
     /** Dokąd prowadzi przycisk: formularz z SZO na tej stronie, zewnętrzny formularz albo e-mail kontaktowy. */
     public function applyHref(): ?string
     {
+        if ($this->isClosed()) {
+            return null;
+        }
         if ($this->applicationForm()) {
             return '#aplikuj-formularz';
         }
@@ -127,7 +129,18 @@ class JobOffer extends Model
 
     public function isClosed(): bool
     {
-        return $this->closes_at !== null && $this->closes_at->isPast();
+        // Termin obowiązuje do końca dnia (Europe/Warsaw) — tak samo jak na listach (HasExpiry).
+        return $this->isExpired();
+    }
+
+    public function expiryColumn(): string
+    {
+        return 'closes_at';
+    }
+
+    public function expiryNoticeSubject(): string
+    {
+        return 'ta oferta pracy zakończyła się';
     }
 
     /** Publiczny adres — cel przekierowania 301 ze starego adresu po zmianie sluga (RedirectsOldSlug). */

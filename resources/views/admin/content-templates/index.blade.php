@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4 flex items-center justify-between">
-        <p class="text-sm text-muted">Zapisane szablony do szybkiego wypełniania nowych treści.</p>
+        <p class="text-sm text-muted">Zapisane szablony do szybkiego wypełniania nowych treści. Szablony stron to gotowe układy bloków: wybierasz je przy tworzeniu strony albo wstawiasz w edytorze blokowym („Dodaj z szablonu”). Układ zapiszesz z dowolnej strony w drzewie stron („Zapisz układ jako szablon”).</p>
     </div>
 
     @if ($templates->isEmpty())
@@ -28,10 +28,33 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($group as $template)
                             <tr>
-                                <td class="px-4 py-3 font-medium">{{ $template->name }}</td>
+                                <td class="px-4 py-3">
+                                    <span class="font-medium">{{ $template->name }}</span>
+                                    @if ($template->description)
+                                        <span class="block text-xs text-muted">{{ $template->description }}</span>
+                                    @endif
+                                    @if ($template->blockCount())
+                                        <span class="block text-xs text-muted">Bloki: {{ $template->blockCount() }}</span>
+                                    @endif
+                                    <details class="mt-1">
+                                        <summary class="cursor-pointer text-xs font-bold text-brand-dark">Zmień nazwę i opis</summary>
+                                        <form method="POST" action="{{ route('admin.szablony.update', $template) }}" class="mt-2 space-y-2">
+                                            @csrf
+                                            @method('PUT')
+                                            <label for="tpl-name-{{ $template->id }}" class="block text-xs font-bold text-ink">Nazwa</label>
+                                            <input type="text" id="tpl-name-{{ $template->id }}" name="name" required maxlength="120" value="{{ $template->name }}" class="w-full rounded border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark">
+                                            <label for="tpl-desc-{{ $template->id }}" class="block text-xs font-bold text-ink">Opis</label>
+                                            <input type="text" id="tpl-desc-{{ $template->id }}" name="description" maxlength="300" value="{{ $template->description }}" class="w-full rounded border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark">
+                                            <button type="submit" class="rounded bg-brand-dark px-3 py-1.5 text-xs font-bold text-white hover:bg-ink">Zapisz</button>
+                                        </form>
+                                    </details>
+                                </td>
                                 <td class="px-4 py-3 text-muted">{{ $template->created_at->format('d.m.Y') }}</td>
                                 <td class="px-4 py-3">
-                                    <div class="flex justify-end">
+                                    <div class="flex items-center justify-end gap-4">
+                                        @if ($type === 'page' && \Illuminate\Support\Facades\Route::has('admin.podstrony.create'))
+                                            <a href="{{ route('admin.podstrony.create', ['uklad' => 'szablon:'.$template->id]) }}" class="text-sm font-bold text-brand-dark underline underline-offset-2 hover:no-underline">Nowa strona z tym szablonem</a>
+                                        @endif
                                         <form method="POST" action="{{ route('admin.szablony.destroy', $template) }}"
                                             onsubmit="return confirm('Usunąć szablon „{{ $template->name }}”?');">
                                             @csrf

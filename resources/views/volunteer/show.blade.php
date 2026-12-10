@@ -14,7 +14,7 @@
 
 @php
     // Formularz z SZO na tej stronie ma pierwszeństwo przed zewnętrznym linkiem.
-    $applyForm = $ad->szoForm();
+    $applyForm = $ad->isClosed() ? null : $ad->szoForm();
     $external = filled($ad->application_url) && ! $applyForm;
 @endphp
 

@@ -28,7 +28,8 @@ class VolunteerController extends Controller
     public function show(VolunteerAd $ad)
     {
         // Nieopublikowane/przeterminowane oferty nie są publicznie dostępne.
-        abort_unless($ad->is_published && ! $ad->isClosed(), 404);
+        // Po terminie oferta zostaje pod swoim adresem z banerem o zakończeniu (bez zgłaszania się).
+        abort_unless($ad->is_published, 404);
 
         $view = \App\Models\SiteSetting::current()->site_template === 'feer' ? 'volunteer.show-feer' : 'volunteer.show';
 
