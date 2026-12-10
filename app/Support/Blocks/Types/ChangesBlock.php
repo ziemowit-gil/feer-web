@@ -7,9 +7,8 @@ use App\Support\Blocks\Field;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * „Nowości i zmiany 2027”: landing z wprowadzeniem i CTA, kaflami z liczbą zmian, filtrami (Wszystkie / Oferta / Dokumenty),
- * kartami zmian (Jaka zmiana, Było 2026 → Jest 2027, Dlaczego, Obowiązuje od, Pobierz dokument), osią kwartałów
- * i końcowym wezwaniem do działania. Pozycje pochodzą z modułu (App\Models\OfferDocumentChange), więc blok zapisuje
+ * „Nowości i zmiany 2027”: wstęp, zdanie z liczbą zmian, filtry (czego i kogo dotyczy), lista w kolumnach
+ * (Zmiana | Co się zmienia z Było 2026 → Jest 2027 | Dlaczego | Od kiedy + plik), kwartały i zakończenie. Pozycje pochodzą z modułu (App\Models\OfferDocumentChange), więc blok zapisuje
  * shortcode [zmiany-2027:…] z ustawieniami, a lista składa się przy wyświetlaniu strony (zmiana w panelu od razu widać).
  */
 class ChangesBlock extends ModuleBlock
@@ -37,7 +36,7 @@ class ChangesBlock extends ModuleBlock
 
     public function description(): string
     {
-        return 'Landing ze zmianami w ofercie szkoleniowej i dokumentach na 2027 rok: kafle z liczbami, filtry (czego i kogo dotyczy), karty z porównaniem i plikami do pobrania.';
+        return 'Prosta strona ze zmianami w ofercie szkoleniowej i dokumentach na 2027 rok: filtry (czego i kogo dotyczy), lista w kolumnach z porównaniem i plikami do pobrania.';
     }
 
     public function keywords(): array
@@ -52,11 +51,10 @@ class ChangesBlock extends ModuleBlock
             Field::level('level', 'Poziom nagłówka', 2),
             Field::textarea('lead', 'Wprowadzenie (opcjonalnie)', 800)
                 ->default('Zebraliśmy w jednym miejscu wszystko, co zmienia się w naszej ofercie szkoleniowej i w dokumentach od 2027 roku.'),
-            Field::text('cta_label', 'Przycisk główny: napis (opcjonalnie)', 80)->default('Zobacz wszystkie zmiany')
-                ->help('Bez adresu przycisk przewija do listy zmian.'),
-            Field::url('cta_url', 'Przycisk główny: adres (opcjonalnie)'),
-            Field::toggle('show_tiles', 'Kafle z liczbą zmian (oferta, dokumenty, nowości)', true),
-            Field::toggle('show_highlights', 'Wyróżnione zmiany nad listą', true),
+            Field::text('cta_label', 'Przycisk pod wstępem: napis (opcjonalnie)', 80)
+                ->help('Przycisk pokazuje się, gdy ma napis i adres, np. „Zobacz ofertę szkoleń”.'),
+            Field::url('cta_url', 'Przycisk pod wstępem: adres (opcjonalnie)'),
+            Field::toggle('show_tiles', 'Zdanie z liczbą zmian (oferta, dokumenty)', true),
             Field::select('filter', 'Na start pokazuj', ['all' => 'Wszystkie', 'offer' => 'Oferta szkoleniowa 2027', 'document' => 'Zmiany w dokumentach'], 'all'),
             Field::select('audience', 'Na start pokazuj odbiorców', ['all' => 'Wszystkich', 'institutions' => 'Instytucje i firmy', 'individuals' => 'Osoby prywatne'], 'all'),
             Field::toggle('show_timeline', 'Oś kwartałów 2027 (co i kiedy wchodzi)', true),
