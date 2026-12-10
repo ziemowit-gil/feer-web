@@ -429,7 +429,7 @@ class SiteSettingController extends Controller
                 // Szablony płatne (config/editions.php) — ta sama zasada: zapisany zostaje.
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if ($value !== SiteSetting::current()->site_template && ! \App\Support\Edition::allowsTemplate((string) $value)) {
-                        $fail('Ten szablon jest dostępny w wersji płatnej weCMS.');
+                        $fail('Ten szablon jest dostępny w wersji płatnej SektorCMS.');
                     }
                 },
             ],

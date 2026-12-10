@@ -94,7 +94,7 @@ final class Edition
     /** Komunikat dla zablokowanej akcji (panel i formularze publiczne). */
     public static function lockedMessage(string $feature): string
     {
-        return '„'.self::label($feature).'” jest dostępne w wersji płatnej weCMS. '
+        return '„'.self::label($feature).'” jest dostępne w wersji płatnej SektorCMS. '
             .'Dotychczasowe treści możesz przeglądać, ale nie możesz ich zmieniać ani dodawać nowych.';
     }
 

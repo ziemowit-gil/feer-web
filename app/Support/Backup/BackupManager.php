@@ -217,7 +217,7 @@ class BackupManager
         $zip->close();
 
         if (! is_array($manifest) || ($manifest['app'] ?? null) !== 'weCMS' || (int) ($manifest['format'] ?? 0) > self::FORMAT) {
-            throw new RuntimeException('Archiwum nie jest kopią zapasową weCMS albo pochodzi z nowszej wersji.');
+            throw new RuntimeException('Archiwum nie jest kopią zapasową SektorCMS albo pochodzi z nowszej wersji.');
         }
 
         return $manifest;
