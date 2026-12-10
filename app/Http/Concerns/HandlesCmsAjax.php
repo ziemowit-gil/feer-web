@@ -41,7 +41,7 @@ trait HandlesCmsAjax
         $this->cmsAjaxData = [];
 
         if ($request->header('X-WECMS-Request') !== '1') {
-            return $this->cmsAjaxError('To nie jest żądanie AJAX weCMS.', 400);
+            return $this->cmsAjaxError('To nie jest żądanie AJAX SektorCMS.', 400);
         }
 
         $handler = (string) $request->header('X-WECMS-Handler', '');

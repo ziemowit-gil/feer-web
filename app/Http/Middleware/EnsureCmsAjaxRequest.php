@@ -15,7 +15,7 @@ class EnsureCmsAjaxRequest
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->header('X-WECMS-Request') !== '1') {
-            return response()->json(['ok' => false, 'message' => 'To nie jest żądanie AJAX weCMS.', 'errors' => (object) [], 'flash' => []], 400);
+            return response()->json(['ok' => false, 'message' => 'To nie jest żądanie AJAX SektorCMS.', 'errors' => (object) [], 'flash' => []], 400);
         }
 
         $response = $next($request);

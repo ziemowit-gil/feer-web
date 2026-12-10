@@ -112,7 +112,7 @@ class CleanTalkGuard
         $result = (new self)->send([
             'method_name' => 'check_message',
             'auth_key' => $key,
-            'message' => 'Test połączenia weCMS',
+            'message' => 'Test połączenia SektorCMS',
             'sender_nickname' => 'Test',
             'sender_email' => self::TEST_SPAM_EMAIL,
             'sender_ip' => '127.0.0.1',
