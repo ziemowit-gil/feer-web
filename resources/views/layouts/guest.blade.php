@@ -47,7 +47,7 @@
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Wróć do strony głównej
         </a>
         <p class="mt-8 text-xs text-muted">
-            © {{ date('Y') }} {{ $siteSettings->site_name }} · <span style="font-family:'Pacifico',cursive">We</span>CMS
+            © {{ date('Y') }} {{ $siteSettings->site_name }} · <span style="font-family:'Pacifico',cursive">Sektor</span>CMS
         </p>
     </div>
 </body>

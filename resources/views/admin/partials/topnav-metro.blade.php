@@ -33,7 +33,7 @@
             @else
                 <span class="mt-brand-logo mt-brand-initial" aria-hidden="true">{{ mb_substr($siteSettings->site_name, 0, 1) }}</span>
             @endif
-            <span class="mt-brand-name"><span style="font-family:'Pacifico',cursive">We</span><span style="font-family:'Pacifico',cursive;font-weight:300">CMS</span><span class="sr-only"> — pulpit</span></span>
+            <span class="mt-brand-name"><span style="font-family:'Pacifico',cursive">Sektor</span><span style="font-family:'Pacifico',cursive;font-weight:300">CMS</span><span class="sr-only"> — pulpit</span></span>
         </a>
 
         {{-- Edytowana witryna: ikona zaraz za logo (dawny pasek „Edytujesz: …” nad treścią). Po najechaniu albo fokusie
