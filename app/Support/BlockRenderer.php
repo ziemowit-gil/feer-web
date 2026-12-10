@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Support\Blocks\BlockTypeRegistry;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -116,7 +117,7 @@ class BlockRenderer
                 continue;
             }
             $type = (string) ($block['type'] ?? '');
-            if (! in_array($type, self::TYPES, true)) {
+            if (! self::isKnownType($type)) {
                 continue;
             }
             if ($allowed !== null && ! in_array($type, $allowed, true)) {
@@ -333,8 +334,15 @@ class BlockRenderer
                 'items' => AccessibilityPictograms::normalizeItems($a['items'] ?? []),
             ],
             'shortcode' => ['code' => preg_match('/^\[[a-z0-9_-]+(?::[^\]\r\n]{1,200})?\]$/i', $str('code', 220)) ? $str('code', 220) : ''],
-            default => [],
+            // Bloki strukturalne z rejestru (App\Support\Blocks): schemat pól typu czyści atrybuty.
+            default => BlockTypeRegistry::get($type)?->normalize($a) ?? [],
         };
+    }
+
+    /** Typ wbudowany (TYPES) albo blok strukturalny z rejestru. */
+    public static function isKnownType(string $type): bool
+    {
+        return in_array($type, self::TYPES, true) || BlockTypeRegistry::get($type) !== null;
     }
 
     /** Jednowierszowy tekst bez znaczników (białe znaki zwinięte do spacji). */
@@ -635,7 +643,8 @@ class BlockRenderer
                 return '<p>'.MaterialList::shortcode($a).'</p>';
         }
 
-        return '';
+        // Blok strukturalny: widok Blade typu (pusty, gdy blok ma błędy walidacji).
+        return BlockTypeRegistry::get($b['type'])?->render($a) ?? '';
     }
 
     /**

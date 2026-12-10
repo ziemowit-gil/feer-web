@@ -959,6 +959,45 @@ html.no-animations .nav-mega-panel { transition: none !important; }
 .prose .content-card:hover .content-card-link { color: var(--color-brand-dark); text-decoration: underline; }
 .prose .content-card-link:focus-visible { outline: none; }
 .prose .content-card-link:focus-visible::after { outline: 3px solid var(--color-brand-dark); outline-offset: -3px; }
+
+/* Bloki strukturalne (App\Support\Blocks): „Cytat z autorem” — płasko, lewa krawędź w kolorze marki, cytat większą czcionką,
+   autor pogrubiony w kolorze tekstu, funkcja #374151 (≥ 9:1 na brand-light). Zdjęcie ozdobne (alt="", nazwisko obok). */
+.prose .content-testimonial { margin: 1.5rem 0; padding: 1.25rem 1.5rem; border-left: 4px solid var(--color-brand, #1e6dff); background: var(--color-brand-light, #e8f0ff); border-radius: 0 0.5rem 0.5rem 0; }
+.prose .content-testimonial-quote { margin: 0; padding: 0; border: 0; font-size: 1.125rem; line-height: 1.6; font-style: normal; color: var(--color-ink, #1d1d1a); quotes: "„" "”"; }
+.prose .content-testimonial-quote p { margin: 0 0 0.75rem; }
+.prose .content-testimonial-quote p:first-child::before { content: open-quote; }
+.prose .content-testimonial-quote p:last-child { margin-bottom: 0; }
+.prose .content-testimonial-quote p:last-child::after { content: close-quote; }
+.prose .content-testimonial-author { display: flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0; font-size: 1rem; color: var(--color-ink, #1d1d1a); }
+.prose .content-testimonial-photo { width: 4rem; height: 4rem; margin: 0; flex: none; border-radius: 9999px; object-fit: cover; }
+.prose .content-testimonial-meta { display: flex; flex-direction: column; gap: 0.125rem; }
+.prose .content-testimonial-name { font-weight: 700; }
+.prose .content-testimonial-role { font-size: 0.9375rem; color: #374151; }
+.prose .content-testimonial-source { font-size: 0.9375rem; color: var(--color-brand-dark, #1752bf); text-decoration: underline; }
+.prose .content-testimonial-source:hover { color: var(--color-ink, #1d1d1a); }
+.prose .content-testimonial-source:focus-visible { outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
+@media (forced-colors: active) { .prose .content-testimonial { border: 1px solid CanvasText; border-left-width: 4px; } }
+
+/* „Tabela porównawcza”: płaska tabela z cienkimi liniami wierszy, nagłówki kolumn pogrubione; wyróżniona kolumna na brand-light
+   z górną krawędzią marki (stan dodatkowo w tekście dla czytnika). „Tak” = ptaszek brand-dark, „Nie” = kreska #4b5563 (oba ≥ 4,5:1).
+   Szeroka tabela przewija się w swoim regionie (fokus z klawiatury), strona nie przewija się w poziomie (WCAG 1.4.10). */
+.prose .content-comparison { margin: 1.5rem 0; }
+.prose .content-comparison-title { margin: 0 0 1rem; }
+.prose .content-comparison-scroll { overflow-x: auto; }
+.prose .content-comparison-scroll:focus-visible { outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; }
+.prose table.content-comparison-table { width: 100%; margin: 0; border-collapse: collapse; }
+.prose .content-comparison-table th, .prose .content-comparison-table td { padding: 0.75rem 1rem; border: 0; border-bottom: 1px solid #d1d5db; text-align: center; vertical-align: middle; }
+.prose .content-comparison-table thead th { font-weight: 700; color: var(--color-ink, #1d1d1a); border-bottom: 2px solid var(--color-ink, #1d1d1a); }
+.prose .content-comparison-table tbody th { text-align: left; font-weight: 600; }
+.prose .content-comparison-table .is-highlight { background: var(--color-brand-light, #e8f0ff); }
+.prose .content-comparison-table thead th.is-highlight { border-top: 4px solid var(--color-brand, #1e6dff); color: var(--color-brand-dark, #1752bf); }
+.prose .content-comparison-mark { font-size: 1.25rem; font-weight: 700; line-height: 1; }
+.prose .content-comparison-table .is-yes .content-comparison-mark { color: var(--color-brand-dark, #1752bf); }
+.prose .content-comparison-table .is-no .content-comparison-mark { color: #4b5563; }
+@media (forced-colors: active) {
+    .prose .content-comparison-table th, .prose .content-comparison-table td { border: 1px solid CanvasText; }
+    .prose .content-comparison-table thead th.is-highlight { border-top-width: 4px; }
+}
 .prose .content-file-desc { font-size: 0.875rem; color: var(--color-muted); }
 
 /* Wymiary banerów: baner sekcji ma stałą wysokość 7rem (112 px; na telefonie 5rem), więc kilka pod rzędem jest równych —
