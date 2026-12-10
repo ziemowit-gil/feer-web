@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Instalator weCMS</title>
+<title>Instalator SektorCMS</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
@@ -34,7 +34,7 @@ tailwind.config = {
         <div class="mb-10">
             <div class="flex items-center gap-2 text-white">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-sm font-black">W</span>
-                <span class="text-lg font-extrabold tracking-tight">weCMS</span>
+                <span class="text-lg font-extrabold tracking-tight">SektorCMS</span>
                 <span class="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
                     v{{ config('app.version', '1.0') }}
                 </span>
@@ -70,7 +70,7 @@ tailwind.config = {
         </nav>
 
         <div class="mt-auto text-xs text-white/30">
-            &copy; {{ date('Y') }} FEER &middot; weCMS
+            &copy; {{ date('Y') }} FEER &middot; SektorCMS
         </div>
     </aside>
 
@@ -101,7 +101,7 @@ tailwind.config = {
             <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-100">
                 <div class="mb-8 text-center">
                     <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-brand text-4xl font-black text-white shadow-lg">W</div>
-                    <h1 class="text-3xl font-extrabold text-gray-900">Witamy w weCMS</h1>
+                    <h1 class="text-3xl font-extrabold text-gray-900">Witamy w SektorCMS</h1>
                     <p class="mt-2 text-gray-500">System zarządzania treścią dla fundacji i NGO.</p>
                     <span class="mt-3 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-brand">
                         Wersja {{ config('app.version', '1.0') }}
@@ -143,7 +143,7 @@ tailwind.config = {
             @php $allPass = collect($requirements)->every(fn($r) => $r['pass']); @endphp
             <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-100">
                 <h1 class="mb-1 text-2xl font-extrabold text-gray-900">Wymagania systemowe</h1>
-                <p class="mb-6 text-sm text-gray-500">Sprawdzamy czy serwer spełnia minimalne wymagania weCMS.</p>
+                <p class="mb-6 text-sm text-gray-500">Sprawdzamy, czy serwer ma wszystko, czego potrzebuje SektorCMS.</p>
 
                 <div class="divide-y divide-gray-100 rounded-xl border border-gray-100 overflow-hidden mb-6">
                     @foreach ($requirements as $req)
@@ -472,7 +472,7 @@ tailwind.config = {
                 <button type="submit"
                     class="w-full rounded-xl bg-brand py-3.5 text-sm font-extrabold text-white shadow transition hover:bg-brand-dark">
                     <i class="fa-solid fa-rocket mr-2"></i>
-                    Zainstaluj weCMS
+                    Zainstaluj SektorCMS
                 </button>
             </form>
 
@@ -482,8 +482,8 @@ tailwind.config = {
                 <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
                     <i class="fa-solid fa-circle-check text-4xl text-green-500"></i>
                 </div>
-                <h1 class="mb-2 text-3xl font-extrabold text-gray-900">Instalacja zakończona!</h1>
-                <p class="mb-8 text-gray-500">weCMS jest gotowy do działania. Zaloguj się do panelu i zacznij budować serwis.</p>
+                <h1 class="mb-2 text-3xl font-extrabold text-gray-900">Gotowe</h1>
+                <p class="mb-8 text-gray-500">SektorCMS działa. Zaloguj się do panelu i dodaj pierwsze treści.</p>
 
                 <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
                     <a href="{{ route('admin.dashboard') }}"
