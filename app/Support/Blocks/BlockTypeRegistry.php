@@ -2,11 +2,20 @@
 
 namespace App\Support\Blocks;
 
+use App\Support\Blocks\Types\AccordionBlock;
 use App\Support\Blocks\Types\ComparisonBlock;
+use App\Support\Blocks\Types\CtaButtonsBlock;
 use App\Support\Blocks\Types\EuFundingBlock;
 use App\Support\Blocks\Types\FaqBlock;
+use App\Support\Blocks\Types\FormEmbedBlock;
+use App\Support\Blocks\Types\GdprClausesBlock;
+use App\Support\Blocks\Types\PricingBlock;
+use App\Support\Blocks\Types\RecruitmentsBlock;
 use App\Support\Blocks\Types\ScheduleBlock;
+use App\Support\Blocks\Types\TendersBlock;
 use App\Support\Blocks\Types\TestimonialBlock;
+use App\Support\Blocks\Types\TileSetBlock;
+use App\Support\Blocks\Types\TilesBlock;
 
 /**
  * Rejestr typów bloków strukturalnych. BlockRenderer przyjmuje, czyści i renderuje każdy zarejestrowany typ,
@@ -22,6 +31,16 @@ final class BlockTypeRegistry
         ScheduleBlock::class,
         EuFundingBlock::class,
         FaqBlock::class,
+        // Moduły z klasycznego edytora jako bloki (zamiast kreatora i shortcode'ów).
+        CtaButtonsBlock::class,
+        AccordionBlock::class,
+        PricingBlock::class,
+        TilesBlock::class,
+        TileSetBlock::class,
+        FormEmbedBlock::class,
+        GdprClausesBlock::class,
+        RecruitmentsBlock::class,
+        TendersBlock::class,
     ];
 
     /** @var array<string, BlockType>|null */
