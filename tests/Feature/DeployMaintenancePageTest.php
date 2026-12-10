@@ -7,8 +7,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Strona 503 pokazywana podczas ./deploy.sh (artisan down --render="errors::503"): okienko w stylu stron serwisowych
- * („Przerwa techniczna”, „Witryna w budowie”), nadal samodzielne (bez zasobów z zewnątrz), z odliczaniem zgodnym z paskiem
+ * Strona 503 pokazywana podczas ./deploy.sh (artisan down --render="errors::503"): płaski, czysty układ w kolorach marki,
+ * samodzielny (bez zasobów z zewnątrz), z odliczaniem zgodnym z paskiem
  * również przy ograniczonym ruchu i z kontrastem ≥ 4,5:1.
  */
 class DeployMaintenancePageTest extends TestCase
@@ -40,23 +40,22 @@ class DeployMaintenancePageTest extends TestCase
         $this->assertStringContainsString('<html lang="pl">', $html);
     }
 
-    public function test_page_looks_like_the_other_service_pages(): void
+    public function test_page_is_flat_and_clean(): void
     {
         $html = $this->html();
 
-        // Okienko: wyśrodkowana karta z obramowaniem, zaokrągleniem i cieniem jak „Przerwa techniczna”.
-        $this->assertStringContainsString('border-radius: 1rem', $html);
-        $this->assertStringContainsString('box-shadow: 0 10px 40px rgba(0, 0, 0, .06)', $html);
-        $this->assertStringContainsString('text-align: center', $html);
-        $this->assertStringContainsString('linear-gradient(135deg, var(--brand-light), #fff)', $html);
-        // Okrągła ikona i ilustrowane tło (z własnym podpisem zamiast „w budowie”).
-        $this->assertStringContainsString('width: 4.5rem; height: 4.5rem', $html);
-        $this->assertStringContainsString('border-radius: 9999px', $html);
-        $this->assertStringContainsString('cb-backdrop', $html);
-        $this->assertStringContainsString('>wgrywamy zmiany</text>', $html);
-        $this->assertStringNotContainsString('>w budowie</text>', $html);
-        // Karta leży nad tłem (reguła z partiala dotyczy bezpośredniego dziecka <body>).
-        $this->assertMatchesRegularExpression('/<body>.*<main>/s', $html);
+        // Płasko: bez karty z ramką i cieniem, bez ilustrowanego tła i gradientu; pasek postępu na całą szerokość u góry.
+        $this->assertStringNotContainsString('box-shadow', $html);
+        $this->assertStringNotContainsString('border-radius', $html);
+        $this->assertStringNotContainsString('linear-gradient', $html);
+        $this->assertStringNotContainsString('cb-backdrop', $html);
+        $this->assertMatchesRegularExpression('/<body>\s*<div class="progress" aria-hidden="true">/', $html);
+        // Pomarańczowy akcent marki pod nagłówkiem i nazwa systemu w stopce.
+        $this->assertStringContainsString('--accent: #ea8f00', $html);
+        $this->assertStringContainsString('<span class="accent" aria-hidden="true"></span>', $html);
+        $this->assertStringContainsString('<footer><div class="wrap">SektorCMS</div></footer>', $html);
+        // Bez logo witryny: nazwa tekstem.
+        $this->assertStringContainsString('<p class="site">', $html);
     }
 
     public function test_backdrop_label_defaults_to_under_construction_for_other_pages(): void
@@ -81,7 +80,7 @@ class DeployMaintenancePageTest extends TestCase
         $html = $this->html();
 
         // Animacja CSS tylko bez ograniczenia ruchu; przy ograniczonym pasek przesuwa skrypt razem z odliczaniem.
-        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce) { .icon svg, .progress span { animation: none; } }', $html);
+        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce) { .progress span { animation: none; } }', $html);
         $this->assertStringNotContainsString('.progress span { width: 100%; }', $html);
         $this->assertStringContainsString("bar = document.querySelector('.progress span')", $html);
         $this->assertStringContainsString("bar.style.width = Math.min(100, (total - Math.max(left, 0)) / total * 100) + '%';", $html);
@@ -100,9 +99,9 @@ class DeployMaintenancePageTest extends TestCase
         $ink = $this->cssColor($html, '--ink');
 
         $this->assertGreaterThanOrEqual(7.0, Color::contrast('#ffffff', $brand), 'Biały napis na przycisku');
-        $this->assertGreaterThanOrEqual(4.5, Color::contrast($brand, $light), 'Ikona na jasnym kółku');
-        $this->assertGreaterThanOrEqual(4.5, Color::contrast($muted, '#ffffff'), 'Podpis i odliczanie na karcie');
-        $this->assertGreaterThanOrEqual(7.0, Color::contrast($ink, '#ffffff'), 'Treść na karcie');
+        $this->assertGreaterThanOrEqual(4.5, Color::contrast($brand, $light), 'Napis w kolorze marki na jasnym tle');
+        $this->assertGreaterThanOrEqual(4.5, Color::contrast($muted, '#ffffff'), 'Odliczanie na białym');
+        $this->assertGreaterThanOrEqual(7.0, Color::contrast($ink, '#ffffff'), 'Treść na białym');
         // Najechany przycisk: biały na kolorze tekstu (ciemny).
         $this->assertGreaterThanOrEqual(7.0, Color::contrast('#ffffff', $ink));
     }
