@@ -1,5 +1,5 @@
 {{--
-    Pasek systemu pod treścią BIP (wszystkie witryny): znak weCMS i informacja, w jakim systemie prowadzony jest Biuletyn.
+    Pasek systemu pod treścią BIP (wszystkie witryny): znak SektorCMS i informacja, w jakim systemie prowadzony jest Biuletyn.
     Nad stopką witryny, poza siatką BIP. Kontrast: #374151 na bieli 10,3:1; znak dekoracyjny (aria-hidden w partialu).
 --}}
 <div class="bip-credit">

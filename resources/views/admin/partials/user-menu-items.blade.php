@@ -1,4 +1,4 @@
-{{-- Pozycje menu konta (profil, powiadomienia, dokumentacja, O weCMS, powrót do strony, wylogowanie) — w menu bocznym
+{{-- Pozycje menu konta (profil, powiadomienia, dokumentacja, O SektorCMS, powrót do strony, wylogowanie) — w menu bocznym
      i w górnym menu stylu Metro (w panelu i na stronie publicznej — tam bez „Wróć do strony”). Zmienne: $authUser, $roleLabel. --}}
 <div class="border-b border-gray-100 px-3 py-2">
     <p class="truncate font-semibold text-ink">{{ $authUser?->name ?: $authUser?->email }}</p>
@@ -19,7 +19,7 @@
     </a>
 @endif
 <a href="{{ route('admin.o-cms') }}" role="menuitem" class="flex items-center gap-3 px-3 py-2 text-ink hover:bg-gray-50 hover:text-brand-dark">
-    <i class="fa-solid fa-circle-info w-4 text-center text-gray-400" aria-hidden="true"></i> O weCMS
+    <i class="fa-solid fa-circle-info w-4 text-center text-gray-400" aria-hidden="true"></i> O SektorCMS
 </a>
 @unless ($tnPublic ?? false)
 <a href="{{ admin_site_home() }}" role="menuitem" class="flex items-center gap-3 border-t border-gray-100 px-3 py-2 text-ink hover:bg-gray-50 hover:text-brand-dark">
@@ -33,5 +33,5 @@
     </button>
 </form>
 <p class="border-t border-gray-100 px-3 py-2 text-[11px] text-muted">
-    Napędzane przez <a href="{{ route('admin.o-cms') }}" class="font-bold hover:text-ink">weCMS</a> · <a href="mailto:ziemowit.gil@gmail.com" class="hover:text-ink">Ziemowit Gil</a>
+    Napędzane przez <a href="{{ route('admin.o-cms') }}" class="font-bold hover:text-ink">SektorCMS</a> · <a href="mailto:ziemowit.gil@gmail.com" class="hover:text-ink">Ziemowit Gil</a>
 </p>

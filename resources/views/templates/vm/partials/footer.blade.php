@@ -96,7 +96,7 @@
                 {{ $siteSettings->site_name }} | Wszelkie prawa zastrzeżone &copy; {{ now()->year }}
                 @if ($siteSettings->show_cms_credit ?? true)
                     <span class="block opacity-60 transition-opacity hover:opacity-100 focus-within:opacity-100 sm:inline">
-                        <span class="hidden sm:inline">&middot;</span> Napędzane przez <span class="font-bold">weCMS</span>
+                        <span class="hidden sm:inline">&middot;</span> Napędzane przez <span class="font-bold">SektorCMS</span>
                         &middot; Projekt i wykonanie <a href="mailto:ziemowit.gil@gmail.com" class="{{ $vmFooterLink }}">Ziemowit Gil</a>
                     </span>
                 @endif

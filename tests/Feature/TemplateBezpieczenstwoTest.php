@@ -49,7 +49,7 @@ class TemplateBezpieczenstwoTest extends TestCase
         $this->assertStringContainsString('<a href="/o-nas">Żyjemy pod nadzorem</a>', $html);
         $this->assertStringNotContainsString('alert(1)', $html);
         $this->assertStringContainsString('id="bz-help-title"', $html);
-        $this->assertStringContainsString('Napędzane przez <strong>weCMS</strong>', $html);
+        $this->assertStringContainsString('Napędzane przez <strong>SektorCMS</strong>', $html);
         $this->assertStringContainsString('Sprawdzimy stan bezpieczeństwa.', $html);
         $this->assertStringContainsString('fa-solid fa-shield-halved', $html);
         $this->assertStringContainsString('class="bz-header bz-scope"', $html);

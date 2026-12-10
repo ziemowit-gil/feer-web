@@ -105,7 +105,7 @@
                 </ul>
             </nav>
             @if ($siteSettings->show_cms_credit ?? true)
-                {{-- Jak w szablonie Kreatywnych: znak weCMS i autor (ustawienie „Pokaż nazwę CMS w stopce”). --}}
+                {{-- Jak w szablonie Kreatywnych: znak SektorCMS i autor (ustawienie „Pokaż nazwę CMS w stopce”). --}}
                 <p class="pt-credit">
                     @include('partials.wecms-mark', ['bg' => '#fff6ef', 'fg' => '#b83a07'])
                     <a href="https://ziemowitgil.pl" target="_blank" rel="noopener">Projekt i wykonanie: Ziemowit Gil<span class="sr-only"> (otwiera się w nowej karcie)</span></a>

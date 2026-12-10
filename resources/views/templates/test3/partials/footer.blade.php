@@ -44,7 +44,7 @@
 
     <div class="z3-foot-bar">
         <div class="z3-wrap z3-foot-bar-in">
-            <span>&copy; {{ now()->year }} {{ $siteSettings->site_name }}@if ($siteSettings->show_cms_credit ?? true) &middot; Napędzane przez weCMS @endif</span>
+            <span>&copy; {{ now()->year }} {{ $siteSettings->site_name }}@if ($siteSettings->show_cms_credit ?? true) &middot; Napędzane przez SektorCMS @endif</span>
             @if ($siteSettings->cookie_banner_enabled ?? true)
                 <button type="button" data-cookie-settings>Ustawienia cookies</button>
             @endif
