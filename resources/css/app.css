@@ -1377,16 +1377,16 @@ p.phone-reveal-number { text-decoration: none; }
 .pictograms-credit a:hover, .pictograms-credit a:focus-visible { color: #111827; text-decoration-thickness: 2px; }
 
 /* Blok „Nowości i zmiany 2027” (blocks/changes2027): prosto i płasko, bez kafli i paneli. Tekst #1d1d1a, linki #1752bf
-   (kontrast ≥ 4,5:1 także na tle hover), fokus 3 px, cele ≥ 44 px, lista w kolumnach od 900 px, niżej pionowo z podpisami. */
+   (kontrast ≥ 4,5:1 także na tle hover), fokus 3 px, cele ≥ 32 px (WCAG 2.5.8: 24 px), rozmiary w em (przełącznik „A” skaluje całość), lista w kolumnach od 900 px, niżej pionowo z podpisami. */
 .content-changes { margin: 0 0 2rem; color: #1d1d1a; line-height: 1.6; }
-.content-changes-lead { margin: 0 0 1.5rem; max-width: 46rem; font-size: 1.125rem; }
+.content-changes-lead { margin: 0 0 1.25rem; max-width: 46rem; }
 .content-changes .content-changes-link, .content-changes .content-changes-link:visited { color: #1752bf; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .content-changes .content-changes-link:hover { color: #1d1d1a; }
 .content-changes a:focus-visible, .content-changes button:focus-visible { outline: 3px solid #1d1d1a; outline-offset: 2px; }
-.content-changes-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin-bottom: 0.25rem; }
-.content-changes-filter-label { min-width: 8rem; font-weight: 700; }
+.content-changes-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-bottom: 0.25rem; font-size: 0.875em; }
+.content-changes-filter-label { min-width: 7.5em; font-weight: 700; }
 .content-changes-filters { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.content-changes .content-changes-filter { min-height: 44px; padding: 0.5rem 0.875rem; border-radius: 0.375rem; background: transparent; color: #1752bf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.content-changes .content-changes-filter { min-height: 32px; padding: 0.25em 0.625em; border-radius: 0.375rem; background: transparent; color: #1752bf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .content-changes .content-changes-filter:hover { background: #e8f0ff; }
 .content-changes .content-changes-filter[aria-pressed="true"] { background: #1d1d1a; color: #fff; text-decoration: none; }
 .content-changes .content-changes-filter[aria-pressed="true"]::before { content: "✓ "; }
@@ -1396,13 +1396,13 @@ p.phone-reveal-number { text-decoration: none; }
 .content-changes-row + .content-changes-row { box-shadow: 0 -1px 0 #d1d5db; }
 .content-changes-row:target { background: #e8f0ff; }
 .content-changes-row > div + div { margin-top: 0.75rem; }
-.content-changes-row-title { margin: 0 0 0.25rem; font-size: 1.125rem; line-height: 1.35; font-weight: 800; color: #1d1d1a; }
-.content-changes-meta { margin: 0; font-size: 0.9375rem; color: #374151; }
-.content-changes-label { margin: 0; font-size: 0.875rem; font-weight: 700; color: #374151; }
+.content-changes-row-title { margin: 0 0 0.25rem; font-size: 1.0625em; line-height: 1.35; font-weight: 800; color: #1d1d1a; }
+.content-changes-meta { margin: 0; font-size: 0.875em; color: #374151; }
+.content-changes-label { margin: 0; font-size: 0.8125em; font-weight: 700; color: #374151; }
 .content-changes-text { margin: 0 0 0.5rem; }
 .content-changes-closing { margin: 2rem 0 0; }
 @media (min-width: 900px) {
-    .content-changes-head { display: grid; grid-template-columns: 1.2fr 1.6fr 1.6fr 0.9fr; gap: 1.5rem; margin-top: 1rem; padding-bottom: 0.5rem; font-size: 0.875rem; font-weight: 700; color: #374151; box-shadow: 0 1px 0 #1d1d1a; }
+    .content-changes-head { display: grid; grid-template-columns: 1.2fr 1.6fr 1.6fr 0.9fr; gap: 1.5rem; margin-top: 1rem; padding-bottom: 0.5rem; font-size: 0.8125em; font-weight: 700; color: #374151; box-shadow: 0 1px 0 #1d1d1a; }
     .content-changes-list { margin-top: 0; }
     .content-changes-row { display: grid; grid-template-columns: 1.2fr 1.6fr 1.6fr 0.9fr; gap: 1.5rem; }
     .content-changes-row > div + div { margin-top: 0; }
