@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Project;
 use App\Models\SiteSetting;
 use App\Support\BlockRenderer;
+use App\Support\Blocks\BlockTypeRegistry;
 use App\Support\BlockSummary;
 use App\Support\ClassicInserts;
 use App\Support\EditorPermissions;
@@ -318,13 +319,25 @@ class BlockEditorController extends Controller
         abort_unless(collect(self::TARGETS)->contains(fn ($t) => $user->canAccessModule($t['module'])), 403);
 
         $data = $this->validateJson($request, [
-            'code' => ['required_without:html', 'nullable', 'string', 'max:220', 'regex:/^\[[a-z0-9_-]+(?::[^\]\r\n]{1,200})?\]$/i'],
-            'html' => ['required_without:code', 'nullable', 'string', 'max:200000'],
+            'code' => ['required_without_all:html,block', 'nullable', 'string', 'max:220', 'regex:/^\[[a-z0-9_-]+(?::[^\]\r\n]{1,200})?\]$/i'],
+            'html' => ['required_without_all:code,block', 'nullable', 'string', 'max:200000'],
+            // Blok strukturalny (App\Support\Blocks): podgląd z widoku Blade typu i lista błędów.
+            'block' => ['required_without_all:code,html', 'nullable', 'array'],
+            'block.type' => ['required_with:block', 'string', 'max:40'],
+            'block.attrs' => ['nullable', 'array'],
             // Strona, dla której liczyć „bieżącą stronę" listy podstron ([podstrony]).
             'page_id' => ['nullable', 'integer'],
         ], [
             'code.regex' => 'Nieprawidłowy shortcode. Wpisz go w nawiasach kwadratowych, np. [formularz:nazwa].',
         ]);
+
+        if (is_array($data['block'] ?? null)) {
+            $type = BlockTypeRegistry::get((string) $data['block']['type']);
+            abort_unless($type !== null, 422, 'Nieznany typ bloku.');
+            $attrs = $type->normalize((array) ($data['block']['attrs'] ?? []));
+
+            return response()->json(['html' => $type->render($attrs), 'errors' => $type->errors($attrs)]);
+        }
 
         if (filled($data['page_id'] ?? null)) {
             SubpageList::setContextPage(Page::query()->forCurrentSite()->find($data['page_id']));
@@ -458,6 +471,8 @@ class BlockEditorController extends Controller
                 'patterns' => \App\Support\BlockPatterns::forEditor(),
                 // Bloki modułów (np. „Zbiórki online”) jako osobna grupa w „Wstaw”.
                 'moduleBlocks' => \App\Support\EditorBlocks::forEditor($record),
+                // Bloki strukturalne (App\Support\Blocks): schemat pól, z którego edytor buduje formularz w panelu bocznym.
+                'structured' => (object) BlockTypeRegistry::forEditor(),
                 'urls' => [
                     'save' => $updateUrl,
                     'view' => $this->publicUrl($type, $record),
@@ -504,6 +519,15 @@ class BlockEditorController extends Controller
             'meta_description' => ['nullable', 'string', 'max:500'],
             'blocks' => ['present', 'array', 'max:'.BlockRenderer::MAX_BLOCKS],
         ]);
+
+        // Bloki strukturalne z błędami (np. cytat bez autora) nie przechodzą — edytor zaznacza blok i pokazuje komunikat.
+        if ($blockErrors = BlockTypeRegistry::validate($data['blocks'])) {
+            return response()->json([
+                'message' => $blockErrors[0]['message'],
+                'errors' => ['blocks' => array_column($blockErrors, 'message')],
+                'blockErrors' => $blockErrors,
+            ], 422);
+        }
 
         $blocks = BlockRenderer::normalize($data['blocks']);
         // Typy bloków spoza uprawnień grupy: nowy taki blok nie przechodzi, istniejący zostaje nietknięty.

@@ -81,7 +81,7 @@ class EditorPermissions
     /** Typy bloków, które grupa może dostać (części kontenerów — kolumna, zakładka — idą razem z kontenerem). */
     public static function blockTypeOptions(): array
     {
-        return collect(BlockSummary::TYPES)
+        return collect(BlockSummary::types())
             ->reject(fn ($v, $type) => in_array($type, ['column', 'tab'], true))
             ->map(fn ($v) => $v[0])
             ->all();
