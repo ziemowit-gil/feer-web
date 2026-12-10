@@ -106,13 +106,14 @@ class AdminMetroStyleTest extends TestCase
         preg_match_all('/\sid="([A-Za-z][\w:.-]*)"/', $html, $ids);
         $this->assertSame([], array_keys(array_filter(array_count_values($ids[1]), fn ($n) => $n > 1)), 'powtórzone id');
 
-        // Style: na szerokim ekranie pasek boczny znika, menu przyklejone, kafle po dwa w bloku.
+        // Style: na szerokim ekranie pasek boczny znika, menu przyklejone, pozycje grupy jako zwarta lista z ikoną i nazwą.
         $this->assertStringContainsString('body.nav-top .admin-sidebar { display: none !important; }', $html);
-        $this->assertStringContainsString('.admin-metro .mt-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))', $html);
-        // Kafle równe: jedna wysokość, a pozycja z podpozycjami zajmuje cały rząd (kafel + lista obok), nie rozciąga sąsiadów.
-        $this->assertStringContainsString('min-height: 5.5rem; padding: .625rem .75rem;', $html);
-        $this->assertStringContainsString('.admin-metro .mt-cell.has-children { grid-column: 1 / -1;', $html);
-        $this->assertStringContainsString('.admin-metro .mt-cell.has-children > .mt-tile { align-self: start; }', $html);
+        $this->assertStringContainsString('.admin-metro .mt-tiles { display: flex; flex-direction: column;', $html);
+        $this->assertStringContainsString('grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr))', $html);
+        $this->assertStringContainsString('align-items: center; gap: .625rem; min-height: 2.5rem;', $html);
+        $this->assertStringNotContainsString('min-height: 5.5rem', $html);
+        // Podpozycje wcięte pod pozycją nadrzędną.
+        $this->assertStringContainsString('.admin-metro .mt-children { display: flex; flex-direction: column; margin: 0 0 .25rem 2.375rem;', $html);
         $this->assertStringContainsString('class="mt-cell has-children"', $nav);
         $this->assertStringContainsString("topActive() { return this.topNav && window.matchMedia('(min-width: 1024px)').matches; }", $html);
 
