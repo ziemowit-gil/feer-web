@@ -523,6 +523,7 @@
 
     @include('admin.partials.default-editor-prompt')
     @include('admin.partials.contrast-mode-badge')
+    <x-wecms-flash />
 
     @stack('scripts')
     <script>requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('admin-ready'); }); });</script>

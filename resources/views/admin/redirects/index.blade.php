@@ -3,11 +3,16 @@
 @section('title', 'Przekierowania 301')
 
 @section('content')
-    <div class="max-w-4xl space-y-6">
+    {{-- data-request-url: wspólny adres handlerów AJAX (HandlesCmsAjax) dla formularza, filtra i przycisków listy. --}}
+    <div class="max-w-4xl space-y-6" data-request-url="{{ route('admin.przekierowania.ajax') }}">
         <p class="text-sm text-muted">Stałe przekierowania (301) — przydatne po zmianie adresów lub przeprowadzce. Ścieżka źródłowa to adres na tej stronie (np. <code>/stary-adres</code>), cel to ścieżka <code>/nowy</code> lub pełny URL. Przekierowania wchodzą też do paczki eksportu treści.</p>
 
         {{-- Dodawanie --}}
-        <form method="POST" action="{{ route('admin.przekierowania.store') }}" class="p-5 rounded-md bg-white">
+        <form method="POST" action="{{ route('admin.przekierowania.store') }}" class="p-5 rounded-md bg-white"
+            data-request="onCreate"
+            data-request-include="#redirects-q"
+            data-request-update="#redirects-rows: 'admin.redirects.partials.list', #redirects-count: 'admin.redirects.partials.count'"
+            data-request-reset>
             @csrf
             <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <div>
@@ -40,6 +45,18 @@
             <span class="text-xs text-muted">Kolumny CSV: <code>from_path, to_url, is_active</code>.</span>
         </div>
 
+        {{-- Filtr: lista odświeża się podczas pisania (onFilter), wynik ogłasza region statusu. --}}
+        <div class="flex flex-wrap items-end gap-3">
+            <div class="grow">
+                <label for="redirects-q" class="mb-1 block text-sm font-bold">Szukaj przekierowań</label>
+                <input type="search" id="redirects-q" name="q" autocomplete="off" placeholder="np. /stary-adres"
+                    class="w-full rounded border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark"
+                    data-request="onFilter"
+                    data-request-update="#redirects-rows: 'admin.redirects.partials.list', #redirects-count: 'admin.redirects.partials.count'">
+            </div>
+            <p id="redirects-count" role="status" aria-live="polite" class="pb-2 text-sm text-muted">@include('admin.redirects.partials.count')</p>
+        </div>
+
         {{-- Lista --}}
         <div class="overflow-x-auto rounded-md bg-white">
             <table class="w-full text-left text-sm">
@@ -52,27 +69,8 @@
                         <th class="px-4 py-3 text-right">Akcje</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse ($redirects as $r)
-                        <tr>
-                            <form method="POST" action="{{ route('admin.przekierowania.update', $r) }}" id="redirect-{{ $r->id }}">@csrf @method('PUT')</form>
-                            <td class="px-4 py-3"><input form="redirect-{{ $r->id }}" type="text" name="from_path" value="{{ $r->from_path }}" class="w-full rounded border-gray-500 font-mono text-xs focus:border-brand-dark focus:ring-brand-dark"></td>
-                            <td class="px-4 py-3"><input form="redirect-{{ $r->id }}" type="text" name="to_url" value="{{ $r->to_url }}" class="w-full rounded border-gray-500 font-mono text-xs focus:border-brand-dark focus:ring-brand-dark"></td>
-                            <td class="px-4 py-3"><input form="redirect-{{ $r->id }}" type="checkbox" name="is_active" value="1" {{ $r->is_active ? 'checked' : '' }} class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark"></td>
-                            <td class="px-4 py-3 text-muted">{{ $r->hits }}</td>
-                            <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-3">
-                                    <button form="redirect-{{ $r->id }}" type="submit" class="text-brand-dark hover:text-ink" title="Zapisz"><i class="fa-solid fa-floppy-disk"></i></button>
-                                    <form method="POST" action="{{ route('admin.przekierowania.destroy', $r) }}" onsubmit="return confirm('Usunąć przekierowanie {{ $r->from_path }}?');">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="text-muted hover:text-red-600" title="Usuń" aria-label="Usuń"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        @include('admin.partials.empty-state', ['icon' => 'fa-signs-post', 'title' => 'Nie ma jeszcze przekierowań', 'text' => 'Przekierowania 301 tworzą się same, gdy zmienisz adres opublikowanej strony.', 'colspan' => 5])
-                    @endforelse
+                <tbody id="redirects-rows" class="divide-y divide-gray-100">
+                    @include('admin.redirects.partials.list')
                 </tbody>
             </table>
         </div>
