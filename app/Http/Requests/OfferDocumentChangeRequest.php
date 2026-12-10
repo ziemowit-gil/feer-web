@@ -19,6 +19,7 @@ class OfferDocumentChangeRequest extends FormRequest
         return [
             'scope' => ['required', Rule::in(array_keys(OfferDocumentChange::SCOPES))],
             'change_type' => ['required', Rule::in(array_keys(OfferDocumentChange::TYPES))],
+            'audience' => ['required', Rule::in(array_keys(OfferDocumentChange::AUDIENCES))],
             'title' => ['required', 'string', 'max:255'],
             'what_changed' => ['required', 'string', 'max:3000'],
             'state_2026' => ['nullable', 'string', 'max:1000'],
@@ -37,7 +38,7 @@ class OfferDocumentChangeRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'scope' => 'zakres', 'change_type' => 'rodzaj zmiany', 'title' => 'tytuł', 'what_changed' => 'jaka zmiana',
+            'scope' => 'zakres', 'change_type' => 'rodzaj zmiany', 'audience' => 'kogo dotyczy', 'title' => 'tytuł', 'what_changed' => 'jaka zmiana',
             'state_2026' => 'było w 2026', 'state_2027' => 'jest w 2027', 'why_changed' => 'dlaczego',
             'effective_from' => 'obowiązuje od', 'quarter' => 'kwartał', 'media_id' => 'plik z biblioteki',
             'document_url' => 'adres dokumentu', 'related_page_id' => 'powiązana strona',

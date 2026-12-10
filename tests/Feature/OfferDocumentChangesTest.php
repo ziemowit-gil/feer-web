@@ -45,7 +45,7 @@ class OfferDocumentChangesTest extends TestCase
         $this->get(route('admin.zmiany-2027.create', ['zakres' => 'document']))->assertOk()->assertSee('Dokument do pobrania');
 
         $this->post(route('admin.zmiany-2027.store'), [
-            'scope' => 'document', 'change_type' => 'update', 'title' => 'Regulamin szkoleń',
+            'scope' => 'document', 'change_type' => 'update', 'audience' => 'institutions', 'title' => 'Regulamin szkoleń',
             'what_changed' => 'Krótszy termin rezygnacji.', 'why_changed' => 'Tak prosili uczestnicy.',
             'state_2026' => 'nie powinno zostać', 'document_url' => '/storage/regulamin.pdf',
             'effective_from' => '2027-02-01', 'is_published' => '1',
@@ -53,13 +53,14 @@ class OfferDocumentChangesTest extends TestCase
 
         $change = OfferDocumentChange::firstOrFail();
         $this->assertSame('document', $change->scope);
+        $this->assertSame('institutions', $change->audience);
         $this->assertNull($change->state_2026);
         $this->assertSame('/storage/regulamin.pdf', $change->document_url);
         $this->assertSame(1, $change->sort_order);
         $this->assertSame(1, $change->quarterFromDate());
 
         $this->put(route('admin.zmiany-2027.update', $change), [
-            'scope' => 'offer', 'change_type' => 'upgrade', 'title' => 'Kurs Excel', 'what_changed' => 'Dłuższy kurs.',
+            'scope' => 'offer', 'change_type' => 'upgrade', 'audience' => 'individuals', 'title' => 'Kurs Excel', 'what_changed' => 'Dłuższy kurs.',
             'state_2026' => '2 dni', 'state_2027' => '3 dni', 'document_url' => '/storage/x.pdf',
         ])->assertRedirect();
         $change->refresh();
@@ -74,8 +75,8 @@ class OfferDocumentChangesTest extends TestCase
     public function test_walidacja_odrzuca_zly_zakres_i_adres(): void
     {
         $this->actingAs($this->admin())->post(route('admin.zmiany-2027.store'), [
-            'scope' => 'inne', 'change_type' => 'new', 'title' => '', 'what_changed' => 'x', 'document_url' => 'javascript:alert(1)',
-        ])->assertSessionHasErrors(['scope', 'title', 'document_url']);
+            'scope' => 'inne', 'change_type' => 'new', 'audience' => 'wszyscy', 'title' => '', 'what_changed' => 'x', 'document_url' => 'javascript:alert(1)',
+        ])->assertSessionHasErrors(['scope', 'audience', 'title', 'document_url']);
     }
 
     public function test_osoba_bez_uprawnienia_nie_wchodzi_a_wylaczony_modul_blokuje_panel(): void
@@ -109,7 +110,7 @@ class OfferDocumentChangesTest extends TestCase
 
         $this->change(['title' => 'Kurs Power Automate', 'state_2026' => '2 dni', 'state_2027' => '3 dni, w tym 1 online',
             'why_changed' => 'Więcej czasu na ćwiczenia.', 'effective_from' => '2027-03-01', 'is_highlighted' => true]);
-        $this->change(['scope' => 'document', 'change_type' => 'update', 'title' => 'Regulamin szkoleń',
+        $this->change(['scope' => 'document', 'change_type' => 'update', 'audience' => 'institutions', 'title' => 'Regulamin szkoleń',
             'what_changed' => 'Nowe zasady rezygnacji.', 'document_url' => '/storage-test/regulamin-2027.pdf', 'quarter' => 2]);
         $this->change(['title' => 'Szkic', 'is_published' => false]);
 
@@ -130,6 +131,11 @@ class OfferDocumentChangesTest extends TestCase
         $this->assertStringContainsString('<time datetime="2027-03-01">1 marca 2027</time>', $html);
         $this->assertStringContainsString('Pobierz Regulamin szkoleń (PDF, 340 KB)', preg_replace('/\s+/', ' ', $html));
         $this->assertStringContainsString('II kwartał 2027', $html);
+        $this->assertStringContainsString('Kogo dotyczy', $html);
+        $this->assertStringContainsString('Instytucje i firmy <span class="content-changes-filter-count">(2)</span>', preg_replace('/\s+/', ' ', $html));
+        $this->assertStringContainsString('Osoby prywatne <span class="content-changes-filter-count">(1)</span>', preg_replace('/\s+/', ' ', $html));
+        $this->assertStringContainsString('Dotyczy: Instytucji i firm', $html);
+        $this->assertStringContainsString('Dotyczy: Instytucji, firm i osób prywatnych', $html);
         $this->assertStringContainsString('Najważniejsze zmiany', $html);
         $this->assertStringNotContainsString('Szkic', $html);
         $this->assertStringNotContainsString('[zmiany-2027', $html);

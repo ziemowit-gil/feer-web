@@ -1444,3 +1444,8 @@ p.phone-reveal-number { text-decoration: none; }
 .content-changes-closing .content-changes-subtitle { color: #fff; }
 .content-changes-closing .content-changes-btn.is-light:hover { background: #ea8f00; color: #1d1d1a; }
 @media (prefers-reduced-motion: reduce) { .content-changes * { scroll-behavior: auto !important; } }
+.content-changes-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+.content-changes-filter-row .content-changes-filters { margin-bottom: 0; }
+.content-changes-filter-label { margin: 0; min-width: 8rem; font-weight: 800; }
+.content-changes-audience { color: #374151; }
+.content-changes-audience i { color: #1e6dff; }

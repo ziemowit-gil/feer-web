@@ -37,7 +37,7 @@ class ChangesBlock extends ModuleBlock
 
     public function description(): string
     {
-        return 'Landing ze zmianami w ofercie szkoleniowej i dokumentach na 2027 rok: kafle z liczbami, filtry, karty z porównaniem i plikami do pobrania.';
+        return 'Landing ze zmianami w ofercie szkoleniowej i dokumentach na 2027 rok: kafle z liczbami, filtry (czego i kogo dotyczy), karty z porównaniem i plikami do pobrania.';
     }
 
     public function keywords(): array
@@ -58,6 +58,7 @@ class ChangesBlock extends ModuleBlock
             Field::toggle('show_tiles', 'Kafle z liczbą zmian (oferta, dokumenty, nowości)', true),
             Field::toggle('show_highlights', 'Wyróżnione zmiany nad listą', true),
             Field::select('filter', 'Na start pokazuj', ['all' => 'Wszystkie', 'offer' => 'Oferta szkoleniowa 2027', 'document' => 'Zmiany w dokumentach'], 'all'),
+            Field::select('audience', 'Na start pokazuj odbiorców', ['all' => 'Wszystkich', 'institutions' => 'Instytucje i firmy', 'individuals' => 'Osoby prywatne'], 'all'),
             Field::toggle('show_timeline', 'Oś kwartałów 2027 (co i kiedy wchodzi)', true),
             Field::text('closing_title', 'Na końcu: nagłówek (opcjonalnie)', 200)->default('Masz pytania o zmiany?'),
             Field::textarea('closing_text', 'Na końcu: tekst (opcjonalnie)', 600)->default('Napisz albo zadzwoń. Wyjaśnimy, co zmiana oznacza dla Ciebie.'),

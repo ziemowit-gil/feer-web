@@ -18,12 +18,25 @@
     $newCount = $items->where('type', 'new')->count();
     $highlights = $a['show_highlights'] ? $items->where('highlighted', true)->values() : collect();
     $filters = ['all' => 'Wszystkie', 'offer' => 'Oferta szkoleniowa 2027', 'document' => 'Zmiany w dokumentach'];
+    $audiences = ['all' => 'Wszystkich', 'institutions' => 'Instytucje i firmy', 'individuals' => 'Osoby prywatne'];
+    $audienceCounts = [
+        'all' => $counts['all'],
+        'institutions' => $items->whereIn('audience', ['all', 'institutions'])->count(),
+        'individuals' => $items->whereIn('audience', ['all', 'individuals'])->count(),
+    ];
+    $matches = fn (array $i) => ($a['filter'] === 'all' || $i['scope'] === $a['filter'])
+        && ($a['audience'] === 'all' || in_array($i['audience'], ['all', $a['audience']], true));
+    $visibleCount = $items->filter($matches)->count();
+    $audienceText = ['all' => 'Instytucji, firm i osób prywatnych', 'institutions' => 'Instytucji i firm', 'individuals' => 'Osób prywatnych'];
     $quarters = $a['show_timeline'] ? $items->filter(fn ($i) => $i['quarter'])->groupBy('quarter')->sortKeys() : collect();
     $n = fn (int $c) => $c.' '.ChangesBlock::plural($c, 'zmiana', 'zmiany', 'zmian');
     $pos = fn (int $c) => $c.' '.ChangesBlock::plural($c, 'pozycję', 'pozycje', 'pozycji');
 @endphp
 <section class="not-prose content-changes" aria-labelledby="{{ $uid }}-title"
-    x-data="{ filter: @js($a['filter']), counts: @js($counts),
+    x-data="{ filter: @js($a['filter']), audience: @js($a['audience']),
+        rows: @js($items->map(fn ($i) => [$i['scope'], $i['audience']])->values()),
+        visible(s, au) { return (this.filter === 'all' || this.filter === s) && (this.audience === 'all' || au === 'all' || au === this.audience); },
+        get count() { return this.rows.filter(r => this.visible(r[0], r[1])).length; },
         label(c) { return c === 1 ? 'pozycję' : (c % 10 >= 2 && c % 10 <= 4 && (c % 100 < 10 || c % 100 >= 20) ? 'pozycje' : 'pozycji'); },
         show(f) { this.filter = f; document.getElementById(@js($listId))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }">
 
@@ -59,7 +72,7 @@
             <li class="content-changes-tile is-new">
                 <p class="content-changes-tile-num">{{ $newCount }}</p>
                 <p class="content-changes-tile-label">{{ ChangesBlock::plural($newCount, 'całkiem nowa rzecz', 'całkiem nowe rzeczy', 'całkiem nowych rzeczy') }}</p>
-                <a href="#{{ $listId }}" class="content-changes-tile-link" x-on:click.prevent="show('all')">Wszystkie zmiany<span class="sr-only"> ({{ $n($counts['all']) }})</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a href="#{{ $listId }}" class="content-changes-tile-link" x-on:click.prevent="audience = 'all'; show('all')">Wszystkie zmiany<span class="sr-only"> ({{ $n($counts['all']) }})</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             </li>
         </ul>
     @endif
@@ -71,7 +84,7 @@
                 @foreach ($highlights as $item)
                     <li>
                         <i class="fa-solid fa-star" aria-hidden="true"></i>
-                        <a href="#{{ $uid }}-{{ $item['id'] }}" x-on:click="filter = 'all'">{{ $item['title'] }}</a>
+                        <a href="#{{ $uid }}-{{ $item['id'] }}" x-on:click="filter = 'all'; audience = 'all'">{{ $item['title'] }}</a>
                         @if ($item['date'])
                             <span class="content-changes-muted">od <time datetime="{{ $item['date'] }}">{{ $item['date_label'] }}</time></span>
                         @endif
@@ -87,24 +100,39 @@
         @if ($counts['all'] === 0)
             <p class="content-changes-empty">Listę zmian na 2027 rok opublikujemy wkrótce.</p>
         @else
-            <div class="content-changes-filters" role="group" aria-label="Pokaż zmiany">
-                @foreach ($filters as $key => $label)
-                    <button type="button" class="content-changes-filter" x-on:click="filter = @js($key)"
-                        x-bind:aria-pressed="(filter === @js($key)).toString()" aria-pressed="{{ $a['filter'] === $key ? 'true' : 'false' }}">
-                        {{ $label }} <span class="content-changes-filter-count">({{ $counts[$key] }})</span>
-                    </button>
-                @endforeach
+            <div class="content-changes-filter-row">
+                <p class="content-changes-filter-label" id="{{ $uid }}-f1">Czego dotyczy</p>
+                <div class="content-changes-filters" role="group" aria-labelledby="{{ $uid }}-f1">
+                    @foreach ($filters as $key => $label)
+                        <button type="button" class="content-changes-filter" x-on:click="filter = @js($key)"
+                            x-bind:aria-pressed="(filter === @js($key)).toString()" aria-pressed="{{ $a['filter'] === $key ? 'true' : 'false' }}">
+                            {{ $label }} <span class="content-changes-filter-count">({{ $counts[$key] }})</span>
+                        </button>
+                    @endforeach
+                </div>
             </div>
-            <p class="content-changes-status" aria-live="polite" x-text="'Pokazujemy ' + counts[filter] + ' ' + label(counts[filter]) + '.'">Pokazujemy {{ $pos($counts['all']) }}.</p>
+            <div class="content-changes-filter-row">
+                <p class="content-changes-filter-label" id="{{ $uid }}-f2">Kogo dotyczy</p>
+                <div class="content-changes-filters" role="group" aria-labelledby="{{ $uid }}-f2">
+                    @foreach ($audiences as $key => $label)
+                        <button type="button" class="content-changes-filter" x-on:click="audience = @js($key)"
+                            x-bind:aria-pressed="(audience === @js($key)).toString()" aria-pressed="{{ $a['audience'] === $key ? 'true' : 'false' }}">
+                            @if ($key !== 'all')<i class="fa-solid {{ $key === 'institutions' ? 'fa-building' : 'fa-user' }}" aria-hidden="true"></i> @endif{{ $label }} <span class="content-changes-filter-count">({{ $audienceCounts[$key] }})</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+            <p class="content-changes-status" aria-live="polite" x-text="'Pokazujemy ' + count + ' ' + label(count) + '.'">Pokazujemy {{ $pos($visibleCount) }}.</p>
 
             <ul class="content-changes-list" role="list">
                 @foreach ($items as $item)
                     @php $type = OfferDocumentChange::TYPES[$item['type']]; @endphp
                     <li id="{{ $uid }}-{{ $item['id'] }}" class="content-changes-card is-{{ $item['type'] }}"
-                        x-show="filter === 'all' || filter === @js($item['scope'])">
+                        x-show="visible(@js($item['scope']), @js($item['audience']))">
                         <p class="content-changes-meta">
                             <span class="content-changes-type"><i class="fa-solid {{ $type['icon'] }}" aria-hidden="true"></i> {{ $type['label'] }}</span>
                             <span class="content-changes-scope">{{ $item['scope'] === 'document' ? 'Dokument' : 'Oferta szkoleniowa' }}</span>
+                            <span class="content-changes-audience"><i class="fa-solid {{ ['institutions' => 'fa-building', 'individuals' => 'fa-user'][$item['audience']] ?? 'fa-users' }}" aria-hidden="true"></i> Dotyczy: {{ $audienceText[$item['audience']] }}</span>
                         </p>
                         <{{ $h3 }} class="content-changes-card-title">{{ $item['title'] }}</{{ $h3 }}>
 
@@ -175,7 +203,7 @@
                         <p class="content-changes-quarter">{{ OfferDocumentChange::QUARTERS[$q] }}</p>
                         <ul role="list">
                             @foreach ($group as $item)
-                                <li><a href="#{{ $uid }}-{{ $item['id'] }}" x-on:click="filter = 'all'">{{ $item['title'] }}</a></li>
+                                <li><a href="#{{ $uid }}-{{ $item['id'] }}" x-on:click="filter = 'all'; audience = 'all'">{{ $item['title'] }}</a></li>
                             @endforeach
                         </ul>
                     </li>

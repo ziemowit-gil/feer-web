@@ -29,10 +29,13 @@ class OfferDocumentChange extends Model
         'retired' => ['label' => 'Wycofane', 'icon' => 'fa-box-archive'],
     ];
 
+    /** Kogo dotyczy zmiana; „all” pokazuje się przy obu filtrach odbiorców. */
+    public const AUDIENCES = ['all' => 'Wszystkich', 'institutions' => 'Instytucje i firmy', 'individuals' => 'Osoby prywatne'];
+
     public const QUARTERS = [1 => 'I kwartał 2027', 2 => 'II kwartał 2027', 3 => 'III kwartał 2027', 4 => 'IV kwartał 2027'];
 
     protected $fillable = [
-        'site_id', 'scope', 'change_type', 'title', 'what_changed', 'state_2026', 'state_2027', 'why_changed',
+        'site_id', 'scope', 'change_type', 'audience', 'title', 'what_changed', 'state_2026', 'state_2027', 'why_changed',
         'effective_from', 'quarter', 'document_url', 'media_id', 'related_page_id', 'is_highlighted', 'sort_order', 'is_published',
     ];
 
@@ -88,6 +91,7 @@ class OfferDocumentChange extends Model
             'id' => $this->id,
             'scope' => $this->scope,
             'type' => array_key_exists($this->change_type, self::TYPES) ? $this->change_type : 'update',
+            'audience' => array_key_exists((string) $this->audience, self::AUDIENCES) ? $this->audience : 'all',
             'title' => $this->title,
             'what' => (string) $this->what_changed,
             'before' => (string) $this->state_2026,

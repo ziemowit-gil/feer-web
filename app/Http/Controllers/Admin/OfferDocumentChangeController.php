@@ -35,6 +35,7 @@ class OfferDocumentChangeController extends Controller
         $change = new OfferDocumentChange([
             'scope' => $request->query('zakres') === 'document' ? 'document' : 'offer',
             'change_type' => 'new',
+            'audience' => 'all',
             'is_published' => true,
         ]);
 

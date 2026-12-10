@@ -54,7 +54,7 @@
                     <tr>
                         <th class="px-4 py-3"><span class="sr-only">Kolejność</span></th>
                         <th class="px-4 py-3">Zmiana</th>
-                        <th class="px-4 py-3">Zakres i rodzaj</th>
+                        <th class="px-4 py-3">Zakres, rodzaj, odbiorcy</th>
                         <th class="px-4 py-3">Obowiązuje od</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3 text-right">Akcje</th>
@@ -92,6 +92,7 @@
                             <td class="px-4 py-3 text-ink">
                                 {{ $change->scope === 'document' ? 'Dokument' : 'Oferta' }} ·
                                 <i class="fa-solid {{ $type['icon'] }}" aria-hidden="true"></i> {{ $type['label'] }}
+                                <span class="block text-xs text-muted">Dotyczy: {{ OfferDocumentChange::AUDIENCES[$change->audience] ?? 'Wszystkich' }}</span>
                             </td>
                             <td class="px-4 py-3 text-ink">
                                 @if ($change->effective_from)

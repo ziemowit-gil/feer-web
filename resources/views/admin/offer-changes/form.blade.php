@@ -24,7 +24,7 @@
         @endif
 
         <fieldset class="space-y-4 rounded-md bg-white p-6">
-            <legend class="sr-only">Zakres i rodzaj zmiany</legend>
+            <legend class="sr-only">Zakres, odbiorcy i rodzaj zmiany</legend>
             <div>
                 <p class="mb-2 text-sm font-bold" id="scope-label">Czego dotyczy zmiana?</p>
                 <div class="flex flex-wrap gap-3" role="radiogroup" aria-labelledby="scope-label">
@@ -32,6 +32,17 @@
                         <label class="flex items-center gap-2 rounded px-3 py-2 text-sm font-bold" :class="scope === @js($key) ? 'bg-brand-light text-ink' : 'bg-gray-50 text-ink'">
                             <input type="radio" name="scope" value="{{ $key }}" x-model="scope" class="text-brand-dark focus:ring-brand-dark">
                             {{ $label }}
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+            <div>
+                <p class="mb-2 text-sm font-bold" id="audience-label">Kogo dotyczy?</p>
+                <div class="flex flex-wrap gap-3" role="radiogroup" aria-labelledby="audience-label">
+                    @foreach (OfferDocumentChange::AUDIENCES as $key => $label)
+                        <label class="flex items-center gap-2 rounded bg-gray-50 px-3 py-2 text-sm font-bold text-ink">
+                            <input type="radio" name="audience" value="{{ $key }}" @checked(old('audience', $change->audience ?: 'all') === $key) class="text-brand-dark focus:ring-brand-dark">
+                            {{ $key === 'all' ? 'Wszystkich (instytucji, firm i osób prywatnych)' : $label }}
                         </label>
                     @endforeach
                 </div>
