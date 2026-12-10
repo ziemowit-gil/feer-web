@@ -873,6 +873,8 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
         Route::post('przekierowania', [AdminRedirectController::class, 'store'])->name('przekierowania.store');
         Route::put('przekierowania/{przekierowanie}', [AdminRedirectController::class, 'update'])->name('przekierowania.update');
         Route::delete('przekierowania/{przekierowanie}', [AdminRedirectController::class, 'destroy'])->name('przekierowania.destroy');
+        // Dodawanie, usuwanie i filtrowanie bez przeładowania (data-request, HandlesCmsAjax).
+        Route::cmsAjax('przekierowania/ajax', AdminRedirectController::class)->name('przekierowania.ajax');
         Route::get('przekierowania-eksport', [AdminRedirectController::class, 'export'])->name('przekierowania.export');
         Route::post('przekierowania-import', [AdminRedirectController::class, 'import'])->name('przekierowania.import');
 

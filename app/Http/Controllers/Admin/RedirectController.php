@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Concerns\HandlesCmsAjax;
 use App\Http\Controllers\Controller;
 use App\Models\Redirect as RedirectModel;
 use Illuminate\Http\Request;
@@ -11,18 +12,68 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Panel admin: zarządzanie przekierowaniami HTTP (301/302) z eksportem i importem CSV.
  *
- * Metody: index(), store(), update(), destroy(), export(), import().
+ * Metody: index(), store(), update(), destroy(), export(), import(). Bez przeładowania strony (data-request,
+ * trasa admin.przekierowania.ajax): onCreate(), onDelete(), onFilter() — formularze działają też bez JS.
  *
  * @author Ziemowit Gil <ziemowit.gil@feer.org.pl>
  */
 class RedirectController extends Controller
 {
+    use HandlesCmsAjax;
+
+    /** Partiale, które mogą wrócić z handlerów AJAX. */
+    protected array $cmsAjaxPartials = ['admin.redirects.partials.'];
+
     /** Wyświetla listę wszystkich przekierowań HTTP. */
     public function index()
     {
         return view('admin.redirects.index', [
             'redirects' => RedirectModel::orderBy('from_path')->get(),
         ]);
+    }
+
+    /** AJAX: dodaje przekierowanie i zwraca odświeżoną listę (z bieżącym filtrem). */
+    public function onCreate(Request $request): array
+    {
+        $redirect = RedirectModel::create($this->validated($request));
+        $this->cmsFlash('Dodano przekierowanie '.$redirect->from_path.'.');
+
+        return $this->listVars((string) $request->input('q', ''));
+    }
+
+    /** AJAX: usuwa przekierowanie (id z data-request-data) i zwraca listę. */
+    public function onDelete(Request $request): array
+    {
+        $request->validate(['id' => ['required', 'integer']]);
+        $redirect = RedirectModel::findOrFail((int) $request->input('id'));
+        $redirect->delete();
+        $this->cmsFlash('Usunięto przekierowanie '.$redirect->from_path.'.');
+
+        return $this->listVars((string) $request->input('q', ''));
+    }
+
+    /** AJAX: filtruje listę po ścieżce źródłowej lub celu. */
+    public function onFilter(Request $request): array
+    {
+        $vars = $this->listVars((string) $request->input('q', ''));
+        $this->cmsData(['count' => $vars['redirects']->count()]);
+
+        return $vars;
+    }
+
+    /** @return array{redirects: \Illuminate\Support\Collection, q: string} */
+    private function listVars(string $q): array
+    {
+        $q = mb_substr(trim($q), 0, 100);
+
+        return [
+            'q' => $q,
+            'redirects' => RedirectModel::query()
+                ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
+                    ->where('from_path', 'like', '%'.addcslashes($q, '%_\\').'%')
+                    ->orWhere('to_url', 'like', '%'.addcslashes($q, '%_\\').'%')))
+                ->orderBy('from_path')->get(),
+        ];
     }
 
     /** Dodaje nowe przekierowanie HTTP z walidacją unikalności ścieżki. */
