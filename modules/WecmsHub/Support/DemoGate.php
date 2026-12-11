@@ -42,6 +42,26 @@ final class DemoGate
         return ['login' => $login, 'hash' => $isHash ? $password : null, 'plain' => $isHash ? null : $password];
     }
 
+    /** Wersja demo z usługi po terminie (snapshot demo.until = ostatni dzień dostępu, strefa Europe/Warsaw). */
+    public static function expired(): bool
+    {
+        try {
+            $demo = (HubState::snapshot() ?? [])['demo'] ?? null;
+        } catch (Throwable) {
+            return false;
+        }
+        if (! is_array($demo) || empty($demo['enabled']) || empty($demo['until'])) {
+            return false;
+        }
+        try {
+            $until = \Carbon\CarbonImmutable::parse((string) $demo['until'], 'Europe/Warsaw')->endOfDay();
+        } catch (Throwable) {
+            return false;
+        }
+
+        return \Carbon\CarbonImmutable::now('Europe/Warsaw')->greaterThan($until);
+    }
+
     public static function active(): bool
     {
         return self::credentials() !== null;

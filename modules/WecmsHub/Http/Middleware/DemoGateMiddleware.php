@@ -14,6 +14,17 @@ class DemoGateMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Po terminie: „Demo straciło ważność” dla odwiedzających i kont demo; administratorzy CMS logują się dalej.
+        if (DemoGate::expired() && ! $request->is('wecms-hub/*', 'up', 'login', 'logout', 'two-factor*', 'forgot-password', 'reset-password*')) {
+            $user = $request->user();
+            if ($user === null || str_starts_with((string) \Illuminate\Support\Str::after((string) $user->email, '@'), 'demo.')) {
+                return response()
+                    ->view('wecms-hub::demo-expired', ['siteName' => self::siteName()], 403)
+                    ->header('X-Robots-Tag', 'noindex, nofollow')
+                    ->header('Cache-Control', 'no-store');
+            }
+        }
+
         $fingerprint = DemoGate::fingerprint();
         if ($fingerprint === null
             || $request->is('wecms-hub/*', 'wersja-demo', 'up')
