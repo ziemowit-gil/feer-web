@@ -139,6 +139,33 @@ class BlockPatterns
                 ],
             ],
             [
+                'key' => 'karta-projektu-unijnego', 'cat' => 'oferta',
+                'title' => 'Karta Projektu Unijnego',
+                'desc' => 'Zestawienie logotypów UE, dane i cel projektu, harmonogram oraz załączniki PDF (oznaczenie projektu z Funduszy Europejskich).',
+                'blocks' => [
+                    self::b('image', ['url' => '', 'alt' => 'Fundusze Europejskie, Rzeczpospolita Polska, dofinansowane przez Unię Europejską — zestawienie logotypów', 'width' => 'full']),
+                    self::b('heading', ['text' => 'Nazwa projektu', 'level' => 2]),
+                    self::b('paragraph', ['text' => 'Projekt jest dofinansowany ze środków Unii Europejskiej w ramach programu… (wpisz nazwę programu i działania).', 'lead' => true]),
+                    self::b('table', ['caption' => 'Dane projektu', 'headerRow' => false, 'headerColumn' => true, 'rows' => [
+                        ['Program', 'np. Fundusze Europejskie dla Rozwoju Społecznego 2021–2027'],
+                        ['Numer umowy', 'np. FERS.01.01-IP.01-0000/27'],
+                        ['Okres realizacji', 'np. 1.01.2027–31.12.2028'],
+                        ['Wartość projektu', 'kwota w zł'],
+                        ['Wkład Funduszy Europejskich', 'kwota w zł'],
+                    ]]),
+                    self::b('heading', ['text' => 'Cel projektu', 'level' => 2]),
+                    self::b('paragraph', ['text' => 'Opisz cel projektu prostym językiem: komu pomaga i co się zmieni dzięki niemu.']),
+                    self::b('schedule', ['title' => 'Harmonogram', 'level' => '2', 'show_status' => true, 'items' => [
+                        ['task' => 'Rekrutacja', 'start' => '', 'end' => '', 'text' => 'Nabór uczestników i uczestniczek.', 'owner' => '', 'status' => 'auto'],
+                        ['task' => 'Działania', 'start' => '', 'end' => '', 'text' => 'Szkolenia, doradztwo, wsparcie.', 'owner' => '', 'status' => 'auto'],
+                        ['task' => 'Podsumowanie', 'start' => '', 'end' => '', 'text' => 'Efekty projektu i rozliczenie.', 'owner' => '', 'status' => 'auto'],
+                    ]]),
+                    self::b('heading', ['text' => 'Dokumenty do pobrania', 'level' => 2]),
+                    self::b('file', ['label' => 'Regulamin projektu (PDF)']),
+                    self::b('file', ['label' => 'Formularz zgłoszeniowy (PDF)']),
+                ],
+            ],
+            [
                 'key' => 'wydarzenie', 'cat' => 'wydarzenia',
                 'title' => 'Wydarzenie: termin, miejsce, zapisy',
                 'desc' => 'Najważniejsze informacje w tabeli, udogodnienia jako piktogramy i przycisk zapisów.',
