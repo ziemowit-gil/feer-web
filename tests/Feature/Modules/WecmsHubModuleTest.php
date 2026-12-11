@@ -208,6 +208,28 @@ class WecmsHubModuleTest extends TestCase
         $this->assertTrue(HubClient::report()['demo_gate'] === false);
     }
 
+    public function test_demo_after_until_shows_expired_page_but_admin_can_log_in(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-11 12:00:00');
+        $demo = ['enabled' => true, 'login' => 'pietrus', 'password_hash' => password_hash('z-uslugi-1', PASSWORD_BCRYPT)];
+
+        HubState::put(['snapshot' => $this->snapshot(['demo' => $demo + ['until' => '2026-12-11']])]);
+        $this->get('/')->assertSee('To jest wersja demo')->assertDontSee('Demo straciło ważność');
+
+        HubState::put(['snapshot' => $this->snapshot(['demo' => $demo + ['until' => '2026-12-10']])]);
+        $this->get('/')->assertForbidden()->assertSee('Demo straciło ważność')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->post('/wersja-demo', ['login' => 'pietrus', 'password' => 'z-uslugi-1'])->assertForbidden();
+        $this->get('/login')->assertDontSee('Demo straciło ważność');
+
+        $this->actingAs(User::factory()->create(['email' => 'redaktor-pr@demo.example.org']))->get('/')->assertSee('Demo straciło ważność');
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]))->get('/')->assertDontSee('Demo straciło ważność');
+
+        // Wyłączona wersja demo — termin bez znaczenia.
+        HubState::put(['snapshot' => $this->snapshot(['demo' => ['enabled' => false] + $demo + ['until' => '2026-12-10']])]);
+        \Illuminate\Support\Facades\Auth::logout();
+        $this->get('/')->assertDontSee('Demo straciło ważność');
+    }
+
     public function test_sync_now_link_runs_sync_but_cannot_log_in(): void
     {
         config(['wecms-hub.token' => self::TOKEN]);
