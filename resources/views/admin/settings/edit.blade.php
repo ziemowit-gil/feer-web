@@ -953,6 +953,34 @@
                 </p>
             </fieldset>
 
+            <fieldset class="mt-5 border-t border-gray-100 pt-5">
+                <legend class="mb-1 text-sm font-bold">Umami</legend>
+                <p class="mb-3 text-xs text-muted">
+                    Proste statystyki odwiedzin bez plików cookies, więc działają od razu, bez zgody. Oba pola znajdziesz w Umami:
+                    Ustawienia → Witryny → Edytuj → Kod śledzenia. Zostaw oba pola puste, aby wyłączyć.
+                </p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="umami_script_url" class="mb-1 block text-sm font-bold">Adres skryptu</label>
+                        <input type="url" id="umami_script_url" name="umami_script_url" inputmode="url" autocomplete="off" spellcheck="false"
+                            value="{{ old('umami_script_url', $settings->umami_script_url) }}"
+                            placeholder="https://statystyki.feer.org.pl/fe.js" aria-describedby="umami_script_url_help"
+                            class="w-full rounded border-gray-500 font-mono focus:border-brand-dark focus:ring-brand-dark">
+                        <p id="umami_script_url_help" class="mt-1 text-xs text-muted">Wartość <code>src</code> z kodu śledzenia (https).</p>
+                        @error('umami_script_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="umami_website_id" class="mb-1 block text-sm font-bold">ID witryny</label>
+                        <input type="text" id="umami_website_id" name="umami_website_id" autocomplete="off" spellcheck="false"
+                            value="{{ old('umami_website_id', $settings->umami_website_id) }}"
+                            placeholder="00000000-0000-0000-0000-000000000000" aria-describedby="umami_website_id_help"
+                            class="w-full rounded border-gray-500 font-mono focus:border-brand-dark focus:ring-brand-dark">
+                        <p id="umami_website_id_help" class="mt-1 text-xs text-muted">Wartość <code>data-website-id</code>.</p>
+                        @error('umami_website_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </fieldset>
+
             <div class="mt-5 border-t border-gray-100 pt-5">
                 <label for="clarity_project_id" class="mb-1 block text-sm font-bold">Microsoft Clarity — identyfikator projektu</label>
                 <input type="text" id="clarity_project_id" name="clarity_project_id" autocomplete="off" spellcheck="false"
