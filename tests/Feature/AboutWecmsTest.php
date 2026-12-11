@@ -20,6 +20,7 @@ class AboutWecmsTest extends TestCase
         $this->assertStringContainsString('Wersja '.config('cms.version'), $html);
         $this->assertStringContainsString('Nowe w wersji '.config('cms.version'), $html);
         $this->assertStringContainsString(route('admin.health.index'), $html);
+        $this->assertStringContainsString(route('admin.podstrony.create'), $html);
         $this->assertStringContainsString('Utrzymanie serwisu', $html);
         $this->assertStringContainsString('Autor SektorCMS', $html);
         $this->assertStringNotContainsString('Autor i twórca', $html);
@@ -33,7 +34,8 @@ class AboutWecmsTest extends TestCase
 
         $html = $this->actingAs($editor)->get(route('admin.o-cms'))->assertOk()->getContent();
 
-        $this->assertStringNotContainsString(route('admin.baza-mysql.index'), $html);
-        $this->assertStringContainsString(route('profile.edit').'#wyglad-panelu', $html);
+        $this->assertStringContainsString('Nowe bloki w edytorze', $html);
+        $this->assertStringNotContainsString(route('admin.cache.index'), $html);
+        $this->assertStringNotContainsString(route('admin.szablony.index'), $html);
     }
 }

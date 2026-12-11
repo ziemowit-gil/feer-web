@@ -5,5 +5,5 @@
  * właściciela (np. 0.13 → 0.14). Widoczna w System → Kondycja serwisu.
  */
 return [
-    'version' => '0.13',
+    'version' => '1.14',
 ];
