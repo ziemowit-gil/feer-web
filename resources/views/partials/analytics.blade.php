@@ -2,12 +2,7 @@
     $gaId = $siteSettings->ga_measurement_id ?? null;
     $matomo = isset($siteSettings) ? $siteSettings->matomoConfig() : null;
     $clarityId = isset($siteSettings) ? trim((string) ($siteSettings->clarity_project_id ?? '')) ?: null : null;
-    $umami = isset($siteSettings) ? $siteSettings->umamiConfig() : null;
 @endphp
-@if ($umami)
-    {{-- Umami: statystyki bez cookies i bez danych osobowych, więc bez zgody; szanuje „Do Not Track”. --}}
-    <script defer src="{{ $umami['src'] }}" data-website-id="{{ $umami['website_id'] }}" data-do-not-track="true"></script>
-@endif
 @if ($gaId || $matomo || $clarityId)
     {{-- Statystyki: Google Analytics 4, Matomo i/lub Microsoft Clarity.
          GA, Clarity (i Matomo w trybie z cookies) ładuje się dopiero po akceptacji cookies (RODO).
