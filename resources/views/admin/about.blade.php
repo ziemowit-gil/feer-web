@@ -13,14 +13,14 @@
         $version = \App\Support\CmsVersion::get();
         // Nowe w tej wersji: [ikona, tytuł, opis, trasa (tylko dla administratora) albo null].
         $whatsNew = [
-            ['fa-heart-pulse', 'Kondycja serwisu', 'Jedna strona z harmonogramem, kolejką, ostatnim wdrożeniem, kopiami zapasowymi, bazą i błędami z ostatniej doby — bez logowania na serwer.', 'admin.health.index'],
-            ['fa-database', 'Przejście na MySQL', 'Konwerter bazy z SQLite do MySQL z raportem zgodności każdej tabeli i bezpiecznym przełączeniem (z powrotem do SQLite jednym przyciskiem).', 'admin.baza-mysql.index'],
-            ['fa-clock', 'Harmonogram (cron)', 'Podgląd i edycja crontaba z diagnozą wpisu harmonogramu, naprawą jednym kliknięciem i kopiami poprzednich wersji.', 'admin.cron.index'],
-            ['fa-sitemap', 'Kosz witryn', 'Usunięta witryna sieci trafia na 30 dni do kosza i można ją przywrócić razem z całą treścią.', 'admin.witryny.index'],
-            ['fa-rectangle-ad', 'Banery', 'Baner sekcji i baner graficzny w edytorze blokowym, zestawy banerów ze stref, statystyki kliknięć i strefa na stronie głównej.', 'admin.banery.index'],
-            ['fa-book-open', 'Materiały edukacyjne', 'Nowy wygląd strony materiałów, wyszukiwarka z filtrem typu i blok „Materiały edukacyjne” do wstawiania w treści.', null],
-            ['fa-palette', 'Schematy kolorów panelu', 'Odświeżony wygląd panelu i pięć schematów kolorów do wyboru — każdy kontrastowy, ustawiany dla konta.', 'profile.edit'],
-            ['fa-shield-halved', 'Potwierdzanie przez Microsoft 365', 'Wrażliwe operacje można potwierdzić kontem Microsoft 365 zamiast hasła.', null],
+            ['fa-file-circle-plus', 'Szybsze zakładanie stron', 'Tytuł, rodzaj strony, miejsce w menu i układ startowy na jednym ekranie. Szkic albo publikacja od razu, potem edytor blokowy.', 'admin.podstrony.create'],
+            ['fa-cubes', 'Nowe bloki w edytorze', 'Harmonogram projektu ze stanem liczonym z dat, logotypy UE, FAQ, ramka informacyjna oraz przyciski, akordeon, cennik, kafelki i formularz jako bloki.', null],
+            ['fa-hourglass-end', 'Wygasanie treści', 'Aktualność, strona albo ogłoszenie po wybranej dacie trafia do archiwum albo dostaje informację, że jest nieaktualne.', null],
+            ['fa-clone', 'Duplikowanie gałęzi stron', 'Strona razem z podstronami, galerią i załącznikami kopiowana jednym przyciskiem jako szkic.', null],
+            ['fa-layer-group', 'Szablony układów', 'Układ bloków zapisany jako szablon i nowe strony zakładane z tego szablonu.', 'admin.szablony.index'],
+            ['fa-gauge-high', 'Szybsze strony', 'Pamięć podręczna całych stron i fragmentów, czyszczona sama po zmianie treści, oraz leniwe ładowanie obrazów.', 'admin.cache.index'],
+            ['fa-signature', 'Nowa nazwa: SektorCMS', 'weCMS nazywa się teraz SektorCMS. Konta, adresy i treści zostają bez zmian.', null],
+            ['fa-screwdriver-wrench', 'Prostsza przerwa techniczna', 'W czasie aktualizacji strona pokazuje logo, pasek postępu i odliczanie do ponownego sprawdzenia.', null],
         ];
         // Co potrafi: [ikona, obszar, opis].
         $features = [
