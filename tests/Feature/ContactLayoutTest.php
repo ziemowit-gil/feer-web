@@ -136,6 +136,7 @@ class ContactLayoutTest extends TestCase
         $entry(['group' => 'Projekty', 'name' => 'Anna Kowalska', 'role' => 'Koordynatorka', 'phone' => '+48 500 100 200', 'email' => 'anna@example.test', 'topic' => 'Wolontariat i szkolenia', 'hours' => 'wt. i czw. 10–14', 'order' => 1]);
         $entry(['group' => 'Finanse', 'name' => 'Jan Nowak', 'role' => 'Rozliczenia', 'phone' => '', 'email' => 'jan@example.test', 'topic' => '', 'hours' => '', 'order' => 2]);
         $entry(['group' => 'Finanse', 'name' => 'Osoba Nieaktywna', 'role' => '', 'phone' => '', 'email' => 'nie@example.test', 'topic' => '', 'hours' => '', 'order' => 3, 'is_active' => false]);
+        $entry(['name' => 'Dział szkoleń', 'is_department' => true, 'phone' => '', 'email' => 'szkolenia@example.test', 'topic' => 'Zapisy na kursy', 'order' => 4]);
 
         $html = $this->get('/kontakt')->assertOk()->getContent();
 
@@ -143,13 +144,18 @@ class ContactLayoutTest extends TestCase
         $this->assertStringContainsString('href="tel:+48123456789"', $html);
         $this->assertStringContainsString('href="mailto:kontakt@example.test"', $html);
         $this->assertStringContainsString('Szczegółowy kontakt', $html);
-        $this->assertStringContainsString('<h3 class="ct-group-h">Projekty</h3>', $html);
-        $this->assertStringContainsString('<h4 class="ct-person-name">Anna Kowalska</h4>', $html);
+        $this->assertStringContainsString('<h3 class="ct-group-h">Kontakt do osób</h3>', $html);
+        $this->assertStringContainsString('<h4 class="ct-sub-h">Projekty</h4>', $html);
+        $this->assertStringContainsString('<h5 class="ct-person-name">Anna Kowalska</h5>', $html);
         $this->assertStringContainsString('Wolontariat i szkolenia', $html);
         $this->assertStringContainsString('<a class="ct-link" href="tel:+48500100200">+48 500 100 200</a>', $html);
         $this->assertStringContainsString('href="mailto:jan@example.test"', $html);
         $this->assertStringNotContainsString('Osoba Nieaktywna', $html);
-        $this->assertSame(2, substr_count($html, 'class="ct-person"'));
+        // Kontakt do działów stoi osobno, przed osobami.
+        $this->assertStringContainsString('<h3 class="ct-group-h">Kontakt do działów</h3>', $html);
+        $this->assertStringContainsString('<h4 class="ct-person-name">Dział szkoleń</h4>', $html);
+        $this->assertLessThan(strpos($html, 'Kontakt do osób'), strpos($html, 'Kontakt do działów'));
+        $this->assertSame(3, substr_count($html, 'class="ct-person"'));
         // Przycisk do książki telefonicznej pod danymi kontaktowymi (moduł z wpisami albo strona książki).
         $this->assertStringContainsString('<a class="ct-btn" href="'.url('/nasze-numery-telefonow').'">', $html);
         $this->assertSame(1, substr_count($html, '<h1'));

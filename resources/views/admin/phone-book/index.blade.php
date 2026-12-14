@@ -36,6 +36,7 @@
                         <tr>
                             <td class="px-4 py-3">
                                 <a href="{{ route('admin.ksiazka-telefoniczna.edit', $entry) }}" class="font-bold text-ink hover:text-brand-dark">{{ $entry->name }}</a>
+                                @if ($entry->is_department)<p class="mt-0.5 text-xs text-muted">Kontakt do działu</p>@endif
                                 @if ($entry->role)<p class="mt-0.5 text-xs text-muted">{{ $entry->role }}</p>@endif
                             </td>
                             <td class="hidden px-4 py-3 text-muted md:table-cell">{{ $entry->group }}</td>

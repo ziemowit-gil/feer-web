@@ -10,9 +10,13 @@
 
         <div class="grid gap-5 sm:grid-cols-2">
             <div>
-                <label for="name" class="mb-1 block text-sm font-bold">Imię i nazwisko</label>
+                <label for="name" class="mb-1 block text-sm font-bold">Imię i nazwisko albo nazwa działu</label>
                 <input type="text" id="name" name="name" value="{{ old('name', $entry->name) }}" required maxlength="120" class="{{ $f }}">
                 @error('name') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                <label class="mt-2 flex items-start gap-2 text-sm">
+                    <input type="checkbox" name="is_department" value="1" class="mt-1" @checked(old('is_department', $entry->is_department))>
+                    <span>To kontakt do działu, a nie do osoby <span class="text-muted">(na stronie kontaktu „Z zespołem” trafia do osobnej części „Kontakt do działów”)</span></span>
+                </label>
             </div>
             <div>
                 <label for="role" class="mb-1 block text-sm font-bold">Stanowisko lub rola <span class="font-normal text-muted">(opcjonalnie)</span></label>

@@ -96,6 +96,10 @@ class PhoneBookController extends Controller
         }
         $data['order'] = $data['order'] ?? 0;
         $data['is_active'] = $request->boolean('is_active');
+        // Kolumna z migracji 2026_12_14_120000; bez niej (wdrożenie bez migracji) zapis działa jak dotąd.
+        if (\Illuminate\Support\Facades\Schema::hasColumn('phone_book_entries', 'is_department')) {
+            $data['is_department'] = $request->boolean('is_department');
+        }
 
         return $data;
     }
