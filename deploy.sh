@@ -595,8 +595,8 @@ choose_branch() {
         name="${name#origin/}"
         case "$name" in origin|HEAD|'') continue ;; esac
         names+=("$name"); whens+=("$when")
-    done < <(git for-each-ref --sort=-committerdate --count=16 \
-        --format='%(refname:short)%09%(committerdate:relative)' refs/remotes/origin)
+    done <<< "$(git for-each-ref --sort=-committerdate --count=16 \
+        --format='%(refname:short)%09%(committerdate:relative)' refs/remotes/origin)"
     if [ "${#names[@]}" -eq 0 ]; then
         warn "Brak gałęzi z origin — zostaje $BRANCH."
         return 0
