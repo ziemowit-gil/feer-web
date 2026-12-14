@@ -82,6 +82,7 @@ class PageIntroTypeTest extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertMatchesRegularExpression('~<h1[^>]*>\s*<img src="/storage/media/logo.svg" alt="Fundacja Przykład"~', $html);
         $this->assertStringContainsString('Wybierz, dokąd chcesz przejść', $html);
+        $this->assertStringNotContainsString('class="intro-accent"', $html, 'pod logo nie ma kreski akcentu');
 
         // Dwie połowy = dwa linki z czytelną nazwą; podpis prawej z tytułu wybranej strony, przycisk domyślnie „Wejdź”.
         $this->assertSame(2, substr_count($html, 'class="intro-half '));
@@ -113,6 +114,7 @@ class PageIntroTypeTest extends TestCase
 
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertMatchesRegularExpression('~<h1 class="intro-title intro-title--text">\s*Witamy\s*</h1>~', $html);
+        $this->assertStringContainsString('class="intro-accent"', $html);
         $this->assertStringNotContainsString('intro-half--photo"', $html);
         $this->assertStringNotContainsString('--photo: url(', $html);
         $this->assertStringNotContainsString('class="intro-badge"', $html);

@@ -18,7 +18,8 @@
                 {{ $intro['heading'] }}
             @endif
         </h1>
-        <span class="intro-accent" aria-hidden="true"></span>
+        {{-- Kreska akcentu tylko pod nagłówkiem tekstem; pod logo jej nie ma. --}}
+        @unless ($intro['logo'])<span class="intro-accent" aria-hidden="true"></span>@endunless
         @if ($intro['tagline'])<p class="intro-tagline">{{ $intro['tagline'] }}</p>@endif
     </header>
 
