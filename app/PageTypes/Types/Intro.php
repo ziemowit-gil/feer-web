@@ -21,7 +21,7 @@ class Intro extends PageType
     /** Układy ekranu: dwie połowy ze zdjęciami albo jedno zdjęcie na cały ekran z logo na środku nagłówka. */
     public const LAYOUTS = [
         'split' => 'Dwie połowy (każda z własnym zdjęciem, logo na styku)',
-        'full' => 'Jedno zdjęcie na cały ekran (logo na środku nagłówka, dwa kafle wyboru)',
+        'full' => 'Jedno zdjęcie na cały ekran (logo na środku u góry, bezpośrednio na zdjęciu, dwa kafle wyboru)',
     ];
 
     /** Domyślne kolory połówek. */

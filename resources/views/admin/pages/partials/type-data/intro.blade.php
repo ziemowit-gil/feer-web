@@ -96,7 +96,7 @@
                 <span>{{ $layoutLabel }}</span>
             </label>
         @endforeach
-        {!! $introImage('bg_image', 'Zdjęcie na cały ekran (układ z jednym zdjęciem)', 'Z Multimediów albo z Unsplash. Bez zdjęcia tło jest ciemne. W tym układzie zdjęcia połówek nie są używane, a bez własnego logo w nagłówku stoi logo witryny.') !!}
+        {!! $introImage('bg_image', 'Zdjęcie na cały ekran (układ z jednym zdjęciem)', 'Z Multimediów albo z Unsplash. Bez zdjęcia tło jest ciemne. Logo stoi bezpośrednio na zdjęciu, więc wybierz wersję logo czytelną na tym tle (np. białą). W tym układzie zdjęcia połówek nie są używane, a bez własnego logo w nagłówku stoi logo witryny.') !!}
     </fieldset>
 
     <fieldset class="{{ $box }}">

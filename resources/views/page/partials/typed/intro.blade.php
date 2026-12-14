@@ -11,7 +11,7 @@
 <div class="intro-stage intro-stage--{{ $intro['layout'] }}{{ $intro['bg_image'] ? ' intro-stage--photo' : '' }}" data-page-type="intro"
     @if ($intro['bg_image']) style="--photo: url('{{ $cssUrl($intro['bg_image']) }}');" @endif>
     <header class="intro-head">
-        <h1 class="intro-title">
+        <h1 class="intro-title{{ $intro['logo'] ? '' : ' intro-title--text' }}">
             @if ($intro['logo'])
                 <img src="{{ $intro['logo'] }}" alt="{{ $intro['logo_alt'] }}" class="intro-logo">
             @else

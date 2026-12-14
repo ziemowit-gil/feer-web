@@ -112,7 +112,7 @@ class PageIntroTypeTest extends TestCase
         $html = $this->get('/witamy')->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertMatchesRegularExpression('~<h1 class="intro-title">\s*Witamy\s*</h1>~', $html);
+        $this->assertMatchesRegularExpression('~<h1 class="intro-title intro-title--text">\s*Witamy\s*</h1>~', $html);
         $this->assertStringNotContainsString('intro-half--photo"', $html);
         $this->assertStringNotContainsString('--photo: url(', $html);
         $this->assertStringNotContainsString('class="intro-badge"', $html);
@@ -169,6 +169,8 @@ class PageIntroTypeTest extends TestCase
         $this->assertMatchesRegularExpression('~<div class="intro-stage intro-stage--full intro-stage--photo" data-page-type="intro"\s+style="--photo: url\(\'/storage/media/tlo\.jpg\'\);"~', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertMatchesRegularExpression('~<header class="intro-head">\s*<h1 class="intro-title">\s*<img src="/storage/media/logo\.svg" alt="Fundacja Przykład"~', $html);
+        // Logo stoi bezpośrednio na zdjęciu: nagłówek w tym układzie nie ma białego tła.
+        $this->assertStringContainsString('.intro-stage--full .intro-head { position: static; transform: none; width: auto; max-width: none; padding: 2.5rem 1.5rem 0; background: transparent;', $html);
         $this->assertSame(2, substr_count($html, 'class="intro-half '));
         $this->assertStringNotContainsString('intro-half--photo"', $html);
         $this->assertStringNotContainsString('lewe.jpg', $html);

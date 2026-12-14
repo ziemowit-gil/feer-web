@@ -76,11 +76,13 @@
         .intro-badge a, .intro-logos a { display: block; }
         .intro-badge a:focus-visible, .intro-logos a:focus-visible { outline: 3px solid #1D1D1A; outline-offset: 3px; }
 
-        /* Układ „jedno zdjęcie na cały ekran”: logo na środku białego nagłówka, pod nim dwa kafle wyboru na zdjęciu. */
+        /* Układ „jedno zdjęcie na cały ekran”: logo na środku u góry, bezpośrednio na zdjęciu (bez białego pasa);
+           nagłówek tekstem i zdanie pod spodem stoją na ciemnym polu, żeby były czytelne na każdym zdjęciu. */
         .intro-stage--full { flex-direction: column; background-color: #1D1D1A; }
         .intro-stage--full.intro-stage--photo { background-image: linear-gradient(rgba(29, 29, 26, .3), rgba(29, 29, 26, .3)), var(--photo); background-size: cover; background-position: center; }
-        .intro-stage--full .intro-head { position: static; transform: none; width: auto; max-width: none; padding: 1.25rem 1.5rem; }
-        .intro-stage--full .intro-logo { max-height: 6rem; }
+        .intro-stage--full .intro-head { position: static; transform: none; width: auto; max-width: none; padding: 2.5rem 1.5rem 0; background: transparent; color: #fff; }
+        .intro-stage--full .intro-logo { max-height: 8rem; }
+        .intro-stage--full .intro-title--text, .intro-stage--full .intro-tagline { display: table; margin-left: auto; margin-right: auto; padding: .4rem 1rem; background: #1D1D1A; color: #fff; }
         .intro-stage--full .intro-title { font-size: clamp(1.75rem, 4vw, 3rem); }
         .intro-stage--full .intro-accent { margin-top: .75rem; }
         .intro-stage--full .intro-nav { align-items: center; justify-content: center; padding: 2.5rem 1.5rem 4rem; }
