@@ -124,6 +124,36 @@ class PageEditFormLayoutTest extends TestCase
         }
     }
 
+    /** Kolejność formularza: podstawy z typem strony → treść → pola typu → układ i nawigacja → SEO → dostęp. */
+    public function test_formularz_ma_logiczna_kolejnosc_sekcji(): void
+    {
+        $page = Page::create(['title' => 'Spotkanie', 'slug' => 'spotkanie', 'type' => 'event', 'is_published' => true]);
+
+        $html = $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('admin.podstrony.edit', [$page, 'klasyczny' => 1]))->assertOk()->getContent();
+
+        $order = array_map(fn (string $needle) => strpos($html, $needle), [
+            'tytuł' => 'id="title"',
+            'typ strony' => 'data-page-type-select',
+            'treść' => 'data-content-field',
+            'pola typu' => 'data-pe-type-fields',
+            'pola wydarzenia' => 'data-event-fields',
+            'układ i nawigacja' => 'data-pe-section="typ"',
+            'szablon' => 'id="page_template"',
+            'kafelki' => 'data-tiles-fields',
+            'seo' => 'data-pe-section="seo"',
+            'dostęp' => 'data-pe-section="dostep"',
+        ]);
+        $this->assertNotContains(false, $order, 'brakuje sekcji formularza');
+        $sorted = $order;
+        sort($sorted);
+        $this->assertSame(array_values($order), $sorted, 'sekcje formularza są w innej kolejności: '.json_encode($order));
+
+        $this->assertStringContainsString('Układ strony i nawigacja', $html);
+        $this->assertStringContainsString('Pola typu strony', $html);
+        $this->assertSame(2, substr_count($html, 'data-pe-autohide data-pe-type-fields') + substr_count($html, 'rounded-md bg-white" data-pe-autohide>'));
+    }
+
     public function test_zakladka_seo_ma_podglad_wyszukiwarki_i_ocene_dlugosci(): void
     {
         $page = Page::create(['title' => 'Szkolenia dla NGO', 'slug' => 'szkolenia-ngo', 'type' => 'standard', 'is_published' => true, 'meta_title' => 'Własny tytuł SEO']);

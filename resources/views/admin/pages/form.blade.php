@@ -157,6 +157,49 @@
                         </div>
                     </div>
 
+                    {{-- Typ strony: pierwsza decyzja — od niego zależą pola poniżej („Pola typu strony”). --}}
+                    <div class="{{ $isPersonForm ? 'sm:w-1/2' : '' }}">
+                        @if ($isPersonForm)
+                            <input type="hidden" name="type" value="about_person">
+                            <label class="mb-1 block text-sm font-bold">Typ strony</label>
+                            <p class="px-3 py-2 text-sm text-muted rounded-md bg-gray-50">
+                                <i class="fa-solid fa-user mr-1.5 text-brand-dark" aria-hidden="true"></i>
+                                Osoba (typ stały — zarządzaj przez moduł <a href="{{ route('admin.osoby.index') }}" class="text-brand-dark underline">Osoby</a>)
+                            </p>
+                        @else
+                            @php
+                                // Wybór typu: karty z ikoną, nazwą i opisem, pogrupowane i z wyszukiwarką. Natywny <select> zostaje
+                                // (ukryty) — nadal niesie wartość formularza, a skrypt strony nasłuchuje na jego zdarzeniu „change".
+                                $typeGroups = \App\Models\Page::typeGroups();
+                                $typeCards = [];
+                                foreach (\App\Models\Page::types() as $value => $label) {
+                                    if ($siteSettings->isOptionBlocked('page_types', $value) && $currentType !== $value) { continue; }
+                                    $typeCards[$value] = [
+                                        'full' => $label,
+                                        'name' => trim(\Illuminate\Support\Str::before($label, ' (')),
+                                        'desc' => \Illuminate\Support\Str::contains($label, ' (') ? rtrim(\Illuminate\Support\Str::after($label, ' ('), ')') : '',
+                                        'icon' => \App\Models\Page::typeIcons()[$value] ?? 'fa-file-lines',
+                                    ];
+                                }
+                            @endphp
+                            <select id="type" name="type" data-page-type-select class="sr-only" tabindex="-1" aria-hidden="true">
+                                @foreach ($typeCards as $value => $card)
+                                    <option value="{{ $value }}" {{ $currentType === $value ? 'selected' : '' }}>{{ $card['full'] }}</option>
+                                @endforeach
+                            </select>
+                            @include('admin.partials.modal-picker', [
+                                'pickerId' => 'type-picker', 'title' => 'Typ strony', 'options' => $typeCards, 'groups' => $typeGroups,
+                                'current' => $currentType, 'carrier' => ['select' => 'type'],
+                            ])
+                            <p class="mt-1 text-xs text-muted">„Wydarzenie" dodaje pola o terminie, miejscu i rejestracji. „Harmonogram zajęć / spotkań" dodaje tabelę terminów oraz miejsce na informację o zmianie. „Oferta", „Poradnik", „Słownik" i „Studium przypadku" mają własne sekcje pól poniżej. Każdy typ ma inny układ na stronie.</p>
+                            @error('type') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Treść: edytor i zdjęcie w treści. Karta znika, gdy typ strony nie ma swobodnej treści (data-pe-autohide). --}}
+                <div class="space-y-5 p-6 rounded-md bg-white" data-pe-autohide>
+                    <h2 class="text-base font-bold text-ink" data-pe-autohide-title>Treść</h2>
                     {{-- Główny edytor treści — ukryty dla typów bez swobodnej treści
                          („O organizacji" i „Przeniesiono do BIP" mają własne pola). --}}
                     <div data-content-field class="{{ in_array($currentType, ['about', 'bip_move', 'wspolpraca', 'contact', 'intro'], true) || $isLinkType ? 'hidden' : '' }}" data-hide-for-link>
@@ -187,7 +230,7 @@
 
                     {{-- Zdjęcie w treści --}}
                     <div data-hide-for-templates="section" class="{{ $tplHides('section') }}">
-<div data-hide-for="contact" data-hide-for-link class="{{ $currentType === 'contact' || $isLinkType ? 'hidden' : '' }}">
+<div data-hide-for="contact intro" data-hide-for-link class="{{ in_array($currentType, ['contact', 'intro'], true) || $isLinkType ? 'hidden' : '' }}">
                         <p class="mb-1 text-sm font-bold">Zdjęcie w treści <span class="font-normal text-muted">(opcjonalne)</span></p>
                         <p class="mb-3 text-xs text-muted">Pojawia się poniżej tytułu, przed główną treścią strony. Ustaw szerokość, by dopasować do układu.</p>
                         <div class="flex items-start gap-4">
@@ -237,51 +280,48 @@
                     </div>
                 </div>
 
+                {{-- Pola typu strony (wydarzenie, FAQ, Intro, kontakt…): zaraz pod treścią, zawsze rozwinięte. Karta znika,
+                     gdy wybrany typ nie ma własnych pól. --}}
+                <div class="space-y-5 p-6 rounded-md bg-white" data-pe-autohide data-pe-type-fields>
+                    <h2 class="text-base font-bold text-ink" data-pe-autohide-title>Pola typu strony</h2>
+                    @include('admin.pages.partials.types.event')
+
+                    @include('admin.pages.partials.types.schedule')
+
+                    @include('admin.pages.partials.types.about')
+
+                    @include('admin.pages.partials.types.faq')
+
+                    @include('admin.pages.partials.types.bipmove')
+
+                    @include('admin.pages.partials.types.internal')
+
+                    @include('admin.pages.partials.types.hub')
+
+                    @include('admin.pages.partials.types.training')
+
+
+                    @include('admin.pages.partials.types.legacy')
+
+                    @include('admin.pages.partials.types.brand')
+
+                    @include('admin.pages.partials.types.about-person')
+
+                    @include('admin.pages.partials.types.contact')
+
+                    @include('admin.pages.partials.type-data-fields', ['currentType' => $currentType])
+
+                    @include('admin.pages.partials.types.cooperation')
+                </div>
+
                 <details class="pe-section rounded-md bg-white" data-pe-section="typ" @if (! $page->exists || $isPersonForm) open @endif>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
-                        <span>Typ i układ</span>
+                        <span>Układ strony i nawigacja</span>
                         <i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i>
                     </summary>
                     <div class="space-y-5 border-t border-gray-100 px-6 pb-6 pt-5">
-                    <div class="{{ $isPersonForm ? 'sm:w-1/2' : '' }}">
-                        @if ($isPersonForm)
-                            <input type="hidden" name="type" value="about_person">
-                            <label class="mb-1 block text-sm font-bold">Typ strony</label>
-                            <p class="px-3 py-2 text-sm text-muted rounded-md bg-gray-50">
-                                <i class="fa-solid fa-user mr-1.5 text-brand-dark" aria-hidden="true"></i>
-                                Osoba (typ stały — zarządzaj przez moduł <a href="{{ route('admin.osoby.index') }}" class="text-brand-dark underline">Osoby</a>)
-                            </p>
-                        @else
-                            @php
-                                // Wybór typu: karty z ikoną, nazwą i opisem, pogrupowane i z wyszukiwarką. Natywny <select> zostaje
-                                // (ukryty) — nadal niesie wartość formularza, a skrypt strony nasłuchuje na jego zdarzeniu „change".
-                                $typeGroups = \App\Models\Page::typeGroups();
-                                $typeCards = [];
-                                foreach (\App\Models\Page::types() as $value => $label) {
-                                    if ($siteSettings->isOptionBlocked('page_types', $value) && $currentType !== $value) { continue; }
-                                    $typeCards[$value] = [
-                                        'full' => $label,
-                                        'name' => trim(\Illuminate\Support\Str::before($label, ' (')),
-                                        'desc' => \Illuminate\Support\Str::contains($label, ' (') ? rtrim(\Illuminate\Support\Str::after($label, ' ('), ')') : '',
-                                        'icon' => \App\Models\Page::typeIcons()[$value] ?? 'fa-file-lines',
-                                    ];
-                                }
-                            @endphp
-                            <select id="type" name="type" data-page-type-select class="sr-only" tabindex="-1" aria-hidden="true">
-                                @foreach ($typeCards as $value => $card)
-                                    <option value="{{ $value }}" {{ $currentType === $value ? 'selected' : '' }}>{{ $card['full'] }}</option>
-                                @endforeach
-                            </select>
-                            @include('admin.partials.modal-picker', [
-                                'pickerId' => 'type-picker', 'title' => 'Typ strony', 'options' => $typeCards, 'groups' => $typeGroups,
-                                'current' => $currentType, 'carrier' => ['select' => 'type'],
-                            ])
-                            <p class="mt-1 text-xs text-muted">„Wydarzenie" dodaje pola o terminie, miejscu i rejestracji. „Harmonogram zajęć / spotkań" dodaje tabelę terminów oraz miejsce na informację o zmianie. „Oferta", „Poradnik", „Słownik" i „Studium przypadku" mają własne sekcje pól poniżej. Każdy typ ma inny układ na stronie.</p>
-                            @error('type') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                        @endif
-                    </div>
 
-                    <div data-hide-for="contact" data-hide-for-link class="border-t border-gray-100 pt-5 sm:w-1/2 {{ $currentType === 'contact' || $isLinkType ? 'hidden' : '' }}">
+                    <div data-hide-for="contact intro" data-hide-for-link class="sm:w-1/2 {{ in_array($currentType, ['contact', 'intro'], true) || $isLinkType ? 'hidden' : '' }}">
                         @php
                             $tplIcons = ['default' => 'fa-file-lines', 'wide' => 'fa-expand', 'hero' => 'fa-image', 'landing' => 'fa-bullhorn', 'portal' => 'fa-globe', 'section' => 'fa-table-columns', 'minimal' => 'fa-minimize'];
                             $tplCards = [];
@@ -458,37 +498,9 @@
                     </div>
                     </div>
 
-                    @include('admin.pages.partials.types.event')
-
-                    @include('admin.pages.partials.types.schedule')
-
-                    @include('admin.pages.partials.types.about')
-
-                    @include('admin.pages.partials.types.faq')
-
-                    @include('admin.pages.partials.types.bipmove')
-
-                    @include('admin.pages.partials.types.internal')
-
-                    @include('admin.pages.partials.types.hub')
-
-                    @include('admin.pages.partials.types.training')
-
                     <div data-hide-for-link class="{{ $isLinkType ? 'hidden' : '' }}">
                         @include('admin.pages.partials.types.tiles')
                     </div>
-
-                    @include('admin.pages.partials.types.legacy')
-
-                    @include('admin.pages.partials.types.brand')
-
-                    @include('admin.pages.partials.types.about-person')
-
-                    @include('admin.pages.partials.types.contact')
-
-                    @include('admin.pages.partials.type-data-fields', ['currentType' => $currentType])
-
-                    @include('admin.pages.partials.types.cooperation')
                     </div>
                 </details>
                 <details class="pe-section rounded-md bg-white" data-pe-section="seo" data-hide-for-link @class(['hidden' => $isLinkType])>
@@ -934,7 +946,7 @@
                     if (cooperationFields) cooperationFields.classList.toggle('hidden', typeSelect.value !== 'wspolpraca');
                     // Kafelki dostępne dla każdego typu strony
                     if (contentField) contentField.classList.toggle('hidden', ['about', 'bip_move', 'wspolpraca', 'contact', 'intro'].includes(typeSelect.value));
-                    document.querySelectorAll('[data-hide-for]').forEach((el) => el.classList.toggle('hidden', el.dataset.hideFor === typeSelect.value));
+                    document.querySelectorAll('[data-hide-for]').forEach((el) => el.classList.toggle('hidden', el.dataset.hideFor.split(' ').includes(typeSelect.value)));
                     const contactFields = document.querySelector('[data-contact-fields]');
                     if (contactFields) contactFields.classList.toggle('hidden', typeSelect.value !== 'contact');
                     document.querySelectorAll('[data-wspolpraca-tab]').forEach(function (btn) {
@@ -1117,6 +1129,20 @@
                     displayWrap.classList.toggle('hidden', projectSelect.value === '');
                 });
             }
+
+            // --- Karty znikające bez zawartości (Treść, Pola typu strony) ----
+            // Karta z data-pe-autohide chowa się, gdy dla wybranego typu i układu nie zostało w niej żadne widoczne pole.
+            function syncAutohide() {
+                document.querySelectorAll('[data-pe-autohide]').forEach(function (card) {
+                    card.hidden = false;
+                    card.hidden = ! Array.from(card.children).some(function (el) {
+                        return ! el.matches('script, style, template, [data-pe-autohide-title]') && el.offsetHeight > 0;
+                    });
+                });
+            }
+            syncAutohide();
+            if (typeSelect) typeSelect.addEventListener('change', function () { setTimeout(syncAutohide, 0); });
+            document.getElementById('page_template')?.addEventListener('change', function () { setTimeout(syncAutohide, 0); });
 
             // --- Zwijane sekcje --------------------------------------------
             // Sekcja z błędem walidacji otwiera się sama (i dostaje kropkę w nagłówku).
