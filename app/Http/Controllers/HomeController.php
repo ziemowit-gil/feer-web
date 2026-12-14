@@ -431,6 +431,22 @@ class HomeController extends Controller
         return view('templates.vm.home', compact('slides', 'newsItems', 'projects', 'knowledgePage', 'partners'));
     }
 
+    /**
+     * „/glowna”: zwykła strona główna, gdy pod „/” stoi strona typu „Intro”. Bez Intro na stronie głównej adres
+     * należy do strony o adresie „glowna” (jeśli jest), a inaczej wraca na „/”.
+     */
+    public function main()
+    {
+        if (\App\PageTypes\Types\Intro::homePage()) {
+            return $this->index();
+        }
+        if ($page = \App\Models\Page::forCurrentSite()->where('slug', 'glowna')->first()) {
+            return app(PageController::class)->show(request(), $page);
+        }
+
+        return redirect()->route('home');
+    }
+
     /** Wyświetla stronę główną z danymi wszystkich włączonych modułów (hero, aktualności, ankieta itp.). */
     public function index()
     {
@@ -450,8 +466,8 @@ class HomeController extends Controller
         }
 
         // Strona typu „Intro” ustawiona jako strona główna: pod „/” stoi ekran wyboru, a zwykła strona główna
-        // zostaje pod „/?widok=witryna” (Intro::SITE_HOME_QUERY).
-        if (request()->query('widok') !== 'witryna' && ($introPage = \App\PageTypes\Types\Intro::homePage())) {
+        // zostaje pod „/glowna” (trasa home.main; starszy adres „/?widok=witryna” też działa).
+        if (! request()->routeIs('home.main') && request()->query('widok') !== 'witryna' && ($introPage = \App\PageTypes\Types\Intro::homePage())) {
             return response()->view('page.intro', ['page' => $introPage, 'preview' => false,
                 'intro' => \App\PageTypes\Types\Intro::viewData($introPage, SiteSetting::current()->site_name)]);
         }

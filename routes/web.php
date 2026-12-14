@@ -131,6 +131,8 @@ Route::middleware([RedirectIfInstalled::class])->prefix('install')->group(functi
 Route::get('/install/certificate', [InstallController::class, 'downloadCertificate'])->name('install.certificate');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+// Zwykła strona główna, gdy pod „/” stoi strona typu „Intro” (bez Intro: strona o adresie „glowna” albo powrót na „/”).
+Route::get('/glowna', [HomeController::class, 'main'])->name('home.main');
 
 Route::get('/etr', [EtrController::class, 'about'])->name('etr.about');
 

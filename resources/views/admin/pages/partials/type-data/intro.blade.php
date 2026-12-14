@@ -84,7 +84,7 @@
             <input type="checkbox" name="type_data[as_home]" value="1" @checked(! empty($td['as_home'])) aria-describedby="td-intro-as-home-help" class="mt-0.5 h-5 w-5 rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
             <span class="font-bold text-ink">Pokazuj tę stronę jako stronę główną witryny</span>
         </label>
-        <p id="td-intro-as-home-help" class="text-xs text-muted">Po opublikowaniu ten ekran stoi pod głównym adresem witryny. Zwykła strona główna zostaje pod adresem <code class="rounded bg-white px-1 font-mono">/?{{ \App\PageTypes\Types\Intro::SITE_HOME_QUERY }}</code> — wpisz go jako „inny adres” połowy albo zostaw cel połowy pusty. Żeby wrócić do zwykłej strony głównej, odznacz to pole.</p>
+        <p id="td-intro-as-home-help" class="text-xs text-muted">Po opublikowaniu ten ekran stoi pod głównym adresem witryny. Zwykła strona główna zostaje pod adresem <code class="rounded bg-white px-1 font-mono">/glowna</code> — wpisz go jako „inny adres” połowy albo zostaw cel połowy pusty. Żeby wrócić do zwykłej strony głównej, odznacz to pole.</p>
     </div>
 
     @php $introLayout = isset(\App\PageTypes\Types\Intro::LAYOUTS[$td['intro_layout'] ?? '']) ? $td['intro_layout'] : 'split'; @endphp

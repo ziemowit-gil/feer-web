@@ -142,13 +142,18 @@ class PageIntroTypeTest extends TestCase
         $this->assertStringContainsString('data-page-type="intro"', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'">', $html);
-        // Połowa bez celu prowadzi do zwykłej strony głównej, która zostaje pod „/?widok=witryna”.
-        $this->assertStringContainsString('<a href="'.url('/').'?widok=witryna" class="intro-half intro-half--left', $html);
+        // Połowa bez celu prowadzi do zwykłej strony głównej, która zostaje pod „/glowna”.
+        $this->assertStringContainsString('<a href="'.url('/glowna').'" class="intro-half intro-half--left', $html);
+        $this->get('/glowna')->assertOk()->assertDontSee('data-page-type="intro"', false)->assertSee('id="main-content"', false);
         $this->get('/?widok=witryna')->assertOk()->assertDontSee('data-page-type="intro"', false);
 
         // Szkic albo odznaczone pole: wraca zwykła strona główna.
         $page->fresh()->update(['is_published' => false]);
         $this->get('/')->assertOk()->assertDontSee('data-page-type="intro"', false);
+        // Bez Intro na stronie głównej „/glowna” wraca na „/”, chyba że istnieje strona o takim adresie.
+        $this->get('/glowna')->assertRedirect(route('home'));
+        Page::create(['title' => 'Główna sala', 'slug' => 'glowna', 'type' => 'standard', 'is_published' => true, 'content' => '<p>Opis sali</p>']);
+        $this->get('/glowna')->assertOk()->assertSee('Opis sali');
     }
 
     public function test_uklad_z_jednym_zdjeciem_na_caly_ekran_i_logo_w_naglowku(): void
