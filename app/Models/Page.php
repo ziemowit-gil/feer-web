@@ -593,6 +593,12 @@ class Page extends Model
         return $this->type === 'legacy';
     }
 
+    /** „Intro”: pełnoekranowy wybór z dwóch części serwisu, bez nagłówka i stopki (widok page.intro). */
+    public function isIntro(): bool
+    {
+        return $this->type === 'intro';
+    }
+
     public function isBrandAssets(): bool
     {
         return $this->type === 'brand_assets';

@@ -656,7 +656,7 @@ class PageController extends Controller
                 'page' => $page,
                 'typeOptions' => collect(Page::types())
                     ->reject(fn ($label, $type) => in_array($type, $blocked, true) || in_array($type, Page::NON_CONTENT_TYPES, true)
-                        || ! PageTypeFields::hasFreeContent(new Page(['type' => $type])) || $type === 'about_person')
+                        || (! PageTypeFields::hasFreeContent(new Page(['type' => $type])) && $type !== 'intro') || $type === 'about_person')
                     ->all(),
                 'parentOptions' => Page::query()->when($allowed !== null, fn ($q) => $q->whereIn('id', $allowed))->orderBy('title')->get(['id', 'title', 'parent_id']),
                 'topLevelAllowed' => $allowed === null,
@@ -720,6 +720,12 @@ class PageController extends Controller
             return redirect()->route('admin.podstrony.bloki.edit', $page)
                 ->with('status', 'Strona „' . $page->title . '” została utworzona' . ($request->boolean('draft') ? ' jako wersja robocza' : '')
                     . ($layout ? ' z układem „' . $layout . '” — podmień teksty zastępcze w edytorze blokowym.' : ' — dodaj treść w edytorze blokowym.') . $notice);
+        }
+
+        // „Intro” z krótkiego kreatora: nie ma treści do edytora blokowego — od razu formularz z ustawieniami ekranu.
+        if ($request->boolean('block_first') && $page->isIntro()) {
+            return redirect()->route('admin.podstrony.edit', $page)
+                ->with('status', 'Strona „' . $page->title . '” została utworzona' . ($request->boolean('draft') ? ' jako wersja robocza' : '') . ' — ustaw obie połowy ekranu w sekcji „Intro”.' . $notice);
         }
 
         return redirect()->route($route)

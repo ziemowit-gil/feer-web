@@ -20,7 +20,7 @@ use App\PageTypes\PageTypeRegistry;
 final class PageTypeFields
 {
     /** Typy z własnym układem, których pola nie mieszczą się w oknie edytora blokowego (ustawienia witryny, Alpine, wgrywanie zdjęcia) — formularz klasyczny; osoba (about_person) ma osobny formularz. */
-    public const CLASSIC_ONLY = ['contact'];
+    public const CLASSIC_ONLY = ['contact', 'intro'];
 
     /** Typy z własnymi kolumnami: typ => sekcja pól (ta sama co w formularzu strony). */
     private const COLUMN_TYPES = [

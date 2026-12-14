@@ -159,7 +159,7 @@
 
                     {{-- Główny edytor treści — ukryty dla typów bez swobodnej treści
                          („O organizacji" i „Przeniesiono do BIP" mają własne pola). --}}
-                    <div data-content-field class="{{ in_array($currentType, ['about', 'bip_move', 'wspolpraca', 'contact'], true) || $isLinkType ? 'hidden' : '' }}" data-hide-for-link>
+                    <div data-content-field class="{{ in_array($currentType, ['about', 'bip_move', 'wspolpraca', 'contact', 'intro'], true) || $isLinkType ? 'hidden' : '' }}" data-hide-for-link>
                         <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
                             <label class="block text-sm font-bold">Treść</label>
                             @if ($page->exists && ! $page->hasLockedBlockContent() && \App\Models\SiteSetting::current()->isModuleEnabled('block_editor'))
@@ -933,7 +933,7 @@
                     if (aboutPersonFields) aboutPersonFields.classList.toggle('hidden', typeSelect.value !== 'about_person');
                     if (cooperationFields) cooperationFields.classList.toggle('hidden', typeSelect.value !== 'wspolpraca');
                     // Kafelki dostępne dla każdego typu strony
-                    if (contentField) contentField.classList.toggle('hidden', ['about', 'bip_move', 'wspolpraca', 'contact'].includes(typeSelect.value));
+                    if (contentField) contentField.classList.toggle('hidden', ['about', 'bip_move', 'wspolpraca', 'contact', 'intro'].includes(typeSelect.value));
                     document.querySelectorAll('[data-hide-for]').forEach((el) => el.classList.toggle('hidden', el.dataset.hideFor === typeSelect.value));
                     const contactFields = document.querySelector('[data-contact-fields]');
                     if (contactFields) contactFields.classList.toggle('hidden', typeSelect.value !== 'contact');

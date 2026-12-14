@@ -109,6 +109,11 @@ class PageController extends Controller
 
         $data = ['page' => $page, 'preview' => $preview];
 
+        // „Intro”: samodzielny ekran wyboru bez nagłówka, menu i stopki — niezależnie od szablonu witryny.
+        if ($page->isIntro()) {
+            return response()->view('page.intro', $data + ['intro' => \App\PageTypes\Types\Intro::viewData($page, SiteSetting::current()->site_name)]);
+        }
+
         // W strefie współpracownika dokładamy komunikaty z systemu SZO. Tu jest już
         // po kontroli dostępu, więc trafią tylko do zalogowanego współpracownika.
         if ($page->slug === self::STREFA_SLUG) {
