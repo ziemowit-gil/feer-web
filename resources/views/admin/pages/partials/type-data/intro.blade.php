@@ -79,6 +79,14 @@
     <p class="text-sm font-bold uppercase tracking-wide text-muted">Intro</p>
     <p class="text-sm text-ink">Ekran na całą wysokość okna, podzielony na dwie połowy. Każda połowa to jeden duży link. Strona nie pokazuje nagłówka, menu ani stopki witryny. Bez zdjęć połowy mają płaskie kolory.</p>
 
+    <div class="{{ $box }}">
+        <label class="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="type_data[as_home]" value="1" @checked(! empty($td['as_home'])) aria-describedby="td-intro-as-home-help" class="mt-0.5 h-5 w-5 rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+            <span class="font-bold text-ink">Pokazuj tę stronę jako stronę główną witryny</span>
+        </label>
+        <p id="td-intro-as-home-help" class="text-xs text-muted">Po opublikowaniu ten ekran stoi pod głównym adresem witryny. Zwykła strona główna zostaje pod adresem <code class="rounded bg-white px-1 font-mono">/?{{ \App\PageTypes\Types\Intro::SITE_HOME_QUERY }}</code> — wpisz go jako „inny adres” połowy albo zostaw cel połowy pusty. Żeby wrócić do zwykłej strony głównej, odznacz to pole.</p>
+    </div>
+
     <fieldset class="{{ $box }}">
         <legend class="text-xs font-bold uppercase text-muted">Środek ekranu</legend>
         {!! $introImage('intro_logo', 'Logo (opcjonalnie)', 'Logo stoi na białym polu na środku. Bez logo pokazujemy nagłówek tekstem.') !!}
@@ -129,7 +137,7 @@
                     <label for="td-intro-{{ $side }}-url" class="{{ $lbl }}">Dokąd prowadzi: inny adres</label>
                     <input type="text" id="td-intro-{{ $side }}-url" name="type_data[{{ $side }}_url]" value="{{ $td[$side.'_url'] ?? '' }}" placeholder="/aktualnosci albo https://…" aria-describedby="td-intro-{{ $side }}-url-help" class="{{ $inp }}"
                         @error('type_data.'.$side.'_url') aria-invalid="true" @enderror>
-                    <p id="td-intro-{{ $side }}-url-help" class="mt-1 text-xs text-muted">Używany, gdy nie wybierzesz strony. Ścieżka od / albo pełny adres http(s). Puste = strona główna.</p>
+                    <p id="td-intro-{{ $side }}-url-help" class="mt-1 text-xs text-muted">Używany, gdy nie wybierzesz strony. Ścieżka od / albo pełny adres http(s). Puste = strona główna witryny.</p>
                     @error('type_data.'.$side.'_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
                 {!! $introImage($side.'_image', 'Zdjęcie tła (opcjonalnie)', 'Z Multimediów albo z Unsplash (przycisk obok). Zdjęcie jest ozdobą: nie potrzebuje opisu. Napisy stoją na jednolitym polu, więc zawsze są czytelne.') !!}

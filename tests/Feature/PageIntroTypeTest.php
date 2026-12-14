@@ -122,6 +122,33 @@ class PageIntroTypeTest extends TestCase
         $this->assertStringContainsString('prefers-reduced-motion', $html);
     }
 
+    public function test_intro_jako_strona_glowna_witryny(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $page = Page::create(['title' => 'Start', 'slug' => 'start', 'type' => 'intro', 'is_published' => true, 'type_data' => ['left_label' => 'Dla osób']]);
+
+        // Bez zaznaczenia strona główna jest zwykła.
+        $this->get('/')->assertOk()->assertDontSee('data-page-type="intro"', false);
+
+        $this->actingAs($admin)->put(route('admin.podstrony.update', $page), [
+            'title' => 'Start', 'slug' => 'start', 'type' => 'intro', 'parent_id' => '', 'is_published' => '1',
+            'type_data' => ['as_home' => '1', 'left_label' => 'Dla osób', 'right_label' => 'Dla instytucji', 'right_url' => '/instytucje'],
+        ])->assertSessionHasNoErrors();
+        auth()->logout();
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-page-type="intro"', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'">', $html);
+        // Połowa bez celu prowadzi do zwykłej strony głównej, która zostaje pod „/?widok=witryna”.
+        $this->assertStringContainsString('<a href="'.url('/').'?widok=witryna" class="intro-half intro-half--left', $html);
+        $this->get('/?widok=witryna')->assertOk()->assertDontSee('data-page-type="intro"', false);
+
+        // Szkic albo odznaczone pole: wraca zwykła strona główna.
+        $page->fresh()->update(['is_published' => false]);
+        $this->get('/')->assertOk()->assertDontSee('data-page-type="intro"', false);
+    }
+
     public function test_szkic_jest_niedostepny_publicznie(): void
     {
         Page::create(['title' => 'Szkic intro', 'slug' => 'szkic-intro', 'type' => 'intro', 'is_published' => false]);

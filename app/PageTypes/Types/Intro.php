@@ -71,6 +71,7 @@ class Intro extends PageType
             'type_data.intro_logos.*.image' => $url,
             'type_data.intro_logos.*.alt' => ['nullable', 'string', 'max:200', 'required_with:type_data.intro_logos.*.image'],
             'type_data.intro_logos.*.url' => $url,
+            'type_data.as_home' => ['nullable', 'boolean'],
             'type_data.banner_zone' => ['nullable', 'string', 'max:100', 'regex:~^[a-z0-9_-]+$~i'],
         ];
         foreach (['left', 'right'] as $side) {
@@ -102,6 +103,21 @@ class Intro extends PageType
         return 'admin.pages.partials.type-data.intro';
     }
 
+    /** Adres zwykłej strony głównej witryny, gdy pod „/” stoi Intro. */
+    public const SITE_HOME_QUERY = 'widok=witryna';
+
+    /**
+     * Opublikowana strona Intro ustawiona jako strona główna bieżącej witryny (pole „Pokazuj jako stronę główną”)
+     * albo null. Gdy zaznaczono kilka, wygrywa ostatnio zmieniona.
+     */
+    public static function homePage(): ?Page
+    {
+        return Page::forCurrentSite()->where('type', 'intro')->where('is_published', true)
+            ->where(fn ($q) => $q->whereNull('publish_at')->orWhere('publish_at', '<=', now()))
+            ->orderByDesc('updated_at')->orderByDesc('id')->get()
+            ->first(fn (Page $p) => ! empty(($p->type_data ?? [])['as_home']));
+    }
+
     /**
      * Dane widoku: nagłówek, znak w rogu i dwie połówki z wartościami domyślnymi (strona wygląda dobrze także
      * bez żadnych ustawień i bez zdjęć).
@@ -112,6 +128,9 @@ class Intro extends PageType
     {
         $td = $page->typeData();
         $str = fn (string $key) => trim((string) ($td[$key] ?? '')) ?: null;
+        $asHome = ! empty($td['as_home']);
+        // Intro jako strona główna: połowa bez celu prowadzi do zwykłej strony głównej, nie z powrotem na Intro.
+        $siteHome = $asHome ? url('/').'?'.self::SITE_HOME_QUERY : url('/');
         $heading = $str('intro_heading') ?: ($page->title ?: (string) $siteName);
 
         $halves = [];
@@ -123,7 +142,7 @@ class Intro extends PageType
                 'side' => $side,
                 'label' => $str($side.'_label') ?: ($target?->title ?: $fallback),
                 'button' => $str($side.'_button') ?: 'Wejdź',
-                'url' => $target ? $target->navUrl() : ($str($side.'_url') ?: url('/')),
+                'url' => $target ? $target->navUrl() : ($str($side.'_url') ?: $siteHome),
                 'image' => $str($side.'_image'),
                 'color' => $color,
             ] + self::COLORS[$color];
@@ -132,6 +151,7 @@ class Intro extends PageType
         $badge = $str('badge_image');
 
         return [
+            'as_home' => $asHome,
             'logo' => $str('intro_logo'),
             'logo_alt' => $str('intro_logo_alt') ?: $heading,
             'heading' => $heading,

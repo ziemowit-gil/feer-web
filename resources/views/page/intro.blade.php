@@ -17,10 +17,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $page->title }} — {{ $siteSettings->site_name }}</title>
+    <title>{{ ($intro['as_home'] ?? false) && request()->is('/') ? $siteSettings->site_name : $page->title.' — '.$siteSettings->site_name }}</title>
     <meta name="description" content="{{ $description }}">
     <meta name="robots" content="{{ $siteSettings->allow_indexing ? 'index, follow' : 'noindex, nofollow' }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ ($intro['as_home'] ?? false) ? url('/') : url()->current() }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $siteSettings->site_name }}">
     <meta property="og:title" content="{{ $page->title }}">

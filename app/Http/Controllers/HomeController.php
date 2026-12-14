@@ -449,6 +449,13 @@ class HomeController extends Controller
             return app(\Modules\Blog\Http\Controllers\BlogController::class)->index(request());
         }
 
+        // Strona typu „Intro” ustawiona jako strona główna: pod „/” stoi ekran wyboru, a zwykła strona główna
+        // zostaje pod „/?widok=witryna” (Intro::SITE_HOME_QUERY).
+        if (request()->query('widok') !== 'witryna' && ($introPage = \App\PageTypes\Types\Intro::homePage())) {
+            return response()->view('page.intro', ['page' => $introPage, 'preview' => false,
+                'intro' => \App\PageTypes\Types\Intro::viewData($introPage, SiteSetting::current()->site_name)]);
+        }
+
         $settings = SiteSetting::current();
 
         // Slajdy slidera „Strona główna” (Slidery); przed migracją — wszystkie slajdy jak dotąd.
