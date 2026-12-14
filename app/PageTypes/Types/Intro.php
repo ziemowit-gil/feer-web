@@ -18,6 +18,12 @@ class Intro extends PageType
         'orange' => ['label' => 'Pomarańczowy', 'bg' => '#EA8F00', 'ink' => '#1D1D1A', 'tint' => '234, 143, 0'],
     ];
 
+    /** Układy ekranu: dwie połowy ze zdjęciami albo jedno zdjęcie na cały ekran z logo na środku nagłówka. */
+    public const LAYOUTS = [
+        'split' => 'Dwie połowy (każda z własnym zdjęciem, logo na styku)',
+        'full' => 'Jedno zdjęcie na cały ekran (logo na środku nagłówka, dwa kafle wyboru)',
+    ];
+
     /** Domyślne kolory połówek. */
     public const DEFAULT_COLORS = ['left' => 'blue', 'right' => 'dark'];
 
@@ -71,6 +77,8 @@ class Intro extends PageType
             'type_data.intro_logos.*.image' => $url,
             'type_data.intro_logos.*.alt' => ['nullable', 'string', 'max:200', 'required_with:type_data.intro_logos.*.image'],
             'type_data.intro_logos.*.url' => $url,
+            'type_data.intro_layout' => ['nullable', 'in:'.implode(',', array_keys(self::LAYOUTS))],
+            'type_data.bg_image' => $url,
             'type_data.as_home' => ['nullable', 'boolean'],
             'type_data.banner_zone' => ['nullable', 'string', 'max:100', 'regex:~^[a-z0-9_-]+$~i'],
         ];
@@ -131,6 +139,14 @@ class Intro extends PageType
         $asHome = ! empty($td['as_home']);
         // Intro jako strona główna: połowa bez celu prowadzi do zwykłej strony głównej, nie z powrotem na Intro.
         $siteHome = $asHome ? url('/').'?'.self::SITE_HOME_QUERY : url('/');
+        $layout = isset(self::LAYOUTS[$td['intro_layout'] ?? '']) ? $td['intro_layout'] : 'split';
+        $logo = $str('intro_logo');
+        $logoAlt = $str('intro_logo_alt');
+        // Układ z jednym zdjęciem: bez własnego logo w nagłówku stoi logo witryny (fundacji).
+        if ($layout === 'full' && ! $logo && ($siteLogo = \App\Models\SiteSetting::current()->logoUrl())) {
+            $logo = $siteLogo;
+            $logoAlt = $logoAlt ?: ($str('intro_heading') ?: ($siteName ?: null));
+        }
         $heading = $str('intro_heading') ?: ($page->title ?: (string) $siteName);
 
         $halves = [];
@@ -143,7 +159,7 @@ class Intro extends PageType
                 'label' => $str($side.'_label') ?: ($target?->title ?: $fallback),
                 'button' => $str($side.'_button') ?: 'Wejdź',
                 'url' => $target ? $target->navUrl() : ($str($side.'_url') ?: $siteHome),
-                'image' => $str($side.'_image'),
+                'image' => $layout === 'full' ? null : $str($side.'_image'),
                 'color' => $color,
             ] + self::COLORS[$color];
         }
@@ -152,8 +168,10 @@ class Intro extends PageType
 
         return [
             'as_home' => $asHome,
-            'logo' => $str('intro_logo'),
-            'logo_alt' => $str('intro_logo_alt') ?: $heading,
+            'layout' => $layout,
+            'bg_image' => $layout === 'full' ? ($str('bg_image') ?: ($str('left_image') ?: $str('right_image'))) : null,
+            'logo' => $logo,
+            'logo_alt' => $logoAlt ?: $heading,
             'heading' => $heading,
             'tagline' => $str('intro_tagline'),
             'logos' => array_values(array_filter(array_map(fn ($row) => [

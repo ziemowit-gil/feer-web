@@ -87,9 +87,21 @@
         <p id="td-intro-as-home-help" class="text-xs text-muted">Po opublikowaniu ten ekran stoi pod głównym adresem witryny. Zwykła strona główna zostaje pod adresem <code class="rounded bg-white px-1 font-mono">/?{{ \App\PageTypes\Types\Intro::SITE_HOME_QUERY }}</code> — wpisz go jako „inny adres” połowy albo zostaw cel połowy pusty. Żeby wrócić do zwykłej strony głównej, odznacz to pole.</p>
     </div>
 
+    @php $introLayout = isset(\App\PageTypes\Types\Intro::LAYOUTS[$td['intro_layout'] ?? '']) ? $td['intro_layout'] : 'split'; @endphp
     <fieldset class="{{ $box }}">
-        <legend class="text-xs font-bold uppercase text-muted">Środek ekranu</legend>
-        {!! $introImage('intro_logo', 'Logo (opcjonalnie)', 'Logo stoi na białym polu na środku. Bez logo pokazujemy nagłówek tekstem.') !!}
+        <legend class="text-xs font-bold uppercase text-muted">Układ ekranu</legend>
+        @foreach (\App\PageTypes\Types\Intro::LAYOUTS as $value => $layoutLabel)
+            <label class="flex items-start gap-2 text-sm">
+                <input type="radio" name="type_data[intro_layout]" value="{{ $value }}" @checked($introLayout === $value) class="mt-0.5 border-gray-500 text-brand-dark focus:ring-brand-dark">
+                <span>{{ $layoutLabel }}</span>
+            </label>
+        @endforeach
+        {!! $introImage('bg_image', 'Zdjęcie na cały ekran (układ z jednym zdjęciem)', 'Z Multimediów albo z Unsplash. Bez zdjęcia tło jest ciemne. W tym układzie zdjęcia połówek nie są używane, a bez własnego logo w nagłówku stoi logo witryny.') !!}
+    </fieldset>
+
+    <fieldset class="{{ $box }}">
+        <legend class="text-xs font-bold uppercase text-muted">Logo i nagłówek</legend>
+        {!! $introImage('intro_logo', 'Logo (opcjonalnie)', 'Logo stoi na białym polu na środku. Bez logo pokazujemy nagłówek tekstem (w układzie z jednym zdjęciem: logo witryny).') !!}
         <div class="grid gap-3 sm:grid-cols-2">
             <div>
                 <label for="td-intro-heading" class="{{ $lbl }}">Nagłówek</label>

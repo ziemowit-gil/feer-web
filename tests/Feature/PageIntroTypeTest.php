@@ -149,6 +149,38 @@ class PageIntroTypeTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('data-page-type="intro"', false);
     }
 
+    public function test_uklad_z_jednym_zdjeciem_na_caly_ekran_i_logo_w_naglowku(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $page = Page::create(['title' => 'Start', 'slug' => 'start', 'type' => 'intro', 'is_published' => true]);
+
+        $this->actingAs($admin)->put(route('admin.podstrony.update', $page), [
+            'title' => 'Start', 'slug' => 'start', 'type' => 'intro', 'parent_id' => '', 'is_published' => '1',
+            'type_data' => [
+                'intro_layout' => 'full', 'bg_image' => '/storage/media/tlo.jpg', 'intro_logo' => '/storage/media/logo.svg', 'intro_logo_alt' => 'Fundacja Przykład',
+                'left_label' => 'Dla osób', 'left_image' => '/storage/media/lewe.jpg', 'right_label' => 'Dla instytucji', 'right_url' => '/instytucje',
+            ],
+        ])->assertSessionHasNoErrors();
+        auth()->logout();
+
+        $html = $this->get('/start')->assertOk()->getContent();
+
+        // Jedno zdjęcie na scenie, logo w nagłówku jako jedyny <h1>, dwa kafle wyboru bez własnych zdjęć.
+        $this->assertMatchesRegularExpression('~<div class="intro-stage intro-stage--full intro-stage--photo" data-page-type="intro"\s+style="--photo: url\(\'/storage/media/tlo\.jpg\'\);"~', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertMatchesRegularExpression('~<header class="intro-head">\s*<h1 class="intro-title">\s*<img src="/storage/media/logo\.svg" alt="Fundacja Przykład"~', $html);
+        $this->assertSame(2, substr_count($html, 'class="intro-half '));
+        $this->assertStringNotContainsString('intro-half--photo"', $html);
+        $this->assertStringNotContainsString('lewe.jpg', $html);
+        $this->assertMatchesRegularExpression('~aria-label="Wejdź: Dla instytucji"~', $html);
+
+        // Układ domyślny zostaje „dwie połowy”; nieznany układ nie przechodzi walidacji.
+        $this->assertSame('split', \App\PageTypes\Types\Intro::viewData(new Page(['type' => 'intro', 'title' => 'X']))['layout']);
+        $this->actingAs($admin)->put(route('admin.podstrony.update', $page), [
+            'title' => 'Start', 'slug' => 'start', 'type' => 'intro', 'parent_id' => '', 'is_published' => '1', 'type_data' => ['intro_layout' => 'inny'],
+        ])->assertSessionHasErrors(['type_data.intro_layout']);
+    }
+
     public function test_szkic_jest_niedostepny_publicznie(): void
     {
         Page::create(['title' => 'Szkic intro', 'slug' => 'szkic-intro', 'type' => 'intro', 'is_published' => false]);

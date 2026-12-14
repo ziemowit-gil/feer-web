@@ -76,6 +76,20 @@
         .intro-badge a, .intro-logos a { display: block; }
         .intro-badge a:focus-visible, .intro-logos a:focus-visible { outline: 3px solid #1D1D1A; outline-offset: 3px; }
 
+        /* Układ „jedno zdjęcie na cały ekran”: logo na środku białego nagłówka, pod nim dwa kafle wyboru na zdjęciu. */
+        .intro-stage--full { flex-direction: column; background-color: #1D1D1A; }
+        .intro-stage--full.intro-stage--photo { background-image: linear-gradient(rgba(29, 29, 26, .3), rgba(29, 29, 26, .3)), var(--photo); background-size: cover; background-position: center; }
+        .intro-stage--full .intro-head { position: static; transform: none; width: auto; max-width: none; padding: 1.25rem 1.5rem; }
+        .intro-stage--full .intro-logo { max-height: 6rem; }
+        .intro-stage--full .intro-title { font-size: clamp(1.75rem, 4vw, 3rem); }
+        .intro-stage--full .intro-accent { margin-top: .75rem; }
+        .intro-stage--full .intro-nav { align-items: center; justify-content: center; padding: 2.5rem 1.5rem 4rem; }
+        .intro-stage--full .intro-halves { flex: 0 1 62rem; gap: 1.5rem; }
+        .intro-stage--full .intro-half { display: flex; align-items: center; justify-content: center; min-height: 14rem; padding: 2.5rem 1.5rem; }
+        .intro-stage--full .intro-half-body, .intro-stage--full .intro-half--left .intro-half-body, .intro-stage--full .intro-half--right .intro-half-body { position: static; max-width: 100%; align-items: center; text-align: center; }
+        .intro-stage--full .intro-badge { top: .75rem; right: .75rem; }
+        .intro-stage--full .intro-badge img { max-width: 7rem; max-height: 5rem; }
+
         .intro-cookies { position: absolute; left: 0; bottom: 0; z-index: 3; min-height: 2.75rem; padding: 0 1rem; border: 0; background: #fff; color: #1D1D1A; font: inherit; font-size: .875rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
         .intro-cookies:hover { background: #1D1D1A; color: #fff; }
         .intro-cookies:focus-visible { outline: 3px solid #1D1D1A; outline-offset: -6px; box-shadow: inset 0 0 0 3px #fff; }
@@ -95,6 +109,8 @@
             .intro-half-body, .intro-half--left .intro-half-body, .intro-half--right .intro-half-body { position: static; max-width: 100%; align-items: center; text-align: center; }
             .intro-badge { position: static; display: flex; justify-content: center; padding: 1rem; }
             .intro-cookies { position: static; width: 100%; }
+            .intro-stage--full .intro-nav { padding: 1.5rem 1rem; }
+            .intro-stage--full .intro-badge img { max-width: 9rem; max-height: 9rem; }
         }
         @media (min-width: 48.0625rem) and (max-height: 34rem) { .intro-halves { grid-template-columns: 1fr 1fr; } }
         @media (prefers-reduced-motion: reduce) { .intro-go i { transition: none; } .intro-half:hover .intro-go i { transform: none; } }

@@ -8,7 +8,8 @@
     // Adres w url('…') w atrybucie style: znaki, które mogłyby zamknąć url() albo deklarację, idą jako %XX.
     $cssUrl = fn (string $url) => strtr($url, ["'" => '%27', '"' => '%22', '(' => '%28', ')' => '%29', '\\' => '%5C', ' ' => '%20', ';' => '%3B', '<' => '%3C', '>' => '%3E']);
 @endphp
-<div class="intro-stage" data-page-type="intro">
+<div class="intro-stage intro-stage--{{ $intro['layout'] }}{{ $intro['bg_image'] ? ' intro-stage--photo' : '' }}" data-page-type="intro"
+    @if ($intro['bg_image']) style="--photo: url('{{ $cssUrl($intro['bg_image']) }}');" @endif>
     <header class="intro-head">
         <h1 class="intro-title">
             @if ($intro['logo'])
