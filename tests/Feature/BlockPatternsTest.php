@@ -78,6 +78,32 @@ class BlockPatternsTest extends TestCase
         }
     }
 
+    public function test_strona_kontaktowa_z_zespolem_ma_dane_formularz_i_osoby(): void
+    {
+        // Bez formularza „kontakt” w kreatorze: przycisk z adresem e-mail zamiast pustego bloku formularza.
+        \App\Support\Blocks\Types\FormEmbedBlock::flushOptions();
+        $blocks = BlockPatterns::find('kontakt-z-zespolem')['blocks'];
+        $this->assertNotContains('formembed', array_column($blocks, 'type'));
+        $this->assertSame([], \App\Support\Blocks\BlockTypeRegistry::validate(BlockRenderer::normalize($blocks)));
+
+        $html = BlockRenderer::render($blocks);
+        $this->assertStringContainsString('Dane kontaktowe', $html);
+        $this->assertStringContainsString('href="tel:+48000000000"', $html);
+        $this->assertStringContainsString('Szczegółowy kontakt', $html);
+        $this->assertSame(6, substr_count($html, 'class="content-person"'));
+        $this->assertStringContainsString('<a href="tel:+48000000001">+48 000 000 001</a>', $html);
+        $this->assertStringContainsString('href="mailto:imie.nazwisko@feer.org.pl"', $html);
+
+        // Z formularzem kontaktowym w kreatorze wzorzec osadza go blokiem „Formularz”.
+        \App\Models\FormDefinition::create(\App\Support\ContactForm::defaults());
+        \App\Support\Blocks\Types\FormEmbedBlock::flushOptions();
+        $blocks = BlockPatterns::find('kontakt-z-zespolem')['blocks'];
+        $form = collect($blocks)->firstWhere('type', 'formembed');
+        $this->assertSame('kontakt', $form['attrs']['form'] ?? null);
+        $this->assertSame([], \App\Support\Blocks\BlockTypeRegistry::validate(BlockRenderer::normalize($blocks)));
+        \App\Support\Blocks\Types\FormEmbedBlock::flushOptions();
+    }
+
     public function test_ramka_partnera_centrum_obywatelskie_ma_wpisany_kontakt(): void
     {
         $html = BlockRenderer::render(BlockPatterns::find('partner-centrum-obywatelskie')['blocks']);

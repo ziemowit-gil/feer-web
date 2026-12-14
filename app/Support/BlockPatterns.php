@@ -267,6 +267,35 @@ class BlockPatterns
                 ],
             ],
             [
+                'key' => 'kontakt-z-zespolem', 'cat' => 'kontakt',
+                'title' => 'Strona kontaktowa z zespołem',
+                'desc' => 'Cała strona kontaktu: adres, telefon z godzinami i e-mail, formularz „Napisz do nas” oraz lista osób z zakresem spraw, telefonem i adresem e-mail.',
+                'blocks' => [
+                    self::b('heading', ['text' => 'Dane kontaktowe', 'level' => 2]),
+                    self::b('columns', ['ratio' => 'equal'], [
+                        self::b('column', [], [
+                            self::b('heading', ['text' => 'Adres', 'level' => 3]),
+                            self::b('paragraph', ['text' => 'Nazwa organizacji<br>ulica i numer<br>kod pocztowy, miasto']),
+                        ]),
+                        self::b('column', [], [
+                            self::b('heading', ['text' => 'Telefon i e-mail', 'level' => 3]),
+                            self::b('paragraph', ['text' => 'Telefon: <a href="tel:+48000000000">+48 000 000 000</a><br>Dzwoń od poniedziałku do piątku w godzinach 9:00–15:00.<br>E-mail: <a href="mailto:adres@feer.org.pl">adres@feer.org.pl</a>']),
+                        ]),
+                    ]),
+                    self::contactFormBlock(),
+                    self::b('heading', ['text' => 'Szczegółowy kontakt', 'level' => 2]),
+                    self::b('paragraph', ['text' => 'Napisz albo zadzwoń od razu do osoby, która zajmuje się Twoją sprawą.']),
+                    self::b('people', ['level' => 3, 'columns' => 3, 'items' => [
+                        self::person('Imię Nazwisko', 'Koordynacja zespołu', 'imie.nazwisko@feer.org.pl', '+48 000 000 001'),
+                        self::person('Imię Nazwisko', 'Projekty i wolontariat', 'imie.nazwisko@feer.org.pl', '+48 000 000 002'),
+                        self::person('Imię Nazwisko', 'Szkolenia', 'imie.nazwisko@feer.org.pl', '+48 000 000 003'),
+                        self::person('Imię Nazwisko', 'Promocja i komunikacja', 'imie.nazwisko@feer.org.pl', '+48 000 000 004'),
+                        self::person('Imię Nazwisko', 'Rozliczenia i finanse', 'imie.nazwisko@feer.org.pl', '+48 000 000 005'),
+                        self::person('Imię Nazwisko', 'Biuro', 'imie.nazwisko@feer.org.pl', '+48 000 000 006'),
+                    ]]),
+                ],
+            ],
+            [
                 'key' => 'pytania-i-kontakt', 'cat' => 'kontakt',
                 'title' => 'Pytania i kontakt',
                 'desc' => 'Rozwijane pytania (FAQ) i pod nimi zaproszenie do kontaktu.',
@@ -496,8 +525,21 @@ class BlockPatterns
     }
 
     /** @return array<string, string> */
-    private static function person(string $name, string $role): array
+    private static function person(string $name, string $role, string $email = '', string $phone = ''): array
     {
-        return ['name' => $name, 'role' => $role, 'photo' => '', 'email' => '', 'phone' => '', 'bio' => ''];
+        return ['name' => $name, 'role' => $role, 'photo' => '', 'email' => $email, 'phone' => $phone, 'bio' => ''];
+    }
+
+    /**
+     * Formularz kontaktowy z kreatora (temat wiadomości i zgodę ustawia się w Formularzach); gdy takiego
+     * formularza nie ma, przycisk z adresem e-mail — pusty blok formularza blokowałby zapis strony.
+     */
+    private static function contactFormBlock(): array
+    {
+        $slug = ContactForm::SLUG;
+
+        return isset(Blocks\Types\FormEmbedBlock::forms()[$slug])
+            ? self::b('formembed', ['form' => $slug, 'title' => 'Napisz do nas', 'level' => '2', 'intro' => 'Wybierz temat i opisz sprawę. Odpowiadamy zwykle w ciągu jednego dnia roboczego.'])
+            : self::b('buttons', ['items' => [['label' => 'Napisz do nas', 'url' => 'mailto:adres@feer.org.pl', 'variant' => 'brand', 'newTab' => false]]]);
     }
 }
