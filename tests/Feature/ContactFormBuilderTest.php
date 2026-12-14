@@ -96,7 +96,7 @@ class ContactFormBuilderTest extends TestCase
         $form = ContactForm::definition();
         $k = $this->keys($form);
 
-        $this->submit($form, [$k['coordinator'] => 'obcy@example.com', $k['Temat'] => 'pierwsza próba'])->assertSessionHasErrors('data.'.$k['coordinator']);
+        $this->submit($form, [$k['coordinator'] => 'obcy@example.com', $k['Temat'] => 'Współpraca'])->assertSessionHasErrors('data.'.$k['coordinator']);
 
         $html = $this->followingRedirects()->from(route('contact.show'))->post(route('formularz.store', $form->slug), [
             SpamGuard::TOKEN_FIELD => Crypt::encryptString(json_encode(['t' => now()->subSeconds(10)->timestamp, 'a' => 8])),
@@ -106,6 +106,36 @@ class ContactFormBuilderTest extends TestCase
         $this->assertStringContainsString('Proszę poprawić następujące błędy', $html);
         $this->assertSame(1, substr_count($html, "role=\"alert\""), "Alert tylko w podsumowaniu, nie przy każdym polu.");
         $this->assertStringContainsString('href="#field-kontakt-'.$k['coordinator'].'"', $html);
+    }
+
+    public function test_temat_is_a_select_and_migration_converts_untouched_text_field(): void
+    {
+        $form = ContactForm::definition();
+        $topic = collect($form->fields)->firstWhere('label', 'Temat');
+        $this->assertSame('select', $topic['type']);
+        $this->assertSame(ContactForm::TOPICS, $topic['options']);
+
+        $html = $this->get(route('contact.show'))->getContent();
+        $this->assertStringContainsString('<option value="Wolontariat"', $html);
+        $this->assertStringContainsString('<option value="Inna sprawa"', $html);
+
+        // Starszy formularz: „Temat” jako tekst jednoliniowy — migracja zamienia go na listę i umie to cofnąć.
+        $old = array_map(fn ($f) => $f['label'] === 'Temat' ? ['type' => 'text', 'options' => null, 'help_text' => null] + $f : $f, $form->fields);
+        $form->update(['fields' => $old]);
+        $migration = require database_path('migrations/2026_12_14_100000_contact_form_topic_as_select.php');
+        $migration->up();
+        $topic = collect($form->fresh()->fields)->firstWhere('label', 'Temat');
+        $this->assertSame(['select', ContactForm::TOPICS], [$topic['type'], $topic['options']]);
+        $this->assertSame(array_column($old, 'uid'), array_column($form->fresh()->fields, 'uid'));
+
+        $migration->down();
+        $this->assertSame('text', collect($form->fresh()->fields)->firstWhere('label', 'Temat')['type']);
+
+        // Lista z własnymi tematami redakcji zostaje przy cofaniu nietknięta.
+        $custom = array_map(fn ($f) => $f['label'] === 'Temat' ? ['type' => 'select', 'options' => 'A, B'] + $f : $f, $old);
+        $form->update(['fields' => $custom]);
+        $migration->down();
+        $this->assertSame('select', collect($form->fresh()->fields)->firstWhere('label', 'Temat')['type']);
     }
 
     public function test_legacy_form_when_forms_module_is_disabled(): void

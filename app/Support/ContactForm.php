@@ -20,6 +20,9 @@ class ContactForm
 {
     public const SLUG = 'kontakt';
 
+    /** Domyślne tematy wiadomości (lista wyboru „Temat”); redakcja zmienia je w kreatorze formularzy. */
+    public const TOPICS = 'Szkolenia i kursy, Projekty i działania, Współpraca, Wolontariat, Wsparcie i darowizny, Inna sprawa';
+
     public static function definition(): ?FormDefinition
     {
         if (! SiteSetting::current()->isModuleEnabled('forms') || ! Route::has('formularz.store')) {
@@ -52,7 +55,7 @@ class ContactForm
                 $field('E-mail', 'email', true),
                 $field('Telefon', 'tel'),
                 $field('Do kogo piszesz', 'coordinator', false, 'Wybierz osobę, jeśli piszesz w sprawie konkretnego działania. Bez wyboru wiadomość trafi na główny adres fundacji.'),
-                $field('Temat', 'text'),
+                ['options' => self::TOPICS] + $field('Temat', 'select', false, 'Dzięki tematowi wiadomość szybciej trafi do właściwej osoby.'),
                 $field('Wiadomość', 'textarea', true),
                 $field('Wyrażam zgodę na przetwarzanie moich danych osobowych w celu odpowiedzi na wiadomość.', 'consent', true),
             ],
