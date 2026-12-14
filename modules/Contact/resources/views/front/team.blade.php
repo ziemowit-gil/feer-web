@@ -28,6 +28,10 @@
         }
         $groups = $people->groupBy(fn ($p) => trim((string) ($p['group'] ?? '')));
         $grouped = $groups->keys()->filter(fn ($g) => $g !== '')->isNotEmpty();
+        // Przycisk do książki telefonicznej: moduł z wpisami albo opublikowana strona książki (jak w pozostałych wariantach).
+        $phoneBook = \Modules\Contact\Support\ContactSections::phoneBook($siteSettings);
+        $phoneBookUrl = $phoneBook['url'] ?? null;
+        $phoneBookTitle = $phoneBook['title'] ?? 'Książka telefoniczna';
     @endphp
 
     <style>
@@ -47,6 +51,10 @@
         .ct-link { color: var(--color-brand-dark, #1752bf); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
         .ct-link:hover { color: #1d1d1a; }
         .ct-link:focus-visible { outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 2px; border-radius: .125rem; }
+        .ct-book { margin-top: 1.75rem; }
+        .ct-btn { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .625rem; border-radius: .5rem; padding: .625rem 1.25rem; background: var(--color-brand-dark, #1752bf); color: #fff; font-weight: 700; text-decoration: none; }
+        .ct-btn:hover { background: #1d1d1a; color: #fff; }
+        .ct-btn:focus-visible { outline: 3px solid var(--color-brand-dark, #1752bf); outline-offset: 3px; }
         .ct-form { background: #f3f4f6; border-radius: .75rem; padding: 1.5rem; }
         @media (min-width: 48rem) { .ct-form { padding: 2rem; } }
         .ct-form-lead { margin: .875rem 0 1.25rem; color: #374151; }
@@ -116,6 +124,12 @@
                         </div>
                     @endif
                 </dl>
+                @if ($phoneBookUrl)
+                    <p class="ct-book">
+                        <a class="ct-btn" href="{{ $phoneBookUrl }}"><i class="fa-solid fa-address-book" aria-hidden="true"></i>{{ $phoneBookTitle }}</a>
+                        <span class="ct-note">Sprawdź, kto z naszego zespołu dzwoni i w jakiej sprawie.</span>
+                    </p>
+                @endif
             </section>
 
             <section id="formularz" class="ct-form scroll-mt-24" aria-labelledby="ct-formularz">

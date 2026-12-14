@@ -128,7 +128,8 @@ class ContactLayoutTest extends TestCase
             ->assertSee('Dane kontaktowe')
             ->assertSee('Napisz do nas')
             ->assertSee('pon.–pt. 9–15')
-            ->assertDontSee('Szczegółowy kontakt');
+            ->assertDontSee('Szczegółowy kontakt')
+            ->assertDontSee('ct-btn" href', false);
 
         $site = SiteSetting::current();
         $entry = fn (array $a) => \App\Models\PhoneBookEntry::create($a + ['site_id' => $site->site_id ?? null, 'is_active' => true]);
@@ -149,6 +150,8 @@ class ContactLayoutTest extends TestCase
         $this->assertStringContainsString('href="mailto:jan@example.test"', $html);
         $this->assertStringNotContainsString('Osoba Nieaktywna', $html);
         $this->assertSame(2, substr_count($html, 'class="ct-person"'));
+        // Przycisk do książki telefonicznej pod danymi kontaktowymi (moduł z wpisami albo strona książki).
+        $this->assertStringContainsString('<a class="ct-btn" href="'.url('/nasze-numery-telefonow').'">', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
 
         // Ukrywanie numerów z ustawień książki: na stronie kontaktu zostaje sam adres e-mail osoby.
