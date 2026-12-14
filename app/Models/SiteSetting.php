@@ -464,6 +464,7 @@ class SiteSetting extends Model implements HasMedia
         'card'    => 'Wizytówka (na wierzchu adres biura, telefon i e-mail, pod spodem formularz)',
         'feer'    => 'FEER (dane po lewej, formularz w karcie po prawej — dedykowany szablonowi FEER)',
         'tabs'    => 'Instytucjonalny (ciemny pas z tytułem, pasek zakładek, dane teleadresowe zamiast mapy)',
+        'team'    => 'Z zespołem (dane i formularz obok siebie, pod spodem osoby z książki telefonicznej: zakres spraw, telefon, e-mail)',
     ];
 
     /**

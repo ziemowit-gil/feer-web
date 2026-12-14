@@ -57,6 +57,8 @@ class ContactController extends Controller
             'card'  => 'contact.show-card',
             'tabs'  => 'contact.show-tabs',
             'feer'  => 'contact.show-feer',
+            // Moduł Kontakt: dane i formularz obok siebie, pod spodem osoby z książki telefonicznej.
+            'team'  => \Modules\Contact\Support\ContactSections::moduleActive() ? 'contact-module::front.team' : 'contact.show',
             default => 'contact.show',
         };
 
@@ -118,6 +120,8 @@ class ContactController extends Controller
             'locations'     => $locations,
             'metkaPage'     => $page, // metryczka pod treścią (layouts.site)
             'contactOptions' => \Modules\Contact\Support\ContactOptions::for($settings),
+            // Osoby do „Szczegółowego kontaktu” (wariant „Z zespołem”): aktywne wpisy książki telefonicznej.
+            'teamContacts'  => $settings->contactLayoutValue() === 'team' ? \App\Models\PhoneBookEntry::listForCurrentSite() : [],
         ];
     }
 

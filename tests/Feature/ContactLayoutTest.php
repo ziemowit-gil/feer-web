@@ -119,6 +119,45 @@ class ContactLayoutTest extends TestCase
         $this->assertStringContainsString('[x-cloak] { display: block !important; }', $html);
     }
 
+    public function test_team_layout_shows_details_form_and_phone_book_people(): void
+    {
+        $this->useLayout('team', ['contact_phone_hours' => 'pon.–pt. 9–15']);
+
+        // Bez wpisów w książce: dane i formularz, bez sekcji osób.
+        $this->get('/kontakt')->assertOk()
+            ->assertSee('Dane kontaktowe')
+            ->assertSee('Napisz do nas')
+            ->assertSee('pon.–pt. 9–15')
+            ->assertDontSee('Szczegółowy kontakt');
+
+        $site = SiteSetting::current();
+        $entry = fn (array $a) => \App\Models\PhoneBookEntry::create($a + ['site_id' => $site->site_id ?? null, 'is_active' => true]);
+        $entry(['group' => 'Projekty', 'name' => 'Anna Kowalska', 'role' => 'Koordynatorka', 'phone' => '+48 500 100 200', 'email' => 'anna@example.test', 'topic' => 'Wolontariat i szkolenia', 'hours' => 'wt. i czw. 10–14', 'order' => 1]);
+        $entry(['group' => 'Finanse', 'name' => 'Jan Nowak', 'role' => 'Rozliczenia', 'phone' => '', 'email' => 'jan@example.test', 'topic' => '', 'hours' => '', 'order' => 2]);
+        $entry(['group' => 'Finanse', 'name' => 'Osoba Nieaktywna', 'role' => '', 'phone' => '', 'email' => 'nie@example.test', 'topic' => '', 'hours' => '', 'order' => 3, 'is_active' => false]);
+
+        $html = $this->get('/kontakt')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<h1 class="ct-h1">Kontakt</h1>', $html);
+        $this->assertStringContainsString('href="tel:+48123456789"', $html);
+        $this->assertStringContainsString('href="mailto:kontakt@example.test"', $html);
+        $this->assertStringContainsString('Szczegółowy kontakt', $html);
+        $this->assertStringContainsString('<h3 class="ct-group-h">Projekty</h3>', $html);
+        $this->assertStringContainsString('<h4 class="ct-person-name">Anna Kowalska</h4>', $html);
+        $this->assertStringContainsString('Wolontariat i szkolenia', $html);
+        $this->assertStringContainsString('<a class="ct-link" href="tel:+48500100200">+48 500 100 200</a>', $html);
+        $this->assertStringContainsString('href="mailto:jan@example.test"', $html);
+        $this->assertStringNotContainsString('Osoba Nieaktywna', $html);
+        $this->assertSame(2, substr_count($html, 'class="ct-person"'));
+        $this->assertSame(1, substr_count($html, '<h1'));
+
+        // Ukrywanie numerów z ustawień książki: na stronie kontaktu zostaje sam adres e-mail osoby.
+        $this->useLayout('team', ['phonebook_hide_numbers' => true]);
+        $html = $this->get('/kontakt')->assertOk()->getContent();
+        $this->assertStringNotContainsString('tel:+48500100200', $html);
+        $this->assertStringContainsString('href="mailto:anna@example.test"', $html);
+    }
+
     public function test_unknown_layout_falls_back_to_classic(): void
     {
         $this->useLayout('nie-ma-takiego');

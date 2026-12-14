@@ -15,6 +15,7 @@
                     @endforeach
                 </div>
                 <p class="mt-2 text-xs text-muted">Oba warianty pokazują te same sekcje (formularz, spotkania, przesyłki, rachunki) — różni je układ i sposób podania danych kontaktowych.</p>
+                <p class="mt-1 text-xs text-muted">Wariant „Z zespołem” bierze osoby z <a href="{{ Route::has('admin.ksiazka-telefoniczna.index') ? route('admin.ksiazka-telefoniczna.index') : '#' }}" class="text-brand-dark underline">Książki telefonicznej</a> (dział, funkcja, sprawa, telefon, e-mail); bez wpisów pokazuje same dane i formularz.</p>
                 @error('contact_layout') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
