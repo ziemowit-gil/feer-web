@@ -46,6 +46,11 @@ class PageCreateBlockEditorDefaultTest extends TestCase
         $this->assertStringContainsString('pelny=1', $html);
         $this->assertStringNotContainsString('content_image_file', $html);
         $this->assertStringNotContainsString('value="redirect"', $html, 'typy bez treści tylko w pełnym formularzu');
+        // Typ wybiera się w oknie z kartami (grupy, wyszukiwarka), a nie z długiej listy rozwijanej.
+        $this->assertStringContainsString('data-quick-type-picker', $html);
+        $this->assertStringContainsString('id="type-picker-title"', $html);
+        $this->assertMatchesRegularExpression('~<select id="type" name="type" class="sr-only" tabindex="-1" aria-hidden="true">~', $html);
+        $this->assertStringContainsString("pick('intro')", $html);
 
         // Szkic → bez publikacji i od razu edytor blokowy; „Opublikuj od razu” → opublikowana.
         $this->post(route('admin.podstrony.store'), ['title' => 'Szkic z kreatora', 'type' => 'standard', 'parent_id' => $parent->id, 'show_in_menu' => '1', 'block_first' => '1', 'publish' => 'draft'])

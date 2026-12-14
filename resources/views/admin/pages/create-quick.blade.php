@@ -76,17 +76,34 @@
             {{-- 2. Rodzaj i miejsce --}}
             <section class="bg-white p-5 sm:p-6" aria-labelledby="qc-place-h">
                 <h2 id="qc-place-h" class="text-lg font-bold text-ink"><span class="text-brand-dark">2.</span> Rodzaj i miejsce w serwisie</h2>
+                @php
+                    // Wybór typu jak w pełnym formularzu: okno z kartami (ikona, nazwa, opis), grupami i wyszukiwarką.
+                    // Natywny <select> zostaje ukryty i niesie wartość formularza.
+                    $typeCards = [];
+                    foreach ($typeOptions as $value => $label) {
+                        $typeCards[$value] = [
+                            'full' => $label,
+                            'name' => trim(\Illuminate\Support\Str::before($label, ' (')),
+                            'desc' => \Illuminate\Support\Str::contains($label, ' (') ? rtrim(\Illuminate\Support\Str::after($label, ' ('), ')') : '',
+                            'icon' => \App\Models\Page::typeIcons()[$value] ?? 'fa-file-lines',
+                        ];
+                    }
+                    $typeGroups = array_filter(array_map(fn ($keys) => array_values(array_filter($keys, fn ($k) => isset($typeCards[$k]))), \App\Models\Page::typeGroups()));
+                @endphp
+                <div class="mt-4" data-quick-type-picker>
+                    <select id="type" name="type" class="sr-only" tabindex="-1" aria-hidden="true">
+                        @foreach ($typeCards as $value => $card)
+                            <option value="{{ $value }}" @selected($selectedType === $value)>{{ $card['full'] }}</option>
+                        @endforeach
+                    </select>
+                    @include('admin.partials.modal-picker', [
+                        'pickerId' => 'type-picker', 'title' => 'Typ strony', 'options' => $typeCards, 'groups' => $typeGroups,
+                        'current' => $selectedType, 'carrier' => ['select' => 'type'],
+                    ])
+                    <p id="type-help" class="mt-1 text-xs text-gray-700">Zwykle „Standardowa”. „Zmień” otwiera okno z typami w grupach i wyszukiwarką. Pola typu (np. termin wydarzenia) uzupełnisz w edytorze.</p>
+                    @error('type') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                </div>
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="type" class="mb-1 block text-sm font-bold">Typ strony</label>
-                        <select id="type" name="type" aria-describedby="type-help" class="{{ $input }}">
-                            @foreach ($typeOptions as $value => $label)
-                                <option value="{{ $value }}" @selected($selectedType === $value)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        <p id="type-help" class="mt-1 text-xs text-gray-700">Zwykle „Standardowa”. Pola typu (np. termin wydarzenia) uzupełnisz w edytorze.</p>
-                        @error('type') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
-                    </div>
                     <div>
                         <label for="parent_id" class="mb-1 block text-sm font-bold">Strona nadrzędna</label>
                         <select id="parent_id" name="parent_id" aria-describedby="parent-help" class="{{ $input }}" @unless ($topLevelAllowed) required @endunless>
