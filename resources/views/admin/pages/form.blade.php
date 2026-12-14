@@ -109,14 +109,51 @@
             </div>
         @endif
 
+        {{-- Zakładki edytora właściwości (jak właściwości strony w TYPO3). Bloki formularza mają data-pe-tab i skrypt
+             pokazuje tylko te z wybranej zakładki; bez JavaScriptu widać cały formularz naraz. --}}
+        @php
+            $peTabs = [
+                'ogolne' => ['Ogólne', 'fa-sliders'],
+                'tresc' => ['Treść i pola typu', 'fa-file-lines'],
+                'wyglad' => ['Wygląd', 'fa-table-columns'],
+                'seo' => ['SEO', 'fa-magnifying-glass'],
+                'dostep' => ['Dostęp', 'fa-lock'],
+                'publikacja' => ['Publikacja', 'fa-calendar-check'],
+            ] + ($page->exists ? ['pliki' => ['Pliki i wersje', 'fa-paperclip']] : []);
+        @endphp
+        <style>
+            .pe-tabs { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: 1.5rem; padding: .375rem; background: #fff; border-radius: .375rem; }
+            .pe-tab { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .25rem; background: transparent; color: #1d1d1a; font-size: .95rem; font-weight: 700; cursor: pointer; }
+            .pe-tab:hover { background: #f3f4f6; }
+            .pe-tab:focus-visible { outline: 3px solid #1d1d1a; outline-offset: 2px; }
+            .pe-tab[aria-pressed="true"] { background: var(--color-brand-dark); color: #fff; }
+            .pe-tab-err { width: .5rem; height: .5rem; border-radius: 9999px; background: #dc2626; }
+            .pe-tab[aria-pressed="true"] .pe-tab-err { background: #fff; }
+            .pe-tab-off { display: none !important; }
+            /* W zakładkach formularz jest jedną kolumną: dawna kolumna boczna staje się zwykłymi kartami zakładek. */
+            [data-pe-tabs-on] #page-edit-form { display: block; }
+            [data-pe-tabs-on] #page-edit-form > aside { position: static; max-height: none; overflow: visible; padding-bottom: 0; }
+            [data-pe-tabs-on] #page-edit-form > * + *, [data-pe-tabs-on] [data-pe-tab-wrap] > * + * { margin-top: 1.5rem; }
+            [data-pe-tabs-on] [data-pe-after-form] { margin-top: 0; padding-right: 0; }
+            [data-pe-tabs-on] .pe-section > summary { cursor: default; pointer-events: none; }
+            [data-pe-tabs-on] .pe-section > summary .fa-chevron-down { display: none; }
+        </style>
+        <nav class="pe-tabs" aria-label="Zakładki właściwości strony" data-pe-tabs hidden>
+            @foreach ($peTabs as $tabKey => [$tabLabel, $tabIcon])
+                <button type="button" class="pe-tab" data-pe-tab-btn="{{ $tabKey }}" aria-pressed="false">
+                    <i class="fa-solid {{ $tabIcon }}" aria-hidden="true"></i>{{ $tabLabel }}
+                </button>
+            @endforeach
+        </nav>
+
         <form id="page-edit-form" method="POST" action="{{ $page->exists ? route('admin.podstrony.update', $page) : route('admin.podstrony.store') }}" enctype="multipart/form-data"
             class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
             @csrf
             @if ($page->exists) @method('PUT') @endif
 
             {{-- ============ LEWA KOLUMNA: treść i zwijane sekcje ============ --}}
-            <div class="min-w-0 space-y-6">
-                <div data-hide-for-link class="{{ $isLinkType ? 'hidden' : '' }}">
+            <div class="min-w-0 space-y-6" data-pe-tab-wrap>
+                <div data-pe-tab="tresc" data-hide-for-link class="{{ $isLinkType ? 'hidden' : '' }}">
                 {{-- Nowa strona z edytorem blokowym: szablon wybiera się jako „Układ startowy” w polu Treść (bloki po zapisie). --}}
                 @unless (! $page->exists && ($blockFirst ?? false))
                 @include('admin.partials.template-panel', [
@@ -126,7 +163,7 @@
                 @endunless
                 </div>
 
-                <div class="space-y-5 p-6 rounded-md bg-white">
+                <div class="space-y-5 p-6 rounded-md bg-white" data-pe-tab="ogolne">
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="title" class="mb-1 block text-sm font-bold">Tytuł</label>
@@ -198,7 +235,7 @@
                 </div>
 
                 {{-- Treść: edytor i zdjęcie w treści. Karta znika, gdy typ strony nie ma swobodnej treści (data-pe-autohide). --}}
-                <div class="space-y-5 p-6 rounded-md bg-white" data-pe-autohide>
+                <div class="space-y-5 p-6 rounded-md bg-white" data-pe-tab="tresc" data-pe-autohide>
                     <h2 class="text-base font-bold text-ink" data-pe-autohide-title>Treść</h2>
                     {{-- Główny edytor treści — ukryty dla typów bez swobodnej treści
                          („O organizacji" i „Przeniesiono do BIP" mają własne pola). --}}
@@ -282,7 +319,7 @@
 
                 {{-- Pola typu strony (wydarzenie, FAQ, Intro, kontakt…): zaraz pod treścią, zawsze rozwinięte. Karta znika,
                      gdy wybrany typ nie ma własnych pól. --}}
-                <div class="space-y-5 p-6 rounded-md bg-white" data-pe-autohide data-pe-type-fields>
+                <div class="space-y-5 p-6 rounded-md bg-white" data-pe-tab="tresc" data-pe-autohide data-pe-type-fields>
                     <h2 class="text-base font-bold text-ink" data-pe-autohide-title>Pola typu strony</h2>
                     @include('admin.pages.partials.types.event')
 
@@ -314,7 +351,7 @@
                     @include('admin.pages.partials.types.cooperation')
                 </div>
 
-                <details class="pe-section rounded-md bg-white" data-pe-section="typ" @if (! $page->exists || $isPersonForm) open @endif>
+                <details class="pe-section rounded-md bg-white" data-pe-tab="wyglad" data-pe-section="typ" @if (! $page->exists || $isPersonForm) open @endif>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
                         <span>Układ strony i nawigacja</span>
                         <i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i>
@@ -503,7 +540,7 @@
                     </div>
                     </div>
                 </details>
-                <details class="pe-section rounded-md bg-white" data-pe-section="seo" data-hide-for-link @class(['hidden' => $isLinkType])>
+                <details class="pe-section rounded-md bg-white" data-pe-tab="seo" data-pe-section="seo" data-hide-for-link @class(['hidden' => $isLinkType])>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
                         <span>SEO i udostępnianie</span>
                         <i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i>
@@ -512,13 +549,15 @@
                         @include('admin.partials.seo-fields', ['model' => $page])
                     </div>
                 </details>
+                <div class="space-y-6" data-pe-tab="wyglad" data-pe-tab-wrap>
                 @include('admin.pages.partials.metka')
                 @include('admin.pages.partials.inherited-settings')
                 @include('admin.pages.partials.attachments-visibility')
                 @if ($siteSettings->themeVariant() === 'feer_is' || $siteSettings->site_template === 'bu2')
                     @include('admin.pages.partials.service-icon')
                 @endif
-                <details class="pe-section rounded-md bg-white" data-pe-section="dostep" data-pe-toggles>
+                </div>
+                <details class="pe-section rounded-md bg-white" data-pe-tab="dostep" data-pe-section="dostep" data-pe-toggles>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
                         <span>Dostęp i widoczność</span>
                         <i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i>
@@ -690,7 +729,7 @@
                     $rowHint = 'mt-0.5 block text-sm leading-snug text-muted';
                     $groupTitle = 'text-sm font-bold uppercase tracking-widest text-muted';
                 @endphp
-                <div class="rounded-md bg-white p-5" data-pe-toggles
+                <div class="rounded-md bg-white p-5" data-pe-tab="publikacja" data-pe-toggles
                     x-data="{ pub: {{ old('is_published', $page->is_published ?? true) ? 'true' : 'false' }} }">
                     {{-- 1. Publikacja --}}
                     <section aria-labelledby="grp-publikacja">
@@ -737,11 +776,11 @@
                     </div>
                 </div>
 
-                <div data-hide-for-link @class(['hidden' => $isLinkType])>
+                <div data-pe-tab="tresc" data-hide-for-link @class(['hidden' => $isLinkType])>
                     @include('admin.content-a11y.panel', ['html' => old('content', $page->content), 'formId' => 'page-edit-form'])
                 </div>
 
-                <section class="rounded-md bg-white p-5" data-pe-toggles aria-labelledby="grp-miejsce">
+                <section class="rounded-md bg-white p-5" data-pe-tab="ogolne" data-pe-toggles aria-labelledby="grp-miejsce">
                     <h2 id="grp-miejsce" class="{{ $groupTitle }}">Miejsce w serwisie</h2>
                     <div class="mt-3">
                     <div class="space-y-4">
@@ -823,7 +862,7 @@
 
         @if ($page->exists)
             {{-- Pliki, galeria i ETR mają własne formularze (poza formularzem strony) — zwijane sekcje pod treścią. --}}
-            <div class="mt-6 space-y-6 lg:pr-[22.5rem]">
+            <div class="mt-6 space-y-6 lg:pr-[22.5rem]" data-pe-tab="pliki" data-pe-after-form>
             <details id="pe-files" class="pe-section rounded-md bg-white" data-pe-section="pliki" data-hide-for-link data-wspolpraca-tab @class(['hidden' => $isLinkType || $currentType === 'wspolpraca'])>
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
                     <span>Pliki do pobrania @if ($page->attachments->isNotEmpty())<span class="font-normal text-muted">({{ $page->attachments->count() }})</span>@endif</span>
@@ -1134,6 +1173,7 @@
             // Karta z data-pe-autohide chowa się, gdy dla wybranego typu i układu nie zostało w niej żadne widoczne pole.
             function syncAutohide() {
                 document.querySelectorAll('[data-pe-autohide]').forEach(function (card) {
+                    if (card.classList.contains('pe-tab-off')) return; // ukryta zakładka: zmierzymy po jej pokazaniu
                     card.hidden = false;
                     card.hidden = ! Array.from(card.children).some(function (el) {
                         return ! el.matches('script, style, template, [data-pe-autohide-title]') && el.offsetHeight > 0;
@@ -1143,6 +1183,85 @@
             syncAutohide();
             if (typeSelect) typeSelect.addEventListener('change', function () { setTimeout(syncAutohide, 0); });
             document.getElementById('page_template')?.addEventListener('change', function () { setTimeout(syncAutohide, 0); });
+
+            // --- Zakładki właściwości strony --------------------------------
+            // Każdy blok formularza ma data-pe-tab; widać tylko bloki wybranej zakładki (klasa pe-tab-off chowa resztę).
+            // Wybór pamięta sessionStorage, więc po „Zapisz” wraca się do tej samej zakładki. Pole z błędem (walidacja
+            // serwera albo przeglądarki) samo otwiera swoją zakładkę.
+            (function () {
+                const root = document.querySelector('[data-page-form-tabs]');
+                const nav = document.querySelector('[data-pe-tabs]');
+                const form = document.getElementById('page-edit-form');
+                if (! root || ! nav || ! form) return;
+                const buttons = Array.from(nav.querySelectorAll('[data-pe-tab-btn]'));
+                const blocks = Array.from(root.querySelectorAll('[data-pe-tab]'));
+                const storeKey = 'pe-tab:' + (form.getAttribute('action') || '');
+                root.setAttribute('data-pe-tabs-on', '');
+                nav.hidden = false;
+                // W zakładkach sekcje nie są zwijane: nagłówek sekcji zostaje tytułem karty.
+                root.querySelectorAll('details.pe-section').forEach(function (d) {
+                    d.open = true;
+                    d.addEventListener('toggle', function () { if (! d.open) d.open = true; });
+                    const sum = d.querySelector(':scope > summary');
+                    if (sum) sum.tabIndex = -1;
+                });
+                const tabOf = function (el) { const b = el && el.closest('[data-pe-tab]'); return b ? b.dataset.peTab : null; };
+
+                function activate(key, remember) {
+                    if (! buttons.some(function (b) { return b.dataset.peTabBtn === key && ! b.hidden; })) {
+                        key = (buttons.find(function (b) { return ! b.hidden; }) || buttons[0]).dataset.peTabBtn;
+                    }
+                    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.peTabBtn === key)); });
+                    blocks.forEach(function (el) { el.classList.toggle('pe-tab-off', el.dataset.peTab !== key); });
+                    // Kolumna formularza bez bloków tej zakładki nie zostawia pustego odstępu.
+                    form.querySelectorAll(':scope > div, :scope > aside').forEach(function (col) {
+                        col.classList.toggle('pe-tab-off', ! col.querySelector('[data-pe-tab="' + key + '"]'));
+                    });
+                    if (remember) { try { sessionStorage.setItem(storeKey, key); } catch (e) {} }
+                    syncAutohide();
+                    // Edytor uruchomiony w ukrytej zakładce trzeba przerysować po jej pokazaniu.
+                    if (window.tinymce) {
+                        blocks.filter(function (el) { return el.dataset.peTab === key; }).forEach(function (el) {
+                            el.querySelectorAll('textarea').forEach(function (ta) { const ed = window.tinymce.get(ta.id); if (ed) { ed.hide(); ed.show(); } });
+                        });
+                    }
+                    window.dispatchEvent(new Event('resize'));
+                }
+                // Zakładka bez żadnego bloku dla wybranego typu strony (np. SEO przy przekierowaniu) znika z paska.
+                function syncButtons() {
+                    buttons.forEach(function (b) {
+                        const own = blocks.filter(function (el) { return el.dataset.peTab === b.dataset.peTabBtn; });
+                        b.hidden = own.length === 0 || own.every(function (el) { return el.classList.contains('hidden'); });
+                    });
+                    const current = buttons.find(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+                    if (! current || current.hidden) activate('ogolne', false);
+                }
+                buttons.forEach(function (b) { b.addEventListener('click', function () { activate(b.dataset.peTabBtn, true); }); });
+                if (typeSelect) typeSelect.addEventListener('change', function () { setTimeout(syncButtons, 0); });
+
+                // Błędy z serwera: kropka na zakładce i otwarcie pierwszej zakładki z błędem.
+                let start = null;
+                try { start = sessionStorage.getItem(storeKey); } catch (e) {}
+                if (@json($errors->any())) {
+                    let firstErr = null;
+                    root.querySelectorAll('p.text-red-600, p.text-red-700').forEach(function (p) {
+                        const key = tabOf(p);
+                        const btn = key && buttons.find(function (b) { return b.dataset.peTabBtn === key; });
+                        if (! btn) return;
+                        firstErr = firstErr || key;
+                        if (! btn.querySelector('.pe-tab-err')) btn.insertAdjacentHTML('beforeend', '<span class="pe-tab-err" aria-hidden="true"></span><span class="sr-only">(są błędy)</span>');
+                    });
+                    start = firstErr || start;
+                }
+                syncButtons();
+                activate(start || 'ogolne', false);
+
+                // Walidacja przeglądarki (np. pusty tytuł) w ukrytej zakładce: pokaż zakładkę z tym polem.
+                form.addEventListener('invalid', function (e) {
+                    const key = tabOf(e.target);
+                    if (key) { activate(key, false); setTimeout(function () { e.target.focus(); }, 0); }
+                }, true);
+            })();
 
             // --- Zwijane sekcje --------------------------------------------
             // Sekcja z błędem walidacji otwiera się sama (i dostaje kropkę w nagłówku).

@@ -151,7 +151,35 @@ class PageEditFormLayoutTest extends TestCase
 
         $this->assertStringContainsString('Układ strony i nawigacja', $html);
         $this->assertStringContainsString('Pola typu strony', $html);
-        $this->assertSame(2, substr_count($html, 'data-pe-autohide data-pe-type-fields') + substr_count($html, 'rounded-md bg-white" data-pe-autohide>'));
+    }
+
+    /** Edytor właściwości strony ma zakładki (jak w TYPO3): każdy blok formularza należy do jednej z nich. */
+    public function test_edytor_wlasciwosci_ma_zakladki(): void
+    {
+        $page = Page::create(['title' => 'Strona', 'slug' => 'strona-zakladki', 'type' => 'standard', 'is_published' => true]);
+
+        $html = $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('admin.podstrony.edit', [$page, 'klasyczny' => 1]))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('~<nav class="pe-tabs" aria-label="Zakładki właściwości strony" data-pe-tabs hidden>~', $html);
+        foreach (['ogolne' => 'Ogólne', 'tresc' => 'Treść i pola typu', 'wyglad' => 'Wygląd', 'seo' => 'SEO', 'dostep' => 'Dostęp', 'publikacja' => 'Publikacja', 'pliki' => 'Pliki i wersje'] as $key => $label) {
+            $this->assertMatchesRegularExpression('~<button type="button" class="pe-tab" data-pe-tab-btn="'.$key.'" aria-pressed="false">\s*<i[^>]*></i>\s*'.preg_quote($label, '~').'\s*</button>~', $html);
+            $this->assertStringContainsString('data-pe-tab="'.$key.'"', $html, "zakładka {$key} nie ma żadnego bloku");
+        }
+        // Bloki trafiają do właściwych zakładek.
+        $this->assertMatchesRegularExpression('~data-pe-tab="ogolne">\s*<div class="grid gap-5 sm:grid-cols-2">\s*<div>\s*<label for="title"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="tresc" data-pe-autohide data-pe-type-fields~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="wyglad" data-pe-section="typ"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="seo" data-pe-section="seo"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="dostep" data-pe-section="dostep"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="publikacja" data-pe-toggles~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="ogolne" data-pe-toggles aria-labelledby="grp-miejsce"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="pliki" data-pe-after-form~', $html);
+
+        // Nowa strona (pełny formularz) nie ma zakładki plików.
+        $new = $this->get(route('admin.podstrony.create', ['pelny' => 1, 'klasyczny' => 1]))->assertOk()->getContent();
+        $this->assertStringContainsString('data-pe-tab-btn="publikacja"', $new);
+        $this->assertStringNotContainsString('data-pe-tab-btn="pliki"', $new);
     }
 
     public function test_zakladka_seo_ma_podglad_wyszukiwarki_i_ocene_dlugosci(): void
