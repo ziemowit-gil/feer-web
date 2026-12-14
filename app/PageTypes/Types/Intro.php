@@ -138,7 +138,7 @@ class Intro extends PageType
         $str = fn (string $key) => trim((string) ($td[$key] ?? '')) ?: null;
         $asHome = ! empty($td['as_home']);
         // Intro jako strona główna: połowa bez celu prowadzi do zwykłej strony głównej, nie z powrotem na Intro.
-        $siteHome = $asHome ? route('home.main') : url('/');
+        $siteHome = ! $asHome ? url('/') : (\Illuminate\Support\Facades\Route::has('home.main') ? route('home.main') : url('/').'?'.self::SITE_HOME_QUERY);
         $layout = isset(self::LAYOUTS[$td['intro_layout'] ?? '']) ? $td['intro_layout'] : 'split';
         $logo = $str('intro_logo');
         $logoAlt = $str('intro_logo_alt');

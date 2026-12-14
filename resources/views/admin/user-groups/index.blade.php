@@ -3,7 +3,13 @@
 @section('title', 'Grupy użytkowników')
 
 @section('content')
-    <div class="mb-4 flex justify-end">
+    <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
+        {{-- Trasa pomocy dochodzi z nowym cache tras — do tego czasu przycisku nie ma (wdrożenie bywa bez route:cache). --}}
+        @if (Route::has('admin.grupy.pomoc'))
+        <a href="{{ route('admin.grupy.pomoc') }}" class="inline-flex min-h-10 items-center gap-2 rounded bg-white px-4 text-sm font-bold text-ink hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
+            <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Pomoc: uprawnienia grup
+        </a>
+        @endif
         <a href="{{ route('admin.grupy.create') }}" class="rounded bg-brand-dark px-4 py-2 text-sm font-bold text-white hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2">
             <i class="fa-solid fa-plus" aria-hidden="true"></i> Dodaj grupę
         </a>

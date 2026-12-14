@@ -55,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         // strony, aktualności i działania zostają stare wartości — niezależnie od formularza, który je wysłał.
         foreach ([\App\Models\Page::class, \App\Models\News::class, \App\Models\Project::class] as $lockedModel) {
             $lockedModel::updating(fn ($model) => \App\Support\EditorPermissions::guardLocked($model));
+            $lockedModel::creating(fn ($model) => \App\Support\EditorPermissions::guardLockedOnCreate($model));
         }
 
         // Dziennik logowań (jak sys_log w TYPO3): udane, nieudane i wylogowania, z adresem IP (App\Models\Activity).

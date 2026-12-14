@@ -93,7 +93,44 @@ class MediaFolder extends Model
             }
         }
 
+        // Punkty montowania plików: zostają tylko wskazane foldery i ich podfoldery.
+        $mounts = $user ? $user->mediaFolderMounts() : [];
+        if ($mounts !== []) {
+            $allowed = array_values(array_filter($allowed, function (int $id) use ($folders, $mounts) {
+                $node = $folders->get($id);
+                $guard = 0;
+                while ($node && $guard++ < 50) {
+                    if (in_array((int) $node->id, $mounts, true)) {
+                        return true;
+                    }
+                    $node = $node->parent_id ? $folders->get($node->parent_id) : null;
+                }
+
+                return false;
+            }));
+        }
+
         return $allowed;
+    }
+
+    /**
+     * Czy osoba widzi pliki spoza folderów (katalog główny biblioteki, pliki stron i aktualności bez folderu).
+     * Z punktami montowania plików — nie: widzi wyłącznie swoje foldery.
+     */
+    public static function rootVisibleFor(?User $user): bool
+    {
+        return ! $user || $user->mediaFolderMounts() === [];
+    }
+
+    /** Pierwszy dostępny punkt montowania osoby (tam trafia plik wgrany bez wskazania folderu) albo null. */
+    public static function defaultMountFor(?User $user): ?int
+    {
+        if (static::rootVisibleFor($user)) {
+            return null;
+        }
+        $ids = static::accessibleIdsFor($user) ?? [];
+
+        return collect($user->mediaFolderMounts())->first(fn ($id) => in_array($id, $ids, true));
     }
 
     /** Czy użytkownik ma dostęp do folderu (null = katalog główny, zawsze dostępny). */

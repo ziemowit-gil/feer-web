@@ -113,6 +113,130 @@ class PermissionsTest extends TestCase
         $this->assertSame(['seo'], $both->lockedFields());
     }
 
+    public function test_page_form_hides_single_locked_fields_and_new_page_becomes_a_draft(): void
+    {
+        $page = Page::create(['title' => 'Oferta', 'slug' => 'oferta', 'type' => 'standard', 'is_published' => true, 'meta_title' => 'SEO', 'page_template' => 'default']);
+        $group = UserGroup::create(['name' => 'Stażyści', 'modules' => ['pages'], 'locked_fields' => ['slug', 'seo', 'schedule', 'publish', 'layout', 'type', 'placement']]);
+        $user = $this->editor([$group], ['default_editor' => User::EDITOR_CLASSIC]);
+
+        $html = $this->actingAs($user)->get(route('admin.podstrony.edit', [$page, 'klasyczny' => 1]))->assertOk()->getContent();
+        // Zablokowane bloki są oznaczone i ukryte regułą CSS; osoba dostaje informację, czego nie zmieni.
+        foreach (['slug', 'seo', 'schedule', 'publish', 'layout', 'type', 'placement'] as $key) {
+            $this->assertStringContainsString('[data-pe-lock~="'.$key.'"] { display: none !important; }', $html);
+        }
+        $this->assertStringNotContainsString('[data-pe-lock~="title"]', $html);
+        $this->assertStringContainsString('data-pe-lock-note', $html);
+        $this->assertMatchesRegularExpression('~<div data-pe-lock="slug">\s*<label for="slug"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="seo" data-pe-lock="seo"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-lock="publish">\s*<input type="checkbox" name="is_published"~', $html);
+
+        // Zapis formularza nie zmienia zablokowanych pól, a treść i tytuł — tak.
+        $this->put(route('admin.podstrony.update', $page), [
+            'title' => 'Oferta 2027', 'slug' => 'inny-adres', 'type' => 'faq', 'parent_id' => '', 'content' => '<p>Nowa treść</p>',
+            'meta_title' => 'Podmienione', 'page_template' => 'wide', 'publish_at' => '2030-01-01T10:00',
+        ])->assertSessionHasNoErrors();
+        $page->refresh();
+        $this->assertSame('Oferta 2027', $page->title);
+        $this->assertSame('oferta', $page->slug);
+        $this->assertSame('standard', $page->type);
+        $this->assertSame('SEO', $page->meta_title);
+        $this->assertSame('default', $page->page_template);
+        $this->assertTrue($page->is_published);
+        $this->assertNull($page->publish_at);
+
+        // Nowa strona: pola potrzebne do założenia zostają w formularzu, a bez prawa do publikacji powstaje szkic.
+        $new = $this->get(route('admin.podstrony.create', ['pelny' => 1, 'klasyczny' => 1]))->assertOk()->getContent();
+        $this->assertStringNotContainsString('[data-pe-lock~="slug"]', $new);
+        $this->assertStringContainsString('[data-pe-lock~="publish"]', $new);
+        $this->post(route('admin.podstrony.store'), ['title' => 'Nowa od stażysty', 'type' => 'standard', 'parent_id' => '', 'is_published' => '1', 'meta_title' => 'X'])
+            ->assertSessionHasNoErrors();
+        $created = Page::where('title', 'Nowa od stażysty')->firstOrFail();
+        $this->assertFalse((bool) $created->is_published);
+        $this->assertNull($created->meta_title);
+
+        // Administrator widzi cały formularz.
+        $adminHtml = $this->actingAs($this->admin())->get(route('admin.podstrony.edit', [$page, 'klasyczny' => 1]))->assertOk()->getContent();
+        $this->assertStringNotContainsString('[data-pe-lock~=', $adminHtml);
+        $this->assertStringNotContainsString('data-pe-lock-note', $adminHtml);
+    }
+
+    // ── 3b. Punkty montowania plików ───────────────────────────────────────
+
+    public function test_file_mounts_limit_media_library_to_group_folders(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $library = \App\Models\MediaLibrary::instance();
+        $add = function (string $name, ?int $folderId) use ($library) {
+            $media = $library->addMedia(\Illuminate\Http\UploadedFile::fake()->image($name))->toMediaCollection('files');
+            $media->media_folder_id = $folderId;
+            $media->save();
+
+            return $media;
+        };
+        $dzial = \App\Models\MediaFolder::create(['name' => 'Dział szkoleń']);
+        $sub = \App\Models\MediaFolder::create(['name' => 'Kursy 2027', 'parent_id' => $dzial->id]);
+        $obcy = \App\Models\MediaFolder::create(['name' => 'Zarząd']);
+        $add('glowny.jpg', null);
+        $add('szkolenie.jpg', $dzial->id);
+        $add('kurs.jpg', $sub->id);
+        $add('uchwala.jpg', $obcy->id);
+
+        // Administrator zapisuje punkty montowania w formularzu grupy.
+        $group = UserGroup::create(['name' => 'Szkolenia', 'modules' => ['pages', 'news']]);
+        $this->actingAs($this->admin())->get(route('admin.grupy.edit', $group))->assertOk()
+            ->assertSee('Pliki: foldery widoczne dla grupy')->assertSee('name="media_folder_ids[]"', false)->assertSee('Dział szkoleń / Kursy 2027');
+        $this->put(route('admin.grupy.update', $group), ['name' => 'Szkolenia', 'modules' => ['pages', 'news'], 'media_folder_ids' => [$dzial->id]])
+            ->assertSessionHasNoErrors();
+        $this->assertSame([$dzial->id], $group->fresh()->media_folder_ids);
+
+        $user = $this->editor([$group->fresh()]);
+        $this->assertSame([$dzial->id], $user->mediaFolderMounts());
+        $ids = \App\Models\MediaFolder::accessibleIdsFor($user);
+        sort($ids);
+        $this->assertSame([$dzial->id, $sub->id], $ids);
+        $this->assertFalse(\App\Models\MediaFolder::rootVisibleFor($user));
+        $this->assertFalse(\App\Models\MediaFolder::userCanAccess($user, $obcy->id));
+
+        // Biblioteka: tylko swoje foldery, bez plików z katalogu głównego i cudzych folderów.
+        $index = $this->actingAs($user)->get(route('admin.multimedia.index'))->assertOk()->getContent();
+        $this->assertStringContainsString('Dział szkoleń', $index);
+        $this->assertStringNotContainsString('Zarząd', $index);
+        $this->assertStringNotContainsString('glowny.jpg', $index);
+        $this->get(route('admin.multimedia.index', ['folder' => $obcy->id]))->assertForbidden();
+        $this->get(route('admin.multimedia.index', ['folder' => $sub->id]))->assertOk()->assertSee('kurs.jpg');
+        $names = collect($this->get(route('admin.multimedia.images'))->assertOk()->json())->pluck('file_name')->sort()->values()->all();
+        $this->assertSame(['kurs.jpg', 'szkolenie.jpg'], $names);
+
+        // Plik wgrany bez wskazania folderu trafia do punktu montowania.
+        $this->post(route('admin.multimedia.store'), ['files' => [\Illuminate\Http\UploadedFile::fake()->image('nowy.jpg')]])->assertSessionHasNoErrors();
+        $this->assertSame($dzial->id, \App\Models\Media::where('file_name', 'nowy.jpg')->firstOrFail()->media_folder_id);
+
+        // Druga grupa bez wskazanych folderów znosi ograniczenie (wygrywa szersze uprawnienie).
+        $open = UserGroup::create(['name' => 'Redakcja', 'modules' => ['news']]);
+        $both = $this->editor([$group->fresh(), $open]);
+        $this->assertSame([], $both->mediaFolderMounts());
+        $this->assertTrue(\App\Models\MediaFolder::rootVisibleFor($both));
+    }
+
+    public function test_help_page_explains_field_locks_and_mounts(): void
+    {
+        $this->actingAs($this->admin())->get(route('admin.grupy.index'))->assertOk()->assertSee(route('admin.grupy.pomoc'), false);
+
+        $html = $this->get(route('admin.grupy.pomoc'))->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, '<h1'));
+        foreach (['id="pola"', 'id="strony"', 'id="pliki"', 'id="kilka-grup"', 'id="przyklad"'] as $anchor) {
+            $this->assertStringContainsString($anchor, $html);
+        }
+        // Lista pól w pomocy jest tą samą listą, którą pokazuje formularz grupy.
+        foreach (\App\Support\EditorPermissions::LOCKABLE_FIELDS as [$label]) {
+            $this->assertStringContainsString(e($label), $html);
+        }
+
+        // Pomoc jest dla administratora, tak jak same grupy.
+        $group = UserGroup::create(['name' => 'Redakcja', 'modules' => ['pages']]);
+        $this->actingAs($this->editor([$group]))->get(route('admin.grupy.pomoc'))->assertForbidden();
+    }
+
     // ── 4. Przełączanie na konto redaktora ─────────────────────────────────
 
     public function test_admin_switches_to_an_editor_and_back_with_audit_entries(): void

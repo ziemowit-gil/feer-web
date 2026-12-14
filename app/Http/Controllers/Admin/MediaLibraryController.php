@@ -359,7 +359,8 @@ class MediaLibraryController extends Controller
             ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))
             ->orderBy('name')
             ->get()
-            ->groupBy('parent_id');
+            // Folder, którego rodzic jest poza zasięgiem osoby (punkt montowania), stoi na najwyższym poziomie drzewa.
+            ->groupBy(fn (MediaFolder $f) => $ids !== null && $f->parent_id && ! in_array($f->parent_id, $ids, true) ? '' : $f->parent_id);
     }
 
     /**
@@ -612,7 +613,8 @@ class MediaLibraryController extends Controller
             'alts.*' => ['nullable', 'string', 'max:255'],
         ], [], ['files.*' => 'plik']);
 
-        $folderId = $request->input('folder_id') ?: null;
+        // Osoba z punktami montowania plików nie wgrywa do katalogu głównego: plik trafia do jej pierwszego folderu.
+        $folderId = $request->input('folder_id') ?: MediaFolder::defaultMountFor(auth()->user());
         $this->authorizeFolder($folderId ? (int) $folderId : null);
         $library = MediaLibrary::instance();
         $count = 0;

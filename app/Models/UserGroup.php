@@ -9,7 +9,7 @@ class UserGroup extends Model
 {
     use \App\Models\Concerns\LogsActivity;
 
-    protected $fillable = ['name', 'modules', 'can_approve', 'own_content_only', 'project_category_ids', 'page_ids', 'block_types', 'locked_fields'];
+    protected $fillable = ['name', 'modules', 'can_approve', 'own_content_only', 'project_category_ids', 'page_ids', 'block_types', 'locked_fields', 'media_folder_ids'];
 
     protected $casts = [
         'modules' => 'array',
@@ -20,6 +20,8 @@ class UserGroup extends Model
         // Dozwolone typy bloków edytora (puste = wszystkie) i pola, których grupa nie zmienia (EditorPermissions).
         'block_types' => 'array',
         'locked_fields' => 'array',
+        // Punkty montowania plików: foldery Multimediów widoczne dla grupy (puste = wszystkie dostępne).
+        'media_folder_ids' => 'array',
     ];
 
     public function users(): HasMany

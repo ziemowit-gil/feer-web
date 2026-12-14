@@ -167,13 +167,13 @@ class PageEditFormLayoutTest extends TestCase
             $this->assertStringContainsString('data-pe-tab="'.$key.'"', $html, "zakładka {$key} nie ma żadnego bloku");
         }
         // Bloki trafiają do właściwych zakładek.
-        $this->assertMatchesRegularExpression('~data-pe-tab="ogolne">\s*<div class="grid gap-5 sm:grid-cols-2">\s*<div>\s*<label for="title"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="ogolne">\s*<div class="grid gap-5 sm:grid-cols-2">\s*<div data-pe-lock="title">\s*<label for="title"~', $html);
         $this->assertMatchesRegularExpression('~data-pe-tab="tresc" data-pe-autohide data-pe-type-fields~', $html);
         $this->assertMatchesRegularExpression('~data-pe-tab="wyglad" data-pe-section="typ"~', $html);
-        $this->assertMatchesRegularExpression('~data-pe-tab="seo" data-pe-section="seo"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="seo" data-pe-lock="seo" data-pe-section="seo"~', $html);
         $this->assertMatchesRegularExpression('~data-pe-tab="dostep" data-pe-section="dostep"~', $html);
         $this->assertMatchesRegularExpression('~data-pe-tab="publikacja" data-pe-toggles~', $html);
-        $this->assertMatchesRegularExpression('~data-pe-tab="ogolne" data-pe-toggles aria-labelledby="grp-miejsce"~', $html);
+        $this->assertMatchesRegularExpression('~data-pe-tab="ogolne" data-pe-lock="placement" data-pe-toggles aria-labelledby="grp-miejsce"~', $html);
         $this->assertMatchesRegularExpression('~data-pe-tab="pliki" data-pe-after-form~', $html);
 
         // Nowa strona (pełny formularz) nie ma zakładki plików.

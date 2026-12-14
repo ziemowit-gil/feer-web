@@ -873,6 +873,7 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
         Route::resource('koordynatorzy', \App\Http\Controllers\Admin\CoordinatorController::class)->except('show')->middleware('module:coordinators');
         Route::patch('pozycje-menu/{navItem}/aktywna', [NavItemController::class, 'toggleActive'])->name('pozycje-menu.aktywna');
 
+        Route::get('grupy/pomoc', [AdminUserGroupController::class, 'help'])->name('grupy.pomoc')->middleware('edition:user_groups');
         Route::resource('grupy', AdminUserGroupController::class)->parameters(['grupy' => 'group'])->except('show')->middleware('edition:user_groups');
 
         // Przenośność treści (eksport/import) między instalacjami.

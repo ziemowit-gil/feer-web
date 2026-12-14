@@ -64,6 +64,12 @@ class UserGroupController extends Controller
         return redirect()->route('admin.grupy.index')->with('status', 'Grupa została usunięta.');
     }
 
+    /** Pomoc do uprawnień grup: pola zablokowane, gałęzie stron, foldery plików, łączenie grup. */
+    public function help()
+    {
+        return view('admin.user-groups.help');
+    }
+
     private function validated(Request $request): array
     {
         $data = $request->validate([
@@ -82,6 +88,9 @@ class UserGroupController extends Controller
             'block_types.*' => ['string', Rule::in(array_keys(EditorPermissions::blockTypeOptions()))],
             'locked_fields' => ['sometimes', 'array'],
             'locked_fields.*' => ['string', Rule::in(array_keys(EditorPermissions::LOCKABLE_FIELDS))],
+            // Punkty montowania plików: foldery Multimediów widoczne dla grupy.
+            'media_folder_ids' => ['sometimes', 'array'],
+            'media_folder_ids.*' => ['integer', 'exists:media_folders,id'],
         ], [
             'block_types.required' => 'Zaznacz co najmniej jeden typ bloku albo wybierz „Wszystkie bloki”.',
         ]);
@@ -96,6 +105,11 @@ class UserGroupController extends Controller
             $data['locked_fields'] = array_values($data['locked_fields'] ?? []) ?: null;
         } else {
             unset($data['block_types'], $data['locked_fields']); // kod przed migracją
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('user_groups', 'media_folder_ids')) {
+            $data['media_folder_ids'] = array_values(array_map('intval', $data['media_folder_ids'] ?? [])) ?: null;
+        } else {
+            unset($data['media_folder_ids']); // kod przed migracją
         }
         unset($data['block_types_mode']);
 

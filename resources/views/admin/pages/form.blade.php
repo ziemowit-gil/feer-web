@@ -138,6 +138,18 @@
             [data-pe-tabs-on] .pe-section > summary { cursor: default; pointer-events: none; }
             [data-pe-tabs-on] .pe-section > summary .fa-chevron-down { display: none; }
         </style>
+        {{-- Pola zablokowane dla grupy osoby (Użytkownicy → Grupy → „Pola, których grupa nie zmienia”): bloki z data-pe-lock
+             znikają z formularza, a serwer i tak zostawia ich dotychczasowe wartości (EditorPermissions::guardLocked). --}}
+        @php $peLocked = \App\Support\EditorPermissions::hiddenFieldKeys(auth()->user(), $page->exists); @endphp
+        @if ($peLocked)
+            <style>
+                @foreach ($peLocked as $lockKey) [data-pe-lock~="{{ $lockKey }}"] { display: none !important; } @endforeach
+            </style>
+            <p class="mb-4 rounded-md bg-white px-5 py-3 text-sm text-ink" data-pe-lock-note>
+                <i class="fa-solid fa-lock mr-1 text-brand-dark" aria-hidden="true"></i>
+                Części ustawień nie zmienisz, bo są zablokowane dla Twojej grupy: {{ mb_strtolower(implode(', ', \App\Support\EditorPermissions::labels($peLocked))) }}.
+            </p>
+        @endif
         <nav class="pe-tabs" aria-label="Zakładki właściwości strony" data-pe-tabs hidden>
             @foreach ($peTabs as $tabKey => [$tabLabel, $tabIcon])
                 <button type="button" class="pe-tab" data-pe-tab-btn="{{ $tabKey }}" aria-pressed="false">
@@ -165,14 +177,14 @@
 
                 <div class="space-y-5 p-6 rounded-md bg-white" data-pe-tab="ogolne">
                     <div class="grid gap-5 sm:grid-cols-2">
-                        <div>
+                        <div data-pe-lock="title">
                             <label for="title" class="mb-1 block text-sm font-bold">Tytuł</label>
                             <input type="text" id="title" name="title" value="{{ old('title', $page->title) }}" required
                                 class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
                             @error('title') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
 
-                        <div>
+                        <div data-pe-lock="slug">
                             <label for="slug" class="mb-1 block text-sm font-bold">Slug (adres URL)</label>
                             <div class="flex items-center gap-2">
                                 <span class="text-sm text-muted">/</span>
@@ -184,7 +196,7 @@
                         </div>
 
                         {{-- Tytuł w nawigacji (nav_title w TYPO3): krótka nazwa w menu i okruszkach; H1 to tytuł, <title> — tytuł SEO. --}}
-                        <div>
+                        <div data-pe-lock="title">
                             <label for="nav_title" class="mb-1 block text-sm font-bold">Tytuł w nawigacji <span class="font-normal text-muted">(opcjonalnie)</span></label>
                             <input type="text" id="nav_title" name="nav_title" value="{{ old('nav_title', $page->nav_title) }}" maxlength="120" aria-describedby="nav_title_hint"
                                 placeholder="{{ $page->title ?: 'jak tytuł' }}"
@@ -195,7 +207,7 @@
                     </div>
 
                     {{-- Typ strony: pierwsza decyzja — od niego zależą pola poniżej („Pola typu strony”). --}}
-                    <div class="{{ $isPersonForm ? 'sm:w-1/2' : '' }}">
+                    <div data-pe-lock="type" class="{{ $isPersonForm ? 'sm:w-1/2' : '' }}">
                         @if ($isPersonForm)
                             <input type="hidden" name="type" value="about_person">
                             <label class="mb-1 block text-sm font-bold">Typ strony</label>
@@ -266,7 +278,7 @@
                     </div>
 
                     {{-- Zdjęcie w treści --}}
-                    <div data-hide-for-templates="section" class="{{ $tplHides('section') }}">
+                    <div data-pe-lock="image" data-hide-for-templates="section" class="{{ $tplHides('section') }}">
 <div data-hide-for="contact intro" data-hide-for-link class="{{ in_array($currentType, ['contact', 'intro'], true) || $isLinkType ? 'hidden' : '' }}">
                         <p class="mb-1 text-sm font-bold">Zdjęcie w treści <span class="font-normal text-muted">(opcjonalne)</span></p>
                         <p class="mb-3 text-xs text-muted">Pojawia się poniżej tytułu, przed główną treścią strony. Ustaw szerokość, by dopasować do układu.</p>
@@ -358,7 +370,7 @@
                     </summary>
                     <div class="space-y-5 border-t border-gray-100 px-6 pb-6 pt-5">
 
-                    <div data-hide-for="contact intro" data-hide-for-link class="sm:w-1/2 {{ in_array($currentType, ['contact', 'intro'], true) || $isLinkType ? 'hidden' : '' }}">
+                    <div data-pe-lock="layout" data-hide-for="contact intro" data-hide-for-link class="sm:w-1/2 {{ in_array($currentType, ['contact', 'intro'], true) || $isLinkType ? 'hidden' : '' }}">
                         @php
                             $tplIcons = ['default' => 'fa-file-lines', 'wide' => 'fa-expand', 'hero' => 'fa-image', 'landing' => 'fa-bullhorn', 'portal' => 'fa-globe', 'section' => 'fa-table-columns', 'minimal' => 'fa-minimize'];
                             $tplCards = [];
@@ -472,7 +484,7 @@
                         $rowTitle = 'block text-[15px] font-bold text-ink';
                         $rowHint = 'mt-0.5 block text-sm leading-snug text-muted';
                     @endphp
-                    <div data-hide-for-templates="wide hero landing minimal" class="{{ $tplHides('wide hero landing minimal') }}">
+                    <div data-pe-lock="layout" data-hide-for-templates="wide hero landing minimal" class="{{ $tplHides('wide hero landing minimal') }}">
 <div data-hide-for-link class="space-y-1 border-t border-gray-100 pt-5 {{ $isLinkType ? 'hidden' : '' }}" x-data="{ sideNav: {{ old('show_side_nav', $page->show_side_nav ?? true) ? 'true' : 'false' }} }">
                         <h3 class="text-xs font-bold uppercase tracking-widest text-muted">Nawigacja po podstronach</h3>
                             <div>
@@ -540,7 +552,7 @@
                     </div>
                     </div>
                 </details>
-                <details class="pe-section rounded-md bg-white" data-pe-tab="seo" data-pe-section="seo" data-hide-for-link @class(['hidden' => $isLinkType])>
+                <details class="pe-section rounded-md bg-white" data-pe-tab="seo" data-pe-lock="seo" data-pe-section="seo" data-hide-for-link @class(['hidden' => $isLinkType])>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
                         <span>SEO i udostępnianie</span>
                         <i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i>
@@ -570,7 +582,7 @@
                     $groupTitle = 'text-xs font-bold uppercase tracking-widest text-muted';
                 @endphp
                     {{-- Dostęp do strony: poziomy widoczności (nie dotyczy typów wewnętrznych — te mają własny tryb w „Typ i układ") --}}
-                    <section aria-labelledby="grp-dostep" data-hide-for-link class="{{ in_array($currentType, ['internal', 'internal_hub', 'brand_assets'], true) || $isLinkType ? 'hidden' : '' }}" data-access-level-section
+                    <section aria-labelledby="grp-dostep" data-pe-lock="access" data-hide-for-link class="{{ in_array($currentType, ['internal', 'internal_hub', 'brand_assets'], true) || $isLinkType ? 'hidden' : '' }}" data-access-level-section
                         x-data="{ level: '{{ old('access_level', $page->access_level ?: 'inherit') }}' }">
                         <h3 id="grp-dostep" class="{{ $groupTitle }}">Dostęp do strony</h3>
                         <div class="mt-3 space-y-4">
@@ -736,23 +748,25 @@
                         <h3 id="grp-publikacja" class="{{ $groupTitle }}">Publikacja</h3>
                         <div class="mt-2 divide-y divide-gray-100">
                             <div>
-                                <label class="{{ $row }}">
+                                <label class="{{ $row }}" data-pe-lock="publish">
                                     <input type="checkbox" name="is_published" value="1" {{ old('is_published', $page->is_published ?? true) ? 'checked' : '' }} @change="pub = $event.target.checked">
                                     <span><span class="{{ $rowTitle }}">Opublikowana</span><span class="{{ $rowHint }}">Strona jest dostępna publicznie.</span></span>
                                 </label>
                                 {{-- Harmonogram: data i godzina pierwszego pokazania strony --}}
-                                <div x-show="pub" x-cloak class="mb-3 rounded-lg bg-gray-50 p-3">
+                                <div x-show="pub" x-cloak class="mb-3 rounded-lg bg-gray-50 p-3" data-pe-lock="schedule">
                                     <label for="publish_at" class="mb-1.5 block text-sm font-bold text-ink"><i class="fa-regular fa-clock mr-1 text-brand-dark" aria-hidden="true"></i>Opublikuj dopiero od <span class="font-normal text-muted">(opcjonalnie)</span></label>
                                     <input type="datetime-local" id="publish_at" name="publish_at" value="{{ old('publish_at', $page->publish_at?->format('Y-m-d\TH:i')) }}" class="rounded-lg border-gray-500 text-sm focus:border-brand-dark focus:ring-brand-dark">
                                     @error('publish_at') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                                     <p class="mt-2 text-xs text-muted">Puste = widoczna natychmiast. Podaj datę, aby strona pojawiła się publicznie dopiero od tej chwili.</p>
                                 </div>
+                                <div data-pe-lock="schedule">
                                 @include('admin.partials.unpublish-field', ['model' => $page])
                                 @if (\App\Models\Page::hasExpiryDateColumn())
                                     @include('admin.partials.expiry-fields', ['model' => $page])
                                 @endif
+                                </div>
                             </div>
-                            <label class="{{ $row }}">
+                            <label class="{{ $row }}" data-pe-lock="publish">
                                 <input type="checkbox" name="is_archived" value="1" {{ old('is_archived', $page->is_archived ?? false) ? 'checked' : '' }}>
                                 <span><span class="{{ $rowTitle }}"><i class="fa-solid fa-clock-rotate-left mr-1 text-muted" aria-hidden="true"></i>Treść archiwalna</span><span class="{{ $rowHint }}">Pokazuje baner, że treść może być nieaktualna (pozostaje w wyszukiwarce).</span></span>
                             </label>
@@ -780,7 +794,7 @@
                     @include('admin.content-a11y.panel', ['html' => old('content', $page->content), 'formId' => 'page-edit-form'])
                 </div>
 
-                <section class="rounded-md bg-white p-5" data-pe-tab="ogolne" data-pe-toggles aria-labelledby="grp-miejsce">
+                <section class="rounded-md bg-white p-5" data-pe-tab="ogolne" data-pe-lock="placement" data-pe-toggles aria-labelledby="grp-miejsce">
                     <h2 id="grp-miejsce" class="{{ $groupTitle }}">Miejsce w serwisie</h2>
                     <div class="mt-3">
                     <div class="space-y-4">
@@ -1205,6 +1219,7 @@
                     const sum = d.querySelector(':scope > summary');
                     if (sum) sum.tabIndex = -1;
                 });
+                const lockedKeys = @json($peLocked ?? []);
                 const tabOf = function (el) { const b = el && el.closest('[data-pe-tab]'); return b ? b.dataset.peTab : null; };
 
                 function activate(key, remember) {
@@ -1231,7 +1246,9 @@
                 function syncButtons() {
                     buttons.forEach(function (b) {
                         const own = blocks.filter(function (el) { return el.dataset.peTab === b.dataset.peTabBtn; });
-                        b.hidden = own.length === 0 || own.every(function (el) { return el.classList.contains('hidden'); });
+                        b.hidden = own.length === 0 || own.every(function (el) {
+                            return el.classList.contains('hidden') || (el.dataset.peLock || '').split(' ').some(function (k) { return lockedKeys.includes(k); });
+                        });
                     });
                     const current = buttons.find(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
                     if (! current || current.hidden) activate('ogolne', false);

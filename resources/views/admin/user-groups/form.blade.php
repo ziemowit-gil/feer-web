@@ -216,6 +216,9 @@
             @endphp
             <section class="p-6 rounded-md bg-white" aria-labelledby="g-editor" x-data="{ mode: @js($blockMode) }">
                 <h2 id="g-editor" class="text-base font-bold text-ink">Edytor treści: bloki i pola</h2>
+                @if (Route::has('admin.grupy.pomoc'))
+                <p class="mt-1 text-sm"><a href="{{ route('admin.grupy.pomoc') }}#pola" class="font-bold text-brand-dark underline underline-offset-2 hover:text-ink"><i class="fa-solid fa-circle-question mr-1" aria-hidden="true"></i>Pomoc: pola, gałęzie stron i foldery</a></p>
+                @endif
                 <p class="mt-1 text-sm text-muted">Np. stażysta może dodawać tekst i galerię, ale nie „Własny HTML”, i nie zmieni adresu strony. Gdy osoba ma kilka grup, wygrywa szersze uprawnienie.</p>
 
                 <fieldset class="mt-4">
@@ -246,8 +249,39 @@
                             </label>
                         @endforeach
                     </div>
-                    <p class="mt-2 text-xs text-muted">Edytor blokowy ich nie pokazuje, a przy każdym zapisie strony, aktualności czy działania zostają dotychczasowe wartości.</p>
+                    <p class="mt-2 text-xs text-muted">Formularz strony i edytor blokowy ich nie pokazują, a przy każdym zapisie strony, aktualności czy działania zostają dotychczasowe wartości. Nowa strona osoby bez prawa do publikacji powstaje jako szkic.</p>
                 </fieldset>
+            </section>
+
+            {{-- ── Punkty montowania plików (jak „File mounts” w TYPO3) ── --}}
+            @php
+                $mountFolders = \Illuminate\Support\Facades\Schema::hasTable('media_folders')
+                    ? \App\Models\MediaFolder::with('parent.parent.parent')->get()->map(fn ($f) => ['id' => $f->id, 'path' => $f->fullPath()])->sortBy('path', SORT_NATURAL | SORT_FLAG_CASE)->values()
+                    : collect();
+                $selMounts = array_map('intval', (array) old('media_folder_ids', $group->media_folder_ids ?? []));
+            @endphp
+            <section class="p-6 rounded-md bg-white" aria-labelledby="g-files">
+                <h2 id="g-files" class="text-base font-bold text-ink">Pliki: foldery widoczne dla grupy</h2>
+                @if (Route::has('admin.grupy.pomoc'))
+                <p class="mt-1 text-sm"><a href="{{ route('admin.grupy.pomoc') }}#pliki" class="font-bold text-brand-dark underline underline-offset-2 hover:text-ink"><i class="fa-solid fa-circle-question mr-1" aria-hidden="true"></i>Pomoc: jak działają foldery plików</a></p>
+                @endif
+                <p class="mt-1 text-sm text-muted">Osoba z tą grupą widzi w Multimediach i w oknach wyboru pliku tylko zaznaczone foldery z podfolderami. Nie widzi katalogu głównego ani plików spoza folderów, a plik wgrany bez wskazania folderu trafia do jej pierwszego folderu. Bez zaznaczenia grupa widzi wszystkie foldery, do których ma dostęp. Gdy osoba ma kilka grup, foldery się sumują.</p>
+                @if ($mountFolders->isEmpty())
+                    <p class="mt-3 text-sm text-ink">W Multimediach nie ma jeszcze folderów. Utwórz je w <a href="{{ route('admin.multimedia.index') }}" class="font-bold text-brand-dark underline">Multimediach</a>.</p>
+                @else
+                    <fieldset class="mt-3">
+                        <legend class="sr-only">Foldery plików widoczne dla grupy</legend>
+                        <div class="max-h-72 overflow-y-auto rounded-md bg-gray-50 p-3">
+                            @foreach ($mountFolders as $mf)
+                                <label class="flex min-h-9 items-center gap-2 text-sm">
+                                    <input type="checkbox" name="media_folder_ids[]" value="{{ $mf['id'] }}" @checked(in_array($mf['id'], $selMounts, true)) class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                                    <i class="fa-solid fa-folder text-muted" aria-hidden="true"></i> {{ $mf['path'] }}
+                                </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+                    @error('media_folder_ids.*') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                @endif
             </section>
 
             {{-- ── Zatwierdzanie ── --}}

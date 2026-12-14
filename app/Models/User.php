@@ -248,6 +248,10 @@ class User extends Authenticatable implements Subscribable
             'page_ids' => $scope('pages', 'page_ids'),
             'block_types' => $blockTypes,
             'locked_fields' => $locked ?: null,
+            // Foldery plików się sumują; grupa bez wskazanych folderów znosi ograniczenie.
+            'media_folder_ids' => $groups->contains(fn (UserGroup $g) => empty($g->media_folder_ids))
+                ? null
+                : $groups->flatMap(fn (UserGroup $g) => (array) $g->media_folder_ids)->map(fn ($id) => (int) $id)->unique()->values()->all(),
         ]);
 
         return $this->permissionGroupCache = $merged;
@@ -272,6 +276,21 @@ class User extends Authenticatable implements Subscribable
         }
 
         return array_values(array_intersect((array) ($this->permissionGroup()?->locked_fields ?? []), array_keys(\App\Support\EditorPermissions::LOCKABLE_FIELDS)));
+    }
+
+    /**
+     * Punkty montowania plików (jak „File mounts” w TYPO3): foldery Multimediów z grup osoby. Puste = bez
+     * ograniczenia (administrator, role bez grup, grupa bez wskazanych folderów).
+     *
+     * @return array<int>
+     */
+    public function mediaFolderMounts(): array
+    {
+        if ($this->isAdmin() || $this->role !== self::ROLE_EDITOR) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('intval', (array) ($this->permissionGroup()?->media_folder_ids ?? []))));
     }
 
     // ── Okno ważności konta (jak start/stop w TYPO3) ───────────────────────
