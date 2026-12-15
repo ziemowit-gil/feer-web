@@ -599,6 +599,12 @@ class Page extends Model
         return $this->type === 'intro';
     }
 
+    /** „Kampania”: strona docelowa z jednym celem, bez menu i stopki witryny (widok page.campaign). */
+    public function isCampaign(): bool
+    {
+        return $this->type === 'campaign';
+    }
+
     public function isBrandAssets(): bool
     {
         return $this->type === 'brand_assets';

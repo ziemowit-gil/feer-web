@@ -126,6 +126,11 @@ class PageController extends Controller
             $data['szoPanelUrl'] = $settings->szoPanelUrl();
         }
 
+        // „Kampania”: samodzielna strona docelowa z jednym celem, bez menu i stopki — niezależnie od szablonu witryny.
+        if ($page->isCampaign()) {
+            return response()->view('page.campaign', $data);
+        }
+
         if ($page->isCooperation() && SiteSetting::current()->site_template === 'federation') {
             return response()->view('templates.federation.cooperation', $data);
         }
