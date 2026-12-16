@@ -12,7 +12,7 @@
     @php
         // Sekcja z błędem walidacji (np. SEO) otwiera się po nieudanym zapisie.
         $tabFields = [
-            'ogolne' => ['title', 'slug', 'content', 'post_type', 'type_data.cta_url', 'type_data.tool_name', 'type_data.tool_url', 'type_data.score', 'type_data.tested_at'],
+            'ogolne' => ['title', 'slug', 'content', 'post_type', 'type_data.cta_url', 'type_data.tool_name', 'type_data.tool_url', 'type_data.score', 'type_data.tested_at', 'type_data.pub_authors', 'type_data.pub_file_url', 'type_data.pub_cover', 'type_data.pub_year', 'type_data.pub_pages', 'type_data.pub_isbn', 'type_data.pub_etr_url'],
             'obraz' => ['image', 'image_alt', 'article_layout', 'image_focal_x', 'image_focal_y', 'audience', 'accent_color'],
             'kategorie' => ['news_category_id', 'project_id', 'excerpt', 'tags'],
             'publikacja' => ['published_at', 'is_published', 'is_archived', 'expires_at', 'expiry_action'],
@@ -142,7 +142,7 @@
                 x-data="{ type: @js($postType), pros: @js($pros), cons: @js($cons) }">
                 <fieldset>
                     <legend class="mb-2 text-sm font-bold uppercase tracking-wide text-muted">Typ wpisu</legend>
-                    <div class="grid gap-2 sm:grid-cols-3">
+                    <div class="grid gap-2 sm:grid-cols-2">
                         @foreach ($siteSettings->availableOptions('news_post_types', \App\Models\News::POST_TYPES, $postType) as $val => $opt)
                             <label class="flex cursor-pointer items-start gap-3 rounded-md bg-gray-50 p-3 hover:bg-brand-light has-[:checked]:bg-brand-light has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-dark">
                                 <input type="radio" name="post_type" value="{{ $val }}" x-model="type" @checked($postType === $val) class="mt-1 border-gray-500 text-brand-dark focus:ring-brand-dark">
@@ -262,6 +262,73 @@
                     <div>
                         <label for="td_verdict" class="{{ $lbl }}">Werdykt (1–2 zdania)</label>
                         <textarea id="td_verdict" name="type_data[verdict]" rows="2" placeholder="np. Dobre do prostych grafik, ale materiały dla osób niewidomych przygotuj w innym narzędziu." class="{{ $inp }}">{{ $td['verdict'] ?? '' }}</textarea>
+                    </div>
+                </fieldset>
+
+                {{-- Publikacja --}}
+                <fieldset x-show="type === 'publication'" x-cloak class="space-y-4 rounded-md bg-gray-50 p-4" :disabled="type !== 'publication'">
+                    <legend class="px-1 text-sm font-bold text-ink"><i class="fa-solid fa-book mr-1 text-brand-dark" aria-hidden="true"></i> Publikacja</legend>
+                    <p class="text-sm text-ink">Nad treścią wpisu pojawi się karta publikacji: okładka, dane i przycisk pobierania. Okładka jest już w karcie, więc zdjęcie wpisu możesz ukryć (układ „Bez zdjęcia”) albo dać grafikę poziomą.</p>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="td_pub_authors" class="{{ $lbl }}">Autorstwo</label>
+                            <input type="text" id="td_pub_authors" name="type_data[pub_authors]" value="{{ $td['pub_authors'] ?? '' }}" placeholder="np. Alicja Bazan" class="{{ $inp }}">
+                            <p class="mt-1 text-xs text-muted">Kilka osób oddziel przecinkami.</p>
+                            @error('type_data.pub_authors') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="td_pub_publisher" class="{{ $lbl }}">Wydawca <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                            <input type="text" id="td_pub_publisher" name="type_data[pub_publisher]" value="{{ $td['pub_publisher'] ?? '' }}" placeholder="np. Fundacja Edukacji Empatii Rozwoju „FEER”" class="{{ $inp }}">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="td_pub_file_url" class="{{ $lbl }}">Plik do pobrania: adres</label>
+                            <input type="text" id="td_pub_file_url" name="type_data[pub_file_url]" value="{{ $td['pub_file_url'] ?? '' }}" placeholder="https://… albo /storage/…" class="{{ $inp }}">
+                            @error('type_data.pub_file_url') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="td_pub_file_label" class="{{ $lbl }}">Napis na przycisku <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                            <input type="text" id="td_pub_file_label" name="type_data[pub_file_label]" value="{{ $td['pub_file_label'] ?? '' }}" placeholder="Pobierz publikację" class="{{ $inp }}">
+                        </div>
+                        <div>
+                            <label for="td_pub_format" class="{{ $lbl }}">Format i rozmiar pliku <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                            <input type="text" id="td_pub_format" name="type_data[pub_format]" value="{{ $td['pub_format'] ?? '' }}" placeholder="np. PDF, 2,7 MB" class="{{ $inp }}">
+                        </div>
+                        <div>
+                            <label for="td_pub_cover" class="{{ $lbl }}">Okładka <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                            <input type="text" id="td_pub_cover" name="type_data[pub_cover]" value="{{ $td['pub_cover'] ?? '' }}" data-library-url data-library-alt="type_data[pub_cover_alt]" placeholder="/storage/… albo https://…" class="{{ $inp }}">
+                            @error('type_data.pub_cover') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="td_pub_cover_alt" class="{{ $lbl }}">Opis okładki dla czytników ekranu</label>
+                            <input type="text" id="td_pub_cover_alt" name="type_data[pub_cover_alt]" value="{{ $td['pub_cover_alt'] ?? '' }}" placeholder="np. Okładka poradnika: rysunek głowy z kolorowymi myślami" class="{{ $inp }}">
+                        </div>
+                        <div class="grid gap-4 sm:col-span-2 sm:grid-cols-3">
+                            <div>
+                                <label for="td_pub_year" class="{{ $lbl }}">Rok wydania</label>
+                                <input type="number" id="td_pub_year" name="type_data[pub_year]" value="{{ $td['pub_year'] ?? '' }}" min="1900" max="2100" inputmode="numeric" class="{{ $inp }}">
+                                @error('type_data.pub_year') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="td_pub_pages" class="{{ $lbl }}">Liczba stron</label>
+                                <input type="number" id="td_pub_pages" name="type_data[pub_pages]" value="{{ $td['pub_pages'] ?? '' }}" min="1" inputmode="numeric" class="{{ $inp }}">
+                                @error('type_data.pub_pages') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="td_pub_isbn" class="{{ $lbl }}">ISBN</label>
+                                <input type="text" id="td_pub_isbn" name="type_data[pub_isbn]" value="{{ $td['pub_isbn'] ?? '' }}" placeholder="978-83-…" class="{{ $inp }}">
+                                @error('type_data.pub_isbn') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="td_pub_etr_url" class="{{ $lbl }}">Wersja łatwa do czytania (ETR): adres <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                            <input type="text" id="td_pub_etr_url" name="type_data[pub_etr_url]" value="{{ $td['pub_etr_url'] ?? '' }}" placeholder="https://… albo /storage/…" class="{{ $inp }}">
+                            @error('type_data.pub_etr_url') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <label class="flex items-center gap-2 text-sm font-bold text-ink sm:col-span-2">
+                            <input type="hidden" name="type_data[pub_free]" value="0">
+                            <input type="checkbox" name="type_data[pub_free]" value="1" @checked(! empty($td['pub_free'])) class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                            Publikacja bezpłatna
+                        </label>
                     </div>
                 </fieldset>
             </div>

@@ -49,6 +49,7 @@ class News extends Model implements HasMedia
         'standard'     => ['label' => 'Zwykły wpis', 'desc' => 'Artykuł lub aktualność', 'icon' => 'fa-newspaper'],
         'announcement' => ['label' => 'Komunikat', 'desc' => 'Krótki, z datą ważności — potem sam trafia do archiwum', 'icon' => 'fa-bullhorn'],
         'review'       => ['label' => 'Test narzędzia', 'desc' => 'Ocena dostępności, plusy i minusy, wynik audytu', 'icon' => 'fa-clipboard-check'],
+        'publication'  => ['label' => 'Publikacja', 'desc' => 'Książka, poradnik lub raport: okładka, dane i plik do pobrania', 'icon' => 'fa-book'],
     ];
 
     /** Wynik audytu dostępności w teście narzędzia. */
@@ -259,6 +260,11 @@ class News extends Model implements HasMedia
     public function isReview(): bool
     {
         return $this->post_type === 'review';
+    }
+
+    public function isPublication(): bool
+    {
+        return $this->post_type === 'publication';
     }
 
     /** Dane typu wpisu z oczyszczonymi listami (puste wiersze odrzucone). */

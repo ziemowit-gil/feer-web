@@ -94,4 +94,60 @@ class NewsPostTypesTest extends TestCase
         $this->assertTrue($n->type_data['important']);
         $this->assertArrayNotHasKey('tool_name', $n->type_data, 'Pola innego typu nie są zapisywane.');
     }
+
+    public function test_publikacja_pokazuje_okladke_dane_i_pobieranie(): void
+    {
+        $pub = $this->news(['title' => 'Jak studiować z ADHD i nie zwariować?', 'slug' => 'adhd', 'post_type' => 'publication', 'type_data' => [
+            'pub_authors' => 'Alicja Bazan', 'pub_publisher' => 'Fundacja FEER', 'pub_year' => 2026, 'pub_pages' => 76,
+            'pub_isbn' => '978-83-985159-0-0', 'pub_format' => 'PDF, 2,7 MB', 'pub_free' => true,
+            'pub_file_url' => 'https://marketing.feer.org.pl/asset/6:ksiazka-jak-studiowac-z-adhd',
+            'pub_cover' => '/storage/okladka.png', 'pub_cover_alt' => 'Okładka poradnika',
+            'pub_etr_url' => '/etr/adhd',
+        ]]);
+
+        $this->get(route('news.show', $pub))->assertOk()
+            ->assertSee('O publikacji')
+            ->assertSee('src="/storage/okladka.png"', false)
+            ->assertSee('alt="Okładka poradnika"', false)
+            ->assertSee('Alicja Bazan')
+            ->assertSee('978-83-985159-0-0')
+            ->assertSee('Publikacja bezpłatna')
+            ->assertSee('href="https://marketing.feer.org.pl/asset/6:ksiazka-jak-studiowac-z-adhd"', false)
+            ->assertSee('Pobierz publikację')
+            ->assertSee('href="/etr/adhd"', false)
+            ->assertSee('Wersja łatwa do czytania')
+            ->assertSee('"@type":"Book"', false)
+            ->assertSee('"isbn":"978-83-985159-0-0"', false);
+    }
+
+    public function test_panel_zapisuje_publikacje_i_wymaga_autorstwa_i_pliku(): void
+    {
+        $this->useClassicNewsForm();
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $base = ['title' => 'Poradnik', 'published_at' => now()->format('Y-m-d H:i'), 'is_published' => '1', 'content' => '<p>x</p>', 'post_type' => 'publication'];
+
+        $this->actingAs($admin)->get(route('admin.newsy.create'))->assertOk()
+            ->assertSee('name="post_type" value="publication"', false)
+            ->assertSee('name="type_data[pub_file_url]"', false);
+
+        $this->actingAs($admin)->post(route('admin.newsy.store'), $base)
+            ->assertSessionHasErrors(['type_data.pub_authors', 'type_data.pub_file_url']);
+
+        $this->actingAs($admin)->post(route('admin.newsy.store'), $base + ['type_data' => [
+            'pub_authors' => 'Alicja Bazan', 'pub_file_url' => 'javascript:alert(1)',
+        ]])->assertSessionHasErrors('type_data.pub_file_url');
+
+        $this->actingAs($admin)->post(route('admin.newsy.store'), $base + ['type_data' => [
+            'pub_authors' => ' Alicja Bazan ', 'pub_file_url' => '/storage/poradnik.pdf', 'pub_year' => '2026',
+            'pub_isbn' => '978-83-985159-0-0', 'pub_free' => '1', 'tool_name' => 'śmieć',
+        ]])->assertSessionHasNoErrors();
+
+        $n = News::where('title', 'Poradnik')->latest('id')->firstOrFail();
+        $this->assertSame('publication', $n->post_type);
+        $this->assertSame('Alicja Bazan', $n->type_data['pub_authors']);
+        $this->assertSame(2026, $n->type_data['pub_year']);
+        $this->assertTrue($n->type_data['pub_free']);
+        $this->assertArrayNotHasKey('tool_name', $n->type_data);
+    }
 }

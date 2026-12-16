@@ -1,6 +1,7 @@
 {{--
     Blok typu wpisu (Aktualności): „Komunikat” — termin ważności, przycisk; „Test narzędzia” — karta
-    z oceną dostępności i wynikiem audytu (góra), plusy i minusy oraz podsumowanie audytu (dół).
+    z oceną dostępności i wynikiem audytu (góra), plusy i minusy oraz podsumowanie audytu (dół);
+    „Publikacja” — okładka, dane, pobieranie i wersja ETR (góra).
     Zmienne: $news, $part = 'top' | 'bottom'. Płasko, kolory marki, bez etykiet.
 --}}
 @php
@@ -135,6 +136,88 @@
             'negativeNotes' => $td['cons'] ? ['@type' => 'ItemList', 'itemListElement' => collect($td['cons'])->values()->map(fn ($p, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $p])->all()] : null,
             'datePublished' => optional($news->published_at)->toIso8601String(),
             'author' => ['@type' => 'Organization', 'name' => $siteSettings->site_name ?? config('app.name')],
+        ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+@endif
+
+@if ($news->isPublication() && $part === 'top')
+    @php
+        $fileUrl = \App\Models\FormDefinition::safeUrl($td['pub_file_url'] ?? null);
+        $etrUrl = \App\Models\FormDefinition::safeUrl($td['pub_etr_url'] ?? null);
+        $coverUrl = \App\Models\FormDefinition::safeUrl($td['pub_cover'] ?? null);
+        $isExternal = fn ($u) => $u && str_starts_with($u, 'http') && ! str_starts_with($u, url('/'));
+        $fileLabel = filled($td['pub_file_label'] ?? null) ? $td['pub_file_label'] : 'Pobierz publikację';
+        $authors = collect(explode(',', (string) ($td['pub_authors'] ?? '')))->map(fn ($a) => trim($a))->filter()->values();
+        $facts = array_filter([
+            'Autorstwo' => $authors->implode(', '),
+            'Wydawca' => $td['pub_publisher'] ?? null,
+            'Rok wydania' => $td['pub_year'] ?? null,
+            'Liczba stron' => $td['pub_pages'] ?? null,
+            'ISBN' => $td['pub_isbn'] ?? null,
+            'Format' => $td['pub_format'] ?? null,
+        ], 'filled');
+    @endphp
+    <section class="not-prose mb-8 rounded-md bg-brand-light p-5 sm:p-6" aria-labelledby="publication-heading">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+            @if ($coverUrl)
+                <img src="{{ $coverUrl }}" alt="{{ $td['pub_cover_alt'] ?? '' }}" loading="lazy" decoding="async"
+                    class="w-40 shrink-0 self-center rounded-sm bg-white sm:w-48 sm:self-start">
+            @endif
+            <div class="min-w-0 flex-1">
+                <h2 id="publication-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
+                    <i class="fa-solid fa-book text-brand-dark" aria-hidden="true"></i> O publikacji
+                </h2>
+                @if ($facts)
+                    <dl class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                        @foreach ($facts as $label => $value)
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wide text-ink">{{ $label }}</dt>
+                                <dd class="mt-0.5 text-ink">{{ $value }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @endif
+                @if (! empty($td['pub_free']))
+                    <p class="mt-4 flex items-center gap-2 font-bold text-ink">
+                        <span class="inline-block h-2.5 w-2.5 rounded-full bg-brand-dark" aria-hidden="true"></span> Publikacja bezpłatna
+                    </p>
+                @endif
+                @if ($fileUrl || $etrUrl)
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        @if ($fileUrl)
+                            <a href="{{ $fileUrl }}" class="{{ $btn }}" @if ($isExternal($fileUrl)) target="_blank" rel="noopener" @endif>
+                                <i class="fa-solid fa-download" aria-hidden="true"></i> {{ $fileLabel }}@if (filled($td['pub_format'] ?? null))<span class="font-normal"> ({{ $td['pub_format'] }})</span>@endif
+                                @if ($isExternal($fileUrl))<span class="sr-only"> (otwiera się w nowej karcie)</span>@endif
+                            </a>
+                        @endif
+                        @if ($etrUrl)
+                            <a href="{{ $etrUrl }}" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-5 text-sm font-bold text-brand-dark no-underline hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" @if ($isExternal($etrUrl)) target="_blank" rel="noopener" @endif>
+                                <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Wersja łatwa do czytania
+                                @if ($isExternal($etrUrl))<span class="sr-only"> (otwiera się w nowej karcie)</span>@endif
+                            </a>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- Dane strukturalne publikacji (schema.org Book) --}}
+    <script type="application/ld+json">
+        {!! json_encode(array_filter([
+            '@@context' => 'https://schema.org',
+            '@type' => 'Book',
+            'name' => $news->title,
+            'author' => $authors->map(fn ($a) => ['@type' => 'Person', 'name' => $a])->all() ?: null,
+            'publisher' => filled($td['pub_publisher'] ?? null) ? ['@type' => 'Organization', 'name' => $td['pub_publisher']] : null,
+            'isbn' => $td['pub_isbn'] ?? null,
+            'numberOfPages' => isset($td['pub_pages']) ? (int) $td['pub_pages'] : null,
+            'datePublished' => isset($td['pub_year']) ? (string) $td['pub_year'] : null,
+            'image' => $coverUrl ? url($coverUrl) : null,
+            'url' => $fileUrl ? url($fileUrl) : null,
+            'bookFormat' => 'https://schema.org/EBook',
+            'isAccessibleForFree' => ! empty($td['pub_free']) ?: null,
+            'inLanguage' => 'pl',
         ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
 @endif
