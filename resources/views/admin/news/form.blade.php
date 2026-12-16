@@ -330,6 +330,21 @@
                             Publikacja bezpłatna
                         </label>
                     </div>
+                    @if ($news->exists && $siteSettings->isModuleEnabled('materials'))
+                        @php $pubMaterial = \App\Models\EducationalMaterial::find($td['pub_material_id'] ?? null); @endphp
+                        <div class="border-t border-gray-200 pt-4">
+                            @if ($pubMaterial)
+                                <a href="{{ route('admin.materialy-edukacyjne.edit', $pubMaterial) }}" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-4 text-sm font-bold text-brand-dark hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
+                                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Otwórz w materiałach edukacyjnych
+                                </a>
+                            @elseif ($news->isPublication())
+                                <button type="submit" form="news-to-materials" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-4 text-sm font-bold text-brand-dark hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
+                                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Przenieś do materiałów edukacyjnych
+                                </button>
+                                <p class="mt-1 text-xs text-muted">Tworzy szkic materiału z tytułem, leadem i plikiem PDF. Wpis zostaje bez zmian. Najpierw zapisz zmiany we wpisie.</p>
+                            @endif
+                        </div>
+                    @endif
                 </fieldset>
             </div>
 
@@ -988,6 +1003,9 @@
             </div>
         </aside>
     </form>
+    @if ($news->exists && $news->isPublication() && $siteSettings->isModuleEnabled('materials'))
+        <form id="news-to-materials" method="POST" action="{{ route('admin.newsy.do-materialow', $news) }}" class="hidden">@csrf</form>
+    @endif
         </div>
 
         @if ($news->exists)

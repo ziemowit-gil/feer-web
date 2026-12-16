@@ -3763,6 +3763,53 @@ function start(config) {
         return parts;
     }
 
+    // Typ wpisu „Publikacja”: dane do karty „O publikacji” nad treścią (type_data.pub_*).
+    function publicationFields(C, v, change) {
+        const txt = (key, attrs = {}) => textInput(v[key], (x) => { v[key] = x; S.settingsDirty = true; markDirty(); }, attrs);
+        const num = (key, min, max) => {
+            const el = h('input', { type: 'number', class: 'be-input', min, max, inputmode: 'numeric', value: v[key] ?? '' });
+            el.addEventListener('input', () => { v[key] = el.value === '' ? null : Number(el.value); S.settingsDirty = true; markDirty(); });
+            return el;
+        };
+        const cover = v.pub_cover || '';
+        const toMaterials = () => {
+            if (S.dirty || S.settingsDirty) { announce('Najpierw zapisz zmiany, potem przenieś publikację do materiałów.'); return; }
+            const form = h('form', { method: 'post', action: C.toMaterialsUrl, hidden: true }, h('input', { type: 'hidden', name: '_token', value: CSRF }));
+            document.body.append(form);
+            form.submit();
+        };
+        const materialsAction = C.materialEditUrl
+            ? h('a', { class: 'be-btn be-btn--secondary', href: C.materialEditUrl }, icon('graduation-cap'), ' Otwórz w materiałach edukacyjnych')
+            : (C.toMaterialsUrl && v.post_type === 'publication' ? h('div', { class: 'be-field' },
+                h('button', { type: 'button', class: 'be-btn be-btn--secondary', onClick: toMaterials }, icon('graduation-cap'), ' Przenieś do materiałów edukacyjnych'),
+                h('p', { class: 'be-help' }, 'Tworzy szkic materiału z tytułem, leadem i plikiem PDF. Wpis zostaje bez zmian.')) : null);
+        return [
+            h('p', { class: 'be-help' }, 'Nad treścią pojawi się karta z okładką, danymi i przyciskiem pobierania. Okładka jest w karcie, więc zdjęcie główne możesz usunąć albo dać grafikę poziomą.'),
+            field('Autorstwo (wymagane)', txt('pub_authors', { maxlength: '200', placeholder: 'np. Alicja Bazan' }), 'Kilka osób oddziel przecinkami.'),
+            field('Plik do pobrania: adres (wymagane)', txt('pub_file_url', { placeholder: 'https://… albo /storage/…' })),
+            pickLinkButton('news-pub-file', ' dla pliku publikacji', () => v.pub_file_url, (url) => { v.pub_file_url = url; S.settingsDirty = true; markDirty(); }),
+            field('Napis na przycisku', txt('pub_file_label', { maxlength: '80', placeholder: 'Pobierz publikację' })),
+            field('Format i rozmiar pliku', txt('pub_format', { maxlength: '80', placeholder: 'np. PDF, 2,7 MB' })),
+            h('div', { class: 'be-field' }, h('span', { class: 'be-label' }, 'Okładka'),
+                cover ? h('img', { src: cover, alt: '', class: 'be-thumb' }) : h('p', { class: 'be-muted' }, 'Brak okładki.'),
+                h('div', { class: 'be-row' },
+                    h('button', { type: 'button', class: 'be-btn be-btn--secondary', 'data-setting': 'pub_cover', onClick: async () => {
+                        const picked = (await openMediaLibrary())[0];
+                        if (!picked) return;
+                        change({ pub_cover: picked.url, pub_cover_alt: v.pub_cover_alt || picked.alt || '' }, true);
+                    } }, icon('images'), cover ? ' Zmień okładkę' : ' Wybierz z biblioteki'),
+                    cover ? h('button', { type: 'button', class: 'be-btn be-btn--ghost be-danger', onClick: () => change({ pub_cover: '' }, true) }, icon('trash'), ' Usuń okładkę') : null)),
+            cover ? field('Opis okładki (tekst alternatywny)', txt('pub_cover_alt', { multiline: true, rows: 2, maxlength: '255' })) : null,
+            field('Wydawca', txt('pub_publisher', { maxlength: '200' })),
+            field('Rok wydania', num('pub_year', '1900', '2100')),
+            field('Liczba stron', num('pub_pages', '1', '10000')),
+            field('ISBN', txt('pub_isbn', { maxlength: '20', placeholder: '978-83-…' })),
+            field('Wersja łatwa do czytania (ETR): adres', txt('pub_etr_url', { placeholder: 'https://… albo /storage/…' })),
+            checkbox('Publikacja bezpłatna', !!v.pub_free, (on) => change({ pub_free: on })),
+            materialsAction,
+        ];
+    }
+
     // Pola aktualności z formularza: lead, zdjęcie z biblioteki, kategoria, działanie, odbiorcy i kolor akcentu.
     function newsFieldsSection(C, v, change) {
         const lead = textInput(v.excerpt, (x) => { typingHistory(); v.excerpt = x; S.settingsDirty = true; markDirty(); leadCount(); }, { multiline: true, rows: 3, maxlength: '255' });
@@ -3787,7 +3834,8 @@ function start(config) {
                 field('Przycisk CTA — adres', ctaUrl),
                 pickLinkButton('news-cta', ' dla przycisku komunikatu', () => v.cta_url, (url) => { v.cta_url = url; S.settingsDirty = true; markDirty(); }),
             ] : null,
-            pt === 'review' ? h('p', { class: 'be-help' }, 'Ocenę, plusy i minusy testu narzędzia uzupełnisz w formularzu aktualności.') : null);
+            pt === 'review' ? h('p', { class: 'be-help' }, 'Ocenę, plusy i minusy testu narzędzia uzupełnisz w formularzu aktualności.') : null,
+            pt === 'publication' ? publicationFields(C, v, change) : null);
         return [typeSection, panelSection('Aktualność',
             field('Lead (krótki opis)', lead, 'Wyświetla się na liście aktualności i pod tytułem.'), counter,
             h('div', { class: 'be-field' }, h('span', { class: 'be-label' }, 'Zdjęcie główne'),

@@ -633,6 +633,19 @@ class BlockEditorController extends Controller
                 'important' => ['nullable', 'boolean'],
                 'cta_label' => ['nullable', 'string', 'max:80'],
                 'cta_url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://\S+|/(?!/)\S*|#\S*)$~i'],
+                // Publikacja: karta z okładką, danymi i plikiem (jak w formularzu aktualności).
+                'pub_authors' => ['nullable', 'string', 'max:200', 'required_if:post_type,publication'],
+                'pub_file_url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://\S+|/(?!/)\S*)$~i', 'required_if:post_type,publication'],
+                'pub_file_label' => ['nullable', 'string', 'max:80'],
+                'pub_format' => ['nullable', 'string', 'max:80'],
+                'pub_cover' => ['nullable', 'string', 'max:500', 'regex:~^(https?://\S+|/(?!/)\S*)$~i'],
+                'pub_cover_alt' => ['nullable', 'string', 'max:255'],
+                'pub_publisher' => ['nullable', 'string', 'max:200'],
+                'pub_year' => ['nullable', 'integer', 'between:1900,2100'],
+                'pub_pages' => ['nullable', 'integer', 'between:1,10000'],
+                'pub_isbn' => ['nullable', 'string', 'max:20', 'regex:/^[0-9Xx\- ]+$/'],
+                'pub_etr_url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://\S+|/(?!/)\S*)$~i'],
+                'pub_free' => ['nullable', 'boolean'],
             ];
         }
         if ($record instanceof Page || $record instanceof News) {
@@ -643,6 +656,12 @@ class BlockEditorController extends Controller
         $validator = validator($input, $rules, [
             'expires_at.required_if' => 'Komunikat musi mieć datę ważności — po niej trafi do archiwum.',
             'cta_url.regex' => 'Adres przycisku: https://…, /strona albo #kotwica.',
+            'pub_authors.required_if' => 'Podaj autorkę, autora albo zespół autorski publikacji.',
+            'pub_file_url.required_if' => 'Podaj adres pliku publikacji do pobrania.',
+            'pub_file_url.regex' => 'Adres pliku: https://… albo /ścieżka.',
+            'pub_cover.regex' => 'Adres okładki: https://… albo /ścieżka.',
+            'pub_etr_url.regex' => 'Adres wersji ETR: https://… albo /ścieżka.',
+            'pub_isbn.regex' => 'ISBN może zawierać tylko cyfry, X i myślniki.',
             'parent_id.exists' => 'Wybrana strona nadrzędna nie istnieje.',
             'project_id.exists' => 'Wybrane działanie nie istnieje.',
         ]);
@@ -703,6 +722,23 @@ class BlockEditorController extends Controller
                 $td = is_array($record->type_data) ? $record->type_data : [];
                 if ($postType === 'announcement') {
                     $td = array_merge($td, ['important' => (bool) ($v['important'] ?? false), 'cta_label' => $v['cta_label'] ?? null, 'cta_url' => $v['cta_url'] ?? null]);
+                }
+                if ($postType === 'publication' && array_key_exists('pub_authors', $v)) {
+                    $td = array_filter([
+                        'pub_authors' => trim((string) ($v['pub_authors'] ?? '')),
+                        'pub_file_url' => trim((string) ($v['pub_file_url'] ?? '')),
+                        'pub_file_label' => trim((string) ($v['pub_file_label'] ?? '')),
+                        'pub_format' => trim((string) ($v['pub_format'] ?? '')),
+                        'pub_cover' => trim((string) ($v['pub_cover'] ?? '')),
+                        'pub_cover_alt' => trim((string) ($v['pub_cover_alt'] ?? '')),
+                        'pub_publisher' => trim((string) ($v['pub_publisher'] ?? '')),
+                        'pub_year' => filled($v['pub_year'] ?? null) ? (int) $v['pub_year'] : null,
+                        'pub_pages' => filled($v['pub_pages'] ?? null) ? (int) $v['pub_pages'] : null,
+                        'pub_isbn' => trim((string) ($v['pub_isbn'] ?? '')),
+                        'pub_etr_url' => trim((string) ($v['pub_etr_url'] ?? '')),
+                        'pub_free' => (bool) ($v['pub_free'] ?? false),
+                        'pub_material_id' => $td['pub_material_id'] ?? null,
+                    ], fn ($x) => $x !== null && $x !== '' && $x !== false);
                 }
                 // Poza komunikatem edytor blokowy nie pokazuje daty ważności — zostaje ta z formularza (HasExpiry).
                 $keep = $record->post_type === 'announcement' ? null : $record->expires_at;
@@ -786,6 +822,11 @@ class BlockEditorController extends Controller
                 'important' => (bool) ($record->type_data['important'] ?? false),
                 'cta_label' => (string) ($record->type_data['cta_label'] ?? ''),
                 'cta_url' => (string) ($record->type_data['cta_url'] ?? ''),
+                ...collect(['pub_authors', 'pub_file_url', 'pub_file_label', 'pub_format', 'pub_cover', 'pub_cover_alt', 'pub_publisher', 'pub_isbn', 'pub_etr_url'])
+                    ->mapWithKeys(fn ($k) => [$k => (string) ($record->type_data[$k] ?? '')])->all(),
+                'pub_year' => $record->type_data['pub_year'] ?? null,
+                'pub_pages' => $record->type_data['pub_pages'] ?? null,
+                'pub_free' => (bool) ($record->type_data['pub_free'] ?? false),
                 'image_alt' => (string) $record->image_alt,
                 'slug' => (string) $record->slug,
                 'slug_editable' => true,
@@ -824,6 +865,10 @@ class BlockEditorController extends Controller
             'postTypes' => $record instanceof News
                 ? collect(SiteSetting::current()->availableOptions('news_post_types', News::POST_TYPES, $record->post_type))->map(fn ($o) => $o['label'])->all()
                 : [],
+            'toMaterialsUrl' => $record instanceof News && $record->exists && SiteSetting::current()->isModuleEnabled('materials')
+                ? route('admin.newsy.do-materialow', $record) : null,
+            'materialEditUrl' => $record instanceof News && ($mid = $record->type_data['pub_material_id'] ?? null) && \App\Models\EducationalMaterial::whereKey($mid)->exists()
+                ? route('admin.materialy-edukacyjne.edit', $mid) : null,
             'wasPublished' => (bool) $record->is_published,
             'publicBase' => $record instanceof News ? url('/aktualnosci').'/' : url('/'),
             // „Treść jest dostępna publicznie” zamiast „Po zapisie trafi do zatwierdzenia” — kto publikuje bez akceptacji.

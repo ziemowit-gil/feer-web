@@ -150,4 +150,70 @@ class NewsPostTypesTest extends TestCase
         $this->assertTrue($n->type_data['pub_free']);
         $this->assertArrayNotHasKey('tool_name', $n->type_data);
     }
+
+    public function test_edytor_blokowy_zapisuje_pola_publikacji(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $news = $this->news(['title' => 'Poradnik', 'slug' => 'poradnik', 'type_data' => ['pub_material_id' => 5]]);
+        $news->update(['type_data' => ['pub_material_id' => 5]]);
+
+        $url = route('admin.edytor-blokowy.update', ['news', $news->id]);
+        $this->actingAs($admin)->putJson($url, ['title' => 'Poradnik', 'blocks' => [], 'settings' => ['is_published' => true, 'post_type' => 'publication']])
+            ->assertStatus(422);
+
+        $this->actingAs($admin)->putJson($url, ['title' => 'Poradnik', 'blocks' => [['type' => 'paragraph', 'attrs' => ['text' => 'x']]], 'settings' => [
+            'is_published' => true, 'post_type' => 'publication', 'pub_authors' => 'Alicja Bazan',
+            'pub_file_url' => '/storage/poradnik.pdf', 'pub_year' => 2026, 'pub_isbn' => '978-83-985159-0-0', 'pub_free' => true,
+        ]])->assertOk();
+
+        $td = $news->refresh()->type_data;
+        $this->assertSame('publication', $news->post_type);
+        $this->assertSame(['Alicja Bazan', '/storage/poradnik.pdf', 2026, true, 5], [$td['pub_authors'], $td['pub_file_url'], $td['pub_year'], $td['pub_free'], $td['pub_material_id']]);
+    }
+
+    public function test_publikacje_mozna_przeniesc_do_materialow_edukacyjnych(): void
+    {
+        $this->useClassicNewsForm();
+        $dir = public_path('test-publikacje');
+        @mkdir($dir);
+        file_put_contents($dir.'/poradnik.pdf', "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF");
+
+        try {
+            $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+            $news = $this->news(['title' => 'Jak studiować z ADHD', 'slug' => 'adhd', 'excerpt' => 'Poradnik dla studentów.', 'post_type' => 'publication',
+                'type_data' => ['pub_authors' => 'Alicja Bazan', 'pub_file_url' => '/test-publikacje/poradnik.pdf']]);
+
+            $this->actingAs($admin)->get(route('admin.newsy.edit', $news))->assertOk()
+                ->assertSee('Przenieś do materiałów edukacyjnych');
+
+            $response = $this->actingAs($admin)->post(route('admin.newsy.do-materialow', $news));
+            $material = \App\Models\EducationalMaterial::latest('id')->firstOrFail();
+            $response->assertRedirect(route('admin.materialy-edukacyjne.edit', $material));
+
+            $this->assertSame(['Jak studiować z ADHD', 'Poradnik dla studentów.', 'pdf', false], [$material->title, $material->description, $material->type, $material->is_published]);
+            $this->assertNotNull($material->getFirstMedia('file'), 'Plik PDF trafia do materiału.');
+            $this->assertSame($material->id, $news->refresh()->type_data['pub_material_id']);
+
+            // Drugi raz nie tworzy kopii, tylko otwiera istniejący materiał.
+            $this->actingAs($admin)->post(route('admin.newsy.do-materialow', $news))->assertRedirect(route('admin.materialy-edukacyjne.edit', $material));
+            $this->assertSame(1, \App\Models\EducationalMaterial::count());
+            $this->actingAs($admin)->get(route('admin.newsy.edit', $news))->assertOk()->assertSee('Otwórz w materiałach edukacyjnych');
+        } finally {
+            @unlink($dir.'/poradnik.pdf');
+            @rmdir($dir);
+        }
+    }
+
+    public function test_seeder_ustawia_wpis_o_adhd_jako_publikacje(): void
+    {
+        $news = $this->news(['title' => 'Jak studiować z ADHD i nie zwariować? Bezpłatny poradnik Alicji Bazan', 'slug' => 'adhd-poradnik']);
+
+        $this->seed(\Database\Seeders\NewsAdhdPublicationSeeder::class);
+
+        $news->refresh();
+        $this->assertSame('publication', $news->post_type);
+        $this->assertSame('none', $news->article_layout);
+        $this->assertSame('https://marketing.feer.org.pl/asset/6:ksiazka-jak-studiowac-z-adhd', $news->type_data['pub_file_url']);
+        $this->get(route('news.show', $news))->assertOk()->assertSee('Pobierz poradnik')->assertSee('978-83-985159-0-0');
+    }
 }

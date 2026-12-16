@@ -437,6 +437,75 @@ class NewsController extends Controller
     }
 
     /** Klonuje aktualność jako szkic (ze zdjęciem i tagami). */
+    /**
+     * Publikacja → Materiały edukacyjne: tworzy szkic materiału (PDF) z tytułem, opisem i plikiem wpisu,
+     * zapamiętuje jego id w type_data.pub_material_id i otwiera edycję materiału. Wpis zostaje bez zmian.
+     */
+    public function toMaterials(News $news)
+    {
+        abort_unless($news->isPublication(), 404);
+        $td = (array) ($news->type_data ?? []);
+
+        $existing = \App\Models\EducationalMaterial::find($td['pub_material_id'] ?? null);
+        if ($existing) {
+            return redirect()->route('admin.materialy-edukacyjne.edit', $existing)->with('status', 'Ta publikacja jest już w materiałach edukacyjnych.');
+        }
+
+        $description = trim((string) ($news->excerpt ?: Str::limit(html_entity_decode(strip_tags((string) $news->content)), 1000)));
+        $material = \App\Models\EducationalMaterial::create([
+            'title' => $news->title,
+            'description' => $description !== '' ? $description : $news->title,
+            'target_group' => 'ogolny',
+            'type' => 'pdf',
+            'order' => 0,
+            'is_published' => false,
+        ]);
+
+        $fileName = Str::slug($news->title) ?: 'publikacja';
+        $fileOk = $this->attachFromUrl($material, $td['pub_file_url'] ?? null, 'file', $fileName.'.pdf');
+        $material->refresh()->syncFileDisk();
+        if (! ($fileOk && $material->refresh()->refreshPdfThumbnail())) {
+            $this->attachFromUrl($material, $td['pub_cover'] ?? null, 'thumbnail', $fileName.'-okladka');
+        }
+
+        $news->update(['type_data' => $td + ['pub_material_id' => $material->id]]);
+
+        return redirect()->route('admin.materialy-edukacyjne.edit', $material)->with('status', $fileOk
+            ? 'Publikacja jest w materiałach edukacyjnych jako szkic. Wybierz kategorię i grupę odbiorców, potem opublikuj.'
+            : 'Materiał utworzony jako szkic, ale nie udało się pobrać pliku z adresu publikacji. Wgraj plik ręcznie.');
+    }
+
+    /** Dołącza plik z adresu publikacji (/ścieżka w public albo https://) do kolekcji mediów; false przy błędzie. */
+    private function attachFromUrl(\App\Models\EducationalMaterial $material, ?string $url, string $collection, string $fileName): bool
+    {
+        $url = \App\Models\FormDefinition::safeUrl($url);
+        if (! $url) {
+            return false;
+        }
+        try {
+            if (str_starts_with($url, '/')) {
+                $path = public_path(ltrim(rawurldecode(parse_url($url, PHP_URL_PATH) ?? ''), '/'));
+                if (! is_file($path) || ! str_starts_with(realpath($path), realpath(public_path()))) {
+                    return false;
+                }
+                $adder = $material->addMedia($path)->preservingOriginal();
+            } else {
+                $adder = $material->addMediaFromUrl($url);
+            }
+            if (! str_contains($fileName, '.')) {
+                $ext = pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION);
+                $fileName .= $ext ? '.'.strtolower($ext) : '';
+            }
+            $adder->usingFileName($fileName)->toMediaCollection($collection);
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
     public function clone(News $news)
     {
         $clone = $news->replicate();
@@ -618,6 +687,7 @@ class NewsController extends Controller
                 'pub_isbn' => trim((string) ($td['pub_isbn'] ?? '')),
                 'pub_etr_url' => trim((string) ($td['pub_etr_url'] ?? '')),
                 'pub_free' => ! empty($td['pub_free']),
+                'pub_material_id' => $news?->type_data['pub_material_id'] ?? null,
             ], fn ($v) => $v !== null && $v !== '' && $v !== false),
             default => null,
         };

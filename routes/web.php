@@ -576,6 +576,7 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
     Route::middleware(['module:materials', 'module-access:materials'])->group(function () {
         Route::resource('materialy-edukacyjne', AdminEducationalMaterialController::class)->parameters(['materialy-edukacyjne' => 'material'])->except('show');
         Route::post('materialy-edukacyjne/zbiorczo', [AdminEducationalMaterialController::class, 'bulk'])->name('materialy-edukacyjne.bulk');
+        Route::post('newsy/{news}/do-materialow', [AdminNewsController::class, 'toMaterials'])->name('newsy.do-materialow');
         Route::get('zapisy-materialy', [AdminMaterialSubscriberController::class, 'index'])->name('zapisy-materialy.index');
         Route::get('zapisy-materialy/eksport', [AdminMaterialSubscriberController::class, 'export'])->name('zapisy-materialy.export');
         Route::delete('zapisy-materialy/{subscriber}', [AdminMaterialSubscriberController::class, 'destroy'])->name('zapisy-materialy.destroy');
