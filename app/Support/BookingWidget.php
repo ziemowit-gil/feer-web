@@ -19,6 +19,20 @@ final class BookingWidget
         return rtrim($url, '/').'/';
     }
 
+    /** Czy adres prowadzi do aplikacji rezerwacji (np. ustawiony jako link do spotkań na stronie kontaktu). */
+    public static function isBookingUrl(?string $url): bool
+    {
+        return is_string($url) && $url !== '' && str_starts_with(rtrim($url, '/').'/', self::baseUrl());
+    }
+
+    /** Opcje z adresu rezerwacji, np. https://rezerwacje.feer.org.pl/?typ=spotkanie-w-biurze. */
+    public static function fromUrl(string $url): array
+    {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+
+        return self::parse('typ='.($q['typ'] ?? '').'; gospodarz='.($q['gospodarz'] ?? ''));
+    }
+
     /** @return array{typ: string, tryb: string, napis: string, gospodarz: int} */
     public static function parse(string $raw): array
     {

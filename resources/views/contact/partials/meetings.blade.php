@@ -16,12 +16,17 @@
         $scheduleTitle  = $siteSettings->contact_schedule_title ?: 'Kiedy i gdzie jesteśmy w Krakowie';
         $showOnline     = filled($onlineUrl);
         $onlineExternal = $showOnline && \Illuminate\Support\Str::startsWith($onlineUrl, ['http://', 'https://']);
+        // Link do rezerwacje.feer.org.pl: zamiast przycisku kreator rezerwacji w treści (App\Support\BookingWidget).
+        $bookingEmbed = $showOnline && \App\Support\BookingWidget::isBookingUrl($onlineUrl);
     @endphp
 
     <div id="spotkania" class="{{ $sectionClass }}">
         <h2 class="mb-4 text-xl font-bold text-ink">{{ $meetingTitle }}</h2>
 
-        @if ($showOnline)
+        @if ($bookingEmbed)
+            <p class="mb-4 max-w-2xl text-ink">{{ $siteSettings->contact_online_meeting_text ?: 'Wybierz rodzaj spotkania, dzień i godzinę: online albo w naszym biurze.' }}</p>
+            <div class="mb-6">{!! \App\Support\BookingWidget::render(\App\Support\BookingWidget::fromUrl($onlineUrl)) !!}</div>
+        @elseif ($showOnline)
             <div class="mb-6 flex flex-col gap-4 rounded-xl bg-linear-to-br from-brand to-brand-dark p-6 text-white sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-start gap-3">
                     <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-white/15 text-xl" aria-hidden="true"><i class="fa-solid fa-video"></i></span>
