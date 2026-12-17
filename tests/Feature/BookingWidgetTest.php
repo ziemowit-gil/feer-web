@@ -39,6 +39,8 @@ class BookingWidgetTest extends TestCase
         ])->withErrors([])->render();
 
         $this->assertStringContainsString('rezerwacje.feer.org.pl/embed.js', $html);
+        $this->assertStringContainsString('data-tryb="przycisk"', $html);
+        $this->assertStringContainsString('data-napis="Umów spotkanie"', $html);
         $this->assertStringNotContainsString('Zapraszamy na spotkanie online', $html);
     }
 

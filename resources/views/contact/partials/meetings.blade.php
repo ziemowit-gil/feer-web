@@ -25,7 +25,7 @@
 
         @if ($bookingEmbed)
             <p class="mb-4 max-w-2xl text-ink">{{ $siteSettings->contact_online_meeting_text ?: 'Wybierz rodzaj spotkania, dzień i godzinę: online albo w naszym biurze.' }}</p>
-            <div class="mb-6">{!! \App\Support\BookingWidget::render(\App\Support\BookingWidget::fromUrl($onlineUrl)) !!}</div>
+            <div class="mb-6">{!! \App\Support\BookingWidget::render(['tryb' => 'przycisk', 'napis' => $siteSettings->contact_online_meeting_label ?: 'Umów spotkanie'] + \App\Support\BookingWidget::fromUrl($onlineUrl)) !!}</div>
         @elseif ($showOnline)
             <div class="mb-6 flex flex-col gap-4 rounded-xl bg-linear-to-br from-brand to-brand-dark p-6 text-white sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-start gap-3">
