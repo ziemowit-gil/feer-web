@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\View;
  *   [zapytania-ofertowe] — lista zapytań ofertowych z tym samym filtrem
  *   [podstrony]      — lista linków do podstron (bieżącej lub wskazanej strony),
  *                      składana przy renderowaniu; opcje w App\Support\SubpageList
+ *   [rezerwacje]     — kreator rezerwacji spotkań z rezerwacje.feer.org.pl (App\Support\BookingWidget)
  *   [aktualnosci]    — lista linków do aktualności (kategoria, liczba, sortowanie, wygląd);
  *                      opcje w App\Support\NewsList
  */
@@ -158,6 +159,13 @@ class ShortcodeParser
             $content,
         );
 
+        // Rezerwacja spotkań z rezerwacje.feer.org.pl: [rezerwacje], [rezerwacje: typ=…; tryb=przycisk; napis=…].
+        $content = preg_replace_callback(
+            '~(?:<p\b[^>]*>\s*)?\[rezerwacje(?::([^\]\r\n<]{0,300}))?\](?:\s*</p>)?~iu',
+            fn ($matches) => BookingWidget::render(BookingWidget::parse($matches[1] ?? '')),
+            $content,
+        );
+
         foreach (static::$extensions as [, $renderer]) {
             $content = (string) $renderer($content);
         }
@@ -181,7 +189,7 @@ class ShortcodeParser
     }
 
     /** Wzorzec wszystkich shortcodów — do wykrywania (np. wyłączenie edycji inline). */
-    public const DETECT_PATTERN = '/\[(?:(?:formularz|kafelki):[a-z0-9_\-]+|kafelki-zestaw:\d+|blok:\d+|pasek:\d+|ksiazka-telefoniczna|banery:[a-z0-9_\-]+|baner:\d+|klauzule-rodo(?::[a-z]{2})?|okienka:[a-z0-9-]{1,60}|nabory|zapytania-ofertowe|piktogramy:[a-z0-9,\s\-]{1,1000}|(?:podstrony|aktualnosci|materialy)(?::[^\]\r\n<]{0,200})?|faq(?::[^\]\r\n<]{0,400})?)\]/i';
+    public const DETECT_PATTERN = '/\[(?:(?:formularz|kafelki):[a-z0-9_\-]+|kafelki-zestaw:\d+|blok:\d+|pasek:\d+|ksiazka-telefoniczna|banery:[a-z0-9_\-]+|baner:\d+|klauzule-rodo(?::[a-z]{2})?|okienka:[a-z0-9-]{1,60}|nabory|zapytania-ofertowe|piktogramy:[a-z0-9,\s\-]{1,1000}|(?:podstrony|aktualnosci|materialy)(?::[^\]\r\n<]{0,200})?|faq(?::[^\]\r\n<]{0,400})?|rezerwacje(?::[^\]\r\n<]{0,300})?)\]/i';
 
     public static function has(?string $content): bool
     {

@@ -3,6 +3,7 @@
 namespace App\Support\Blocks;
 
 use App\Support\Blocks\Types\AccordionBlock;
+use App\Support\Blocks\Types\BookingBlock;
 use App\Support\Blocks\Types\ChangesBlock;
 use App\Support\Blocks\Types\ComparisonBlock;
 use App\Support\Blocks\Types\CtaButtonsBlock;
@@ -41,6 +42,7 @@ final class BlockTypeRegistry
         TilesBlock::class,
         TileSetBlock::class,
         FormEmbedBlock::class,
+        BookingBlock::class,
         GdprClausesBlock::class,
         RecruitmentsBlock::class,
         TendersBlock::class,
