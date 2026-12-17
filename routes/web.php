@@ -301,6 +301,9 @@ Route::get('/fb', [ShortcutController::class, 'facebook'])->name('shortcut.fb');
 Route::get('/facebook', [ShortcutController::class, 'facebook'])->name('shortcut.facebook');
 Route::get('/li', [ShortcutController::class, 'linkedin'])->name('shortcut.li');
 Route::get('/linkedin', [ShortcutController::class, 'linkedin'])->name('shortcut.linkedin');
+Route::get('/tiktok', [ShortcutController::class, 'tiktok'])->name('shortcut.tiktok');
+Route::get('/mastodon', [ShortcutController::class, 'mastodon'])->name('shortcut.mastodon');
+Route::get('/youtube', [ShortcutController::class, 'youtube'])->name('shortcut.youtube');
 
 // Deklaracja dostępności (ustawa o dostępności cyfrowej) + formularz zgłaszania barier.
 Route::get('/deklaracja-dostepnosci', [AccessibilityController::class, 'show'])->name('accessibility.show');

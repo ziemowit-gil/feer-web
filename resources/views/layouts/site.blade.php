@@ -78,8 +78,16 @@
             'url' => url('/'),
             'logo' => $siteSettings->logoUrl(),
             'email' => $siteSettings->contact_email,
+            'sameAs' => array_column($siteSettings->allSocialProfiles(), 'url') ?: null,
         ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
+    {{-- Mastodon: rel="me" weryfikuje adres strony w profilu, fediverse:creator podpisuje autora w podglądach linków. --}}
+    @foreach ($siteSettings->mastodonProfileUrls() as $mastodonUrl)
+        <link rel="me" href="{{ $mastodonUrl }}">
+    @endforeach
+    @if ($fediverseCreator = $siteSettings->fediverseCreator())
+        <meta name="fediverse:creator" content="{{ $fediverseCreator }}">
+    @endif
     @stack('structured_data')
     @include('partials.analytics')
     <link rel="manifest" href="{{ route('pwa.manifest') }}">

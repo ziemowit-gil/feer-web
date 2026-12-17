@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\SiteSetting;
 
 /**
- * Przekierowania skrótowe na zewnętrzne profile organizacji (Instagram, Facebook, LinkedIn).
+ * Przekierowania skrótowe na zewnętrzne profile organizacji (Instagram, Facebook, LinkedIn, TikTok, Mastodon, YouTube).
  *
- * Metody: instagram(), facebook(), linkedin().
+ * Metody: instagram(), facebook(), linkedin(), tiktok(), mastodon(), youtube().
  *
  * @author Ziemowit Gil <ziemowit.gil@feer.org.pl>
  */
@@ -30,6 +30,24 @@ class ShortcutController extends Controller
     public function linkedin()
     {
         return $this->away(SiteSetting::current()->linkedin_url);
+    }
+
+    /** Przekierowuje na profil organizacji w serwisie TikTok. */
+    public function tiktok()
+    {
+        return $this->away(SiteSetting::current()->tiktok_url);
+    }
+
+    /** Przekierowuje na profil organizacji w Mastodonie. */
+    public function mastodon()
+    {
+        return $this->away(SiteSetting::current()->mastodon_url);
+    }
+
+    /** Przekierowuje na kanał organizacji w serwisie YouTube. */
+    public function youtube()
+    {
+        return $this->away(SiteSetting::current()->youtube_url);
     }
 
     /**

@@ -177,21 +177,108 @@ class SiteSetting extends Model implements HasMedia
     }
 
     /**
+     * Profile w mediach społecznościowych (Ustawienia → Media i BIP), kolumna `<klucz>_url`. Kolejność = kolejność ikon
+     * na stronie i pól w panelu. `host` = domena serwisu (dla skrótu „@nazwa” w polu), `hint` = podpowiedź pod polem.
+     */
+    public const SOCIAL_KEYS = [
+        'facebook'       => ['label' => 'Facebook',        'icon' => 'bi bi-facebook', 'host' => 'www.facebook.com', 'placeholder' => 'https://www.facebook.com/…'],
+        'facebook_group' => ['label' => 'Grupa na Facebooku', 'icon' => 'bi bi-people-fill', 'placeholder' => 'https://www.facebook.com/groups/…'],
+        'instagram'      => ['label' => 'Instagram',       'icon' => 'bi bi-instagram', 'host' => 'www.instagram.com', 'placeholder' => 'https://www.instagram.com/… albo @nazwa'],
+        'tiktok'         => ['label' => 'TikTok',          'icon' => 'bi bi-tiktok', 'host' => 'www.tiktok.com', 'at' => true, 'placeholder' => 'https://www.tiktok.com/@… albo @nazwa'],
+        'youtube'        => ['label' => 'YouTube',         'icon' => 'bi bi-youtube', 'host' => 'www.youtube.com', 'at' => true, 'placeholder' => 'https://www.youtube.com/@… albo @nazwa'],
+        'linkedin'       => ['label' => 'LinkedIn',        'icon' => 'bi bi-linkedin', 'placeholder' => 'https://www.linkedin.com/company/…'],
+        'mastodon'       => ['label' => 'Mastodon',        'icon' => 'bi bi-mastodon', 'placeholder' => 'https://mastodon.social/@… albo @nazwa@serwer',
+            'hint' => 'Adres profilu albo pełna nazwa @nazwa@serwer. Strona dostaje link rel="me", więc w Mastodonie przy adresie strony pojawi się zielony znaczek weryfikacji.'],
+        'twitter'        => ['label' => 'Twitter / X',     'icon' => 'bi bi-twitter-x', 'host' => 'x.com', 'placeholder' => 'https://x.com/… albo @nazwa'],
+        'substack'       => ['label' => 'Substack',        'icon' => 'bi bi-substack', 'placeholder' => 'https://nazwa.substack.com',
+            'hint' => 'Najnowsze wpisy pojawią się na stronie głównej w sekcji „O tym piszemy” (kolejność ustawisz w zakładce „Strona główna”).'],
+    ];
+
+    /**
+     * Adres profilu z pola w panelu: pełny adres zostaje (http → https), „@nazwa” albo „nazwa” zamienia się na adres
+     * serwisu, „@nazwa@serwer” w Mastodonie na https://serwer/@nazwa, adres bez protokołu dostaje https://.
+     * Zwraca null dla pustego pola, a niezmieniony tekst, gdy nie da się z niego zrobić adresu (walidacja go odrzuci).
+     */
+    public static function normalizeSocialUrl(string $key, mixed $value): ?string
+    {
+        $v = trim((string) $value);
+        if ($v === '') {
+            return null;
+        }
+        $meta = self::SOCIAL_KEYS[$key] ?? [];
+
+        if ($key === 'mastodon' && preg_match('~^@?([A-Za-z0-9_]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$~', $v, $m)) {
+            return 'https://'.strtolower($m[2]).'/@'.$m[1];
+        }
+        if (preg_match('~^http://~i', $v)) {
+            return 'https://'.substr($v, 7);
+        }
+        if (preg_match('~^https://~i', $v)) {
+            return $v;
+        }
+        if (isset($meta['host']) && preg_match('~^(?:@([A-Za-z0-9._-]+)|([A-Za-z0-9_-]+))$~', $v, $m)) {
+            return 'https://'.$meta['host'].'/'.(! empty($meta['at']) ? '@' : '').($m[1] !== '' ? $m[1] : $m[2]);
+        }
+        if (preg_match('~^(www\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(/\S*)?$~', $v)) {
+            return 'https://'.$v;
+        }
+
+        return $v;
+    }
+
+    /**
+     * Wszystkie adresy profili witryny bez powtórzeń: z Media i BIP i z własnych ikon szablonu FEER (Ustawienia → Nagłówek).
+     * Do danych strukturalnych (sameAs) i do linków rel="me".
+     *
+     * @return array<int, array{url: string, icon: string, label: string}>
+     */
+    public function allSocialProfiles(): array
+    {
+        $out = [];
+        $rows = array_map(fn (array $l) => ['url' => $l[0], 'icon' => $l[1], 'label' => $l[2]], $this->socialLinks());
+        if ($this->hasFixedHeader()) {
+            foreach ($this->feerIcons() as $i) {
+                $rows[] = ['url' => $i['url'], 'icon' => $i['icon'], 'label' => $i['label']];
+            }
+        }
+        foreach ($rows as $r) {
+            if (preg_match('~^https://~i', $r['url']) === 1) {
+                $out[rtrim(strtolower($r['url']), '/')] ??= $r;
+            }
+        }
+
+        return array_values($out);
+    }
+
+    /**
+     * Profile w Mastodonie (pole Mastodon w Media i BIP albo własna ikona Mastodon): do <link rel="me"> w nagłówku strony,
+     * dzięki któremu Mastodon weryfikuje adres strony w profilu.
+     *
+     * @return array<int, string>
+     */
+    public function mastodonProfileUrls(): array
+    {
+        return array_values(array_map(fn (array $r) => $r['url'], array_filter($this->allSocialProfiles(), fn (array $r) => $r['icon'] === 'bi bi-mastodon')));
+    }
+
+    /** Konto autora do <meta name="fediverse:creator"> („@nazwa@serwer”) z pierwszego profilu w Mastodonie; null bez profilu. */
+    public function fediverseCreator(): ?string
+    {
+        foreach ($this->mastodonProfileUrls() as $url) {
+            if (preg_match('~^https://([^/]+)/@([A-Za-z0-9_]+)/?$~i', $url, $m)) {
+                return '@'.$m[2].'@'.strtolower($m[1]);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Tabs of the site-settings admin screen, keyed by the value used in the
      * `?tab=` query param and the in-page Alpine state. Single source of truth
      * shared by the settings form and the sidebar sub-menu, so the two never
      * drift apart.
      */
-    public const SOCIAL_KEYS = [
-        'facebook'       => ['label' => 'Facebook',        'icon' => 'bi bi-facebook'],
-        'facebook_group' => ['label' => 'Grupa na Facebooku', 'icon' => 'bi bi-people-fill'],
-        'instagram'      => ['label' => 'Instagram',       'icon' => 'bi bi-instagram'],
-        'youtube'        => ['label' => 'YouTube',         'icon' => 'bi bi-youtube'],
-        'linkedin'       => ['label' => 'LinkedIn',        'icon' => 'bi bi-linkedin'],
-        'twitter'        => ['label' => 'Twitter / X',     'icon' => 'bi bi-twitter-x'],
-        'substack'       => ['label' => 'Substack',        'icon' => 'bi bi-substack'],
-    ];
-
     public const SETTINGS_TABS = [
         'general' => 'Ogólne',
         'header'  => 'Nagłówek',
@@ -535,7 +622,7 @@ class SiteSetting extends Model implements HasMedia
     protected $fillable = [
         'slug', 'domain', 'parent_site_id', 'site_kind',
         'site_name', 'site_name_genitive', 'tagline', 'brand_color', 'brand_color_2', 'brand_color_3', 'brand_color_4', 'brand_skip_contrast', 'nav_dark_text', 'ngo_skip_contrast', 'meta_description', 'allow_indexing', 'ga_measurement_id', 'matomo_url', 'matomo_site_id', 'matomo_cookieless', 'clarity_project_id', 'disabled_modules', 'homepage_section_order', 'homepage_sections_hidden', 'events_home_color', 'quick_actions_panel_negative',
-        'bip_url', 'bip_intro', 'bip_editor_name', 'bip_editor_email', 'bip_gov_url', 'bip_mode', 'bip_show_reports', 'home_search_enabled', 'join_us_texts', 'facebook_url', 'facebook_group_url', 'twitter_url', 'instagram_url', 'linkedin_url', 'youtube_url', 'substack_url',
+        'bip_url', 'bip_intro', 'bip_editor_name', 'bip_editor_email', 'bip_gov_url', 'bip_mode', 'bip_show_reports', 'home_search_enabled', 'join_us_texts', 'facebook_url', 'facebook_group_url', 'twitter_url', 'instagram_url', 'linkedin_url', 'youtube_url', 'substack_url', 'tiktok_url', 'mastodon_url',
         'contact_address', 'contact_city', 'contact_email', 'contact_phone', 'contact_phone_hours', 'contact_office_hours', 'contact_intro', 'contact_bank_accounts', 'contact_bank_accounts_note', 'contact_bank_accounts_layout',
         'contact_correspondence_title', 'contact_correspondence_note',
         'contact_meeting_title', 'contact_online_meeting_url', 'contact_online_meeting_label', 'contact_online_meeting_text',

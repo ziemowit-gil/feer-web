@@ -251,13 +251,6 @@ class SiteSettingController extends Controller
             'bip_editor_name' => ['nullable', 'string', 'max:120'],
             'bip_editor_email' => ['nullable', 'email', 'max:255'],
             'bip_gov_url' => ['nullable', 'string', 'max:255'],
-            'facebook_url' => ['nullable', 'string', 'max:255'],
-            'facebook_group_url' => ['nullable', 'string', 'max:255'],
-            'twitter_url' => ['nullable', 'string', 'max:255'],
-            'instagram_url' => ['nullable', 'string', 'max:255'],
-            'linkedin_url' => ['nullable', 'string', 'max:255'],
-            'youtube_url' => ['nullable', 'string', 'max:255'],
-            'substack_url' => ['nullable', 'string', 'max:255'],
             'show_topbar_bip' => ['sometimes', 'boolean'],
             'show_topbar_social' => ['sometimes', 'boolean'],
             'infobar_show_date' => ['sometimes', 'boolean'],
@@ -490,15 +483,26 @@ class SiteSettingController extends Controller
             unset($rules['header_layout']);
         }
 
+        // Profile social (Media i BIP): reguły z SiteSetting::SOCIAL_KEYS, „@nazwa” i adres bez https:// zamieniamy na pełny adres.
+        foreach (array_keys(SiteSetting::SOCIAL_KEYS) as $socialKey) {
+            $rules[$socialKey.'_url'] = ['nullable', 'string', 'max:255', 'regex:~^https://[^\s/]+\.[^\s]+$~i'];
+            if ($request->has($socialKey.'_url')) {
+                $request->merge([$socialKey.'_url' => SiteSetting::normalizeSocialUrl($socialKey, $request->input($socialKey.'_url'))]);
+            }
+        }
+
         if ($only !== null) {
             $rules = array_filter($rules, fn ($key) => in_array(Str::before($key, '.'), $only, true), ARRAY_FILTER_USE_KEY);
         }
 
-        $data = $request->validate($rules, [
+        $data = $request->validate($rules, array_merge(array_combine(
+            array_map(fn ($k) => $k.'_url.regex', array_keys(SiteSetting::SOCIAL_KEYS)),
+            array_map(fn ($m) => 'Wpisz adres profilu ('.$m['label'].') zaczynający się od https:// albo nazwę konta.', SiteSetting::SOCIAL_KEYS),
+        ), [
             'header_options.icons.*.url.required' => 'Podaj adres ikony albo usuń pusty wiersz.',
             'header_options.icons.*.url.regex' => 'Adres ikony: pełny (https://…), mailto:adres albo ścieżka na tej stronie (/…).',
             'header_options.icons.max' => 'Najwyżej '.SiteSetting::FEER_ICONS_MAX.' ikon.',
-        ]);
+        ]));
         if ($fixedHeader) {
             unset($data['header_layout']);
         }
@@ -771,7 +775,7 @@ class SiteSettingController extends Controller
         unset($data['logo'], $data['remove_logo'], $data['og_image'], $data['remove_og_image'], $data['support_image'], $data['remove_support_image'], $data['support_gallery'], $data['remove_support_gallery'], $data['news_default_image'], $data['remove_news_default_image'], $data['bip_logo'], $data['remove_bip_logo'], $data['enabled_modules'], $data['section_order_json'], $data['homepage_sections_enabled']);
 
         // Do czasu wykonania migracji (nowa kolumna) zapis ustawień nie może padać — pomijamy brakującą kolumnę.
-        foreach (['support_steps_hidden', 'support_steps_title', 'support_steps_subtitle', 'support_step1_title', 'support_step1_text', 'support_step2_title', 'support_step2_text', 'support_step3_title', 'support_step3_text', 'homepage_sections_hidden', 'wide_mission_cta_color', 'wide_mission_cta2_color', 'wide_mission_cta2_label', 'wide_mission_cta2_url', 'projects_layout', 'project_sections_nav', 'projects_stages_enabled', 'projects_team_funding_enabled', 'paid_activity_info', 'paid_info_page_id', 'projects_terms_enabled', 'projects_subprojects_enabled', 'projects_extras_enabled', 'portals_enabled', 'show_print_button', 'theme_variant', 'services_tabs', 'services_all_label', 'services_all_url', 'parent_link_label', 'parent_link_url', 'is_cta_label', 'is_cta_url', 'contact_branches', 'contact_branches_title', 'courses_registration_enabled', 'clarity_project_id', 'under_construction', 'under_construction_message', 'mourning_mode', 'mourning_from', 'mourning_until', 'contact_options', 'footer_options', 'header_options', 'contact_phone_hours', 'notice_enabled', 'notice_title', 'notice_text', 'notice_style', 'notice_on_home', 'notice_on_contact', 'fundraising_texts'] as $newColumn) {
+        foreach (['support_steps_hidden', 'support_steps_title', 'support_steps_subtitle', 'support_step1_title', 'support_step1_text', 'support_step2_title', 'support_step2_text', 'support_step3_title', 'support_step3_text', 'homepage_sections_hidden', 'wide_mission_cta_color', 'wide_mission_cta2_color', 'wide_mission_cta2_label', 'wide_mission_cta2_url', 'projects_layout', 'project_sections_nav', 'projects_stages_enabled', 'projects_team_funding_enabled', 'paid_activity_info', 'paid_info_page_id', 'projects_terms_enabled', 'projects_subprojects_enabled', 'projects_extras_enabled', 'portals_enabled', 'show_print_button', 'theme_variant', 'services_tabs', 'services_all_label', 'services_all_url', 'parent_link_label', 'parent_link_url', 'is_cta_label', 'is_cta_url', 'contact_branches', 'contact_branches_title', 'courses_registration_enabled', 'clarity_project_id', 'under_construction', 'under_construction_message', 'mourning_mode', 'mourning_from', 'mourning_until', 'contact_options', 'footer_options', 'header_options', 'contact_phone_hours', 'notice_enabled', 'notice_title', 'notice_text', 'notice_style', 'notice_on_home', 'notice_on_contact', 'fundraising_texts', 'tiktok_url', 'mastodon_url'] as $newColumn) {
             if (! \Illuminate\Support\Facades\Schema::hasColumn('site_settings', $newColumn)) {
                 unset($data[$newColumn]);
             }

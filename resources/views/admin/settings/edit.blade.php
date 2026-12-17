@@ -213,7 +213,7 @@
                         ])->values()->all();
                     $hoIconErrors = collect($errors->getMessages())->filter(fn ($m, $k) => str_starts_with($k, 'header_options.icons'))->map(fn ($m) => $m[0])->all();
                 @endphp
-                <details open id="header-right" class="scroll-mt-24 rounded-md bg-gray-50" x-data="feerSocialIcons({ hoSocial: @js($ho['show_social']), hoCta: @js($ho['show_cta']), hoLabel: @js($ho['cta_label']), hoIcon: @js($ho['cta_icon']), rows: @js($hoIconRows), choices: @js(\App\Models\SiteSetting::FEER_ICON_CHOICES), max: {{ \App\Models\SiteSetting::FEER_ICONS_MAX }}, headerMax: {{ \App\Models\SiteSetting::HEADER_SOCIAL_MAX }}, errors: @js((object) $hoIconErrors) })">
+                <details open id="header-right" class="scroll-mt-24 rounded-md bg-gray-50" x-data="feerSocialIcons({ hoSocial: @js($ho['show_social']), hoCta: @js($ho['show_cta']), hoLabel: @js($ho['cta_label']), hoIcon: @js($ho['cta_icon']), rows: @js($hoIconRows), choices: @js(\App\Models\SiteSetting::FEER_ICON_CHOICES), max: {{ \App\Models\SiteSetting::FEER_ICONS_MAX }}, headerMax: {{ \App\Models\SiteSetting::HEADER_SOCIAL_MAX }}, errors: @js((object) $hoIconErrors), profiles: @js(collect($settings->socialLinks())->filter(fn ($l) => array_key_exists($l[1], \App\Models\SiteSetting::FEER_ICON_CHOICES))->map(fn ($l) => ['url' => $l[0], 'icon' => $l[1], 'label' => $l[2]])->values()) })">
                     <summary class="cursor-pointer rounded-lg px-5 py-3 text-sm font-bold text-ink hover:bg-gray-100">Ikony mediów społecznościowych i przycisk</summary>
                     <div class="space-y-6 border-t border-gray-200 p-5">
                         {{-- Ikony social szablonu FEER (nagłówek, stopka, pasek górny, menu mobilne): ikona, podpis, adres, miejsce, kolejność. --}}
@@ -288,6 +288,11 @@
                                 <button type="button" @click="add()" :disabled="rows.length >= max"
                                         class="inline-flex min-h-10 items-center gap-2 rounded-md bg-brand-dark px-4 text-sm font-bold text-white hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2 disabled:bg-gray-400">
                                     <i class="fa-solid fa-plus" aria-hidden="true"></i> Dodaj ikonę
+                                </button>
+                                <button type="button" x-show="missingProfiles().length" x-cloak @click="addProfiles()" :disabled="rows.length >= max"
+                                        class="inline-flex min-h-10 items-center gap-2 rounded-md bg-brand-light px-4 text-sm font-bold text-brand-dark hover:bg-brand-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2 disabled:bg-gray-200 disabled:text-gray-700">
+                                    <i class="fa-solid fa-file-import" aria-hidden="true"></i>
+                                    <span>Dodaj profile z „Media i BIP”: <span x-text="missingProfiles().map((p) => p.label).join(', ')"></span></span>
                                 </button>
                             </div>
                             <p class="sr-only" role="status" aria-live="polite" x-text="announce"></p>
@@ -1627,7 +1632,7 @@
             <div data-card="media" data-card-label="Media społecznościowe">
                 <p class="mb-4 text-xs text-muted">Wypełnione linki pojawią się w górnym pasku i stopce. Puste pola zostają ukryte, zamiast prowadzić donikąd.</p>
                 @if ($settings->hasFixedHeader())
-                    <p class="mb-4 rounded-md bg-brand-light px-3 py-2 text-sm text-ink">Szablon FEER pokazuje ikony mediów społecznościowych z listy w <a href="{{ route('admin.ustawienia.edit', ['tab' => 'header']) }}#header-right" class="font-bold text-brand-dark underline underline-offset-4">Nagłówek → Ikony mediów społecznościowych</a>. Adresy wpisane tutaj służą innym miejscom strony (np. kontakt, sekcje strony głównej).</p>
+                    <p class="mb-4 rounded-md bg-brand-light px-3 py-2 text-sm text-ink">Szablon FEER pokazuje ikony mediów społecznościowych z listy w <a href="{{ route('admin.ustawienia.edit', ['tab' => 'header']) }}#header-right" class="font-bold text-brand-dark underline underline-offset-4">Nagłówek → Ikony mediów społecznościowych</a>. Nowy profil wpisany tutaj (np. TikTok, Mastodon) dodasz tam przyciskiem „Dodaj profile z »Media i BIP«”. Adresy z tej zakładki służą też innym miejscom strony (kontakt, sekcje strony głównej, dane dla wyszukiwarek).</p>
                 @endif
 
                 <div class="mb-5 flex flex-wrap gap-4">
@@ -1645,57 +1650,26 @@
                 <p class="mb-4 text-xs text-muted">Dotyczy tylko górnego paska nad logo. Ikony mediów społecznościowych w stopce pozostają widoczne niezależnie od tego ustawienia (BIP nie jest wyświetlany w stopce).</p>
 
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="facebook_url" class="mb-1 block text-sm font-bold">Facebook</label>
-                        <input type="text" id="facebook_url" name="facebook_url" value="{{ old('facebook_url', $settings->facebook_url) }}" placeholder="https://facebook.com/..."
-                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        @error('facebook_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="facebook_group_url" class="mb-1 block text-sm font-bold">Grupa Facebook</label>
-                        <input type="text" id="facebook_group_url" name="facebook_group_url" value="{{ old('facebook_group_url', $settings->facebook_group_url) }}" placeholder="https://facebook.com/groups/..."
-                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        <p class="mt-1 text-xs text-muted">Link do grupy FB — pojawi się w nagłówku i stopce obok ikony strony.</p>
-                        @error('facebook_group_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="twitter_url" class="mb-1 block text-sm font-bold">Twitter / X</label>
-                        <input type="text" id="twitter_url" name="twitter_url" value="{{ old('twitter_url', $settings->twitter_url) }}" placeholder="https://x.com/..."
-                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        @error('twitter_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="instagram_url" class="mb-1 block text-sm font-bold">Instagram</label>
-                        <input type="text" id="instagram_url" name="instagram_url" value="{{ old('instagram_url', $settings->instagram_url) }}" placeholder="https://instagram.com/..."
-                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        @error('instagram_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="linkedin_url" class="mb-1 block text-sm font-bold">LinkedIn</label>
-                        <input type="text" id="linkedin_url" name="linkedin_url" value="{{ old('linkedin_url', $settings->linkedin_url) }}" placeholder="https://linkedin.com/company/..."
-                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        @error('linkedin_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="youtube_url" class="mb-1 block text-sm font-bold">YouTube</label>
-                        <input type="text" id="youtube_url" name="youtube_url" value="{{ old('youtube_url', $settings->youtube_url) }}" placeholder="https://youtube.com/@..."
-                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        @error('youtube_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="substack_url" class="mb-1 block text-sm font-bold">Substack (blog)</label>
-                        <input type="text" id="substack_url" name="substack_url" value="{{ old('substack_url', $settings->substack_url) }}" placeholder="https://fundacjafeer.substack.com"
-                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        <p class="mt-1 text-xs text-muted">Adres profilu Substack. Najnowsze wpisy pojawią się na stronie głównej w sekcji „O tym piszemy" (kolejność ustawisz w zakładce „Strona główna").</p>
-                        @error('substack_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
+                    @foreach (\App\Models\SiteSetting::SOCIAL_KEYS as $smKey => $smMeta)
+                        @php $smField = $smKey.'_url'; @endphp
+                        <div>
+                            <label for="{{ $smField }}" class="mb-1 flex items-center gap-2 text-sm font-bold">
+                                <i class="{{ $smMeta['icon'] }} text-base text-ink" aria-hidden="true"></i>
+                                {{ $smMeta['label'] }}
+                            </label>
+                            <input type="text" id="{{ $smField }}" name="{{ $smField }}" value="{{ old($smField, $settings->$smField) }}" placeholder="{{ $smMeta['placeholder'] ?? 'https://…' }}"
+                                inputmode="url" autocomplete="off" spellcheck="false"
+                                @if (! empty($smMeta['hint'])) aria-describedby="{{ $smField }}_hint" @endif
+                                @error($smField) aria-invalid="true" @enderror
+                                class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
+                            @if (! empty($smMeta['hint']))
+                                <p id="{{ $smField }}_hint" class="mt-1 text-xs text-muted">{{ $smMeta['hint'] }}</p>
+                            @endif
+                            @error($smField) <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                    @endforeach
                 </div>
+                <p class="mt-3 text-xs text-muted">Możesz wpisać pełny adres albo samą nazwę konta (np. <code>@fundacjafeer</code>); po zapisaniu zamienimy ją na adres profilu. Skróty <code>/fb</code>, <code>/instagram</code>, <code>/linkedin</code>, <code>/tiktok</code>, <code>/mastodon</code> i <code>/youtube</code> przekierowują do tych profili.</p>
             </div>
 
             <div x-data="{ bipMode: '{{ old('bip_mode', $settings->bip_mode ?? 'internal') }}' }" data-card="bip" data-card-label="BIP">
@@ -3944,6 +3918,19 @@
                 rows: (init.rows || []).map(withKey),
                 announce: '',
                 headerCount() { return this.rows.filter((r) => r.header).length; },
+                missingProfiles() {
+                    const has = (u) => this.rows.some((r) => r.url.trim().replace(/\/+$/, '').toLowerCase() === u.replace(/\/+$/, '').toLowerCase());
+                    return (this.profiles || []).filter((p) => ! has(p.url));
+                },
+                addProfiles() {
+                    const added = [];
+                    for (const p of this.missingProfiles()) {
+                        if (this.rows.length >= this.max) break;
+                        this.rows.push(withKey({ icon: p.icon, label: p.label, url: p.url, header: this.headerCount() < this.headerMax, footer: true }));
+                        added.push(p.label);
+                    }
+                    this.announce = added.length ? 'Dodano: ' + added.join(', ') + '. Zapisz ustawienia.' : 'Brak nowych profili do dodania.';
+                },
                 add() {
                     if (this.rows.length >= this.max) return;
                     const row = withKey({ header: this.headerCount() < this.headerMax });
