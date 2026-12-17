@@ -1,7 +1,7 @@
 {{--
     Stopka szablonu FEER (Brand book 2024): partnerzy na jasnym tle, a pod nimi jeden niski ciemny pas (#1D1D1A) spójny
     z paskiem górnym — w jednym rzędzie: marka i prawa autorskie, linki, social (zwarta wersja). Płasko, bez przezroczystości na tekście:
-    biały tekst na #1D1D1A ma 16,9:1; ikony social mają białą ramkę i odwracają się po najechaniu.
+    biały tekst na #1D1D1A ma 16,9:1; ikony social w ciemnej pigułce (#34342F), po najechaniu białe koło.
 --}}
 @php
     $partners ??= collect();
@@ -75,12 +75,12 @@
 
             {{-- Social — jeden rząd (bez łamania ikon); na wąskich ekranach zawija się dopiero przy braku miejsca. --}}
             <div style="flex: none">
-                <ul class="social-row flex items-center" style="flex-wrap: wrap; gap: .5rem" role="list" aria-label="Media społecznościowe i skróty">
+                <ul class="social-row feer-foot-social flex items-center" style="flex-wrap: wrap; gap: .5rem" role="list" aria-label="Media społecznościowe i skróty">
                     @foreach ($footerSocials as [$sUrl, $sIcon, $sLabel])
                         @if (filled($sUrl))
                             <li>
                                 <a href="{{ $sUrl }}" @if (! str_starts_with($sUrl, 'mailto:') && ! str_starts_with($sUrl, '/')) target="_blank" rel="noopener" @endif aria-label="{{ $sLabel }}{{ str_starts_with($sUrl, 'mailto:') || str_starts_with($sUrl, '/') ? '' : ' — otwiera się w nowej karcie' }}"
-                                   class="flex h-9 w-9 items-center justify-center rounded-md border border-white text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
+                                   class="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
                                     <i class="{{ $sIcon }}" aria-hidden="true"></i>
                                 </a>
                             </li>
@@ -89,7 +89,7 @@
                     @if ($fo['show_rss'] && $siteSettings->isModuleEnabled('news'))
                         <li>
                             <a href="{{ route('feed') }}" aria-label="Kanał RSS z aktualnościami"
-                               class="flex h-9 w-9 items-center justify-center rounded-md border border-white text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
+                               class="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
                                 <i class="bi bi-rss" aria-hidden="true"></i>
                             </a>
                         </li>
@@ -97,7 +97,7 @@
 @if ($fo['staff_link'] && $fo['staff_url'] !== '')
                     <li>
                         <a href="{{ str_starts_with($fo['staff_url'], 'http') ? $fo['staff_url'] : url($fo['staff_url']) }}" aria-label="{{ $fo['staff_label'] }}" title="{{ $fo['staff_label'] }}"
-                           class="flex h-9 w-9 items-center justify-center rounded-md border border-white text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
+                           class="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
                             <i class="bi bi-person-badge" aria-hidden="true"></i>
                         </a>
                     </li>

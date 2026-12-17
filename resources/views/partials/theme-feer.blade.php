@@ -218,13 +218,17 @@
     .feer-social-tip { position: absolute; top: calc(100% + .375rem); left: 50%; transform: translateX(-50%); z-index: 40; white-space: nowrap;
         border-radius: .375rem; background: #1d1d1a; color: #fff; padding: .25rem .5rem; font-size: .75rem; font-weight: 700; line-height: 1.2; pointer-events: none; opacity: 0; visibility: hidden; }
     .feer-social a:hover .feer-social-tip, .feer-social a:focus-visible .feer-social-tip { opacity: 1; visibility: visible; }
-    /* Odświeżenie 2026-11-26: ikony social jako jednolite, płaskie kafelki (#1D1D1A na #F3F4F6 ≈ 15,4:1), po najechaniu
-       w kolorach przycisku obok (brand-dark na brand-light); te same zaokrąglenia co przycisk, odstęp przed przyciskiem. */
-    .feer-social { gap: .375rem !important; }
-    .feer-social a { width: 2.5rem !important; height: 2.5rem !important; border-radius: .5rem !important; background: #f3f4f6; font-size: 1.125rem !important; color: #1d1d1a; }
-    .feer-social a:hover { background: var(--color-brand-light) !important; color: var(--color-brand-dark) !important; }
+    /* 2026-12-17: ikony social jako jedna zwarta grupa (do pięciu ikon): szara pigułka #F3F4F6, w niej okrągłe przyciski
+       bez tła (#1D1D1A na #F3F4F6 ≈ 15,4:1); najechanie i fokus wypełniają koło kolorem marki z białą ikoną. */
+    .feer-social { gap: .125rem !important; padding: .25rem; border-radius: 9999px; background: #f3f4f6; }
+    .feer-social a { width: 2.375rem !important; height: 2.375rem !important; border-radius: 9999px !important; background: transparent !important; font-size: 1.0625rem !important; color: #1d1d1a !important; }
+    .feer-social a:hover, .feer-social a:focus-visible { background: var(--color-brand-dark) !important; color: #fff !important; }
     .feer-social + a { margin-left: .5rem; border-radius: .5rem !important; }
-    html.contrast-bw body .feer-social a { background: #000 !important; color: #ff0 !important; }
+    /* Stopka: ta sama pigułka na ciemnym pasie (#34342F), ikony białe (≈ 13:1); po najechaniu białe koło z ciemną ikoną. */
+    .feer-foot-social { gap: .125rem !important; padding: .25rem; border-radius: 1.375rem; background: #34342f; }
+    .feer-foot-social a { border: 0 !important; border-radius: 9999px !important; }
+    html.contrast-bw body .feer-social a, html.contrast-bw body .feer-foot-social a { background: #000 !important; color: #ff0 !important; }
+    html.contrast-bw body .feer-social, html.contrast-bw body .feer-foot-social { background: #000; }
 
     /* Pasek górny (dostępność, konto, wyszukiwarka, BIP, social): jeden smukły, ciemny rząd — biały tekst na #1D1D1A (16,9:1). */
     .site-topbar-feer > div:first-child { padding-top: .125rem; padding-bottom: .125rem; }
