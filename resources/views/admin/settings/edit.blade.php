@@ -970,6 +970,32 @@
                 </p>
                 @error('clarity_project_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
+
+            <fieldset class="mt-5 border-t border-gray-100 pt-5">
+                <legend class="mb-1 text-sm font-bold">Czat na stronie (Chatwoot)</legend>
+                <p id="chatwoot_help" class="mb-3 text-xs text-muted">
+                    Okienko czatu w prawym dolnym rogu każdej strony. Dane znajdziesz w Chatwoocie: Ustawienia → Skrzynki → skrzynka „Strona internetowa” → Konfiguracja.
+                    Zostaw oba pola puste, aby wyłączyć czat.
+                </p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="chatwoot_url" class="mb-1 block text-sm font-bold">Adres Chatwoota</label>
+                        <input type="url" id="chatwoot_url" name="chatwoot_url" autocomplete="off" spellcheck="false"
+                            value="{{ old('chatwoot_url', $settings->chatwoot_url) }}"
+                            placeholder="https://chatwoot.feer.org.pl" aria-describedby="chatwoot_help"
+                            class="w-full rounded border-gray-500 font-mono focus:border-brand-dark focus:ring-brand-dark">
+                        @error('chatwoot_url') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="chatwoot_website_token" class="mb-1 block text-sm font-bold">Token skrzynki (websiteToken)</label>
+                        <input type="text" id="chatwoot_website_token" name="chatwoot_website_token" autocomplete="off" spellcheck="false"
+                            value="{{ old('chatwoot_website_token', $settings->chatwoot_website_token) }}"
+                            pattern="[A-Za-z0-9]+" aria-describedby="chatwoot_help"
+                            class="w-full rounded border-gray-500 font-mono focus:border-brand-dark focus:ring-brand-dark">
+                        @error('chatwoot_website_token') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </fieldset>
         </div>
 
         <div x-show="tab === 'registry'" x-cloak>

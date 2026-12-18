@@ -283,5 +283,6 @@
             window.addEventListener('focus', checkAdminReload);
         })();
     </script>
+    @include('partials.chatwoot')
 </body>
 </html>
