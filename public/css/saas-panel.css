@@ -273,3 +273,4 @@ details.advanced > summary { cursor: pointer; font-weight: 600; color: var(--bra
 .prefix-input { display: flex; align-items: stretch; max-width: 40rem; }
 .prefix-input span { display: inline-flex; align-items: center; padding: 0 .6rem; border: 1px solid var(--field-line); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--bg); color: var(--muted); white-space: nowrap; }
 .prefix-input input { border-radius: 0 var(--radius) var(--radius) 0; }
+.stack.tight { gap: .35rem; }

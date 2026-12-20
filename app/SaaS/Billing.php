@@ -3,6 +3,8 @@
 namespace App\SaaS;
 
 use App\Multitenancy\Tenant;
+use App\SaaS\Ksef\InvoiceException;
+use App\SaaS\Ksef\Invoicing;
 use App\SaaS\Models\Activity;
 use App\SaaS\Models\Payment;
 use Carbon\Carbon;
@@ -12,6 +14,9 @@ use RuntimeException;
 /** Rozliczenia abonamentów: należności za kolejne okresy, opłacenie i codzienny przegląd stanów instalacji. */
 class Billing
 {
+    /** Powód, dla którego ostatnie opłacenie nie dało faktury (dla komunikatu w panelu). */
+    public ?string $lastInvoiceError = null;
+
     public const NONPAYMENT = 'Brak płatności';
 
     public function issueNext(Tenant $tenant): Payment
@@ -71,6 +76,17 @@ class Billing
         }
 
         Activity::record('payment.paid', "Opłacono {$payment->number} (".Money::format($payment->amount_gross).')', $tenant);
+
+        $this->lastInvoiceError = null;
+
+        if (Invoicing::enabled()) {
+            try {
+                app(Invoicing::class)->issueFor($payment);
+            } catch (InvoiceException $e) {
+                $this->lastInvoiceError = $e->getMessage();
+                Activity::record('invoice.failed', "Nie wystawiono faktury do {$payment->number}: ".mb_substr($e->getMessage(), 0, 150), $tenant);
+            }
+        }
     }
 
     public function cancel(Payment $payment): void

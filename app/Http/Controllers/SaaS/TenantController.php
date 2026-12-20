@@ -110,7 +110,7 @@ class TenantController extends Controller
 
         return view('saas.tenants.show', [
             'tenant' => $tenant,
-            'payments' => $tenant->payments()->latest('id')->limit(20)->get(),
+            'payments' => $tenant->payments()->with('invoice')->latest('id')->limit(20)->get(),
             'activities' => Activity::query()->where('tenant_id', $tenant->id)->with('user')->latest('id')->limit(20)->get(),
             'centralAddresses' => $tenant->domain && ! $tenant->hasVerifiedDomain() ? $verifier->centralAddresses() : [],
         ]);

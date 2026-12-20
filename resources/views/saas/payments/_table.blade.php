@@ -12,6 +12,7 @@
                     <th scope="col" class="num-cell">Brutto</th>
                     <th scope="col">Termin</th>
                     <th scope="col">Stan</th>
+                    <th scope="col">Faktura</th>
                     <th scope="col"><span class="sr-only">Akcje</span></th>
                 </tr>
             </thead>
@@ -26,6 +27,19 @@
                         <td class="num-cell">{{ \App\SaaS\Money::format($payment->amount_gross) }}<br><span class="muted">netto {{ \App\SaaS\Money::format($payment->amount_net) }}</span></td>
                         <td>{{ $payment->due_on?->format('d.m.Y') ?? '—' }}</td>
                         <td><p class="dot {{ $payment->dotClass() }}">{{ $payment->statusLabel() }}</p>@if ($payment->paid_at)<span class="muted">{{ $payment->paid_at->format('d.m.Y') }}, {{ \App\SaaS\Models\Payment::METHODS[$payment->method] ?? $payment->method }}</span>@endif</td>
+                        <td>
+                            @if ($payment->invoice)
+                                <a href="{{ route('saas.invoices.index', ['numer' => $payment->invoice->number]) }}">{{ $payment->invoice->number }}</a>
+                                <p class="dot {{ $payment->invoice->dotClass() }}">{{ $payment->invoice->statusLabel() }}</p>
+                            @elseif ($payment->status !== 'cancelled' && \App\SaaS\Ksef\Invoicing::enabled())
+                                <form method="post" action="{{ route('saas.payments.invoice', $payment) }}">
+                                    @csrf
+                                    <button class="link-btn" type="submit">Wystaw fakturę<span class="sr-only"> do {{ $payment->number }}</span></button>
+                                </form>
+                            @else
+                                <span class="muted">—</span>
+                            @endif
+                        </td>
                         <td>
                             @if ($payment->status === 'pending')
                                 <form method="post" action="{{ route('saas.payments.pay', $payment) }}" class="inline-fields">

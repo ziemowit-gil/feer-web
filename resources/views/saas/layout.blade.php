@@ -28,6 +28,7 @@
                 ],
                 'Sprzedaż' => [
                     ['saas.payments.index', 'Płatności', 'saas.payments.*'],
+                    ['saas.invoices.index', 'Faktury i KSeF', 'saas.invoices.*'],
                     ['saas.plans.index', 'Plany i cennik', 'saas.plans.*'],
                 ],
                 'Komunikacja' => [

@@ -8,6 +8,7 @@ use App\Http\Controllers\SaaS\CustomerController;
 use App\Http\Controllers\SaaS\DashboardController;
 use App\Http\Controllers\SaaS\DomainController;
 use App\Http\Controllers\SaaS\OperationsController;
+use App\Http\Controllers\SaaS\InvoiceController;
 use App\Http\Controllers\SaaS\PaymentController;
 use App\Http\Controllers\SaaS\PlanController;
 use App\Http\Controllers\SaaS\TenantController;
@@ -56,6 +57,13 @@ Route::domain(config('sektorcms.central_domain'))
             Route::post('plany', [PlanController::class, 'store'])->name('plans.store');
             Route::get('plany/{plan}/edytuj', [PlanController::class, 'edit'])->whereNumber('plan')->name('plans.edit');
             Route::put('plany/{plan}', [PlanController::class, 'update'])->whereNumber('plan')->name('plans.update');
+
+            Route::get('faktury', [InvoiceController::class, 'index'])->name('invoices.index');
+            Route::post('faktury/ksef', [InvoiceController::class, 'sync'])->name('invoices.sync');
+            Route::get('faktury/{invoice}/xml', [InvoiceController::class, 'xml'])->whereNumber('invoice')->name('invoices.xml');
+            Route::get('faktury/{invoice}/upo', [InvoiceController::class, 'upo'])->whereNumber('invoice')->name('invoices.upo');
+            Route::post('faktury/{invoice}/wyslij', [InvoiceController::class, 'send'])->whereNumber('invoice')->name('invoices.send');
+            Route::post('platnosci/{payment}/faktura', [InvoiceController::class, 'issue'])->whereNumber('payment')->name('payments.invoice');
 
             Route::get('platnosci', [PaymentController::class, 'index'])->name('payments.index');
             Route::get('platnosci/nowa', [PaymentController::class, 'create'])->name('payments.create');

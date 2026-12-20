@@ -15,7 +15,7 @@ class PaymentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Payment::query()->with(['tenant', 'customer'])->latest('id');
+        $query = Payment::query()->with(['tenant', 'customer', 'invoice'])->latest('id');
         $status = (string) $request->query('stan');
 
         if ($status === 'po-terminie') {
@@ -95,7 +95,15 @@ class PaymentController extends Controller
 
         $billing->markPaid($payment, $data['method'], isset($data['paid_on']) ? \Carbon\Carbon::parse($data['paid_on']) : null);
 
-        return back()->with('status', "Należność {$payment->number} oznaczona jako opłacona.");
+        if ($billing->lastInvoiceError !== null) {
+            return back()
+                ->with('status', "Należność {$payment->number} oznaczona jako opłacona.")
+                ->with('error', 'Faktura nie powstała: '.$billing->lastInvoiceError);
+        }
+
+        $invoice = $payment->invoice()->first();
+
+        return back()->with('status', "Należność {$payment->number} oznaczona jako opłacona.".($invoice ? " Wystawiono fakturę {$invoice->number}." : ''));
     }
 
     public function cancel(Payment $payment, Billing $billing)

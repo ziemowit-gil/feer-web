@@ -21,6 +21,9 @@
     </div>
 
     <h2>Wymaga uwagi</h2>
+    @if ($invoicesAttention > 0)
+        <p class="dot dot-danger"><a href="{{ route('saas.invoices.index', ['stan' => 'uwaga']) }}">Faktury odrzucone przez KSeF albo z błędem wysyłki: {{ $invoicesAttention }}</a></p>
+    @endif
     @if ($attention->isEmpty())
         <p class="dot dot-ok">Wszystkie instalacje w porządku.</p>
     @else

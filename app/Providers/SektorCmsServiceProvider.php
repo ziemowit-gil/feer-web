@@ -12,6 +12,11 @@ use Illuminate\Support\ServiceProvider;
  */
 class SektorCmsServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->bind(\App\SaaS\Ksef\KsefGateway::class, \App\SaaS\Ksef\KsefClientGateway::class);
+    }
+
     public function boot(): void
     {
         if ($this->app->routesAreCached()) {

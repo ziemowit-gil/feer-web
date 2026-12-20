@@ -97,4 +97,8 @@ if (! $tenancy) try {
 if ($tenancy) {
     Schedule::command('sektorcms:billing')->dailyAt('06:00')->withoutOverlapping()->name('sektorcms:billing');
     Schedule::command('sektorcms:inspect')->hourly()->withoutOverlapping(30)->name('sektorcms:inspect');
+
+    if (config('sektorcms.ksef.enabled')) {
+        Schedule::command('sektorcms:ksef')->everyFifteenMinutes()->withoutOverlapping(30)->name('sektorcms:ksef');
+    }
 }

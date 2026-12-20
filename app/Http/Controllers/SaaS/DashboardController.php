@@ -31,6 +31,7 @@ class DashboardController extends Controller
             'mrr' => (int) $mrr,
             'pending' => $pending,
             'attention' => $attention,
+            'invoicesAttention' => \App\SaaS\Models\Invoice::query()->whereIn('ksef_status', ['error', 'rejected'])->count(),
             'customers' => Customer::query()->count(),
             'activities' => Activity::query()->with(['tenant', 'user'])->latest('id')->limit(15)->get(),
         ]);

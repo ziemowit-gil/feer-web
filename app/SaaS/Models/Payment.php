@@ -6,6 +6,7 @@ use App\Multitenancy\Tenant;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Multitenancy\Models\Concerns\UsesLandlordConnection;
 
 /** Należność za okres abonamentu instalacji (kwoty w groszach). Opłacenie przedłuża instalację (App\SaaS\Billing). */
@@ -42,6 +43,11 @@ class Payment extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function invoice(): HasOne
+    {
+        return $this->hasOne(Invoice::class);
     }
 
     public function isOverdue(): bool
