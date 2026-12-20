@@ -19,7 +19,7 @@ class DomainOrPathTenantFinder extends TenantFinder
         $host = strtolower($request->getHost());
 
         if ($host !== config('sektorcms.central_domain')) {
-            $tenant = Tenant::query()->where('domain', $host)->first();
+            $tenant = Tenant::query()->notArchived()->where('domain', $host)->first();
             $request->attributes->set(self::MATCHED_BY, $tenant ? 'domain' : null);
 
             return $tenant;
@@ -31,7 +31,7 @@ class DomainOrPathTenantFinder extends TenantFinder
             return null;
         }
 
-        $tenant = Tenant::query()->where('slug', $slug)->first();
+        $tenant = Tenant::query()->notArchived()->where('slug', $slug)->first();
         $request->attributes->set(self::MATCHED_BY, $tenant ? 'path' : null);
 
         return $tenant;

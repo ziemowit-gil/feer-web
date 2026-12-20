@@ -2,19 +2,37 @@
 
 namespace App\Console\Commands\SektorCms;
 
+use App\Console\Commands\SektorCms\Concerns\RequiresTenancy;
 use App\Multitenancy\Tenant;
 use Illuminate\Console\Command;
 
 class TenantList extends Command
 {
-    protected $signature = 'sektorcms:tenants';
+    use RequiresTenancy;
+
+    protected $signature = 'sektorcms:tenants {--archived : także instalacje w archiwum}';
 
     protected $description = 'Lista instalacji SektorCMS';
 
     public function handle(): int
     {
-        $this->table(['slug', 'nazwa', 'domena', 'baza', 'aktywna', 'adres'], Tenant::query()->orderBy('slug')->get()->map(fn (Tenant $t) => [
-            $t->slug, $t->name, $t->domain ?? '—', $t->database, $t->is_active ? 'tak' : 'nie', $t->url(),
+        if ($this->tenancyMissing()) {
+            return self::FAILURE;
+        }
+
+        $tenants = Tenant::query()->with('plan')
+            ->when(! $this->option('archived'), fn ($q) => $q->notArchived())
+            ->orderBy('slug')->get();
+
+        $this->table(['slug', 'nazwa', 'plan', 'stan', 'do kiedy', 'domena', 'baza', 'adres'], $tenants->map(fn (Tenant $t) => [
+            $t->slug,
+            $t->name,
+            $t->plan?->key ?? '—',
+            $t->statusLabel(),
+            $t->coveredUntil()?->format('Y-m-d') ?? '—',
+            $t->domain ? $t->domain.' ('.lcfirst($t->domainState()[0]).')' : '—',
+            $t->databaseSummary(),
+            $t->url(),
         ]));
 
         return self::SUCCESS;

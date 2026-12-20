@@ -28,11 +28,12 @@ class SwitchTenantFilesAndSessionTask implements SwitchTenantTask
         ];
 
         $key = $tenant->slug;
+        $paths = $tenant->storagePaths();
         $publicUrl = rtrim((string) $this->original['filesystems.disks.public.url'], '/');
 
         config([
-            'filesystems.disks.local.root' => storage_path('app/tenants/'.$key),
-            'filesystems.disks.public.root' => storage_path('app/public/tenants/'.$key),
+            'filesystems.disks.local.root' => $paths['private'],
+            'filesystems.disks.public.root' => $paths['public'],
             'filesystems.disks.public.url' => $publicUrl.'/tenants/'.$key,
             'session.cookie' => 'sektorcms_'.str_replace('-', '_', $key).'_session',
             'session.path' => $tenant->domain && request()->getHost() === $tenant->domain ? '/' : '/'.$key,

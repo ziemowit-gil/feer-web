@@ -48,6 +48,11 @@ class ResolveCurrentSite
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Panel SektorCMS (baza centralna) nie ma witryn.
+        if ($request->attributes->get(MountTenant::LANDLORD)) {
+            return $next($request);
+        }
+
         // Kreator instalacji działa na pustej bazie — bez tabeli site_settings.
         if ($request->is('install', 'install/*')) {
             return $next($request);

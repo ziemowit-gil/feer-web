@@ -49,6 +49,12 @@ return [
             'driver' => 'session',
             'provider' => 'members',
         ],
+
+        // Panel SektorCMS (baza centralna), patrz App\SaaS\Models\LandlordUser.
+        'landlord' => [
+            'driver' => 'session',
+            'provider' => 'landlord_users',
+        ],
     ],
 
     /*
@@ -77,6 +83,11 @@ return [
         'members' => [
             'driver' => 'eloquent',
             'model' => \App\Models\Member::class,
+        ],
+
+        'landlord_users' => [
+            'driver' => 'eloquent',
+            'model' => App\SaaS\Models\LandlordUser::class,
         ],
     ],
 

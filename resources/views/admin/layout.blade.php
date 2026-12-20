@@ -393,6 +393,7 @@
                 @include('admin.partials.sklep-subnav')
             @endif
 
+            @includeWhen(config('sektorcms.tenancy'), 'sektorcms.partials.announcements')
             @include('admin.partials.active-site-bar')
 
             @yield('content')

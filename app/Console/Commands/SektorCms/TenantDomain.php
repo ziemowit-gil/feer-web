@@ -25,7 +25,7 @@ class TenantDomain extends Command
         }
 
         if ($this->option('remove')) {
-            $tenant->update(['domain' => null]);
+            $tenant->update(['domain' => null, 'domain_verified_at' => null, 'domain_checked_at' => null, 'domain_check' => null]);
             $this->info("Domena odpięta. Adres: {$tenant->url()}");
 
             return self::SUCCESS;
@@ -51,8 +51,15 @@ class TenantDomain extends Command
             return self::FAILURE;
         }
 
-        $tenant->update(['domain' => $domain]);
-        $this->info("Dopięto {$domain}. Ustaw rekord DNS (CNAME na ".config('sektorcms.central_domain').') i certyfikat HTTPS dla tej domeny.');
+        if ($domain !== $tenant->domain) {
+            $tenant->update(['domain' => $domain, 'domain_verified_at' => null, 'domain_checked_at' => null, 'domain_check' => null]);
+        }
+
+        $this->info("Dopięto {$domain}.");
+        $this->line('1. DNS: rekord A/AAAA na serwer SektorCMS (dla subdomeny wystarczy CNAME na '.config('sektorcms.central_domain').').');
+        $this->line('2. Na serwerze: domena i certyfikat HTTPS.');
+        $this->line("3. Sprawdzenie: php artisan sektorcms:inspect {$tenant->slug} (albo „Sprawdź domenę” w panelu).");
+        $this->line('Do tego czasu instalacja działa pod '.$tenant->pathUrl().'.');
 
         return self::SUCCESS;
     }

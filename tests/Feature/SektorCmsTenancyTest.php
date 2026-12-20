@@ -24,6 +24,7 @@ class SektorCmsTenancyTest extends TestCase
         config([
             'sektorcms.tenancy' => true,
             'sektorcms.central_domain' => 'app.sektorcms.pl',
+            'sektorcms.central_url' => 'https://app.sektorcms.pl',
             'database.connections.landlord' => ['driver' => 'sqlite', 'database' => $this->landlordDb, 'prefix' => ''],
             'database.connections.tenant' => ['driver' => 'sqlite', 'database' => null, 'prefix' => ''],
             'multitenancy.landlord_database_connection_name' => 'landlord',
@@ -32,8 +33,11 @@ class SektorCmsTenancyTest extends TestCase
 
         Artisan::call('migrate', ['--database' => 'landlord', '--path' => 'database/migrations/landlord', '--force' => true]);
 
-        Tenant::query()->create(['name' => 'Fundacja A', 'slug' => 'fundacja-a', 'database' => $this->landlordDb.'-a', 'is_active' => true]);
-        Tenant::query()->create(['name' => 'Fundacja B', 'slug' => 'fundacja-b', 'domain' => 'fundacjab.pl', 'database' => $this->landlordDb.'-b', 'is_active' => true]);
+        Tenant::query()->create(['name' => 'Fundacja A', 'slug' => 'fundacja-a', 'database' => $this->landlordDb.'-a']);
+        Tenant::query()->create([
+            'name' => 'Fundacja B', 'slug' => 'fundacja-b', 'domain' => 'fundacjab.pl', 'database' => $this->landlordDb.'-b',
+            'domain_verified_at' => now(), 'domain_verification_token' => 'token-b',
+        ]);
     }
 
     protected function tearDown(): void
@@ -80,7 +84,7 @@ class SektorCmsTenancyTest extends TestCase
         $this->assertSame('https://fundacjab.pl/aktualnosci', $seen['url']);
     }
 
-    public function test_path_address_of_tenant_with_domain_redirects_to_domain(): void
+    public function test_path_address_of_tenant_with_working_domain_redirects_to_domain(): void
     {
         [$response] = $this->hit('https://app.sektorcms.pl/fundacja-b/kontakt?a=1');
 
@@ -88,13 +92,37 @@ class SektorCmsTenancyTest extends TestCase
         $this->assertSame('https://fundacjab.pl/kontakt?a=1', $response->headers->get('Location'));
     }
 
+    public function test_unverified_domain_serves_both_addresses_without_redirect(): void
+    {
+        Tenant::query()->where('slug', 'fundacja-b')->update(['domain_verified_at' => null]);
+
+        [$byPath, $seenPath] = $this->hit('https://app.sektorcms.pl/fundacja-b/kontakt');
+        [$byDomain, $seenDomain] = $this->hit('https://fundacjab.pl/kontakt');
+
+        $this->assertSame(200, $byPath->getStatusCode());
+        $this->assertSame('https://app.sektorcms.pl/fundacja-b/aktualnosci', $seenPath['url']);
+        $this->assertSame('fundacja-b', $seenDomain['tenant']);
+    }
+
+    public function test_domain_probe_answers_with_token_even_when_suspended(): void
+    {
+        Tenant::query()->where('slug', 'fundacja-b')->update(['status' => 'suspended']);
+
+        [$probe] = $this->hit('https://fundacjab.pl/.well-known/sektorcms-domain');
+        [$page] = $this->hit('https://fundacjab.pl/kontakt');
+
+        $this->assertSame(200, $probe->getStatusCode());
+        $this->assertSame('token-b', $probe->getContent());
+        $this->assertSame(503, $page->getStatusCode());
+    }
+
     public function test_unknown_tenant_is_404_and_central_root_is_landing(): void
     {
         [$landing] = $this->hit('https://app.sektorcms.pl/');
-        $this->assertSame(200, $landing->getStatusCode());
+        [$missing] = $this->hit('https://app.sektorcms.pl/nie-ma-takiej/');
 
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class);
-        $this->hit('https://app.sektorcms.pl/nie-ma-takiej/');
+        $this->assertSame(200, $landing->getStatusCode());
+        $this->assertSame(404, $missing->getStatusCode());
     }
 
     public function test_tenant_switches_database_files_and_session_cookie(): void

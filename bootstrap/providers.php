@@ -4,6 +4,7 @@ use App\Providers\AppServiceProvider;
 
 return [
     AppServiceProvider::class,
+    App\Providers\SektorCmsServiceProvider::class,
     App\Providers\ModuleServiceProvider::class,
     App\Providers\ImageValidationServiceProvider::class,
     App\Providers\CmsAjaxServiceProvider::class,

@@ -29,7 +29,7 @@ final class Edition
 
     public const PRO = 'pro';
 
-    /** @var array{edition: string, reason: string}|null */
+    /** @var array{edition: string, reason: string, features?: list<string>|null}|null */
     private static ?array $resolved = null;
 
     public static function current(): string
@@ -49,7 +49,18 @@ final class Edition
             return false;
         }
 
-        return ! self::isPaid($feature) || self::isPro();
+        if (! self::isPaid($feature)) {
+            return true;
+        }
+
+        if (! self::isPro()) {
+            return false;
+        }
+
+        // Plan instalacji SektorCMS może zawężać funkcje płatne (null = wszystkie).
+        $features = self::resolve()['features'] ?? null;
+
+        return $features === null || in_array($feature, $features, true);
     }
 
     /** Rozwiązanie tylko dla FEER (editions.feer_only) — poza instalacjami FEER niedostępne. */
@@ -110,7 +121,7 @@ final class Edition
         self::$resolved = null;
     }
 
-    /** @return array{edition: string, reason: string} */
+    /** @return array{edition: string, reason: string, features?: list<string>|null} */
     private static function resolve(): array
     {
         return self::$resolved ??= self::detect();
@@ -119,6 +130,18 @@ final class Edition
     /** @return array{edition: string, reason: string} */
     private static function detect(): array
     {
+        // SektorCMS z wieloma instalacjami: edycję i funkcje wyznacza plan bieżącej instalacji.
+        if (config('sektorcms.tenancy') && ($tenant = \App\Multitenancy\Tenant::current())) {
+            $plan = rescue(fn () => $tenant->plan, null, false);
+            $edition = $plan?->edition === self::PRO ? self::PRO : self::FREE;
+
+            return [
+                'edition' => $edition,
+                'reason' => $plan ? 'plan SektorCMS „'.$plan->name.'”' : 'instalacja SektorCMS bez planu',
+                'features' => $plan?->featureList(),
+            ];
+        }
+
         $host = strtolower((string) parse_url((string) config('app.url', ''), PHP_URL_HOST));
 
         foreach ((array) config('editions.always_full_hosts', []) as $fullHost) {

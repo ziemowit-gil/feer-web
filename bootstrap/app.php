@@ -28,7 +28,19 @@ return Application::configure(basePath: dirname(__DIR__))
         // Newsletter: wypis one-click z klienta poczty (RFC 8058) i webhooki dostawców nie mają tokenu CSRF.
         $middleware->validateCsrfTokens(except: ['n/u/*', 'n/webhook/*', 'cookie-consent']);
 
+        // Panel SektorCMS (routes/saas.php): własna grupa bez middleware CMS, które czytają ustawienia witryny.
+        $middleware->group('saas', [
+            \App\Http\Middleware\EnsureSaasPanel::class,
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        ]);
+
         $middleware->alias([
+            'saas.auth' => \App\Http\Middleware\SaasPanelAuth::class,
             'admin' => EnsureUserIsAdmin::class,
             'module' => EnsureModuleEnabled::class,
             'edition' => \App\Http\Middleware\EnsureEditionAllows::class,
@@ -74,6 +86,25 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Panel SektorCMS: błędy w jego wyglądzie (strony błędów CMS potrzebują ustawień witryny).
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if (! $request->attributes->get(\App\Http\Middleware\MountTenant::LANDLORD) || $request->expectsJson()) {
+                return null;
+            }
+
+            $isHttpException = $e instanceof HttpExceptionInterface;
+
+            if (! $isHttpException && config('app.debug')) {
+                return null;
+            }
+
+            $status = $isHttpException ? $e->getStatusCode() : 500;
+
+            return $status >= 400
+                ? response()->view('saas.error', ['status' => $status], $status, $isHttpException ? $e->getHeaders() : [])
+                : null;
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*', 'mcp/*'),
         );

@@ -1,0 +1,1 @@
+@include('sektorcms._page', ['title' => 'SektorCMS', 'text' => 'System stron internetowych dla organizacji pozarządowych. Każda organizacja ma tu własną stronę pod adresem app.sektorcms.pl/nazwa albo pod własną domeną.'])

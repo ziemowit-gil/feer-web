@@ -68,6 +68,10 @@ class AppServiceProvider extends ServiceProvider
                 ->withProperties(['label' => $event->user->name, 'remember' => (bool) $event->remember])->log('Logowanie');
         });
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Failed::class, function ($event) {
+            // Panel SektorCMS (baza centralna) ma własny dziennik (App\SaaS\Models\Activity).
+            if ($event->guard === 'landlord') {
+                return;
+            }
             $logger = activity('auth')->event('login_failed')
                 ->withProperties(['label' => mb_substr((string) ($event->credentials['email'] ?? ''), 0, 120)]);
             if ($event->user instanceof \App\Models\User) {
@@ -182,7 +186,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Kreator instalacji (install.*) działa na pustej bazie — bez ustawień witryny.
         View::composer('*', function ($view) {
-            if (! str_starts_with($view->getName(), 'install.')) {
+            if (! str_starts_with($view->getName(), 'install.') && ! str_starts_with($view->getName(), 'saas.') && ! str_starts_with($view->getName(), 'sektorcms.')) {
                 $view->with('siteSettings', SiteSetting::current());
             }
         });
