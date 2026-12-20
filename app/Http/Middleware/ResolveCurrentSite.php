@@ -201,14 +201,16 @@ class ResolveCurrentSite
 
         // Jak aplikacja w podkatalogu: Symfony wylicza baseUrl z SCRIPT_NAME, więc router widzi ścieżkę bez prefiksu,
         // a url()/fullUrl() żądania (i adresy podpisane) zawierają prefiks.
+        // W SektorCMS z wieloma instalacjami żądanie bywa już zamontowane pod /<instalacja> (MountTenant).
+        $base = rtrim($request->getBaseUrl(), '/');
         $server = $request->server->all();
-        $server['SCRIPT_NAME'] = '/'.$prefix.'/index.php';
-        $server['PHP_SELF'] = '/'.$prefix.'/index.php';
+        $server['SCRIPT_NAME'] = $base.'/'.$prefix.'/index.php';
+        $server['PHP_SELF'] = $base.'/'.$prefix.'/index.php';
         $server['SCRIPT_FILENAME'] = dirname((string) ($server['SCRIPT_FILENAME'] ?? public_path('index.php'))).'/index.php';
         // Sam prefiks (/szkolenia) traktujemy jak /szkolenia/, inaczej Symfony nie rozpozna go jako katalogu instalacji.
         if (rtrim($request->getPathInfo(), '/') === '/'.$prefix) {
             $query = $request->getQueryString();
-            $server['REQUEST_URI'] = '/'.$prefix.'/'.($query ? '?'.$query : '');
+            $server['REQUEST_URI'] = $base.'/'.$prefix.'/'.($query ? '?'.$query : '');
         }
         $mounted = $request->duplicate(null, null, null, null, null, $server);
         $mounted->attributes->set('site_path_prefixed', true);
