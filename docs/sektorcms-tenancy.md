@@ -58,7 +58,26 @@ widoki `resources/views/saas`, styl `public/css/saas-panel.css` (jak panel licen
 - `App\SaaS\Billing::run()` (codziennie): koniec próby → aktywna (plan bezpłatny) albo zaległość z należnością (płatny);
   koniec opłaconego okresu → zaległość z należnością; zaległość dłuższa niż `SEKTORCMS_GRACE_DAYS` (14) → wstrzymanie
   z powodem „Brak płatności”. Opłacenie przedłuża `paid_until` i przywraca działanie.
-- Faktury w KSeF: w przygotowaniu (biblioteka `n1ebieski/ksef-php-client`).
+
+## Faktury i KSeF
+
+Biblioteka [n1ebieski/ksef-php-client](https://github.com/N1ebieski/ksef-php-client) **1.11** (2.x wymaga phpseclib 4,
+a `laravel/socialite` i `league/flysystem-sftp-v3` są na phpseclib 3; przejść na 2.x, gdy one przejdą).
+
+- `App\SaaS\Ksef\Invoicing::issueFor($payment)`: faktura FA(3) (`saas_invoices`, numer `FV/RRRR/MM/0001`) powstaje przy
+  opłaceniu należności (`Billing::markPaid`) albo przyciskiem „Wystaw fakturę” w Płatnościach (wtedy z terminem płatności
+  i rachunkiem). Dane sprzedawcy z `.env` i dane nabywcy z karty klienta są zapisane w fakturze w chwili wystawienia.
+- Nabywca: nazwa, NIP (sprawdzana suma kontrolna; bez NIP: „brak identyfikatora”), adres z karty klienta
+  (pierwszy wiersz ulica, reszta kod i miejscowość), numer klienta = nazwa instalacji.
+- Treść: jedna pozycja (opis należności, usługa, 1 szt.), okres abonamentu jako `OkresFa` (P_6_Od/P_6_Do),
+  stawka z należności 23/8/5/0% (0% = „0 KR”) albo „zw” z podstawą `SEKTORCMS_SELLER_VAT_EXEMPTION` (wtedy plany muszą mieć VAT 0%).
+  Opłacona: „zapłacono” z datą i formą płatności; nieopłacona: termin i rachunek sprzedawcy.
+- XML buduje DTO biblioteki (`FakturaBuilder`), potem sprawdza go schemat FA(3) dołączony do biblioteki.
+- `KsefSender` (komenda `sektorcms:ksef` co 15 minut, przycisk w panelu): sesja interaktywna → `sent` → numer KSeF
+  i UPO (`accepted`) albo `rejected` z opisem błędu. Odrzuconą fakturę („Wyślij ponownie”, `--retry`) buduje od nowa
+  z aktualnymi danymi klienta, z tym samym numerem i dzisiejszą datą wystawienia.
+- Panel: „Faktury i KSeF” (ustawienia, filtry, XML, UPO, wysyłka), kolumna „Faktura” w Płatnościach, ostrzeżenie na pulpicie.
+- Do potwierdzenia z księgowością: okres usługi w `OkresFa`, numeracja, faktura dopiero po opłaceniu.
 
 ## Komendy
 
@@ -70,11 +89,12 @@ widoki `resources/views/saas`, styl `public/css/saas-panel.css` (jak panel licen
 | `sektorcms:tenant-domain <nazwa> [domena] [--remove]` | dopina, zmienia albo odpina domenę |
 | `sektorcms:inspect [nazwa] [--no-domains]` | sprawdza bazy, migracje, zużycie i domeny |
 | `sektorcms:billing [--date=]` | przegląd rozliczeń |
+| `sektorcms:ksef [--invoice=] [--retry]` | wysyła faktury do KSeF, pobiera numery KSeF i UPO |
 | `sektorcms:each "<polecenie>" [--tenant=] [--all]` | polecenie CMS w każdej działającej instalacji (błąd jednej nie zatrzymuje reszty) |
 | `sektorcms:tenant-purge <nazwa> [--force]` | trwale usuwa instalację z archiwum (baza, pliki, rekord) |
 
 Harmonogram (`routes/console.php`): w trybie tenantów polecenia CMS idą przez `sektorcms:each`, `sektorcms:billing` o 6:00,
-`sektorcms:inspect` co godzinę. `license:check` i kopie `backup:run` są wyłączone (kopie baz robi serwer).
+`sektorcms:inspect` co godzinę, `sektorcms:ksef` co 15 minut (gdy `SEKTORCMS_KSEF=true`). `license:check` i kopie `backup:run` są wyłączone (kopie baz robi serwer).
 
 ## Wdrożenie na serwerze
 
@@ -85,6 +105,17 @@ DB_CONNECTION=tenant
 CACHE_STORE=database
 SESSION_DRIVER=database
 LANDLORD_DB_DATABASE=sektorcms_landlord   # + LANDLORD_DB_* / TENANT_DB_*, gdy inne niż DB_*
+
+SEKTORCMS_INVOICES=true
+SEKTORCMS_SELLER_NIP=…
+SEKTORCMS_SELLER_NAME="…"
+SEKTORCMS_SELLER_ADDRESS_LINE1="ul. … 1"
+SEKTORCMS_SELLER_ADDRESS_LINE2="00-000 Miasto"
+SEKTORCMS_SELLER_EMAIL=… / SEKTORCMS_SELLER_BANK_ACCOUNT=… / SEKTORCMS_INVOICE_PLACE=…
+SEKTORCMS_SELLER_VAT_EXEMPTION="art. 113 ust. 1 ustawy o VAT"   # tylko gdy sprzedawca nie jest czynnym podatnikiem VAT
+SEKTORCMS_KSEF=true
+SEKTORCMS_KSEF_MODE=test        # test → demo → production
+SEKTORCMS_KSEF_TOKEN=…          # albo SEKTORCMS_KSEF_CERTIFICATE=/ścieżka/do.p12 + SEKTORCMS_KSEF_CERTIFICATE_PASSPHRASE
 ```
 
 ```
@@ -102,17 +133,19 @@ Cron: `schedule:run` co minutę.
 - `.env` worktree: `SEKTORCMS_TENANCY=true`, `SEKTORCMS_CENTRAL_DOMAIN=app.sektorcms.pl`,
   `SEKTORCMS_CENTRAL_URL=http://app.sektorcms.pl:8820`, `LANDLORD_DB_DRIVER=sqlite` (`storage/app/sektorcms-landlord.sqlite`),
   `TENANT_DB_DRIVER=sqlite` (bazy w `storage/app/tenant-databases`), `QUEUE_CONNECTION=sync`, poczta do logu.
-  `APP_URL` zostaje `http://localhost:8811` (od niego zależą testy CMS).
+  `APP_URL` zostaje `http://localhost:8811` (od niego zależą testy CMS). Faktury włączone z testowymi danymi sprzedawcy
+  (NIP 1234563218), wysyłka do KSeF wyłączona.
 - `/etc/hosts`: `127.0.0.1 app.sektorcms.pl` (tylko ten Mac). Serwer: konfiguracja `sektorcms` w `.claude/launch.json`
   w feer-web (`php artisan serve --port=8820` z `PHP_CLI_SERVER_WORKERS=4`; sprawdzanie domeny odpytuje ten sam serwer).
 - Testowe instalacje: `fundacja-testowa` (plan „Pełny”, przykładowe treści), `stowarzyszenie-b` (plan „Bezpłatny”,
   domena `stowarzyszenie-b.localhost`).
 - Testy: `phpunit.xml` wymusza `SEKTORCMS_TENANCY=false`; testy SektorCMS włączają tryb same
-  (`SektorCmsTenancyTest`, `SektorCmsPanelTest`).
+  (`SektorCmsTenancyTest`, `SektorCmsPanelTest`, `SektorCmsInvoicesTest`).
 
 ## Do zrobienia
 
-- Faktury w KSeF do opłaconych należności.
+- Faktury korygujące, PDF faktury z kodem QR (biblioteka to umie) i e-mail z fakturą do klienta.
+- Biblioteka KSeF 2.x po przejściu Socialite i SFTP na phpseclib 4.
 - Limity planu są tylko raportowane, nie blokują.
 - Przypomnienia e-mail o końcu próby i o płatności.
 - Kolejka: dziś `queue:work` po kolei w każdej instalacji; przy wielu instalacjach kolejka w bazie centralnej z jobami
