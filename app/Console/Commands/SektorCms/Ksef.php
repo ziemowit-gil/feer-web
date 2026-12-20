@@ -38,8 +38,7 @@ class Ksef extends Command
                 return self::FAILURE;
             }
 
-            $sender->send($invoice);
-            $sender->refresh($invoice->refresh());
+            $sender->sendAndWait($invoice);
             $invoice->refresh();
             $this->line("{$invoice->number}: {$invoice->statusLabel()}".($invoice->ksef_number ? ", {$invoice->ksef_number}" : '').($invoice->ksef_error ? " ({$invoice->ksef_error})" : ''));
 

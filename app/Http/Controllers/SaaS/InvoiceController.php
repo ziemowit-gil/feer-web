@@ -65,8 +65,7 @@ class InvoiceController extends Controller
             return back()->with('error', 'Wysyłka do KSeF jest wyłączona (SEKTORCMS_KSEF=false).');
         }
 
-        $sender->send($invoice);
-        $sender->refresh($invoice->refresh());
+        $sender->sendAndWait($invoice);
         $invoice->refresh();
 
         return back()->with($invoice->needsAttention() ? 'error' : 'status', "Faktura {$invoice->number}: ".lcfirst($invoice->statusLabel()).($invoice->ksef_error ? '. '.$invoice->ksef_error : '.'));

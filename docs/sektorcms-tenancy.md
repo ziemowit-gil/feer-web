@@ -77,7 +77,19 @@ a `laravel/socialite` i `league/flysystem-sftp-v3` są na phpseclib 3; przejść
   i UPO (`accepted`) albo `rejected` z opisem błędu. Odrzuconą fakturę („Wyślij ponownie”, `--retry`) buduje od nowa
   z aktualnymi danymi klienta, z tym samym numerem i dzisiejszą datą wystawienia.
 - Panel: „Faktury i KSeF” (ustawienia, filtry, XML, UPO, wysyłka), kolumna „Faktura” w Płatnościach, ostrzeżenie na pulpicie.
+- „Wyślij teraz” w panelu i `--invoice` czekają do 10 s na numer KSeF (zwykle jest po 2–3 s); przebieg harmonogramu
+  po wysłaniu czeka 5 s i od razu odbiera wyniki.
 - Do potwierdzenia z księgowością: okres usługi w `OkresFa`, numeracja, faktura dopiero po opłaceniu.
+
+### Środowisko testowe KSeF
+
+- Sprawdzone 20.12.2026 na `api-test.ksef.mf.gov.pl` (prawdziwe połączenie, `KsefClientGateway`): faktura opłacona
+  z NIP nabywcy i faktura do zapłaty bez NIP przyjęte (numer KSeF i UPO z „Ministerstwo Finansów – środowisko testowe (TE)”),
+  ten sam dokument wysłany drugi raz odrzucony kodem 440 „Duplikat faktury”.
+- Test bez tokenu: KSeF test przyjmuje samopodpisane certyfikaty. `php artisan sektorcms:ksef-test-certificate [--nip=]`
+  tworzy pieczęć (`organizationIdentifier` = `VATPL-<NIP>`, RSA 2048) w `storage/app/private/ksef-test/<NIP>.p12`
+  i plik `<NIP>.env` z ustawieniami do `.env` (NIP sprzedawcy musi być ten sam). Działa tylko przy `SEKTORCMS_KSEF_MODE=test`.
+- Dane na środowisku testowym widzą wszyscy integratorzy: tylko losowe NIP-y i fikcyjne dane, bez prawdziwych faktur.
 
 ## Komendy
 
@@ -90,6 +102,7 @@ a `laravel/socialite` i `league/flysystem-sftp-v3` są na phpseclib 3; przejść
 | `sektorcms:inspect [nazwa] [--no-domains]` | sprawdza bazy, migracje, zużycie i domeny |
 | `sektorcms:billing [--date=]` | przegląd rozliczeń |
 | `sektorcms:ksef [--invoice=] [--retry]` | wysyła faktury do KSeF, pobiera numery KSeF i UPO |
+| `sektorcms:ksef-test-certificate [--nip=]` | certyfikat do testowego KSeF (tylko tryb `test`) |
 | `sektorcms:each "<polecenie>" [--tenant=] [--all]` | polecenie CMS w każdej działającej instalacji (błąd jednej nie zatrzymuje reszty) |
 | `sektorcms:tenant-purge <nazwa> [--force]` | trwale usuwa instalację z archiwum (baza, pliki, rekord) |
 
@@ -133,8 +146,8 @@ Cron: `schedule:run` co minutę.
 - `.env` worktree: `SEKTORCMS_TENANCY=true`, `SEKTORCMS_CENTRAL_DOMAIN=app.sektorcms.pl`,
   `SEKTORCMS_CENTRAL_URL=http://app.sektorcms.pl:8820`, `LANDLORD_DB_DRIVER=sqlite` (`storage/app/sektorcms-landlord.sqlite`),
   `TENANT_DB_DRIVER=sqlite` (bazy w `storage/app/tenant-databases`), `QUEUE_CONNECTION=sync`, poczta do logu.
-  `APP_URL` zostaje `http://localhost:8811` (od niego zależą testy CMS). Faktury włączone z testowymi danymi sprzedawcy
-  (NIP 1234563218), wysyłka do KSeF wyłączona.
+  `APP_URL` zostaje `http://localhost:8811` (od niego zależą testy CMS). Faktury i wysyłka do testowego KSeF włączone:
+  sprzedawca „SektorCMS Test”, NIP 4562127618, certyfikat z `sektorcms:ksef-test-certificate`. Wyłączenie: `SEKTORCMS_KSEF=false`.
 - `/etc/hosts`: `127.0.0.1 app.sektorcms.pl` (tylko ten Mac). Serwer: konfiguracja `sektorcms` w `.claude/launch.json`
   w feer-web (`php artisan serve --port=8820` z `PHP_CLI_SERVER_WORKERS=4`; sprawdzanie domeny odpytuje ten sam serwer).
 - Testowe instalacje: `fundacja-testowa` (plan „Pełny”, przykładowe treści), `stowarzyszenie-b` (plan „Bezpłatny”,

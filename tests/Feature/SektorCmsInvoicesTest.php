@@ -17,6 +17,7 @@ use App\SaaS\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 class SektorCmsInvoicesTest extends TestCase
@@ -52,6 +53,7 @@ class SektorCmsInvoicesTest extends TestCase
         DomainVerifier::resolveUsing(fn () => []);
         $this->app->instance(KsefGateway::class, $this->ksef = new FakeKsefGateway());
         Carbon::setTestNow('2027-01-30 10:00:00');
+        Sleep::fake();
     }
 
     protected function tearDown(): void
@@ -170,7 +172,7 @@ class SektorCmsInvoicesTest extends TestCase
         $this->ksef->statuses = [['code' => 450, 'description' => 'Błąd weryfikacji semantyki dokumentu faktury', 'details' => ['Nieprawidłowy adres nabywcy'], 'ksef_number' => null]];
         $sender->refresh($invoice->refresh());
         $this->assertSame('rejected', $invoice->refresh()->ksef_status);
-        $this->assertStringContainsString('Nieprawidłowy adres nabywcy', $invoice->ksef_error);
+        $this->assertSame('450 Błąd weryfikacji semantyki dokumentu faktury. Nieprawidłowy adres nabywcy.', $invoice->ksef_error);
 
         Customer::query()->whereKey($invoice->customer_id)->update(['name' => 'Fundacja Nowa Nazwa']);
         Carbon::setTestNow('2027-01-31 09:00:00');
@@ -179,6 +181,13 @@ class SektorCmsInvoicesTest extends TestCase
         $this->assertSame(['sent', 'FV/2027/01/0001', '2027-01-31'], [$invoice->ksef_status, $invoice->number, $invoice->issued_on->toDateString()]);
         $this->assertStringContainsString('<Nazwa>Fundacja Nowa Nazwa</Nazwa>', $this->ksef->sent[1]);
         $this->assertNull($invoice->ksef_error);
+
+        $duplicate = app(Invoicing::class)->issueFor(Payment::query()->create(['tenant_id' => $invoice->tenant_id, 'customer_id' => $invoice->customer_id,
+            'number' => 'SCMS/2027/01/0003', 'description' => 'Abonament', 'amount_net' => 4900, 'vat_rate' => 23, 'amount_gross' => 6027, 'status' => 'pending']));
+        $sender->send($duplicate);
+        $this->ksef->statuses = [['code' => 440, 'description' => 'Duplikat faktury', 'details' => ['Duplikat faktury. Faktura o numerze KSeF: 1234563218-20270130-0100A0B0C0D0-AB została już prawidłowo przesłana do systemu w sesji: 20270130-SO-0001'], 'ksef_number' => null]];
+        $sender->refresh($duplicate->refresh());
+        $this->assertSame('440 Duplikat faktury. Faktura o numerze KSeF: 1234563218-20270130-0100A0B0C0D0-AB została już prawidłowo przesłana do systemu w sesji: 20270130-SO-0001.', $duplicate->refresh()->ksef_error);
 
         $failing = app(Invoicing::class)->issueFor(Payment::query()->create(['tenant_id' => $invoice->tenant_id, 'customer_id' => $invoice->customer_id,
             'number' => 'SCMS/2027/01/0002', 'description' => 'Abonament', 'amount_net' => 4900, 'vat_rate' => 23, 'amount_gross' => 6027, 'status' => 'pending']));
@@ -206,13 +215,37 @@ class SektorCmsInvoicesTest extends TestCase
             ->assertHeader('Content-Disposition', 'attachment; filename="FV-2027-01-0001.xml"');
         $this->actingAs($admin, 'landlord')->get($panel.'/faktury/'.$invoice->id.'/upo')->assertNotFound();
 
+        $this->ksef->statuses = [
+            ['code' => 150, 'description' => 'Trwa przetwarzanie', 'details' => [], 'ksef_number' => null],
+            ['code' => 200, 'description' => 'Sukces', 'details' => [], 'ksef_number' => '1234563218-20270130-0100A0B0C0D0-AB'],
+        ];
         $this->actingAs($admin, 'landlord')->post($panel.'/faktury/'.$invoice->id.'/wyslij')->assertSessionHas('status');
-        $this->assertSame('sent', $invoice->refresh()->ksef_status);
+        $this->assertSame(['accepted', '<UPO/>'], [$invoice->refresh()->ksef_status, $invoice->upo]);
+        $this->actingAs($admin, 'landlord')->get($panel.'/faktury/'.$invoice->id.'/upo')->assertOk();
 
         $this->actingAs($admin, 'landlord')->post($panel.'/faktury/ksef')->assertSessionHas('status');
 
         config(['sektorcms.invoices.enabled' => false]);
         $this->actingAs($admin, 'landlord')->post($panel.'/platnosci/'.$payment->id.'/faktura')->assertSessionHas('error');
+    }
+
+    public function test_test_certificate_for_ksef_test_environment(): void
+    {
+        $nip = \App\SaaS\Ksef\TestCertificate::randomNip();
+        $this->assertTrue(Invoicing::validNip($nip));
+
+        $this->assertTrue(openssl_pkcs12_read(\App\SaaS\Ksef\TestCertificate::make($nip, 'tajne'), $parts, 'tajne'));
+        $subject = openssl_x509_parse($parts['cert'])['subject'];
+        $this->assertSame(['VATPL-'.$nip, 'PL'], [$subject['organizationIdentifier'], $subject['C']]);
+
+        $this->artisan('sektorcms:ksef-test-certificate', ['--nip' => '123-456-32-18'])->assertSuccessful();
+        $this->assertFileExists(storage_path('app/private/ksef-test/1234563218.p12'));
+        $this->assertStringContainsString('SEKTORCMS_SELLER_NIP=1234563218', File::get(storage_path('app/private/ksef-test/1234563218.env')));
+        File::delete([storage_path('app/private/ksef-test/1234563218.p12'), storage_path('app/private/ksef-test/1234563218.env')]);
+
+        $this->artisan('sektorcms:ksef-test-certificate', ['--nip' => '1234567890'])->assertFailed();
+        config(['sektorcms.ksef.mode' => 'production']);
+        $this->artisan('sektorcms:ksef-test-certificate')->assertFailed();
     }
 
     private function assertInvoiceFails(callable $callback, string $message): void
