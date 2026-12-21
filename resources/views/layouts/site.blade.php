@@ -93,7 +93,7 @@
     <link rel="manifest" href="{{ route('pwa.manifest') }}">
     <meta name="theme-color" content="{{ $brandPalette['color'] }}">
     <meta name="vapid-public-key" content="{{ config('webpush.vapid.public_key') }}">
-    <link rel="apple-touch-icon" href="/img/pwa-icon-192.png">
+    @include('partials.site-icons')
     <style media="print">
         /* Wydruk: sama treść. Bez nagłówka, menu, stopki, paneli bocznych i przycisków; czarny tekst na białym tle; adresy linków w nawiasach. */
         @page { margin: 1.5cm; }

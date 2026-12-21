@@ -1006,13 +1006,14 @@ Route::post('/cookie-consent', [\App\Http\Controllers\CookieConsentController::c
 Route::post('/push/subscribe',   [\App\Http\Controllers\PushController::class, 'subscribe'])->name('push.subscribe');
 Route::post('/push/unsubscribe', [\App\Http\Controllers\PushController::class, 'unsubscribe'])->name('push.unsubscribe');
 
-// Manifest PWA — dynamicznie generowany z ustawień serwisu.
-Route::get('/manifest.webmanifest', function () {
-    $s = App\Models\SiteSetting::current();
-    return response()
-        ->view('pwa.manifest', ['settings' => $s])
-        ->header('Content-Type', 'application/manifest+json');
-})->name('pwa.manifest');
+// Ikona i manifest aplikacji (PWA) bieżącej witryny: Ustawienia → Ogólne → Ikona strony (App\Support\SiteIcon).
+// Bez grupy „web” (sesja, ciasteczka, przerwa techniczna): przeglądarki i Cloudflare trzymają te pliki w pamięci podręcznej.
+Route::withoutMiddleware('web')->controller(\App\Http\Controllers\SiteIconController::class)->group(function () {
+    Route::get('/favicon.ico', 'favicon')->name('site-icon.favicon');
+    Route::get('/apple-touch-icon.png', 'appleTouchIcon')->name('site-icon.apple');
+    Route::get('/img/pwa-icon-{size}.png', 'appIcon')->whereIn('size', ['192', '512'])->name('site-icon.app');
+    Route::get('/manifest.webmanifest', 'manifest')->name('pwa.manifest');
+});
 
 require __DIR__.'/auth.php';
 

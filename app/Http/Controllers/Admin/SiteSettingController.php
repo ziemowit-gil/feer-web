@@ -236,6 +236,11 @@ class SiteSettingController extends Controller
             'remove_logo' => ['sometimes', 'boolean'],
             'logo_alt' => ['nullable', 'string', 'max:255'],
             'logo_only' => ['sometimes', 'boolean'],
+            // Ikona strony (App\Support\SiteIcon): kwadrat, z którego powstają favicon.ico, ikona iPhone'a i ikony aplikacji.
+            'site_icon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:ratio=1,min_width='.\App\Support\SiteIcon::MIN_SIZE],
+            'remove_site_icon' => ['sometimes', 'boolean'],
+            'site_favicon' => ['nullable', 'file', 'extensions:ico', 'mimes:ico', 'max:512'],
+            'remove_site_favicon' => ['sometimes', 'boolean'],
             'meta_description' => ['nullable', 'string', 'max:300'],
             'og_image' => ['nullable', 'image', 'max:2048'],
             'remove_og_image' => ['sometimes', 'boolean'],
@@ -504,10 +509,19 @@ class SiteSettingController extends Controller
             'header_options.icons.*.url.required' => 'Podaj adres ikony albo usuń pusty wiersz.',
             'header_options.icons.*.url.regex' => 'Adres ikony: pełny (https://…), mailto:adres albo ścieżka na tej stronie (/…).',
             'header_options.icons.max' => 'Najwyżej '.SiteSetting::FEER_ICONS_MAX.' ikon.',
+            'site_icon.image' => 'Ikona strony: plik PNG, JPG albo WebP.',
+            'site_icon.mimes' => 'Ikona strony: plik PNG, JPG albo WebP.',
+            'site_icon.dimensions' => 'Ikona strony musi być kwadratem o boku co najmniej '.\App\Support\SiteIcon::MIN_SIZE.' px.',
+            'site_icon.max' => 'Ikona strony może mieć najwyżej 4 MB.',
+            'site_favicon.extensions' => 'Wgraj plik z rozszerzeniem .ico.',
+            'site_favicon.mimes' => 'Wgraj plik z rozszerzeniem .ico.',
+            'site_favicon.max' => 'Plik favicon.ico może mieć najwyżej 512 KB.',
         ]));
         if ($fixedHeader) {
             unset($data['header_layout']);
         }
+        // Ikona strony to pliki w bibliotece mediów, nie kolumny: zapisuje je syncSingleImage() po zapisie ustawień.
+        unset($data['site_icon'], $data['remove_site_icon'], $data['site_favicon'], $data['remove_site_favicon']);
 
         $data['allow_indexing'] = $request->boolean('allow_indexing');
         $data['logo_only'] = $request->boolean('logo_only');
@@ -851,7 +865,7 @@ class SiteSettingController extends Controller
             ->event('settings_updated')
             ->log('SiteSetting settings_updated');
 
-        foreach (['logo', 'og_image', 'support_image', 'news_default_image', 'bip_logo', 'vm_header_badge', 'vm_knowledge_image'] as $collection) {
+        foreach (['logo', 'og_image', 'support_image', 'news_default_image', 'bip_logo', 'vm_header_badge', 'vm_knowledge_image', 'site_icon', 'site_favicon'] as $collection) {
             $this->syncSingleImage($settings, $request, $only, $collection);
         }
 

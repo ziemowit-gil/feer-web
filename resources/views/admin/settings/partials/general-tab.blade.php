@@ -1,6 +1,6 @@
 {{--
     Zakładka „Ogólne” (Ustawienia → Ogólne): sekcje zamiast jednej długiej listy pól — „Tożsamość strony” (nazwa, podtytuł),
-    „Logo”, „Edycja treści i integracje” (edytor, Unsplash), „Pliki cookies” i „Stopka”. Nazwy pól bez zmian
+    „Logo”, „Ikona strony”, „Edycja treści i integracje” (edytor, Unsplash), „Pliki cookies” i „Stopka”. Nazwy pól bez zmian
     (SiteSettingController). Dołączana wewnątrz kontenera `tab === 'general'`.
 --}}
 <div class="space-y-6" data-cards="general" data-cards-label="Karty sekcji Ogólne">
@@ -72,6 +72,52 @@
                     <span class="block text-xs text-muted">Ukrywa nazwę strony i podtytuł w nagłówku. Działa tylko, gdy logo jest wgrane.</span>
                 </span>
             </label>
+        </div>
+        </div>
+    </section>
+
+    @php
+        $ownIcon = $settings->getFirstMedia('site_icon');
+        $ownFavicon = $settings->getFirstMedia('site_favicon');
+        $inheritedIcon = ! $ownIcon && ! $ownFavicon && $settings->parent_site_id && \App\Support\SiteIcon::for($settings);
+    @endphp
+    <section aria-labelledby="gen-icon-h" class="rounded-lg border border-gray-200 p-5"
+             data-card="ikona" data-card-label="Ikona strony">
+        <h2 id="gen-icon-h" class="text-base font-bold text-ink" data-card-title>Ikona strony</h2>
+        <p class="mt-1 text-xs text-muted">Mały znak na karcie przeglądarki, w zakładkach i na ekranie telefonu po dodaniu strony do ekranu głównego. Każda witryna ma własną ikonę; bez niej przeglądarka pokazuje swój znak.</p>
+        @if ($inheritedIcon)
+            <p class="mt-2 text-sm text-ink">Ta witryna używa teraz ikony witryny głównej. Wgraj własną, żeby ją zmienić.</p>
+        @endif
+        <div class="mt-4 space-y-5">
+        <div>
+            <label for="site_icon" class="mb-1 block text-sm font-bold">Ikona</label>
+            @if ($ownIcon)
+                <div class="mb-2 flex items-center gap-3">
+                    <img src="{{ $ownIcon->hasGeneratedConversion('icon-180') ? $ownIcon->getUrl('icon-180') : $ownIcon->getUrl() }}" alt="Obecna ikona strony" class="h-14 w-14 rounded">
+                    <label class="flex items-center gap-2 text-sm text-muted">
+                        <input type="checkbox" name="remove_site_icon" value="1" class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                        Usuń ikonę
+                    </label>
+                </div>
+            @endif
+            <input type="file" id="site_icon" name="site_icon" accept="image/png,image/jpeg,image/webp" aria-describedby="site_icon_help"
+                class="block w-full cursor-pointer text-sm text-muted file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-brand-dark file:px-4 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-brand-dark">
+            <p id="site_icon_help" class="mt-1 text-xs text-muted">Kwadrat, co najmniej {{ \App\Support\SiteIcon::MIN_SIZE }} × {{ \App\Support\SiteIcon::MIN_SIZE }} px (PNG, JPG albo WebP). Najlepiej z pełnym tłem, bo iPhone pokazuje przezroczyste miejsca na czarno. Z tego pliku powstają wszystkie rozmiary: karta przeglądarki, iPhone i aplikacja na telefonie.</p>
+            @error('site_icon') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label for="site_favicon" class="mb-1 block text-sm font-bold">Plik favicon.ico <span class="font-normal text-muted">(opcjonalnie)</span></label>
+            @if ($ownFavicon)
+                <label class="mb-2 flex items-center gap-2 text-sm text-muted">
+                    <input type="checkbox" name="remove_site_favicon" value="1" class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                    Usuń wgrany plik favicon.ico
+                </label>
+            @endif
+            <input type="file" id="site_favicon" name="site_favicon" accept=".ico,image/x-icon,image/vnd.microsoft.icon" aria-describedby="site_favicon_help"
+                class="block w-full cursor-pointer text-sm text-muted file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-brand-dark file:px-4 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-brand-dark">
+            <p id="site_favicon_help" class="mt-1 text-xs text-muted">Własna wersja na kartę przeglądarki (16–48 px), na przykład z grubszymi liniami. Bez niej karta dostaje pomniejszoną ikonę.</p>
+            @error('site_favicon') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         </div>
     </section>

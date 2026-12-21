@@ -2297,6 +2297,21 @@ class SiteSetting extends Model implements HasMedia
         // (kampania może je nadpisać własnymi — FundraisingTexts::imageUrl()).
         $this->addMediaCollection('fundraising_thanks_image')->singleFile();
         $this->addMediaCollection('fundraising_thanks_email_image')->singleFile();
+        // Ikona strony (App\Support\SiteIcon): kwadratowy obraz i opcjonalny własny favicon.ico.
+        $this->addMediaCollection('site_icon')->singleFile()->acceptsMimeTypes(['image/png', 'image/jpeg', 'image/webp']);
+        $this->addMediaCollection('site_favicon')->singleFile();
+    }
+
+    /** Rozmiary ikony strony (App\Support\SiteIcon::SIZES) od razu przy wgraniu, bez kolejki. */
+    public function registerMediaConversions(?\Spatie\MediaLibrary\MediaCollections\Models\Media $media = null): void
+    {
+        foreach (\App\Support\SiteIcon::SIZES as $size) {
+            $this->addMediaConversion('icon-'.$size)
+                ->performOnCollections('site_icon')
+                ->fit(\Spatie\Image\Enums\Fit::Contain, $size, $size)
+                ->format('png')
+                ->nonQueued();
+        }
     }
 
     /** Zdjęcie biura (wejścia do budynku) albo null, gdy nie wgrano. */
