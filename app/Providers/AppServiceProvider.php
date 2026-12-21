@@ -46,11 +46,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Krótkie adresy portali kategorii: {adres}.feer.org.pl → /portal/{adres} (przed resztą grupy „web”).
-        $this->app['router']->prependMiddlewareToGroup('web', \App\Http\Middleware\RedirectPortalSubdomain::class);
-        // Ważność konta (od–do) i ograniczenia podczas przełączenia na cudze konto — dla każdej zalogowanej sesji.
-        $this->app['router']->pushMiddlewareToGroup('web', \App\Http\Middleware\GuardAccountSession::class);
-
         // Pola zablokowane dla grupy (Użytkownicy → Grupy → „Pola, których grupa nie zmienia”): przy każdym zapisie
         // strony, aktualności i działania zostają stare wartości — niezależnie od formularza, który je wysłał.
         foreach ([\App\Models\Page::class, \App\Models\News::class, \App\Models\Project::class] as $lockedModel) {

@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Wgrane zdjęcia HEIC/HEIF (iPhone) zamienia na WebP, zanim zobaczy je walidacja i kontroler —
- * działa dla wszystkich formularzy (grupa web, rejestracja: ImageValidationServiceProvider).
+ * działa dla wszystkich formularzy (grupa web, rejestracja: bootstrap/app.php).
  * Nazwa pliku zostaje, zmienia się rozszerzenie (IMG_0001.heic → IMG_0001.webp).
  *
  * @author Ziemowit Gil <ziemowit.gil@feer.org.pl>

@@ -43,8 +43,9 @@
 
     // Grupy (działania): prosta zasada kategoria → jej projekty.
     $groups = $isProjects ? collect($navCategories ?? [])->filter(fn ($c) => $c->publishedProjects->isNotEmpty())->values() : collect();
-    $groupCurrentId = request()->routeIs('projects.show') ? request()->route('project')?->id : null;
-    $catCurrentId   = request()->routeIs('categories.show') ? request()->route('category')?->id
+    // Przy 404 z wiązania modelu parametr trasy zostaje tekstem (slug), więc id czytamy przez data_get().
+    $groupCurrentId = request()->routeIs('projects.show') ? data_get(request()->route('project'), 'id') : null;
+    $catCurrentId   = request()->routeIs('categories.show') ? data_get(request()->route('category'), 'id')
         : (request()->routeIs('portal.show', 'portal.feed') ? \App\Models\Category::where('portal_slug', request()->route('portal'))->value('id') : null);
 
     $isCurrent = $item->isCurrent() || collect($entries)->contains(fn ($e) => $e[4])

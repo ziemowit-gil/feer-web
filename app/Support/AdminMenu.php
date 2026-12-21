@@ -794,7 +794,7 @@ final class AdminMenu
 
         return $this->item('contact', 'Wiadomości z formularza', 'admin.formularze.zgloszenia', 'fa-envelope-open',
             active: fn () => request()->routeIs('admin.wiadomosci-kontaktowe.*')
-                || (request()->routeIs('admin.formularze.zgloszenia*') && (int) (request()->route('formularz')?->id ?? request()->route('formularz')) === $form->id),
+                || (request()->routeIs('admin.formularze.zgloszenia*') && (int) data_get(request()->route('formularz'), 'id', request()->route('formularz')) === $form->id),
             badge: fn () => $form->unreadSubmissions()->count() + $legacyUnread(),
             children: $hasArchive ? [
                 $this->child('Nowe wiadomości', 'admin.formularze.zgloszenia', fn () => request()->routeIs('admin.formularze.zgloszenia*'), params: ['formularz' => $form->id]),

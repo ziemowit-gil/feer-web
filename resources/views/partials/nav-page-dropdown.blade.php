@@ -6,7 +6,7 @@
     @keydown.escape="open = false; $refs.pageTrigger.focus()"
     @click.outside="open = false">
     @php
-        $triggerCurrent = request()->routeIs('page.show') && (request()->route('page')?->id === $page->id || request()->route('page')?->parent_id === $page->id);
+        $triggerCurrent = request()->routeIs('page.show') && (data_get(request()->route('page'), 'id') === $page->id || data_get(request()->route('page'), 'parent_id') === $page->id);
         $ob      = $onBrand ?? false;
         $hoverW  = $ob && ($siteSettings->wide_mission_nav_hover_white  ?? true);
         $activeW = $ob && ($siteSettings->wide_mission_nav_active_white ?? true);
@@ -39,7 +39,7 @@
             'static mt-1 w-full' => $mobile,
         ])>
         @foreach ($page->menuChildren as $child)
-            @php $isCurrentChild = request()->routeIs('page.show') && request()->route('page')?->id === $child->id; @endphp
+            @php $isCurrentChild = request()->routeIs('page.show') && data_get(request()->route('page'), 'id') === $child->id; @endphp
             <li>
                 @if ($child->isMenuHeading())
                     {{-- „Nagłówek w menu”: tytuł grupy (bez linku) i jego podstrony. --}}

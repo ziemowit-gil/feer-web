@@ -6,7 +6,7 @@
     @else
         <li>
             @php
-                $pageActive = request()->routeIs('page.show') && request()->route('page')?->id === $page->id;
+                $pageActive = request()->routeIs('page.show') && data_get(request()->route('page'), 'id') === $page->id;
                 $ob      = $onBrand ?? false;
                 $hoverW  = $ob && ($siteSettings->wide_mission_nav_hover_white  ?? true);
                 $activeW = $ob && ($siteSettings->wide_mission_nav_active_white ?? true);

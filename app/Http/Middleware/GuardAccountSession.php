@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Strażnik zalogowanej sesji (grupa „web”, rejestrowany w AppServiceProvider):
+ * Strażnik zalogowanej sesji (grupa „web”, rejestrowany w bootstrap/app.php):
  * - konto poza okresem ważności (users.active_from / active_until) jest od razu wylogowywane z komunikatem —
  *   podczas przełączenia na cudze konto administrator wraca na swoje,
  * - podczas przełączenia na cudze konto (ImpersonationController) nie da się zmienić hasła, zabezpieczeń

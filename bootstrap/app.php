@@ -45,7 +45,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Host z Workera Cloudflare (proxy dla domen witryn, np. materialy.feer.org.pl) — przed rozpoznaniem witryny.
         $middleware->prepend(\App\Http\Middleware\TrustedForwardedHost::class);
 
+        // Grupę „web” uzupełniamy tutaj, a nie przez $router->pushMiddlewareToGroup() w providerach: gdy pakiet lub moduł
+        // wywoła potem metodę kernela (np. appendMiddlewareToGroup), kernel nadpisuje grupy routera i takie wpisy znikają.
         $middleware->web(prepend: [
+            // Krótkie adresy portali kategorii: {adres}.feer.org.pl → /portal/{adres}.
+            \App\Http\Middleware\RedirectPortalSubdomain::class,
             HandleRedirects::class,
         ]);
 
@@ -66,6 +70,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Tryb konserwacji — dopięty na końcu grupy „web” (po starcie sesji, więc
         // rozpoznaje zalogowanych użytkowników panelu).
         $middleware->web(append: [
+            // Ważność konta (od–do) i ograniczenia podczas przełączenia na cudze konto.
+            \App\Http\Middleware\GuardAccountSession::class,
+            // Zdjęcia HEIC/HEIF z formularzy → WebP przed walidacją.
+            \App\Http\Middleware\ConvertHeicUploads::class,
             EnsureSiteAvailable::class,
             MinifyHtmlResponse::class,
         ]);
@@ -81,6 +89,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // frontu bez kontekstu panelu.
         $exceptions->render(function (\Throwable $e, Request $request) {
             if ($request->expectsJson()) {
+                return null;
+            }
+
+            // Niezalogowany (przekierowanie do logowania), błędy walidacji (powrót do formularza) i gotowe odpowiedzi
+            // obsługuje framework — także przy APP_DEBUG=false. Wcześniej trafiały niżej jako „nie-HTTP” i dawały 500.
+            if ($e instanceof \Illuminate\Auth\AuthenticationException
+                || $e instanceof \Illuminate\Validation\ValidationException
+                || $e instanceof \Illuminate\Http\Exceptions\HttpResponseException) {
                 return null;
             }
 
