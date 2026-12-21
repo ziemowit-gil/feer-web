@@ -19,7 +19,7 @@
         "laravel/tinker": "^3.0",
         "league/flysystem-ftp": "^3.0",
         "league/flysystem-sftp-v3": "^3.0",
-        "minishlink/web-push": "^8.0",
+        "minishlink/web-push": "^11.0",
         "phpoffice/phpword": "^1.4",
         "pragmarx/google2fa-qrcode": "^4.0",
         "predis/predis": "^3.5",
