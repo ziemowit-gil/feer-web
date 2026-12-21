@@ -1009,7 +1009,9 @@ Route::post('/push/unsubscribe', [\App\Http\Controllers\PushController::class, '
 // Ikona i manifest aplikacji (PWA) bieżącej witryny: Ustawienia → Ogólne → Ikona strony (App\Support\SiteIcon).
 // Bez grupy „web” (sesja, ciasteczka, przerwa techniczna): przeglądarki i Cloudflare trzymają te pliki w pamięci podręcznej.
 Route::withoutMiddleware('web')->controller(\App\Http\Controllers\SiteIconController::class)->group(function () {
-    Route::get('/favicon.ico', 'favicon')->name('site-icon.favicon');
+    // Strony linkują /img/favicon.ico: LiteSpeed na dhosting odpowiada na sam /favicon.ico własnym 404, zanim zapytanie dojdzie do Laravela.
+    Route::get('/img/favicon.ico', 'favicon')->name('site-icon.favicon');
+    Route::get('/favicon.ico', 'favicon')->name('site-icon.favicon-root');
     Route::get('/apple-touch-icon.png', 'appleTouchIcon')->name('site-icon.apple');
     Route::get('/img/pwa-icon-{size}.png', 'appIcon')->whereIn('size', ['192', '512'])->name('site-icon.app');
     Route::get('/manifest.webmanifest', 'manifest')->name('pwa.manifest');

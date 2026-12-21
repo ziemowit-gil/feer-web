@@ -102,7 +102,7 @@ class SiteIconTest extends TestCase
         $this->assertStringNotContainsString('apple-touch-icon', $html);
         $this->assertStringNotContainsString('pwa-icon', $html);
 
-        foreach (['/favicon.ico', '/apple-touch-icon.png', '/img/pwa-icon-192.png', '/img/pwa-icon-512.png'] as $url) {
+        foreach (['/img/favicon.ico', '/favicon.ico', '/apple-touch-icon.png', '/img/pwa-icon-192.png', '/img/pwa-icon-512.png'] as $url) {
             $this->get($url)->assertNotFound();
         }
         $this->get('/manifest.webmanifest')->assertOk()->assertJsonMissingPath('icons');
@@ -119,12 +119,14 @@ class SiteIconTest extends TestCase
 
         $html = $this->get('/start')->assertOk()->getContent();
         $this->assertStringContainsString('<link rel="icon" href="'.route('site-icon.favicon', ['v' => $v]).'">', $html);
+        $this->assertStringContainsString('/img/favicon.ico?v='.$v.'"', $html, 'link omija /favicon.ico, który LiteSpeed obsługuje sam');
         $this->assertStringContainsString('<link rel="apple-touch-icon" href="'.route('site-icon.apple', ['v' => $v]).'">', $html);
         $this->assertStringNotContainsString('href="/img/pwa-icon-192.png"', $html);
 
-        $ico = $this->get('/favicon.ico')->assertOk()->assertHeader('Content-Type', 'image/x-icon')
+        $ico = $this->get('/img/favicon.ico')->assertOk()->assertHeader('Content-Type', 'image/x-icon')
             ->assertHeader('Cache-Control', 'max-age=86400, public')->assertCookieMissing('laravel-session')->getContent();
         $this->assertSame([16, 32, 48], $this->icoFrames($ico));
+        $this->assertSame($ico, $this->get('/favicon.ico')->assertOk()->assertHeader('Content-Type', 'image/x-icon')->getContent());
         $this->assertPng('/apple-touch-icon.png', 180);
         $this->assertPng('/img/pwa-icon-192.png', 192);
         $this->assertPng('/img/pwa-icon-512.png', 512);
@@ -189,6 +191,7 @@ class SiteIconTest extends TestCase
         $ownIco = $this->get('/inna/favicon.ico')->assertOk()->getContent();
         $this->assertNotSame($mainIco, $ownIco);
         $this->assertSame($mainIco, $this->get('/osrodek/favicon.ico')->assertOk()->getContent(), 'witryna bez ikony dziedziczy ikonę głównej');
+        $this->assertSame($ownIco, $this->get('/inna/img/favicon.ico')->assertOk()->getContent());
 
         // Własne domeny na końcu: po żądaniu na inną domenę klient testowy zostaje na niej.
         $this->assertSame($mainIco, $this->get('http://osrodek.feer.test/favicon.ico')->assertOk()->getContent());
