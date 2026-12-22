@@ -40,13 +40,23 @@ class PublishingActivityProjectTest extends TestCase
         $this->news(['title' => 'Spotkanie autorskie', 'slug' => 'spotkanie', 'project_id' => $project->id]);
 
         $html = $this->get(route('projects.show', $project))->assertOk()
-            ->assertSeeInOrder(['Opis działania', 'Nasze publikacje', 'Alicja Bazan', 'ISBN 978-83-985159-0-0', 'Pobierz poradnik', 'Aktualności działania', 'Spotkanie autorskie'])
+            ->assertSeeInOrder(['Opis działania', 'Nasze publikacje', 'Autorstwo', 'Alicja Bazan', 'Wydawca', 'Liczba stron', '978-83-985159-0-0', 'Publikacja bezpłatna', 'Pobierz poradnik', 'Aktualności działania', 'Spotkanie autorskie'])
             ->assertSee('Masz pytania? Chętnie odpowiemy')
             ->assertDontSee('>Udział</dt>', false)
             ->getContent();
 
         $this->assertSame(1, substr_count($html, 'href="'.route('news.show', 'adhd-poradnik').'"'), 'Publikacja nie powtarza się w aktualnościach.');
         $this->get(route('projects.index'))->assertOk()->assertSee('Działalność wydawnicza')->assertSee('Publikacje</span>', false);
+    }
+
+    public function test_wpis_zachowuje_adres_i_karte_o_publikacji(): void
+    {
+        $this->seeded();
+
+        $this->get('/aktualnosci/adhd-poradnik')->assertOk()
+            ->assertSee('id="publication-heading"', false)
+            ->assertSeeInOrder(['O publikacji', 'Autorstwo', 'Pobierz poradnik'])
+            ->assertSee('"@type":"Book"', false);
     }
 
     public function test_seeder_ponownie_nie_nadpisuje_zmian_z_panelu(): void
