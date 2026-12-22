@@ -113,6 +113,15 @@ class TemplateReady4itTest extends TestCase
             ->assertDontSee('5000 zł')->assertDontSee('proj-wrap', false);
     }
 
+    public function test_belka_i_sciezka_strony(): void
+    {
+        Page::create(['title' => 'Networking', 'slug' => 'networking', 'type' => 'standard', 'is_published' => true, 'content' => '<p>Gra.</p>']);
+
+        $html = $this->get('/networking')->assertOk()->assertSee('r4-crumbs', false)->assertSee('id="r4-a11y"', false)->getContent();
+        $this->assertStringNotContainsString('border-b border-gray-200 bg-gray-50', $html);
+        $this->assertSame(1, substr_count($html, 'aria-label="Ścieżka nawigacyjna"'));
+    }
+
     public function test_opis_zachowuje_wiersze(): void
     {
         $this->assertStringContainsString('<br>', Ready4it::richText("Raz\nDwa"));
