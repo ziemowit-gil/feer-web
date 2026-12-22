@@ -82,6 +82,12 @@ return [
         'url'   => env('GETRESPONSE_API_URL', 'https://api.getresponse.com/v3'),
     ],
 
+    // Zapis na wiadomości o publikacjach (App\Support\PublicationAlerts); adres Mautica jest w ustawieniach newslettera.
+    'mautic' => [
+        'publications_form' => env('MAUTIC_PUBLICATIONS_FORM'),
+        'publications_form_name' => env('MAUTIC_PUBLICATIONS_FORM_NAME'),
+    ],
+
     // Asystent AI w panelu (Claude API) — klucz zapasowy, gdy nie podano go w Ustawienia → Treści.
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),

@@ -410,6 +410,10 @@
                     @include('projects.partials.publications', ['publications' => $projPublications])
                 @endif
 
+                @if ($project->isPublishing() && \App\Support\PublicationAlerts::enabled())
+                    @include('projects.partials.publication-alerts')
+                @endif
+
                 @php $projBanners = $project->bannerSelection(); @endphp
                 @if ($projBanners['banners']->isNotEmpty())
                     <div class="proj-banners not-prose mt-6 flex flex-col items-center gap-4" role="region" aria-label="Materiał sponsorowany">
