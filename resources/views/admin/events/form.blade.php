@@ -4,44 +4,63 @@
 
 @php
     $action = $event->exists ? route('admin.wydarzenia.update', $event) : route('admin.wydarzenia.store');
+    // Stan sekcji opcjonalnych: po błędzie walidacji liczą się wartości z formularza.
+    $evfFilled = [
+        'powtarzanie' => filled(old('recurrence_type', $event->recurrence_type)) || $event->isInstance(),
+        'korzysci' => filled(old('benefits', $event->benefits)),
+        'prowadzacy' => filled(old('facilitator_name', $event->facilitator_name)),
+        'faq' => count(array_filter((array) old('faqs', $event->exists ? $event->faqs->all() : []))) > 0,
+    ];
+    $evfNav = ['podstawy' => 'Opis', 'termin' => 'Termin', 'powtarzanie' => 'Powtarzanie', 'miejsce' => 'Miejsce', 'zapisy' => 'Zapisy i kontakt', 'korzysci' => 'Korzyści', 'prowadzacy' => 'Osoba prowadząca', 'faq' => 'Pytania'];
 @endphp
 
 @section('content')
     @include('admin.partials.readable-form-css')
-    <style>
-        .pe-section[open] > summary .fa-chevron-down { transform: rotate(180deg); }
-        .pe-section > summary:focus-visible { outline: 3px solid #1d1d1a; outline-offset: -3px; border-radius: .375rem; }
-        .pe-section > summary:hover { background: #f9fafb; }
-    </style>
-    @include('admin.partials.template-panel', [
-        'templateType'   => 'event',
-        'templateFields' => ['type', 'mode', 'location', 'online_url', 'audience', 'registration_cta_label', 'contact_email', 'price_info'],
-    ])
+    @include('admin.events._form-css')
 
-    @if ($event->exists)
-        <div class="mt-4 flex justify-end">
-            @include('admin.partials.copy-to-site', ['action' => route('admin.wydarzenia.copy-to-site', $event), 'siteId' => $event->site_id, 'label' => $event->title, 'note' => 'Kopia będzie szkicem z tym samym terminem.'])
-        </div>
-    @endif
+    <div class="evf-top">
+        <a href="{{ route('admin.wydarzenia.index') }}" class="evl-btn gap-2"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Lista wydarzeń</a>
+        @if ($event->exists && $event->is_published)
+            <a href="{{ route('events.show', $event) }}" class="evl-btn">Zobacz na stronie</a>
+        @endif
+        @if ($event->exists)
+            @include('admin.partials.copy-to-site', ['action' => route('admin.wydarzenia.copy-to-site', $event), 'siteId' => $event->site_id, 'label' => $event->title, 'note' => 'Kopia będzie szkicem z tym samym terminem.', 'variant' => 'button', 'buttonClass' => 'evl-btn gap-2'])
+        @endif
+        @include('admin.partials.template-panel', [
+            'templateType'   => 'event',
+            'templateFields' => ['type', 'mode', 'location', 'online_url', 'audience', 'registration_cta_label', 'contact_email', 'price_info'],
+        ])
+    </div>
 
-    <form id="event-form" method="POST" action="{{ $action }}" enctype="multipart/form-data" class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start" data-readable
+    <form id="event-form" method="POST" action="{{ $action }}" enctype="multipart/form-data" class="evf" data-readable
         x-data="{ mode: @js(old('mode', $event->mode ?: 'stacjonarnie')) }">
         @csrf
         @if ($event->exists) @method('PUT') @endif
 
-        {{-- ============ LEWA KOLUMNA: treść i szczegóły ============ --}}
-        <div class="min-w-0 space-y-6">
+        <nav class="evf-nav" aria-label="Sekcje formularza">
+            <ul role="list">
+                @foreach ($evfNav as $evfId => $evfLabel)
+                    <li><a href="#evf-{{ $evfId }}">{{ $evfLabel }}</a></li>
+                @endforeach
+            </ul>
+        </nav>
+
+        <div class="evf-main">
         @if ($errors->any())
-            <div class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
-                <p class="font-bold">Popraw poniższe pola:</p>
-                <ul class="mt-1 list-inside list-disc">
-                    @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+            <div class="evf-errors" role="alert" tabindex="-1">
+                <p>Popraw te pola, żeby zapisać wydarzenie:</p>
+                <ul>
+                    @foreach ($errors->keys() as $evfKey)
+                        <li><a href="#{{ $evfKey }}">{{ $errors->first($evfKey) }}</a></li>
+                    @endforeach
                 </ul>
             </div>
         @endif
 
-        {{-- Podstawy --}}
-        <div class="space-y-5 p-6 rounded-md bg-white">
+        <section id="evf-podstawy" class="evf-sec" aria-labelledby="evf-podstawy-h">
+            <header><h2 id="evf-podstawy-h">Opis</h2><p>Co to za wydarzenie i dla kogo.</p></header>
+            <div class="evf-body">
+        <div class="space-y-5">
             <div>
                 <label for="title" class="mb-1 block text-sm font-bold">Tytuł wydarzenia <span aria-hidden="true" class="text-red-600">*</span></label>
                 <input type="text" id="title" name="title" value="{{ old('title', $event->title) }}" required maxlength="160" placeholder="np. Szkolenie z dostępności cyfrowej (WCAG) dla NGO"
@@ -54,7 +73,7 @@
             </div>
             <div>
                 <label for="description" class="mb-1 block text-sm font-bold">Pełny opis <span class="font-normal text-muted">(opcjonalnie)</span></label>
-                <textarea id="description" name="description" rows="6" maxlength="10000" placeholder="Program, agenda, dla kogo, co zapewniamy…"
+                <textarea id="description" name="description" rows="12" maxlength="10000" placeholder="Program, agenda, dla kogo, co zapewniamy…"
                     class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('description', $event->description) }}</textarea>
                 <p class="mt-1 text-xs text-muted">Zwykły tekst — akapity i przejścia do nowej linii zostaną zachowane.@if (($siteSettings->site_template ?? 'default') === 'ready4it') Możesz też użyć: <code>## Nagłówek</code>, <code>**pogrubienie**</code>, <code>- lista</code>, <code>[napis](https://adres)</code>.@endif</p>
             </div>
@@ -70,38 +89,14 @@
                 </div>
             @endif
         </div>
-
-        {{-- Korzyści --}}
-        <details class="pe-section rounded-md bg-white" data-pe-section="korzysci">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden"><span>Korzyści — co zyskasz? <span class="font-normal text-muted">(opcjonalnie)</span></span><i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i></summary>
-            <div class="border-t border-gray-100">
-        <fieldset class="space-y-4 p-4"
-            x-data="{ enabled: @js(old('show_benefits', $event->show_benefits ?? false)) }">
-            <legend class="sr-only">Korzyści — co zyskasz? <span class="font-normal text-muted">(opcjonalnie)</span></legend>
-
-            <label class="flex items-center gap-2">
-                <input type="checkbox" name="show_benefits" value="1"
-                    x-model="enabled"
-                    {{ old('show_benefits', $event->show_benefits) ? 'checked' : '' }}
-                    class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark"
-                    aria-expanded="enabled" aria-controls="benefits-fields">
-                <span class="text-sm font-bold">Pokaż sekcję „Co zyskasz?" na stronie</span>
-            </label>
-
-            <div id="benefits-fields" x-show="enabled" x-cloak>
-                <label for="benefits" class="mb-1 block text-sm font-bold">Lista korzyści</label>
-                <textarea id="benefits" name="benefits" rows="6" maxlength="5000"
-                    placeholder="Każda linia to osobna korzyść, np.:&#10;Poznasz standardy WCAG 2.2&#10;Otrzymasz gotowe szablony do pracy&#10;Uzyskasz certyfikat ukończenia"
-                    class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('benefits', $event->benefits) }}</textarea>
-                <p class="mt-1 text-xs text-muted">Każda linia tekstu wyświetli się jako osobny punkt na stronie.</p>
             </div>
-        </fieldset>
-            </div>
-        </details>
+        </section>
 
-        {{-- Rodzaj i termin --}}
-        <fieldset class="space-y-4 p-6 rounded-md bg-white">
-            <legend class="px-2 text-sm font-bold text-brand-dark">Rodzaj i termin</legend>
+        <section id="evf-termin" class="evf-sec" aria-labelledby="evf-termin-h">
+            <header><h2 id="evf-termin-h">Termin</h2><p>Rodzaj, godziny i koszt.</p></header>
+            <div class="evf-body">
+        <fieldset class="space-y-4">
+            <legend class="sr-only">Rodzaj i termin</legend>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="type" class="mb-1 block text-sm font-bold">Rodzaj <span aria-hidden="true" class="text-red-600">*</span></label>
@@ -132,13 +127,14 @@
                 </div>
             </div>
         </fieldset>
+            </div>
+        </section>
 
-        {{-- Powtarzanie --}}
-        <details class="pe-section rounded-md bg-white" data-pe-section="powtarzanie">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden"><span>Powtarzanie <span class="font-normal text-muted">(opcjonalnie)</span></span><i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i></summary>
-            <div class="border-t border-gray-100">
+        <details id="evf-powtarzanie" class="pe-section evf-opt" data-pe-section="powtarzanie">
+            <summary><span class="evf-opt-title">Powtarzanie</span><span class="evf-opt-hint">Seria co tydzień, miesiąc lub rok</span><span class="evl-dot {{ $evfFilled['powtarzanie'] ? '' : 'is-draft' }}">{{ $evfFilled['powtarzanie'] ? 'Uzupełnione' : 'Puste' }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+            <div class="evf-opt-body">
         @if (! $event->isInstance())
-        <fieldset class="space-y-4 p-4"
+        <fieldset class="space-y-4"
             x-data="{
                 enabled: @js(old('recurrence_type', $event->recurrence_type) !== null),
             }">
@@ -194,9 +190,11 @@
             </div>
         </details>
 
-        {{-- Miejsce / tryb --}}
-        <fieldset class="space-y-4 p-6 rounded-md bg-white">
-            <legend class="px-2 text-sm font-bold text-brand-dark">Miejsce</legend>
+        <section id="evf-miejsce" class="evf-sec" aria-labelledby="evf-miejsce-h">
+            <header><h2 id="evf-miejsce-h">Miejsce</h2><p>Adres z mapą albo link online.</p></header>
+            <div class="evf-body">
+        <fieldset class="space-y-4">
+            <legend class="sr-only">Miejsce</legend>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="mode" class="mb-1 block text-sm font-bold">Tryb <span aria-hidden="true" class="text-red-600">*</span></label>
@@ -206,7 +204,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div x-show="mode !== 'zdalnie'" x-cloak
+                <div x-show="mode !== 'zdalnie'" x-cloak class="sm:col-span-2"
                     x-data="{
                         lat: @js(old('latitude', $event->latitude)),
                         lng: @js(old('longitude', $event->longitude)),
@@ -262,8 +260,8 @@
                             </button>
                         </div>
 
-                        <div x-ref="mapEl" class="h-56 w-full overflow-hidden rounded-md bg-gray-50"
-                            x-init="$watch('$el.isConnected', v => v && initMap())"
+                        <div x-ref="mapEl" class="evf-map h-56 w-full overflow-hidden rounded-md bg-gray-50"
+                            x-init="new IntersectionObserver((seen, watcher) => { if (seen[0].isIntersecting && window.L) { initMap(); watcher.disconnect(); } }).observe($el)"
                             @click="if (!map) initMap()"></div>
 
                         <p x-show="lat" class="mt-1 text-xs text-muted">
@@ -282,11 +280,24 @@
                     class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
             </div>
         </fieldset>
+            </div>
+        </section>
 
-        {{-- Zapisy --}}
-        <fieldset class="space-y-4 p-6 rounded-md bg-white"
+        <section id="evf-zapisy" class="evf-sec" aria-labelledby="evf-zapisy-h">
+            <header><h2 id="evf-zapisy-h">Zapisy i kontakt</h2><p>Limit miejsc, formularz i e-mail.</p></header>
+            <div class="evf-body">
+            @if (\App\Support\Ready4it::meetupsActive())
+                <p class="evf-note">
+                    @if ($event->exists)
+                        Program z prelegentami i zapisy z listą rezerwową ustawisz w <a href="{{ route('admin.meetupy.edit', $event) }}">danych meetupu</a>. Włączone tam zapisy zastępują link i przycisk z tej sekcji.
+                    @else
+                        Program z prelegentami i zapisy z listą rezerwową ustawisz po zapisaniu wydarzenia, w Działalność → Meetupy.
+                    @endif
+                </p>
+            @endif
+        <fieldset class="space-y-4"
             x-data="{ hide: @js(old('hide_registration', $event->hide_registration ?? false)) }">
-            <legend class="px-2 text-sm font-bold text-brand-dark">Zapisy i kontakt</legend>
+            <legend class="sr-only">Zapisy i kontakt</legend>
 
             <label class="flex items-center gap-2">
                 <input type="checkbox" name="hide_registration" value="1"
@@ -337,12 +348,40 @@
                 </div>
             </div>
         </fieldset>
+            </div>
+        </section>
 
-        {{-- Osoba prowadząca --}}
-        <details class="pe-section rounded-md bg-white" data-pe-section="prowadzacy">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden"><span>Osoba prowadząca <span class="font-normal text-muted">(opcjonalnie)</span></span><i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i></summary>
-            <div class="border-t border-gray-100">
-        <fieldset class="space-y-4 p-4"
+        <details id="evf-korzysci" class="pe-section evf-opt" data-pe-section="korzysci">
+            <summary><span class="evf-opt-title">Korzyści</span><span class="evf-opt-hint">Lista „Co zyskasz?”</span><span class="evl-dot {{ $evfFilled['korzysci'] ? '' : 'is-draft' }}">{{ $evfFilled['korzysci'] ? 'Uzupełnione' : 'Puste' }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+            <div class="evf-opt-body">
+        <fieldset class="space-y-4"
+            x-data="{ enabled: @js(old('show_benefits', $event->show_benefits ?? false)) }">
+            <legend class="sr-only">Korzyści — co zyskasz? <span class="font-normal text-muted">(opcjonalnie)</span></legend>
+
+            <label class="flex items-center gap-2">
+                <input type="checkbox" name="show_benefits" value="1"
+                    x-model="enabled"
+                    {{ old('show_benefits', $event->show_benefits) ? 'checked' : '' }}
+                    class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark"
+                    aria-expanded="enabled" aria-controls="benefits-fields">
+                <span class="text-sm font-bold">Pokaż sekcję „Co zyskasz?" na stronie</span>
+            </label>
+
+            <div id="benefits-fields" x-show="enabled" x-cloak>
+                <label for="benefits" class="mb-1 block text-sm font-bold">Lista korzyści</label>
+                <textarea id="benefits" name="benefits" rows="6" maxlength="5000"
+                    placeholder="Każda linia to osobna korzyść, np.:&#10;Poznasz standardy WCAG 2.2&#10;Otrzymasz gotowe szablony do pracy&#10;Uzyskasz certyfikat ukończenia"
+                    class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('benefits', $event->benefits) }}</textarea>
+                <p class="mt-1 text-xs text-muted">Każda linia tekstu wyświetli się jako osobny punkt na stronie.</p>
+            </div>
+        </fieldset>
+            </div>
+        </details>
+
+        <details id="evf-prowadzacy" class="pe-section evf-opt" data-pe-section="prowadzacy">
+            <summary><span class="evf-opt-title">Osoba prowadząca</span><span class="evf-opt-hint">Zdjęcie, bio i linki</span><span class="evl-dot {{ $evfFilled['prowadzacy'] ? '' : 'is-draft' }}">{{ $evfFilled['prowadzacy'] ? 'Uzupełnione' : 'Puste' }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+            <div class="evf-opt-body">
+        <fieldset class="space-y-4"
             x-data="{
                 preview: @js($event->facilitatorPhotoUrl()),
                 catalog: @js($facilitatorCatalog ?? []),
@@ -513,10 +552,9 @@
             </div>
         </details>
 
-        {{-- FAQ szkolenia --}}
-        <details class="pe-section rounded-md bg-white" data-pe-section="faq">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden"><span>FAQ — najczęstsze pytania <span class="font-normal text-muted">(opcjonalnie)</span></span><i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i></summary>
-            <div class="border-t border-gray-100">
+        <details id="evf-faq" class="pe-section evf-opt" data-pe-section="faq">
+            <summary><span class="evf-opt-title">Pytania i odpowiedzi</span><span class="evf-opt-hint">Najczęstsze pytania o to wydarzenie</span><span class="evl-dot {{ $evfFilled['faq'] ? '' : 'is-draft' }}">{{ $evfFilled['faq'] ? 'Uzupełnione' : 'Puste' }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+            <div class="evf-opt-body">
         @php
             $faqsInit = old('faqs', $event->exists
                 ? $event->faqs->map(fn ($f) => ['question' => $f->question, 'answer' => $f->answer])->values()->all()
@@ -528,7 +566,7 @@
                 'is_published' => (bool) $f->is_published,
             ])->values()->all();
         @endphp
-        <fieldset class="space-y-4 p-4"
+        <fieldset class="space-y-4"
             x-data="{
                 faqs: {{ \Illuminate\Support\Js::from(array_values($faqsInit)) }},
                 globalFaqs: {{ \Illuminate\Support\Js::from($globalFaqOptions) }},
@@ -542,25 +580,25 @@
             <template x-for="(faq, i) in faqs" :key="i">
                 <div class="p-4 rounded-md bg-gray-50">
                     <div class="mb-2 flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wide text-muted" x-text="'Pytanie ' + (i + 1)"></span>
-                        <button type="button" @click="faqs.splice(i, 1)" class="text-xs font-bold text-red-600 hover:underline">Usuń</button>
+                        <span class="text-sm font-bold text-ink" x-text="'Pytanie ' + (i + 1)"></span>
+                        <button type="button" @click="faqs.splice(i, 1)" class="min-h-10 px-2 text-sm font-bold text-red-700 hover:underline">Usuń</button>
                     </div>
-                    <input type="text" :name="`faqs[${i}][question]`" x-model="faq.question" maxlength="255" placeholder="np. Czy otrzymam zaświadczenie?"
+                    <input type="text" :name="`faqs[${i}][question]`" x-model="faq.question" maxlength="255" :aria-label="`Pytanie ${i + 1}`" placeholder="np. Czy otrzymam zaświadczenie?"
                         class="mb-2 w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                    <textarea :name="`faqs[${i}][answer]`" x-model="faq.answer" rows="3" maxlength="2000" placeholder="Odpowiedź na pytanie."
+                    <textarea :name="`faqs[${i}][answer]`" x-model="faq.answer" :aria-label="`Odpowiedź ${i + 1}`" rows="3" maxlength="2000" placeholder="Odpowiedź na pytanie."
                         class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark"></textarea>
                 </div>
             </template>
 
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" @click="faqs.push({ question: '', answer: '' })"
-                    class="inline-flex items-center gap-2 rounded border border-dashed border-gray-300 px-4 py-2 text-sm font-bold text-brand-dark hover:border-brand-dark hover:bg-brand-light">
+                    class="evl-btn gap-2">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i> Dodaj pytanie
                 </button>
 
                 <template x-if="globalFaqs.length">
                     <button type="button" @click="pickerOpen = !pickerOpen" :aria-expanded="pickerOpen" aria-controls="global-faq-picker"
-                        class="inline-flex items-center gap-2 rounded border border-dashed border-gray-300 px-4 py-2 text-sm font-bold text-brand-dark hover:border-brand-dark hover:bg-brand-light">
+                        class="evl-btn gap-2">
                         <i class="fa-solid fa-list-check" aria-hidden="true"></i> Dodaj z globalnego FAQ
                     </button>
                 </template>
@@ -597,47 +635,40 @@
 
         </div>
 
-        {{-- ============ PRAWA KOLUMNA: publikacja, dostępność treści ============ --}}
-        <aside class="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:pb-1" aria-label="Publikacja wydarzenia">
-        <div class="space-y-4 rounded-md bg-white p-5">
-            <div class="mb-4">
-                <h2 class="text-sm font-bold uppercase tracking-widest text-muted">Publikacja</h2>
-                <p class="mt-1 text-xs text-muted">Widoczność, schemat kolorów i kolejność. Wydarzenie znika z listy po upływie terminu.</p>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label for="audience" class="mb-1 block text-sm font-bold">Schemat kolorów</label>
-                    <select id="audience" name="audience" class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                        @foreach ($siteSettings->audienceOptions() as $value => $label)
-                            <option value="{{ $value }}" {{ old('audience', $event->audience ?: 'brand') === $value ? 'selected' : '' }}>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="order" class="mb-1 block text-sm font-bold">Kolejność</label>
-                    <input type="number" id="order" name="order" value="{{ old('order', $event->order ?? 0) }}" min="0"
-                        class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
-                    <p class="mt-1 text-xs text-muted">Przy tym samym terminie — mniejsza liczba wyżej.</p>
-                </div>
-                <label class="flex items-center gap-2">
-                    <input type="checkbox" name="is_published" value="1" {{ old('is_published', $event->is_published) ? 'checked' : '' }}
-                        class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
-                    <span class="text-sm font-bold">Opublikowane (widoczne na stronie)</span>
+        <aside class="evf-side" aria-label="Publikacja wydarzenia">
+            <div class="evf-card">
+                <h2>Publikacja</h2>
+                <label class="evf-switch">
+                    <input type="checkbox" name="is_published" value="1" {{ old('is_published', $event->is_published) ? 'checked' : '' }} class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                    <span><strong>Opublikowane</strong> Widoczne na stronie. Z listy znika po terminie.</span>
                 </label>
-                <label class="flex items-center gap-2">
-                    <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $event->is_featured) ? 'checked' : '' }}
-                        class="rounded border-gray-500 text-amber-500 focus:ring-amber-500">
-                    <span class="text-sm font-bold"><i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i> Wyróżnione (złota ramka na stronie)</span>
+                <label class="evf-switch">
+                    <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $event->is_featured) ? 'checked' : '' }} class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
+                    <span><strong>Wyróżnione</strong> Mocniej zaznaczone na liście w szablonach, które to obsługują.</span>
                 </label>
+                <button type="submit" class="evl-btn is-main">Zapisz</button>
+                <button type="submit" name="draft" value="1" class="evl-btn">Zapisz wersję roboczą</button>
+                <p class="evf-small">Wersja robocza nie jest widoczna na stronie.</p>
             </div>
-            <div class="space-y-2 border-t border-gray-100 pt-4">
-                <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand-dark px-4 text-sm font-bold text-white hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Zapisz</button>
-                <button type="submit" name="draft" value="1" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md px-4 text-sm font-bold text-ink underline underline-offset-4 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark"><i class="fa-solid fa-pen-ruler" aria-hidden="true"></i> Zapisz wersję roboczą</button>
-                <p class="text-xs text-muted">Wersja robocza nie jest widoczna publicznie — opublikujesz ją później.</p>
-                <a href="{{ route('admin.wydarzenia.index') }}" class="inline-block pt-1 text-sm font-bold text-ink underline underline-offset-4 hover:no-underline"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Anuluj</a>
-            </div>
-        </div>
-
+            <details class="evf-card evf-look">
+                <summary>Kolory i kolejność <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                <div class="space-y-4">
+                    <div>
+                        <label for="audience" class="mb-1 block text-sm font-bold">Schemat kolorów</label>
+                        <select id="audience" name="audience" class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
+                            @foreach ($siteSettings->audienceOptions() as $value => $label)
+                                <option value="{{ $value }}" {{ old('audience', $event->audience ?: 'brand') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="order" class="mb-1 block text-sm font-bold">Kolejność</label>
+                        <input type="number" id="order" name="order" value="{{ old('order', $event->order ?? 0) }}" min="0" aria-describedby="order-hint"
+                            class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">
+                        <p id="order-hint" class="evf-small mt-1">Przy tym samym terminie mniejsza liczba jest wyżej.</p>
+                    </div>
+                </div>
+            </details>
             @include('admin.content-a11y.panel', ['html' => old('description', $event->description), 'formId' => 'event-form', 'field' => 'description'])
         </aside>
     </form>
@@ -645,10 +676,37 @@
 
 @push('scripts')
 <script>
+    // Komunikaty walidacji przy polach: otwiera sekcję z błędem i łączy opis z polem (aria-describedby).
     document.addEventListener('DOMContentLoaded', function () {
-        if (! @json($errors->any())) return;
-        document.querySelectorAll('.pe-section').forEach(function (section) {
-            if (section.querySelector('p.text-red-600, p.text-red-700')) section.open = true;
+        const errors = @json($errors->toArray());
+        const keys = Object.keys(errors);
+        if (! keys.length) return;
+        // Pola pytań rysuje Alpine, więc czekamy na pierwszą klatkę po jego starcie.
+        setTimeout(function () {
+            const form = document.getElementById('event-form');
+            keys.forEach(function (key) {
+                const parts = key.split('.');
+                const name = parts[0] + parts.slice(1).map((p) => '[' + p + ']').join('');
+                const field = form.querySelector('[name="' + name + '"]:not([type="hidden"])') || document.getElementById(key);
+                if (! field) return;
+                if (! field.id) field.id = key;
+                const note = document.createElement('p');
+                note.id = 'blad-' + key.replace(/\W/g, '-');
+                note.className = 'evf-err';
+                note.textContent = errors[key][0];
+                field.setAttribute('aria-invalid', 'true');
+                field.setAttribute('aria-describedby', ((field.getAttribute('aria-describedby') || '') + ' ' + note.id).trim());
+                field.after(note);
+                for (let box = field.closest('details'); box; box = box.parentElement.closest('details')) box.open = true;
+            });
+            form.querySelector('.evf-errors')?.focus();
+        }, 50);
+    });
+    // Link ze spisu sekcji otwiera zwiniętą sekcję.
+    document.querySelectorAll('.evf-nav a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            const box = document.querySelector(link.getAttribute('href'));
+            if (box && box.tagName === 'DETAILS') box.open = true;
         });
     });
 </script>

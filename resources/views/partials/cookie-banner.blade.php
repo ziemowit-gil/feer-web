@@ -4,24 +4,26 @@
          decyzję można zmienić linkiem „Ustawienia cookies" w stopce ([data-cookie-settings]).
          Decyzja trafia do rejestru zgód (POST /cookie-consent).
          Zgodność (WCAG): region z aria-label, focus na przyciskach, Escape zamyka, kontrast. --}}
+    @php $ckR4 = ($siteSettings->site_template ?? 'default') === 'ready4it'; @endphp
     <div data-cookie-banner hidden data-endpoint="{{ route('cookie-consent.store') }}" data-site-id="{{ $siteSettings->id ?? '' }}"
-        class="fixed inset-x-0 bottom-0 z-[150] border-t border-gray-200 bg-white p-4 shadow-[0_-2px_12px_rgba(0,0,0,.08)]"
+        class="{{ $ckR4 ? 'r4-cookies r4-dark r4-scope' : 'fixed inset-x-0 bottom-0 z-[150] border-t border-gray-200 bg-white p-4 shadow-[0_-2px_12px_rgba(0,0,0,.08)]' }}"
         role="region" aria-label="Ustawienia plików cookies" tabindex="-1">
-        <div class="mx-auto flex max-w-5xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="text-sm text-ink">
+        <div class="{{ $ckR4 ? 'r4-cookies-in' : 'mx-auto flex max-w-5xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between' }}">
+            <div class="{{ $ckR4 ? '' : 'text-sm text-ink' }}">
+                @if ($ckR4)<p class="r4-cookies-title">Ciasteczka</p>@endif
                 <p>
                     {{ $siteSettings->cookieBannerText() }}
-                    <a href="{{ url('/polityka-prywatnosci') }}" class="font-bold text-brand underline hover:text-brand-dark">Polityka prywatności</a>.
+                    <a href="{{ url('/polityka-prywatnosci') }}" class="{{ $ckR4 ? '' : 'font-bold text-brand underline hover:text-brand-dark' }}">Polityka prywatności</a>.
                 </p>
                 <p data-cookie-status hidden class="mt-1 font-bold"></p>
             </div>
-            <div class="flex shrink-0 flex-wrap gap-2">
+            <div class="{{ $ckR4 ? 'r4-cookies-btns' : 'flex shrink-0 flex-wrap gap-2' }}">
                 <button type="button" data-cookie-accept
-                    class="rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                    class="{{ $ckR4 ? 'r4-btn' : 'rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand' }}">
                     Akceptuję
                 </button>
                 <button type="button" data-cookie-reject
-                    class="rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                    class="{{ $ckR4 ? 'r4-btn' : 'rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand' }}">
                     Odrzucam
                 </button>
             </div>

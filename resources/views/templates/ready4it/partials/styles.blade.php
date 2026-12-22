@@ -353,6 +353,15 @@
     .r4-map-list > li > a:hover { color: var(--r4-rust); text-decoration: underline; }
     .r4-map-list > li > span { display: block; color: var(--r4-muted); }
 
+    /* Cookies: karta w rogu; oba przyciski jednakowe (odmowa tak łatwa jak zgoda) */
+    .r4-cookies { position: fixed; z-index: 150; left: 1.25rem; bottom: 1.25rem; width: min(27rem, calc(100vw - 2.5rem)); max-height: calc(100dvh - 2.5rem); overflow: auto; border-radius: var(--r4-radius); background: var(--r4-navy); color: #fff; box-shadow: 0 1.5rem 3.5rem -1rem rgba(7, 16, 42, .6); }
+    .r4-cookies-in { display: grid; gap: 1.25rem; padding: 1.6rem 1.6rem 1.5rem; line-height: 1.55; }
+    .r4-cookies-title { margin-bottom: .4rem; font-size: 1.4rem; line-height: 1.1; font-weight: 800; font-stretch: 112%; letter-spacing: -.02em; }
+    .r4-cookies a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .r4-cookies [data-cookie-status] { margin-top: .75rem; font-weight: 700; }
+    .r4-cookies-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .r4-cookies-btns .r4-btn { min-height: 2.9rem; padding-inline: 1rem; cursor: pointer; }
+
     /* Stopka */
     .r4-footer { background: var(--r4-night); color: var(--r4-dim); }
     .r4-footer-grid { display: grid; gap: 2.5rem; padding-block: 4rem 3rem; }
@@ -368,7 +377,9 @@
     .r4-footer-bottom ul { display: flex !important; flex-wrap: wrap; gap: .25rem 1.5rem !important; } .r4-footer-bottom button { cursor: pointer; padding-block: .25rem; }
     .r4-footer-bottom p { width: 100%; }
 }
-.r4-news [hidden] { display: none !important; }
+.r4-news [hidden], .r4-cookies[hidden], .r4-cookies [hidden] { display: none !important; }
+/* Prośba o powiadomienia czeka na decyzję o cookies, żeby okienka się nie zasłaniały. */
+.r4-cookies:not([hidden]) ~ #push-prompt { display: none; }
 /* Poza warstwą: app.css ustawia krój nagłówków bez warstwy (h1–h6 → --font-heading). */
 :root { --font-heading: 'Mona Sans', ui-sans-serif, system-ui, sans-serif; }
 h1, h2, h3, h4 { font-family: 'Mona Sans', ui-sans-serif, system-ui, sans-serif; }

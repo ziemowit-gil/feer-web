@@ -155,6 +155,13 @@ class TemplateReady4itTest extends TestCase
         $this->get('/mapa-strony')->assertOk()->assertDontSee('Oferty pracy i współpracy')->assertSee('Adres, telefon, formularz');
     }
 
+    public function test_pasek_cookies_ma_rowne_przyciski(): void
+    {
+        $html = $this->get('/')->assertOk()->assertSee('r4-cookies r4-dark', false)->getContent();
+        $this->assertMatchesRegularExpression('~data-cookie-accept\s+class="r4-btn"~', $html);
+        $this->assertMatchesRegularExpression('~data-cookie-reject\s+class="r4-btn"~', $html);
+    }
+
     public function test_opis_zachowuje_wiersze(): void
     {
         $this->assertStringContainsString('<br>', Ready4it::richText("Raz\nDwa"));
