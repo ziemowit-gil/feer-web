@@ -135,6 +135,7 @@ class EventController extends Controller
 
         $event = Event::create($data);
         $this->syncFacilitatorPhoto($request, $event);
+        $this->syncCover($request, $event);
         $this->syncFaqs($request, $event);
 
         if ($event->isSeries()) {
@@ -183,6 +184,7 @@ class EventController extends Controller
         $oldRecurrenceType = $event->recurrence_type;
         $event->update($data);
         $this->syncFacilitatorPhoto($request, $event);
+        $this->syncCover($request, $event);
         $this->syncFaqs($request, $event);
 
         if ($event->isSeries()) {
@@ -249,6 +251,7 @@ class EventController extends Controller
             $copy->faqs()->create($faq->only(['question', 'answer', 'order']));
         }
         $this->copyMediaTo($event, $copy, 'facilitator_photo');
+        $this->copyMediaTo($event, $copy, 'cover');
 
         return back()->with('status', "Skopiowano wydarzenie „{$event->title}” do witryny „{$this->siteLabel($target)}” jako szkic. Sprawdź termin po przełączeniu na tę witrynę (został taki sam jak w oryginale).");
     }
@@ -445,7 +448,7 @@ class EventController extends Controller
         $data = app(SzoFormMirror::class)->attach($data, $data['contact_email'] ?? null);
 
         // Pliki, FAQ i pomocnicze pola obsługujemy osobno.
-        unset($data['facilitator_photo'], $data['remove_facilitator_photo'], $data['faqs'], $data['global_faqs'], $data['delete_series']);
+        unset($data['cover'], $data['remove_cover'], $data['facilitator_photo'], $data['remove_facilitator_photo'], $data['faqs'], $data['global_faqs'], $data['delete_series']);
 
         return $data;
     }
@@ -484,6 +487,16 @@ class EventController extends Controller
                 $event->clearMediaCollection('facilitator_photo');
                 $photo->copy($event, 'facilitator_photo');
             }
+        }
+    }
+
+    /** Wgraj/usuń grafikę wydarzenia (pole widoczne w szablonie „ready4it”). */
+    private function syncCover(EventRequest $request, Event $event): void
+    {
+        if ($request->hasFile('cover')) {
+            $event->addMediaFromRequest('cover')->toMediaCollection('cover');
+        } elseif ($request->boolean('remove_cover')) {
+            $event->clearMediaCollection('cover');
         }
     }
 

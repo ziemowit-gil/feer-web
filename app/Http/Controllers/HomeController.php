@@ -388,6 +388,34 @@ class HomeController extends Controller
     }
 
     /**
+     * Strona główna szablonu „ready4it”: hero (pierwszy slajd), pasek najbliższego wydarzenia, mozaika projektów,
+     * lista wydarzeń z kalendarzem, podstrony „Dołącz do nas”, partnerzy, newsletter i kontakt.
+     */
+    private function ready4itHome(SiteSetting $settings, Collection $slides, Collection $partners)
+    {
+        $showAgenda = $settings->isModuleEnabled('events');
+        $agenda = $showAgenda ? \App\Support\Ready4it::agenda() : collect();
+
+        $joinPage = Page::forCurrentSite()->where('is_published', true)->where('slug', 'dolacz-do-nas')->first();
+
+        $newsletterForm = class_exists(\Modules\Newsletter\Models\NewsletterForm::class) && \Illuminate\Support\Facades\Schema::hasTable('newsletter_forms')
+            ? \Modules\Newsletter\Models\NewsletterForm::defaultFor($settings->id) : null;
+
+        return view('templates.ready4it.home', [
+            'slide' => $settings->isModuleEnabled('hero') ? $slides->first() : null,
+            'showAgenda' => $showAgenda,
+            'agenda' => $agenda,
+            'nextEvent' => $agenda->first(fn ($event) => ! $event->isPast()),
+            'projects' => $settings->isModuleEnabled('projects') ? \App\Support\Ready4it::projects(6) : collect(),
+            'joinPage' => $joinPage,
+            'joinPages' => $joinPage ? $joinPage->publishedChildren()->limit(4)->get() : collect(),
+            'partners' => $partners,
+            'newsletterForm' => $newsletterForm,
+            'contactPerson' => \App\Models\Coordinator::query()->where('site_id', $settings->id)->with('personPage')->orderBy('order')->first(),
+        ]);
+    }
+
+    /**
      * Strona główna szablonu „pietrus”: pierwszy slajd jako hero, kolejne jako „Jak pomagamy”, trzy aktualności,
      * blok wsparcia (KRS, konto) i partnerzy.
      */
@@ -610,6 +638,9 @@ class HomeController extends Controller
         }
         if ($template === 'bezpieczenstwo') {
             return $this->bezpieczenstwoHome($settings, $slides, $partners);
+        }
+        if ($template === 'ready4it') {
+            return $this->ready4itHome($settings, $slides, $partners);
         }
         if ($template === 'wrzos') {
             return $this->wrzosHome($settings, $partners);

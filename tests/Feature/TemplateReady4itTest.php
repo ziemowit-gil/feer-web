@@ -1,0 +1,100 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Event;
+use App\Models\HeroSlide;
+use App\Models\Page;
+use App\Models\SiteSetting;
+use App\Support\Ready4it;
+use Database\Seeders\Ready4itDemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** Szablon „ready4it”: rejestracja, strona główna, lista wydarzeń z kalendarzem i strona wydarzenia. */
+class TemplateReady4itTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        SiteSetting::current()->forceFill(['site_template' => 'ready4it', 'site_name' => 'Fundacja Ready4IT'])->save();
+    }
+
+    private function event(array $extra = []): Event
+    {
+        return Event::create($extra + ['title' => 'NextGenIT #10', 'slug' => 'nextgenit-10', 'lead' => 'Wieczór warsztatów.', 'type' => 'warsztat', 'mode' => 'stacjonarnie',
+            'location' => 'Kraków', 'starts_at' => now()->addWeek()->setTime(17, 30), 'is_published' => true, 'contact_email' => 'info@example.org', 'registration_cta_label' => 'Zapisz się']);
+    }
+
+    public function test_szablon_jest_w_ustawieniach(): void
+    {
+        $this->assertArrayHasKey('ready4it', SiteSetting::SITE_TEMPLATES);
+        $this->assertArrayHasKey('ready4it', SiteSetting::SITE_TEMPLATE_BRIEF);
+        $this->assertContains('ready4it', config('editions.paid_templates'));
+    }
+
+    public function test_pusta_witryna_dziala(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('&lt;Ready<b>4IT</b>/&gt;', $html);
+        $this->assertStringNotContainsString('class="r4-next"', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSame(1, substr_count($html, '--r4-night: #07102a'));
+    }
+
+    public function test_strona_glowna_ze_slajdem_najblizszym_wydarzeniem_i_dolacz(): void
+    {
+        HeroSlide::create(['title' => 'Rozpocznij drogę w IT', 'button_url' => '#projekty', 'button_label' => 'Zobacz projekty', 'order' => 1]);
+        $this->event();
+        $this->event(['title' => 'Dawny meetup', 'slug' => 'dawny', 'starts_at' => now()->subMonth()]);
+        $this->event(['title' => 'Szkic meetupu', 'slug' => 'szkic', 'is_published' => false]);
+        $join = Page::create(['title' => 'Dołącz do nas', 'slug' => 'dolacz-do-nas', 'type' => 'standard', 'is_published' => true]);
+        Page::create(['title' => 'Zostań ambasadorem', 'slug' => 'ambasador', 'type' => 'standard', 'is_published' => true, 'parent_id' => $join->id]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Rozpocznij drogę w IT</h1>', false)
+            ->assertSeeInOrder(['class="r4-next"', 'NextGenIT #10', 'Zapisy trwają', 'Zostań ambasadorem'], false)
+            ->assertSee('Dawny meetup')->assertSee('Zakończone')
+            ->assertDontSee('Szkic meetupu');
+    }
+
+    public function test_lista_i_strona_wydarzenia(): void
+    {
+        $event = $this->event(['description' => "## Program\n\nPierwszy wiersz\nDrugi <script>alert(1)</script>\n\n[zły](javascript:alert(2))"]);
+        $event->faqs()->create(['question' => 'Czy jest dress code?', 'answer' => 'Nie.', 'order' => 1]);
+
+        $this->get('/wydarzenia')->assertOk()->assertSee('r4Agenda(', false)->assertSee('NextGenIT #10');
+        $html = $this->get('/wydarzenia/nextgenit-10')->assertOk()
+            ->assertSee('<h2>Program</h2>', false)->assertSee('Czy jest dress code?')
+            ->assertSee('mailto:info@example.org', false)->assertSee('"@type":"Event"', false)->getContent();
+        $this->assertStringNotContainsString('<script>alert(1)', $html);
+        $this->assertStringNotContainsString('javascript:alert(2)', $html);
+    }
+
+    public function test_zakonczone_wydarzenie_bez_zapisow(): void
+    {
+        $this->event(['starts_at' => now()->subWeek()]);
+
+        $this->get('/wydarzenia/nextgenit-10')->assertOk()->assertSee('To wydarzenie już się odbyło')->assertDontSee('>Zapisz się<', false);
+    }
+
+    public function test_opis_zachowuje_wiersze(): void
+    {
+        $this->assertStringContainsString('<br>', Ready4it::richText("Raz\nDwa"));
+    }
+
+    public function test_seeder_demo_mozna_uruchomic_dwa_razy(): void
+    {
+        $this->seed(Ready4itDemoSeeder::class);
+        $this->seed(Ready4itDemoSeeder::class);
+
+        $this->assertSame(4, Ready4it::projects(6)->count());
+        $this->get('/')->assertOk()->assertSee('AGILE pod Wawelem')->assertSee('Urszula Zemlińska-Sikora');
+        foreach (['/wydarzenia', '/wydarzenia/nextgenit-9-pega', '/dzialania', '/dzialania/nextgenit', '/o-nas', '/zostan-ambasadorem', '/networking', '/kontakt'] as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+}

@@ -238,6 +238,13 @@ class Event extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('facilitator_photo')->singleFile();
+        $this->addMediaCollection('cover')->singleFile();
+    }
+
+    /** Grafika wydarzenia (szablon „ready4it”) lub null, gdy nie dodano. */
+    public function coverUrl(): ?string
+    {
+        return $this->getFirstMediaUrl('cover') ?: null;
     }
 
     /** URL zdjęcia prowadzącej lub null, gdy nie dodano. */

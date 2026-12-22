@@ -56,8 +56,19 @@
                 <label for="description" class="mb-1 block text-sm font-bold">Pełny opis <span class="font-normal text-muted">(opcjonalnie)</span></label>
                 <textarea id="description" name="description" rows="6" maxlength="10000" placeholder="Program, agenda, dla kogo, co zapewniamy…"
                     class="w-full rounded border-gray-500 focus:border-brand-dark focus:ring-brand-dark">{{ old('description', $event->description) }}</textarea>
-                <p class="mt-1 text-xs text-muted">Zwykły tekst — akapity i przejścia do nowej linii zostaną zachowane.</p>
+                <p class="mt-1 text-xs text-muted">Zwykły tekst — akapity i przejścia do nowej linii zostaną zachowane.@if (($siteSettings->site_template ?? 'default') === 'ready4it') Możesz też użyć: <code>## Nagłówek</code>, <code>**pogrubienie**</code>, <code>- lista</code>, <code>[napis](https://adres)</code>.@endif</p>
             </div>
+            @if (($siteSettings->site_template ?? 'default') === 'ready4it')
+                <div>
+                    <label for="cover" class="mb-1 block text-sm font-bold">Grafika wydarzenia <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                    @if ($event->exists && $event->coverUrl())
+                        <img src="{{ $event->coverUrl() }}" alt="Obecna grafika wydarzenia" class="mb-2 h-32 rounded object-cover">
+                        <label class="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" name="remove_cover" value="1" class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark"> Usuń grafikę</label>
+                    @endif
+                    <input type="file" id="cover" name="cover" accept="image/*" aria-describedby="cover-hint" class="w-full text-sm">
+                    <p id="cover-hint" class="mt-1 text-xs text-muted">Proporcje 16:9, do 4 MB. Informacje z grafiki wpisz też w opisie, bo czytnik ekranu ich nie odczyta. Bez grafiki na stronie wydarzenia pojawi się duża data.</p>
+                </div>
+            @endif
         </div>
 
         {{-- Korzyści --}}

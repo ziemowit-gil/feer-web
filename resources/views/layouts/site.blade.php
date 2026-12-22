@@ -173,6 +173,8 @@
         @include('templates.pietrus.partials.header')
     @elseif ($siteTemplate === 'bezpieczenstwo')
         @include('templates.bezpieczenstwo.partials.header')
+    @elseif ($siteTemplate === 'ready4it')
+        @include('templates.ready4it.partials.header')
     @elseif ($siteTemplate === 'wrzos')
         @include('templates.wrzos.partials.topbar')
         @include('templates.wrzos.partials.header')

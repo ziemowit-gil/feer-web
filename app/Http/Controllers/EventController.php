@@ -18,6 +18,12 @@ class EventController extends Controller
     public function index()
     {
         $settings = \App\Models\SiteSetting::current();
+
+        // Szablon „ready4it”: lista z kalendarzem, w którym widać też niedawne wydarzenia.
+        if ($settings->site_template === 'ready4it') {
+            return view('templates.ready4it.events-index', ['agenda' => \App\Support\Ready4it::agenda()]);
+        }
+
         $cacheKey = "events_upcoming_{$settings->id}";
         $ttl = $settings->cacheEnabled('events') ? $settings->cacheTtl('events_upcoming', 900) : 0;
         if ($ttl > 0) {
@@ -50,6 +56,8 @@ class EventController extends Controller
         // pozostają osiągalne po bezpośrednim linku (z oznaczeniem, że minęły).
         abort_unless($event->is_published, 404);
 
-        return view('events.show', compact('event'));
+        $view = \App\Models\SiteSetting::current()->site_template === 'ready4it' ? 'templates.ready4it.events-show' : 'events.show';
+
+        return view($view, compact('event'));
     }
 }
