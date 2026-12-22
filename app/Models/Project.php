@@ -220,7 +220,7 @@ class Project extends Model implements HasMedia
 
     public const LAYOUT_TEMPLATES = ['classic', 'left', 'three'];
 
-    public const KINDS = ['project' => 'Działanie (bezpłatny lub z formami udziału)', 'paid_offer' => 'Usługa wyłącznie odpłatna', 'foundation_activity' => 'Działanie Fundacji (bez uczestników, z relacją)', 'publishing' => 'Działalność wydawnicza (z listą publikacji)'];
+    public const KINDS = ['project' => 'Działanie (bezpłatny lub z formami udziału)', 'paid_offer' => 'Usługa wyłącznie odpłatna', 'foundation_activity' => 'Działanie Fundacji (bez uczestników, z relacją)', 'publishing' => 'Działalność wydawnicza (z listą publikacji)', 'product' => 'Produkt lub narzędzie (bez informacji o udziale)'];
 
     /** Forma realizacji w „W skrócie". */
     public const MODES = ['onsite' => 'Stacjonarnie', 'online' => 'Online', 'hybrid' => 'Stacjonarnie i online'];
@@ -229,6 +229,12 @@ class Project extends Model implements HasMedia
     public function isFoundationActivity(): bool
     {
         return $this->kind === 'foundation_activity';
+    }
+
+    /** Produkt lub narzędzie (np. SektorCMS): układ zwykłego działania, bez „Udziału” i odpłatności. */
+    public function isProduct(): bool
+    {
+        return $this->kind === 'product';
     }
 
     /** Działalność wydawnicza: układ zwykłego działania plus lista publikacji (wpisy typu „Publikacja” z tym działaniem). */

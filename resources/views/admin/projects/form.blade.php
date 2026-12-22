@@ -993,7 +993,7 @@
         if (!kind) return;
         function sync() {
             var simple = kind.value === 'foundation_activity';
-            var publishing = kind.value === 'publishing';
+            var publishing = kind.value === 'publishing' || kind.value === 'product';
             document.querySelectorAll('[data-participant-only]').forEach(function (el) {
                 el.style.display = simple || (publishing && el.hasAttribute('data-not-publishing')) ? 'none' : '';
             });

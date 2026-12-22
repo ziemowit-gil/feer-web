@@ -58,6 +58,8 @@ class SektorCmsSeederTest extends TestCase
             $this->assertStringContainsString($text, $html);
         }
         $this->assertStringNotContainsStringIgnoringCase('wecms-', $html);
+        $this->assertStringNotContainsString('>Udział</dt>', $html);
+        $this->assertStringNotContainsString('>Bezpłatny<', $html);
 
         $about = Page::where('slug', 'sektorcms-o-cms')->sole();
         $this->assertSame(2, $about->images()->count());

@@ -84,11 +84,12 @@ class SektorCmsSeeder extends Seeder
 
         $project = Project::withoutGlobalScopes()->where('slug', 'sektorcms')->first()
             ?? Project::withoutGlobalScopes()->where('slug', 'wecms')->first()
-            ?? new Project(['is_published' => false, 'kind' => 'project', 'is_paid' => false, 'category_id' => $category->id]);
+            ?? new Project(['is_published' => false, 'is_paid' => false, 'category_id' => $category->id]);
 
         $project->fill([
             'slug' => 'sektorcms',
             'title' => 'SektorCMS: system do stron organizacji pozarządowych',
+            'kind' => 'product',
             'nav_title' => 'SektorCMS',
             'excerpt' => null,
             'content' => PolishTypography::html($texts['dzialanie']),
