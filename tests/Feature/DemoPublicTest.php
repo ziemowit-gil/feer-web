@@ -27,7 +27,8 @@ class DemoPublicTest extends TestCase
 
     public function test_demo_wpuszcza_redaktora_i_odrzuca_kazdy_zapis(): void
     {
-        config(['demo.enabled' => true]);
+        config(['demo.enabled' => true, 'app.preview_bar' => 'Demo SektorCMS']);
+        $this->get('/')->assertOk()->assertSee('Demo SektorCMS')->assertDontSee('strona w przygotowaniu');
         $user = $this->user(User::ROLE_CONTENT_EDITOR);
 
         $this->get('/demo-panel')->assertRedirect(route('admin.dashboard'));

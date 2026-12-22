@@ -24,7 +24,7 @@
 </style>
 @if ($devBar !== '')
     <div class="dev-preview-bar no-print" role="region" aria-label="Informacja o wersji strony">
-        <i class="fa-solid fa-eye" aria-hidden="true"></i>{{ $devBar }}@if ($devMark !== '')<span>· {{ $devMark }}</span>@endif<span>— strona w przygotowaniu, nie jest jeszcze opublikowana</span>
+        <i class="fa-solid fa-eye" aria-hidden="true"></i>{{ $devBar }}@if ($devMark !== '')<span>· {{ $devMark }}</span>@endif@unless (config('demo.enabled'))<span>— strona w przygotowaniu, nie jest jeszcze opublikowana</span>@endunless
     </div>
 @endif
 @if ($devSvg)
