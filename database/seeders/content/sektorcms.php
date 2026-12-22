@@ -5,19 +5,20 @@ return [
     'dzialanie' => <<<'HTML'
 <p><img src="/img/sektorcms/sektorcms-logo.svg" alt="SektorCMS: CMS dla organizacji pozarządowych, made by FEER" width="520"></p>
 <p><strong>Strona feer.org.pl, którą właśnie czytasz, działa na SektorCMS.</strong> Ten system do stron organizacji pozarządowych piszemy sami od maja 2026 roku i sami go używamy. To nasza odpowiedź na WordPressa, który przez liczbę wtyczek mocno rozmija się z dostępnością.</p>
+<p><strong>To pilotaż produktu.</strong> SektorCMS działa już na stronach Fundacji, ale nadal go rozwijamy, więc część funkcji może się jeszcze zmienić.</p>
 <p>Aktualność, nabór do projektu, sprawozdanie i zbiórkę prowadzisz w jednym panelu po polsku. Wersja Free jest bezpłatna. Wersję Pro z newsletterem, darowiznami online i BIP kupisz u nas w subskrypcji, razem z aktualizacjami.</p>
 <p>Stronę możemy trzymać na naszym serwerze albo zainstalować na waszym.</p>
 <p><a href="https://sektorcms-demo.feer.org.pl">Zajrzyj do demo</a> albo od razu <a href="/sektorcms-zamowienie">napisz, jakiej strony potrzebujecie</a>.</p>
 HTML,
 
     'o-cms' => <<<'HTML'
+<h2>Pilotaż produktu</h2>
+<p>SektorCMS to pilotażowy projekt Fundacji FEER, a jego obecna wersja to pilotaż produktu. Rozwijamy go u siebie i stoją na nim strony Fundacji, więc nowe funkcje najpierw sprawdzamy w codziennej pracy naszej redakcji.</p>
+<p>Przy okazji oddajemy go innym organizacjom: bezpłatnie w wersji Free, a w wersji Pro w płatnej subskrypcji z aktualizacjami.</p>
 <h2>Skąd się wziął</h2>
 <p>Wiele organizacji pozarządowych ma stronę na WordPressie. Z czasem przybywa na niej wtyczek: osobna do formularzy, osobna do darowizn, kolejna do cookies. Jedna aktualizacja potrafi wyłączyć pół strony, a w fundacji rzadko jest ktoś, kto umie to naprawić.</p>
 <p>Najgorzej wychodzi na tym dostępność. Motywów do WordPressa jest mnóstwo, ale mało który ma oznaczenie „accessibility ready” i trzyma się WCAG. Do tego każdą wtyczkę pisze ktoś inny i każda może dołożyć formularz bez etykiet albo okienko, którego nie zamkniesz klawiaturą. Pracujemy z osobami z niepełnosprawnościami, więc taka strona jest dla nas po prostu zepsuta.</p>
 <p>SektorCMS to nasza odpowiedź na WordPressa. Piszemy go od maja 2026 roku, w październiku mieliśmy gotową wersję podstawową, a dziś działa wersja 1.14.</p>
-<h2>Pilotaż na własnych stronach</h2>
-<p>SektorCMS to pilotażowy projekt Fundacji FEER. Rozwijamy go u siebie i stoją na nim strony Fundacji, więc nowe funkcje najpierw sprawdzamy w codziennej pracy naszej redakcji.</p>
-<p>Przy okazji oddajemy go innym organizacjom: bezpłatnie w wersji Free, a w wersji Pro w płatnej subskrypcji z aktualizacjami.</p>
 <h2>Co dostaje organizacja</h2>
 <ul>
 <li>Panel po polsku. Redakcja nie musi znać HTML.</li>
