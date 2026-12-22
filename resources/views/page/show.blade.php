@@ -75,6 +75,9 @@
                 ? ['label' => $page->parent->navLabel(), 'url' => $page->parent->navUrl()]
                 : ($page->project ? ['label' => $page->project->title, 'url' => route('projects.show', $page->project)] : null);
             $ppFeer = ($siteSettings->site_template ?? 'default') === 'feer';
+            // „ready4it”: kolumna boczna po lewej w osi logo; nazwa działu jest w menu bocznym, więc nie powtarza się nad tytułem.
+            $ppR4 = ($siteSettings->site_template ?? 'default') === 'ready4it';
+            $ppSection = $ppR4 ? null : $ppSection;
             $ppWords = count(preg_split('/\s+/u', trim(strip_tags(str_replace('<', ' <', (string) $page->content))), -1, PREG_SPLIT_NO_EMPTY));
             $ppReadMin = max(1, (int) ceil($ppWords / 200));
             $ppSizeBtn = 'inline-flex h-11 w-11 items-center justify-center rounded-md font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2';
@@ -93,6 +96,9 @@
             $gridClass = ! $hasAside ? '' : ($showTreeNav
                 ? 'grid gap-10 md:grid-cols-[260px_1fr]'
                 : 'grid gap-10 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-4');
+            if ($ppR4) {
+                $gridClass = $hasAside ? 'r4-page-grid' : '';
+            }
         @endphp
 
         <style>
@@ -108,7 +114,7 @@
                 @include('partials.inline-edit-bar')
             @endif
 
-            <section class="mx-auto max-w-6xl px-4 py-10" x-data="{ etr: false }">
+            <section class="{{ $ppR4 ? 'r4-wrap r4-page' : 'mx-auto max-w-6xl px-4 py-10' }}" x-data="{ etr: false }">
                 @include('page.partials.section-banner')
                 @if ($showTabsNav)
                     @include('partials.page-tabs-nav', ['menuSiblings' => $menuSiblings])

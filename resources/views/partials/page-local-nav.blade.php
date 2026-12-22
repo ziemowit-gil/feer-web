@@ -29,7 +29,9 @@
         . ($current ? 'bg-brand-light font-bold menu-hl' : 'text-ink hover:bg-white menu-hl-hover hover:underline hover:underline-offset-4');
 @endphp
 
-@if ($panelStyle)
+@if (($siteSettings->site_template ?? 'default') === 'ready4it')
+    @include('templates.ready4it.partials.side-nav')
+@elseif ($panelStyle)
 {{-- Wygląd menu jak na stronie działania: szare pole, kreska w kolorze marki, tytuł działu i lista linków. --}}
 <nav aria-label="Podstrony w tym dziale" class="rounded-md bg-gray-50 p-5">
     <p class="text-lg font-bold leading-snug text-ink">{{ $localHeading }}</p>

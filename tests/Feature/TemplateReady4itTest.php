@@ -122,6 +122,39 @@ class TemplateReady4itTest extends TestCase
         $this->assertSame(1, substr_count($html, 'aria-label="Ścieżka nawigacyjna"'));
     }
 
+    public function test_menu_boczne_podstron(): void
+    {
+        $join = Page::create(['title' => 'Dołącz do nas', 'slug' => 'dolacz-do-nas', 'type' => 'standard', 'is_published' => true, 'content' => '<p>x</p>']);
+        foreach (['Ambasador' => 'ambasador', 'Prelegent' => 'prelegent'] as $title => $slug) {
+            Page::create(['title' => $title, 'slug' => $slug, 'type' => 'standard', 'is_published' => true, 'parent_id' => $join->id, 'content' => '<p>x</p>']);
+        }
+
+        $html = $this->get('/prelegent')->assertOk()->assertSee('class="r4-side r4-dark r4-scope"', false)->assertSee('r4-page-grid')->getContent();
+        $this->assertMatchesRegularExpression('~r4-side-title">\s*<a href="[^"]*/dolacz-do-nas">Dołącz do nas</a>~', $html);
+        $this->assertMatchesRegularExpression('~/prelegent"\s+aria-current="page"\s*>Prelegent~', $html);
+        $this->assertStringNotContainsString('tracking-widest', $html);
+    }
+
+    public function test_mapa_strony_buduje_sie_z_tresci(): void
+    {
+        $this->get('/mapa-strony')->assertOk()->assertDontSee('>Wydarzenia</a>', false)->assertDontSee('>Praca</a>', false)->assertDontSee('>Projekty</a>', false);
+
+        $this->event();
+        $this->project();
+        Page::create(['title' => 'Networking', 'slug' => 'networking', 'type' => 'standard', 'is_published' => true]);
+
+        $this->get('/mapa-strony')->assertOk()
+            ->assertSeeInOrder(['>Projekty</a>', '>Wydarzenia</a>', '>Networking</a>', '>NextGenIT</a>', '>NextGenIT #10</a>'], false)
+            ->assertDontSee('>Praca</a>', false);
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/wydarzenia/nextgenit-10')->assertSee('/networking');
+    }
+
+    public function test_wspolna_mapa_pomija_puste_dzialy(): void
+    {
+        SiteSetting::current()->forceFill(['site_template' => 'default'])->save();
+        $this->get('/mapa-strony')->assertOk()->assertDontSee('Oferty pracy i współpracy')->assertSee('Adres, telefon, formularz');
+    }
+
     public function test_opis_zachowuje_wiersze(): void
     {
         $this->assertStringContainsString('<br>', Ready4it::richText("Raz\nDwa"));

@@ -2,11 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AnnualReport;
+use App\Models\BipDocument;
 use App\Models\Category;
+use App\Models\Course;
+use App\Models\EducationalMaterial;
+use App\Models\Event;
+use App\Models\Faq;
+use App\Models\JobOffer;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\SiteSetting;
+use App\Models\VolunteerAd;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
 
@@ -73,6 +81,16 @@ class SitemapController extends Controller
                 ->each(fn (Category $category) => $sitemap->add(Url::create(route('categories.show', $category))));
         }
 
+        // Wydarzenia bieżącej witryny; minione zostają pod swoim adresem, więc też są na mapie.
+        if ($settings->isModuleEnabled('events')) {
+            $sitemap->add(Url::create(route('events.index')));
+
+            Event::query()->forCurrentSite()->where('is_published', true)->whereNull('archived_at')->get()
+                ->each(fn (Event $event) => $sitemap->add(
+                    Url::create(route('events.show', $event))->setLastModificationDate($event->updated_at)
+                ));
+        }
+
         if ($settings->isModuleEnabled('pages')) {
             // Bez skrótów, linków, nagłówków menu i folderów systemowych — to przekierowania albo adresy bez strony (Page::NON_CONTENT_TYPES).
             Page::query()->where('is_published', true)->where(fn ($q) => $q->whereNull('hide_in_sitemap')->orWhere('hide_in_sitemap', false))
@@ -86,7 +104,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * Czytelna strona HTML „Mapa strony": kafle głównych działów (wg włączonych modułów),
+     * Czytelna strona HTML „Mapa strony": kafle głównych działów (włączone moduły, które mają opublikowane treści),
      * drzewo stron witryny (rodzic → podstrony), osoby, działania i ostatnie aktualności.
      * Pomija strony niepubliczne: wyłączone (także przez przodka), zarchiwizowane,
      * zaplanowane na później i chronione (hasło, strefa wewnętrzna, grupy).
@@ -97,20 +115,23 @@ class SitemapController extends Controller
         $on = fn (string $module) => $settings->isModuleEnabled($module);
         $has = fn (string $route) => \Illuminate\Support\Facades\Route::has($route);
 
+        // Dział trafia na mapę dopiero, gdy ma co pokazać: sam włączony moduł bez treści to pusta strona.
+        $filled = fn (string $module) => $on($module) && $this->hasContent($module, $settings);
+
         // Kafle: [etykieta, adres, ikona, opis].
         $sections = array_values(array_filter([
             ['Strona główna', route('home'), 'fa-house', 'Start serwisu'],
-            $on('projects') && $has('projects.index') ? ['Działania', route('projects.index'), 'fa-diagram-project', 'Projekty i programy'] : null,
-            $on('news') && $has('news.index') ? ['Aktualności', route('news.index'), 'fa-newspaper', 'Wiadomości i komunikaty'] : null,
-            $on('events') && $has('events.index') ? ['Wydarzenia', route('events.index'), 'fa-calendar-days', 'Szkolenia, spotkania, webinary'] : null,
-            $on('courses') && $has('courses.index') ? ['Szkolenia i zajęcia', route('courses.index'), 'fa-chalkboard-user', 'Oferta szkoleń i zapisy'] : null,
-            $on('materials') && $has('materials.index') ? ['Materiały edukacyjne', route('materials.index'), 'fa-book-open', 'Poradniki i materiały do pobrania'] : null,
-            $on('blog') && $has('blog.index') ? ['Wiem FEER', route('blog.index'), 'fa-feather-pointed', 'Blog o dostępności i empatii'] : null,
-            $on('volunteering') && $has('volunteer.index') ? ['Wolontariat', route('volunteer.index'), 'fa-hands-holding-child', 'Oferty wolontariatu'] : null,
-            $on('jobs') && $has('praca.index') ? ['Praca', route('praca.index'), 'fa-briefcase', 'Oferty pracy i współpracy'] : null,
+            $filled('projects') && $has('projects.index') ? ['Działania', route('projects.index'), 'fa-diagram-project', 'Projekty i programy'] : null,
+            $filled('news') && $has('news.index') ? ['Aktualności', route('news.index'), 'fa-newspaper', 'Wiadomości i komunikaty'] : null,
+            $filled('events') && $has('events.index') ? ['Wydarzenia', route('events.index'), 'fa-calendar-days', 'Szkolenia, spotkania, webinary'] : null,
+            $filled('courses') && $has('courses.index') ? ['Szkolenia i zajęcia', route('courses.index'), 'fa-chalkboard-user', 'Oferta szkoleń i zapisy'] : null,
+            $filled('materials') && $has('materials.index') ? ['Materiały edukacyjne', route('materials.index'), 'fa-book-open', 'Poradniki i materiały do pobrania'] : null,
+            $filled('blog') && $has('blog.index') ? ['Wiem FEER', route('blog.index'), 'fa-feather-pointed', 'Blog o dostępności i empatii'] : null,
+            $filled('volunteering') && $has('volunteer.index') ? ['Wolontariat', route('volunteer.index'), 'fa-hands-holding-child', 'Oferty wolontariatu'] : null,
+            $filled('jobs') && $has('praca.index') ? ['Praca', route('praca.index'), 'fa-briefcase', 'Oferty pracy i współpracy'] : null,
             $on('support') && $has('support.show') ? ['Wesprzyj nas', route('support.show'), 'fa-hand-holding-heart', 'Darowizny i 1,5% podatku'] : null,
-            $on('faq') && $has('faq.index') ? ['Pytania i odpowiedzi', route('faq.index'), 'fa-circle-question', 'FAQ'] : null,
-            $on('bip') && $has('bip') ? ['BIP', $settings->bipHref() ?? route('bip'), 'fa-landmark', 'Biuletyn Informacji Publicznej'] : null,
+            $filled('faq') && $has('faq.index') ? ['Pytania i odpowiedzi', route('faq.index'), 'fa-circle-question', 'FAQ'] : null,
+            $filled('bip') && $has('bip') ? ['BIP', $settings->bipHref() ?? route('bip'), 'fa-landmark', 'Biuletyn Informacji Publicznej'] : null,
             $on('newsletter') && $has('newsletter.show') ? ['Newsletter', route('newsletter.show'), 'fa-envelope-open-text', 'Zapisz się na wiadomości'] : null,
             $has('contact.show') ? ['Kontakt', route('contact.show'), 'fa-address-book', 'Adres, telefon, formularz'] : null,
         ]));
@@ -141,7 +162,12 @@ class SitemapController extends Controller
             $tree = $build($pages->filter(fn (Page $p) => ! $p->parent_id || ! isset($ids[$p->parent_id])));
         }
 
-        return view('sitemap', [
+        $view = $settings->site_template === 'ready4it' ? 'templates.ready4it.sitemap' : 'sitemap';
+
+        return view($view, [
+            'events' => $on('events')
+                ? Event::query()->upcoming()->forCurrentSite()->limit(12)->get()
+                : collect(),
             'sections' => $sections,
             'tree' => $tree,
             'people' => $people,
@@ -153,5 +179,31 @@ class SitemapController extends Controller
                 : collect(),
             'newsUrl' => $on('news') && $has('news.index') ? route('news.index') : null,
         ]);
+    }
+
+    /** Czy moduł ma opublikowane treści. Te same warunki co na publicznych listach; błąd zapytania = działu nie pokazujemy. */
+    private function hasContent(string $module, SiteSetting $settings): bool
+    {
+        try {
+            return match ($module) {
+                'projects' => Project::query()->forCurrentSite()->where('is_published', true)->exists(),
+                'news' => News::query()->forCurrentSite()->where('is_published', true)->where('published_at', '<=', now())->exists(),
+                // Lista wydarzeń w szablonie „ready4it” pokazuje też minione (kalendarz), w pozostałych tylko nadchodzące.
+                'events' => $settings->site_template === 'ready4it'
+                    ? \App\Support\Ready4it::agenda()->isNotEmpty()
+                    : Event::query()->upcoming()->forCurrentSite()->exists(),
+                'courses' => Course::query()->forCurrentSite()->visible()->exists(),
+                'materials' => EducationalMaterial::visible()->exists(),
+                'blog' => \Modules\Blog\Models\BlogArticle::query()->listed()->exists(),
+                'volunteering' => VolunteerAd::active()->exists(),
+                'jobs' => JobOffer::active()->exists(),
+                'faq' => Faq::published()->exists(),
+                'bip' => $settings->bipIsExternal() ? filled($settings->bipHref())
+                    : ($settings->bipSite() !== null || BipDocument::query()->exists() || AnnualReport::query()->exists()),
+                default => true,
+            };
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }
