@@ -1,0 +1,12 @@
+{
+    "identifier":   "ready4it_meetupy",
+    "name":         "Ready4IT Meetupy",
+    "version":      "1.0.0",
+    "description":  "Meetupy na bazie wydarzeń: numer edycji, gospodarz, program z prelegentami, dojazd, materiały po spotkaniu oraz zapisy z limitem miejsc, listą rezerwową, potwierdzeniem e-mail, listą obecności i eksportem CSV.",
+    "author":       "FEER",
+    "provider":     "Modules\\Ready4IT_Meetupy\\Providers\\MeetupyServiceProvider",
+    "migrations":   true,
+    "assets":       false,
+    "built_in":     false,
+    "requires":     ["events"]
+}

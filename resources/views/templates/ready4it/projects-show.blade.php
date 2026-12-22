@@ -60,7 +60,11 @@
                     <a href="{{ $r4Cta['url'] }}" class="r4-btn">{{ $r4Cta['label'] }}</a>
                 @endif
                 @if ($siteSettings->isModuleEnabled('events') && ! $project->is_completed)
-                    <a href="{{ site_route('events.index') }}" class="r4-btn {{ empty($r4Cta['url']) ? '' : 'r4-btn-night' }}">Najbliższe wydarzenia</a>
+                    @if ($r4Meet = \App\Support\Ready4it::nextInProject($project))
+                        <a href="{{ site_route('events.show', $r4Meet) }}" class="r4-btn {{ empty($r4Cta['url']) ? '' : 'r4-btn-night' }}">Najbliższe: {{ $r4Meet->starts_at->locale('pl')->isoFormat('D MMMM') }}</a>
+                    @else
+                        <a href="{{ site_route('events.index') }}" class="r4-btn {{ empty($r4Cta['url']) ? '' : 'r4-btn-night' }}">Najbliższe wydarzenia</a>
+                    @endif
                 @endif
                 @foreach ((array) $project->sidebar_buttons as $r4Btn)
                     @if (! empty($r4Btn['url']) && ! empty($r4Btn['label']))

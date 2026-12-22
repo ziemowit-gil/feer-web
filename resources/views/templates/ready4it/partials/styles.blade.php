@@ -286,6 +286,35 @@
     .r4-faq summary i { color: var(--r4-rust); transition: transform .2s; } .r4-faq details[open] summary i { transform: rotate(45deg); }
     .r4-faq details > div { padding: 0 1.4rem 1.3rem; line-height: 1.65; white-space: pre-line; }
 
+    /* Meetup: program i zapisy (modules/Ready4IT_Meetupy) */
+    .r4-talks { margin-top: 1.75rem; display: grid; gap: 2.25rem; line-height: 1.65; }
+    .r4-talks > li { display: grid; gap: .35rem 1.5rem; }
+    @media (min-width: 640px) { .r4-talks > li { grid-template-columns: 8.5rem minmax(0, 1fr); } }
+    .r4-talk-when { color: var(--r4-muted); }
+    .r4-talk-when strong { display: block; font-size: 1.5rem; line-height: 1.2; font-weight: 800; font-stretch: 112%; color: var(--r4-ink); }
+    #main-content .r4-talks h3 { font-size: 1.3rem; line-height: 1.25; font-weight: 700; color: var(--r4-ink); }
+    .r4-talk-who { margin-block: .3rem .5rem; font-weight: 600; }
+    .r4-talk-who a { color: var(--r4-rust); text-decoration: underline; text-underline-offset: 3px; }
+    .r4-signup { margin-top: 3.5rem; max-width: 44rem; padding: clamp(1.5rem, 4vw, 2.75rem); border-radius: var(--r4-radius); background: var(--r4-soft); }
+    #main-content .r4-signup h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); line-height: 1; font-weight: 800; color: var(--r4-ink); }
+    .r4-signup-lead { margin-top: .9rem; font-size: 1.1rem; line-height: 1.55; }
+    .r4-signup-note { margin-top: .9rem; font-size: 1.15rem; line-height: 1.55; font-weight: 600; color: var(--r4-ink); }
+    .r4-signup form { display: grid; gap: 1.35rem; margin-top: 1.75rem; }
+    .r4-signup form > div > label:not(.r4-signup-check) { display: block; margin-bottom: .45rem; font-weight: 700; color: var(--r4-ink); }
+    .r4-signup label span { font-weight: 400; }
+    .r4-signup .r4-field { border-color: #6b7389; }
+    .r4-signup .r4-field[aria-invalid="true"] { border-color: #b3261e; }
+    .r4-signup textarea.r4-field { border-radius: 1.25rem; }
+    .r4-signup .r4-field:focus { border-color: var(--r4-ink); outline: 3px solid var(--r4-rust); outline-offset: 2px; box-shadow: none; }
+    .r4-signup-hint { margin-top: .4rem; color: var(--r4-muted); }
+    .r4-signup-err { margin-top: .45rem; font-weight: 700; color: #b3261e; }
+    .r4-signup-check { display: grid; grid-template-columns: 1.6rem 1fr; gap: .9rem; align-items: start; line-height: 1.5; cursor: pointer; }
+    .r4-signup-check input { width: 1.6rem; height: 1.6rem; border: 2px solid #6b7389; border-radius: .4rem; }
+    .r4-signup-check input:checked { background-color: var(--r4-rust); border-color: var(--r4-rust); }
+    .r4-signup-check a { color: var(--r4-rust); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .r4-signup .r4-btn { justify-self: start; }
+    .r4-signup .r4-btn:hover { background: var(--r4-night); color: #fff; }
+
     /* Stopka */
     .r4-footer { background: var(--r4-night); color: var(--r4-dim); }
     .r4-footer-grid { display: grid; gap: 2.5rem; padding-block: 4rem 3rem; }

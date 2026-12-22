@@ -268,6 +268,9 @@ final class AdminMenu
                     children: [
                         $this->child('Prowadzący', 'admin.prowadzacy.index', 'admin.prowadzacy.*'),
                     ]) : null,
+                $this->can('events') && $this->modules->isActive('ready4it_meetupy')
+                    ? $this->item('meetupy', 'Meetupy', 'admin.meetupy.index', 'fa-people-group', active: 'admin.meetupy.*')
+                    : null,
                 $this->can('courses') ? $this->item('courses', 'Oferta szkoleń i zajęć', 'admin.kursy.index', 'fa-chalkboard-user', active: 'admin.kursy.*') : null,
                 $this->can('changes2027') && \Illuminate\Support\Facades\Schema::hasTable('offer_document_changes')
                     ? $this->item('changes2027', 'Nowości i zmiany 2027', 'admin.zmiany-2027.index', 'fa-wand-magic-sparkles', active: 'admin.zmiany-2027.*')
@@ -458,7 +461,7 @@ final class AdminMenu
             // „Działalność” — to, co organizacja robi i oferuje.
             $this->group($byKey, 'activity', 'Działalność', 'fa-diagram-project', [
                 ['Działania', 'content', ['projects', 'portals', 'coordinators', 'help-map', 'organizations']],
-                ['Szkolenia i oferta', 'content', ['events', 'courses', 'changes2027', 'materials', 'shop']],
+                ['Szkolenia i oferta', 'content', ['events', 'meetupy', 'courses', 'changes2027', 'materials', 'shop']],
                 ['Zaangażowanie', 'content', ['volunteering', 'jobs']],
                 // Bez modułu BIP sprawozdania są tutaj — grupy „Dokumenty i BIP” wtedy nie ma.
                 ...($this->bipEnabled() ? [] : [['Sprawozdawczość', 'content', ['reports']]]),

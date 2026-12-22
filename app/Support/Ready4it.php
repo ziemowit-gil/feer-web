@@ -4,7 +4,10 @@ namespace App\Support;
 
 use App\Models\Event;
 use App\Models\Project;
+use App\Modules\ModuleManager;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 /** Dane wspólne dla widoków szablonu „ready4it” (strona główna, wydarzenia, stopka). */
@@ -14,10 +17,54 @@ class Ready4it
     public static function agenda(): Collection
     {
         return Event::query()->forCurrentSite()
+            ->when(self::meetupsActive(), fn ($q) => $q->with('meetup'))
             ->where('is_published', true)->whereNull('archived_at')
             ->where('starts_at', '>=', now()->subMonths(6)->startOfMonth())
             ->orderBy('starts_at')->orderBy('order')
             ->limit(120)->get();
+    }
+
+    /** Czy działa moduł Ready4IT Meetupy (modules/Ready4IT_Meetupy). */
+    public static function meetupsActive(): bool
+    {
+        return app(ModuleManager::class)->isActive('ready4it_meetupy') && Route::has('meetupy.signup');
+    }
+
+    /** Dane meetupu dopięte do wydarzenia albo null (brak danych lub wyłączony moduł). */
+    public static function meetup(Event $event): ?Model
+    {
+        return self::meetupsActive() ? $event->meetup?->setRelation('event', $event) : null;
+    }
+
+    /**
+     * Zapisy na wydarzenie: formularz meetupu ma pierwszeństwo przed linkiem z wydarzenia.
+     *
+     * @return array{url: ?string, label: string, external: bool, status: ?string}
+     */
+    public static function signup(Event $event): array
+    {
+        $meetup = self::meetup($event);
+        if ($meetup && $meetup->signup_enabled) {
+            $state = $meetup->signupState();
+
+            return [
+                'url' => $meetup->acceptsSignups() ? '#zapisy-meetup' : null,
+                'label' => $state === 'waitlist' ? 'Lista rezerwowa' : 'Zapisz się',
+                'external' => false,
+                'status' => $meetup->stateLabel(),
+            ];
+        }
+        $url = $event->isPast() ? null : $event->registrationHref();
+
+        return ['url' => $url, 'label' => $event->registration_cta_label ?: 'Zapisz się', 'external' => $event->registrationIsExternal(), 'status' => $url ? 'Zapisy trwają' : null];
+    }
+
+    /** Najbliższe spotkanie cyklu (projektu) z modułu meetupów. */
+    public static function nextInProject(Project $project): ?Event
+    {
+        return self::meetupsActive()
+            ? Event::upcoming()->forCurrentSite()->whereHas('meetup', fn ($q) => $q->where('project_id', $project->id))->first()
+            : null;
     }
 
     /** Trwające działania najwyższego poziomu; najpierw oznaczone „na stronie głównej”, a gdy ich brak — wszystkie. */

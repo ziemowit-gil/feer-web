@@ -68,8 +68,8 @@
                         <p class="r4-event-meta">{{ $r4Start->isoFormat('dddd, HH:mm') }}@if ($event->ends_at && $event->ends_at->isSameDay($event->starts_at))–{{ $event->ends_at->format('H:i') }}@endif · {{ $event->location ?: $event->modeLabel() }}</p>
                         @if ($event->isPast())
                             <p class="r4-status is-past">Zakończone</p>
-                        @elseif ($event->registrationHref())
-                            <p class="r4-status">Zapisy trwają</p>
+                        @elseif ($r4Status = \App\Support\Ready4it::signup($event)['status'])
+                            <p class="r4-status">{{ $r4Status }}</p>
                         @endif
                     </div>
                 </li>

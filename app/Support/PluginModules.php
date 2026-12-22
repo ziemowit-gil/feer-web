@@ -20,6 +20,7 @@ final class PluginModules
         'newsletter' => 'fa-envelope-open-text',
         'sklep' => 'fa-cart-shopping',
         'events' => 'fa-calendar-days',
+        'ready4it_meetupy' => 'fa-people-group',
         'faq' => 'fa-circle-question',
         'bip' => 'fa-landmark',
         'jobs' => 'fa-briefcase',

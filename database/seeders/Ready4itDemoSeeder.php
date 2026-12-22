@@ -11,8 +11,11 @@ use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Project;
 use App\Models\SiteSetting;
+use App\Modules\ModuleManager;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
+use Modules\Ready4IT_Meetupy\Models\Meetup;
 
 /**
  * Treść demo szablonu „ready4it”: teksty i dane z publicznej strony fundacjaready4it.pl (22.12.2026).
@@ -32,6 +35,40 @@ class Ready4itDemoSeeder extends Seeder
         if ($path = $this->file($name)) {
             $model->clearMediaCollection($collection);
             $model->addMedia($path)->preservingOriginal()->toMediaCollection($collection);
+        }
+    }
+
+    /** Włącza moduł Ready4IT Meetupy i dopina dane do obu spotkań NextGenIT. */
+    private function meetups(Event $past, Event $next): void
+    {
+        $modules = app(ModuleManager::class);
+        $manifest = $modules->get('ready4it_meetupy');
+        if (! $manifest) {
+            return;
+        }
+        if (! $modules->isActive('ready4it_meetupy')) {
+            $modules->install($manifest);
+            Artisan::call('migrate', ['--path' => $manifest->path('database', 'migrations'), '--realpath' => true, '--force' => true]);
+            $modules->activate('ready4it_meetupy');
+            app()->register($manifest->provider);
+        }
+        $project = Project::query()->where('slug', 'nextgenit')->value('id');
+
+        Meetup::updateOrCreate(['event_id' => $past->id], ['project_id' => $project, 'edition' => 9, 'host_name' => 'PEGA', 'level' => 'all']);
+
+        $meetup = Meetup::updateOrCreate(['event_id' => $next->id], [
+            'project_id' => $project, 'edition' => 10, 'level' => 'all', 'signup_enabled' => true, 'seats' => 80, 'waitlist' => true,
+            'directions' => 'Przykładowy opis: którym wejściem wejść i gdzie zgłosić się po identyfikator.',
+            'to_bring' => 'Dobry humor i pytania do prelegentów.',
+        ]);
+        $meetup->talks()->delete();
+        foreach ([
+            ['kind' => 'networking', 'title' => 'Rejestracja i pierwsze rozmowy', 'starts_at' => '17:30'],
+            ['kind' => 'talk', 'title' => 'Przykładowa prelekcja', 'starts_at' => '18:00', 'speaker' => 'Osoba prelegencka', 'speaker_role' => 'rola, firma', 'description' => 'Krótki opis tematu.'],
+            ['kind' => 'break', 'title' => 'Przerwa', 'starts_at' => '18:45'],
+            ['kind' => 'workshop', 'title' => 'Przykładowy warsztat', 'starts_at' => '19:00', 'room' => 'sala A'],
+        ] as $i => $talk) {
+            $meetup->talks()->create($talk + ['order' => $i]);
         }
     }
 
@@ -138,13 +175,15 @@ class Ready4itDemoSeeder extends Seeder
         $pega->faqs()->delete();
         $pega->faqs()->create(['question' => 'Czy obowiązuje dress code?', 'answer' => 'Nie. Przyjdź tak, jak czujesz się komfortowo. To meetup, nie gala.', 'order' => 1]);
 
-        Event::updateOrCreate(['slug' => 'nextgenit-przykladowy-termin'], [
+        $next = Event::updateOrCreate(['slug' => 'nextgenit-przykladowy-termin'], [
             'site_id' => $site->id, 'title' => 'NextGenIT #10 (przykładowy termin)', 'type' => 'wydarzenie', 'mode' => 'stacjonarnie', 'is_published' => true,
             'lead' => 'Wpis demonstracyjny: pokazuje, jak wygląda nadchodzące spotkanie. Data i miejsce nie są prawdziwe.',
             'description' => 'Tu znajdzie się program spotkania.',
             'starts_at' => now()->addWeeks(5)->startOfWeek()->addDay()->setTime(17, 30), 'ends_at' => now()->addWeeks(5)->startOfWeek()->addDay()->setTime(20, 30),
             'location' => 'Kraków, miejsce podamy wkrótce', 'price_info' => 'Bezpłatnie', 'registration_cta_label' => 'Zapisz się', 'contact_email' => 'info@fundacjaready4it.pl',
         ]);
+
+        $this->meetups($pega, $next);
 
         Partner::query()->where('site_id', $site->id)->get()->each->delete();
         foreach ([
