@@ -96,5 +96,7 @@ class AttachmentController extends Controller
         ]);
 
         $attachment->addMediaFromRequest('file')->toMediaCollection('file');
+        // Drugi zapis czyści cache stron już po dodaniu pliku (config performance.invalidate_on).
+        $attachment->touch();
     }
 }

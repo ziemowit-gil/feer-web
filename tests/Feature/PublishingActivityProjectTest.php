@@ -75,6 +75,7 @@ class PublishingActivityProjectTest extends TestCase
             'file' => \Illuminate\Http\UploadedFile::fake()->create('plan.pdf', 20, 'application/pdf'),
         ])->assertSessionHasNoErrors();
         auth()->logout();
+        $this->assertContains(\App\Models\Attachment::class, config('performance.invalidate_on'));
 
         foreach ([route('projects.show', $project), route('news.show', 'adhd-poradnik')] as $url) {
             $html = $this->get($url)->assertOk()
