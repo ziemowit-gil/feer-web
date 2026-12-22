@@ -52,7 +52,7 @@
             'szkolenie' => ['label' => 'Szkolenie',    'icon' => 'fa-chalkboard-user', 'color' => 'bg-indigo-400'],
             'warsztat'  => ['label' => 'Warsztat',     'icon' => 'fa-screwdriver-wrench','color' => 'bg-amber-400'],
             'webinar'   => ['label' => 'Webinar',      'icon' => 'fa-video',           'color' => 'bg-blue-400'],
-            'wydarzenie'=> ['label' => 'Wydarzenie',   'icon' => 'fa-calendar-star',   'color' => 'bg-green-400'],
+            'wydarzenie'=> ['label' => 'Wydarzenie',   'icon' => 'fa-calendar-check',  'color' => 'bg-green-400'],
         ];
         $typeMax = $byType->max() ?: 1;
         @endphp

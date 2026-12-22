@@ -167,6 +167,23 @@ class Ready4itMeetupyTest extends TestCase
         $this->assertSame(0, MeetupRegistration::count());
     }
 
+    public function test_lista_wydarzen_w_panelu(): void
+    {
+        $this->meetup->registrations()->create(['name' => 'Ania', 'email' => 'ania@example.org', 'status' => 'confirmed', 'consented_at' => now()]);
+        $past = Event::create(['title' => 'Dawny meetup', 'slug' => 'dawny', 'lead' => 'x', 'type' => 'wydarzenie', 'mode' => 'zdalnie', 'starts_at' => now()->subMonth(), 'is_published' => true]);
+        $this->actingAs($this->admin());
+
+        $html = $this->get(route('admin.wydarzenia.index'))->assertOk()
+            ->assertSeeInOrder(['Nadchodzące', 'NextGenIT #10', 'Uczestnicy: 1 z 1', 'Zakończone', 'Dawny meetup'])->getContent();
+        // Formularz zbiorczy zamyka się przed listą, a pola wyboru są z nim połączone atrybutem form.
+        $bulk = substr($html, strpos($html, 'id="bulk-form"'));
+        $this->assertStringNotContainsString('<form', substr($bulk, 0, strpos($bulk, '</form>')));
+        $this->assertSame(2, substr_count($html, 'form="bulk-form"'));
+
+        $this->post(route('admin.wydarzenia.bulk'), ['action' => 'archive', 'ids' => [$past->id]])->assertRedirect();
+        $this->get(route('admin.wydarzenia.index', ['archived' => 1]))->assertOk()->assertSee('Archiwum')->assertSee('Dawny meetup')->assertSee('Przywróć');
+    }
+
     public function test_panel_wymaga_logowania(): void
     {
         $this->get(route('admin.meetupy.registrations', $this->event))->assertRedirect();

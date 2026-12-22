@@ -295,7 +295,7 @@ class Event extends Model implements HasMedia
             'szkolenie' => 'fa-chalkboard-user',
             'warsztat' => 'fa-screwdriver-wrench',
             'webinar' => 'fa-video',
-            'wydarzenie' => 'fa-calendar-star',
+            'wydarzenie' => 'fa-calendar-check',
         ][$this->type] ?? 'fa-calendar-day';
     }
 

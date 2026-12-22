@@ -87,6 +87,10 @@ class EventController extends Controller
         $events = Event::forCurrentSite()->when($showArchived,
             fn ($q) => $q->whereNotNull('archived_at'),
             fn ($q) => $q->whereNull('archived_at'))
+            ->withCount('instances')
+            // Moduł Ready4IT Meetupy: liczba potwierdzonych uczestników na liście.
+            ->when(\App\Support\Ready4it::meetupsActive(), fn ($q) => $q->with(['meetup' => fn ($m) => $m
+                ->withCount(['registrations as confirmed_count' => fn ($r) => $r->where('status', 'confirmed')])]))
             ->orderByDesc('starts_at')
             ->get();
 
