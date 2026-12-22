@@ -3805,6 +3805,11 @@ function start(config) {
             field('Liczba stron', num('pub_pages', '1', '10000')),
             field('ISBN', txt('pub_isbn', { maxlength: '20', placeholder: '978-83-…' })),
             field('Wersja łatwa do czytania (ETR): adres', txt('pub_etr_url', { placeholder: 'https://… albo /storage/…' })),
+            field('Lubimyczytać: adres książki', txt('pub_lubimyczytac_url', { maxlength: '500', placeholder: 'https://lubimyczytac.pl/ksiazka/…' }), 'Na karcie pojawi się przycisk do strony książki.'),
+            C.newsFilesUrl ? h('div', { class: 'be-field' },
+                h('span', { class: 'be-label' }, 'Karty pracy i powiązane materiały'),
+                h('a', { class: 'be-btn be-btn--secondary', href: C.newsFilesUrl }, icon('paperclip'), ' Dodaj lub usuń pliki'),
+                h('p', { class: 'be-help' }, 'Otwiera formularz wpisu. Najpierw zapisz zmiany.')) : null,
             checkbox('Publikacja bezpłatna', !!v.pub_free, (on) => change({ pub_free: on })),
             materialsAction,
         ];

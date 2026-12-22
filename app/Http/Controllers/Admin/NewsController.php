@@ -622,6 +622,7 @@ class NewsController extends Controller
             'type_data.pub_pages' => ['nullable', 'integer', 'between:1,10000'],
             'type_data.pub_isbn' => ['nullable', 'string', 'max:20', 'regex:/^[0-9Xx\- ]+$/'],
             'type_data.pub_etr_url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://\S+|/(?!/)\S*)$~i'],
+            'type_data.pub_lubimyczytac_url' => ['nullable', 'string', 'max:500', 'regex:~^https?://(www\.)?lubimyczytac\.pl/\S+$~i'],
             'type_data.pub_free' => ['nullable', 'boolean'],
         ], [
             'expires_at.required_if' => 'Komunikat musi mieć datę ważności — po niej trafi do archiwum.',
@@ -630,6 +631,7 @@ class NewsController extends Controller
             'type_data.score.required_if' => 'Wybierz ocenę dostępności (1–5).',
             'type_data.pub_authors.required_if' => 'Podaj autorkę, autora albo zespół autorski publikacji.',
             'type_data.pub_file_url.required_if' => 'Podaj adres pliku publikacji do pobrania.',
+            'type_data.pub_lubimyczytac_url.regex' => 'Podaj adres książki w serwisie lubimyczytac.pl (https://lubimyczytac.pl/…).',
             'type_data.pub_isbn.regex' => 'ISBN może zawierać tylko cyfry, X i myślniki.',
         ], [
             'expires_at' => 'ważny do',
@@ -686,6 +688,7 @@ class NewsController extends Controller
                 'pub_pages' => filled($td['pub_pages'] ?? null) ? (int) $td['pub_pages'] : null,
                 'pub_isbn' => trim((string) ($td['pub_isbn'] ?? '')),
                 'pub_etr_url' => trim((string) ($td['pub_etr_url'] ?? '')),
+                'pub_lubimyczytac_url' => trim((string) ($td['pub_lubimyczytac_url'] ?? '')),
                 'pub_free' => ! empty($td['pub_free']),
                 'pub_material_id' => $news?->type_data['pub_material_id'] ?? null,
             ], fn ($v) => $v !== null && $v !== '' && $v !== false),

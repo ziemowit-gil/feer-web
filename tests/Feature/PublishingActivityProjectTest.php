@@ -59,6 +59,32 @@ class PublishingActivityProjectTest extends TestCase
             ->assertSee('"@type":"Book"', false);
     }
 
+    public function test_karta_pokazuje_powiazane_materialy_i_lubimyczytac(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $project = $this->seeded();
+        $news = News::where('slug', 'adhd-poradnik')->firstOrFail();
+
+        $this->get(route('projects.show', $project))->assertOk()
+            ->assertDontSee('Karty pracy i powiązane materiały')->assertDontSee('Zobacz w Lubimyczytać');
+
+        $news->update(['type_data' => $news->type_data + ['pub_lubimyczytac_url' => 'https://lubimyczytac.pl/ksiazka/1/poradnik']]);
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $this->actingAs($admin)->post(route('admin.newsy.pliki.store', $news), [
+            'label' => 'Karta pracy: plan tygodnia',
+            'file' => \Illuminate\Http\UploadedFile::fake()->create('plan.pdf', 20, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+        auth()->logout();
+
+        foreach ([route('projects.show', $project), route('news.show', 'adhd-poradnik')] as $url) {
+            $html = $this->get($url)->assertOk()
+                ->assertSee('href="https://lubimyczytac.pl/ksiazka/1/poradnik"', false)
+                ->assertSeeInOrder(['Zobacz w Lubimyczytać', 'Karty pracy i powiązane materiały', 'Karta pracy: plan tygodnia'])
+                ->getContent();
+            $this->assertSame(1, substr_count($html, 'Karta pracy: plan tygodnia'), $url);
+        }
+    }
+
     public function test_seeder_ponownie_nie_nadpisuje_zmian_z_panelu(): void
     {
         $project = $this->seeded();

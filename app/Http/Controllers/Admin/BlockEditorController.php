@@ -645,6 +645,7 @@ class BlockEditorController extends Controller
                 'pub_pages' => ['nullable', 'integer', 'between:1,10000'],
                 'pub_isbn' => ['nullable', 'string', 'max:20', 'regex:/^[0-9Xx\- ]+$/'],
                 'pub_etr_url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://\S+|/(?!/)\S*)$~i'],
+                'pub_lubimyczytac_url' => ['nullable', 'string', 'max:500', 'regex:~^https?://(www\.)?lubimyczytac\.pl/\S+$~i'],
                 'pub_free' => ['nullable', 'boolean'],
             ];
         }
@@ -661,6 +662,7 @@ class BlockEditorController extends Controller
             'pub_file_url.regex' => 'Adres pliku: https://… albo /ścieżka.',
             'pub_cover.regex' => 'Adres okładki: https://… albo /ścieżka.',
             'pub_etr_url.regex' => 'Adres wersji ETR: https://… albo /ścieżka.',
+            'pub_lubimyczytac_url.regex' => 'Podaj adres książki w serwisie lubimyczytac.pl (https://lubimyczytac.pl/…).',
             'pub_isbn.regex' => 'ISBN może zawierać tylko cyfry, X i myślniki.',
             'parent_id.exists' => 'Wybrana strona nadrzędna nie istnieje.',
             'project_id.exists' => 'Wybrane działanie nie istnieje.',
@@ -736,6 +738,8 @@ class BlockEditorController extends Controller
                         'pub_pages' => filled($v['pub_pages'] ?? null) ? (int) $v['pub_pages'] : null,
                         'pub_isbn' => trim((string) ($v['pub_isbn'] ?? '')),
                         'pub_etr_url' => trim((string) ($v['pub_etr_url'] ?? '')),
+                        // Starszy skrypt edytora nie wysyła tego pola: zostaje zapisany adres.
+                        'pub_lubimyczytac_url' => trim((string) (array_key_exists('pub_lubimyczytac_url', $v) ? $v['pub_lubimyczytac_url'] : ($td['pub_lubimyczytac_url'] ?? ''))),
                         'pub_free' => (bool) ($v['pub_free'] ?? false),
                         'pub_material_id' => $td['pub_material_id'] ?? null,
                     ], fn ($x) => $x !== null && $x !== '' && $x !== false);
@@ -822,7 +826,7 @@ class BlockEditorController extends Controller
                 'important' => (bool) ($record->type_data['important'] ?? false),
                 'cta_label' => (string) ($record->type_data['cta_label'] ?? ''),
                 'cta_url' => (string) ($record->type_data['cta_url'] ?? ''),
-                ...collect(['pub_authors', 'pub_file_url', 'pub_file_label', 'pub_format', 'pub_cover', 'pub_cover_alt', 'pub_publisher', 'pub_isbn', 'pub_etr_url'])
+                ...collect(['pub_authors', 'pub_file_url', 'pub_file_label', 'pub_format', 'pub_cover', 'pub_cover_alt', 'pub_publisher', 'pub_isbn', 'pub_etr_url', 'pub_lubimyczytac_url'])
                     ->mapWithKeys(fn ($k) => [$k => (string) ($record->type_data[$k] ?? '')])->all(),
                 'pub_year' => $record->type_data['pub_year'] ?? null,
                 'pub_pages' => $record->type_data['pub_pages'] ?? null,
@@ -865,6 +869,7 @@ class BlockEditorController extends Controller
             'postTypes' => $record instanceof News
                 ? collect(SiteSetting::current()->availableOptions('news_post_types', News::POST_TYPES, $record->post_type))->map(fn ($o) => $o['label'])->all()
                 : [],
+            'newsFilesUrl' => $record instanceof News && $record->exists ? route('admin.newsy.edit', [$record, 'klasyczny' => 1]).'#pliki-do-pobrania' : null,
             'toMaterialsUrl' => $record instanceof News && $record->exists && SiteSetting::current()->isModuleEnabled('materials')
                 ? route('admin.newsy.do-materialow', $record) : null,
             'materialEditUrl' => $record instanceof News && ($mid = $record->type_data['pub_material_id'] ?? null) && \App\Models\EducationalMaterial::whereKey($mid)->exists()

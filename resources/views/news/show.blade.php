@@ -149,7 +149,7 @@
                 </a>
             </div>
 
-            @include('partials.attachments-list', ['attachments' => $news->attachments])
+            @include('partials.attachments-list', ['attachments' => $news->isPublication() ? collect() : $news->attachments])
         </div>
     </section>
     @endif

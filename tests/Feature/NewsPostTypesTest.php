@@ -135,11 +135,12 @@ class NewsPostTypesTest extends TestCase
             ->assertSessionHasErrors(['type_data.pub_authors', 'type_data.pub_file_url']);
 
         $this->actingAs($admin)->post(route('admin.newsy.store'), $base + ['type_data' => [
-            'pub_authors' => 'Alicja Bazan', 'pub_file_url' => 'javascript:alert(1)',
-        ]])->assertSessionHasErrors('type_data.pub_file_url');
+            'pub_authors' => 'Alicja Bazan', 'pub_file_url' => 'javascript:alert(1)', 'pub_lubimyczytac_url' => 'https://example.com/ksiazka/1',
+        ]])->assertSessionHasErrors(['type_data.pub_file_url', 'type_data.pub_lubimyczytac_url']);
 
         $this->actingAs($admin)->post(route('admin.newsy.store'), $base + ['type_data' => [
             'pub_authors' => ' Alicja Bazan ', 'pub_file_url' => '/storage/poradnik.pdf', 'pub_year' => '2026',
+            'pub_lubimyczytac_url' => 'https://lubimyczytac.pl/ksiazka/1/poradnik',
             'pub_isbn' => '978-83-985159-0-0', 'pub_free' => '1', 'tool_name' => 'śmieć',
         ]])->assertSessionHasNoErrors();
 
@@ -148,6 +149,7 @@ class NewsPostTypesTest extends TestCase
         $this->assertSame('Alicja Bazan', $n->type_data['pub_authors']);
         $this->assertSame(2026, $n->type_data['pub_year']);
         $this->assertTrue($n->type_data['pub_free']);
+        $this->assertSame('https://lubimyczytac.pl/ksiazka/1/poradnik', $n->type_data['pub_lubimyczytac_url']);
         $this->assertArrayNotHasKey('tool_name', $n->type_data);
     }
 
@@ -164,10 +166,12 @@ class NewsPostTypesTest extends TestCase
         $this->actingAs($admin)->putJson($url, ['title' => 'Poradnik', 'blocks' => [['type' => 'paragraph', 'attrs' => ['text' => 'x']]], 'settings' => [
             'is_published' => true, 'post_type' => 'publication', 'pub_authors' => 'Alicja Bazan',
             'pub_file_url' => '/storage/poradnik.pdf', 'pub_year' => 2026, 'pub_isbn' => '978-83-985159-0-0', 'pub_free' => true,
+            'pub_lubimyczytac_url' => 'https://lubimyczytac.pl/ksiazka/1/poradnik',
         ]])->assertOk();
 
         $td = $news->refresh()->type_data;
         $this->assertSame('publication', $news->post_type);
+        $this->assertSame('https://lubimyczytac.pl/ksiazka/1/poradnik', $td['pub_lubimyczytac_url']);
         $this->assertSame(['Alicja Bazan', '/storage/poradnik.pdf', 2026, true, 5], [$td['pub_authors'], $td['pub_file_url'], $td['pub_year'], $td['pub_free'], $td['pub_material_id']]);
     }
 

@@ -145,7 +145,7 @@
                     </ul>
                 @endif
 
-                @include('partials.attachments-list', ['attachments' => $news->attachments])
+                @include('partials.attachments-list', ['attachments' => $news->isPublication() ? collect() : $news->attachments])
 
                 {{-- Narzędzia artykułu jako ikonki na dole (etykiety dla czytników ekranu i podpowiedzi title) --}}
                 <div class="mt-10 flex flex-wrap items-center gap-2 print:hidden" aria-label="Opcje artykułu" role="group">

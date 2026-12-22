@@ -12,7 +12,7 @@
     @php
         // Sekcja z błędem walidacji (np. SEO) otwiera się po nieudanym zapisie.
         $tabFields = [
-            'ogolne' => ['title', 'slug', 'content', 'post_type', 'type_data.cta_url', 'type_data.tool_name', 'type_data.tool_url', 'type_data.score', 'type_data.tested_at', 'type_data.pub_authors', 'type_data.pub_file_url', 'type_data.pub_cover', 'type_data.pub_year', 'type_data.pub_pages', 'type_data.pub_isbn', 'type_data.pub_etr_url'],
+            'ogolne' => ['title', 'slug', 'content', 'post_type', 'type_data.cta_url', 'type_data.tool_name', 'type_data.tool_url', 'type_data.score', 'type_data.tested_at', 'type_data.pub_authors', 'type_data.pub_file_url', 'type_data.pub_cover', 'type_data.pub_year', 'type_data.pub_pages', 'type_data.pub_isbn', 'type_data.pub_etr_url', 'type_data.pub_lubimyczytac_url'],
             'obraz' => ['image', 'image_alt', 'article_layout', 'image_focal_x', 'image_focal_y', 'audience', 'accent_color'],
             'kategorie' => ['news_category_id', 'project_id', 'excerpt', 'tags'],
             'publikacja' => ['published_at', 'is_published', 'is_archived', 'expires_at', 'expiry_action'],
@@ -324,6 +324,12 @@
                             <input type="text" id="td_pub_etr_url" name="type_data[pub_etr_url]" value="{{ $td['pub_etr_url'] ?? '' }}" placeholder="https://… albo /storage/…" class="{{ $inp }}">
                             @error('type_data.pub_etr_url') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                         </div>
+                        <div class="sm:col-span-2">
+                            <label for="td_pub_lubimyczytac_url" class="{{ $lbl }}">Lubimyczytać: adres książki <span class="font-normal text-muted">(opcjonalnie)</span></label>
+                            <input type="url" id="td_pub_lubimyczytac_url" name="type_data[pub_lubimyczytac_url]" value="{{ $td['pub_lubimyczytac_url'] ?? '' }}" placeholder="https://lubimyczytac.pl/ksiazka/…" class="{{ $inp }}">
+                            @error('type_data.pub_lubimyczytac_url') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <p class="text-sm text-ink sm:col-span-2">Karty pracy i powiązane materiały {{ $news->exists ? 'dodasz niżej, w sekcji „Pliki do pobrania”' : 'dodasz po zapisaniu wpisu, w sekcji „Pliki do pobrania”' }}. Pokażą się na karcie publikacji.</p>
                         <label class="flex items-center gap-2 text-sm font-bold text-ink sm:col-span-2">
                             <input type="hidden" name="type_data[pub_free]" value="0">
                             <input type="checkbox" name="type_data[pub_free]" value="1" @checked(! empty($td['pub_free'])) class="rounded border-gray-500 text-brand-dark focus:ring-brand-dark">
@@ -1071,7 +1077,7 @@
                 </div>
             </details>
             @include('admin.partials.pjm-section', ['model' => $news, 'type' => 'news'])
-            <details class="pe-section rounded-md bg-white" data-pe-section="pliki">
+            <details id="pliki-do-pobrania" class="pe-section rounded-md bg-white" data-pe-section="pliki">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
                     <span>Pliki do pobrania @if ($news->attachments->isNotEmpty())<span class="font-normal text-muted">({{ $news->attachments->count() }})</span>@endif</span>
                     <i class="fa-solid fa-chevron-down text-sm text-muted transition-transform" aria-hidden="true"></i>
@@ -1091,6 +1097,10 @@
         (function () {
             // Zwijane sekcje (SEO, ETR, pliki): przy błędzie walidacji sekcja z błędem otwiera się sama.
             const hasErrors = @json($errors->any());
+            if (location.hash === '#pliki-do-pobrania') {
+                const files = document.getElementById('pliki-do-pobrania');
+                if (files) { files.open = true; files.scrollIntoView(); }
+            }
             document.querySelectorAll('.pe-section').forEach(function (section) {
                 if (hasErrors && section.querySelector('p.text-red-600, p.text-red-700')) section.open = true;
             });

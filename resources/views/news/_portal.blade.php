@@ -125,7 +125,7 @@
                     </p>
                 @endif
 
-                @include('partials.attachments-list', ['attachments' => $news->attachments])
+                @include('partials.attachments-list', ['attachments' => $news->isPublication() ? collect() : $news->attachments])
 
                 <div class="mt-8 flex flex-wrap gap-2 print:hidden" role="group" aria-label="Opcje artykułu">
                     <button type="button" x-show="supported" x-cloak @click="play()" :aria-pressed="playing.toString()"

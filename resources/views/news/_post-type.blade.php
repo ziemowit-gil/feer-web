@@ -161,6 +161,7 @@
             'datePublished' => isset($td['pub_year']) ? (string) $td['pub_year'] : null,
             'image' => $coverUrl ? url($coverUrl) : null,
             'url' => $fileUrl ? url($fileUrl) : null,
+            'sameAs' => \App\Models\FormDefinition::safeUrl($td['pub_lubimyczytac_url'] ?? null),
             'bookFormat' => 'https://schema.org/EBook',
             'isAccessibleForFree' => ! empty($td['pub_free']) ?: null,
             'inLanguage' => 'pl',
