@@ -107,7 +107,7 @@
     @endif
 
     @if ($newsletterForm)
-        <div class="r4-news r4-soft"><div class="r4-wrap"><x-newsletter-widget :form="$newsletterForm" source="widget_home" /></div></div>
+        <x-newsletter-widget :form="$newsletterForm" style="band" source="widget_home" />
     @endif
 
     <section class="r4-contact r4-section" aria-labelledby="r4-contact-title">

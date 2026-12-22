@@ -163,6 +163,15 @@ class Ready4itDemoSeeder extends Seeder
         }
         Coordinator::updateOrCreate(['email' => 'urszula@fundacjaready4it.pl'], ['site_id' => $site->id, 'name' => 'Urszula Zemlińska-Sikora', 'person_page_id' => $person->id, 'order' => 1]);
 
+        if (class_exists(\Modules\Newsletter\Models\NewsletterForm::class) && \Illuminate\Support\Facades\Schema::hasTable('newsletter_forms')) {
+            \Modules\Newsletter\Models\NewsletterForm::defaultFor($site->id)?->update([
+                'name' => 'Newsletter NextGenIT', 'eyebrow' => null, 'heading' => 'Dowiedz się o meetupie pierwszy',
+                'lead' => 'Napiszemy, gdy ogłosimy kolejne spotkanie i ruszą zapisy.', 'benefits' => [], 'faq' => [],
+                'ask_name' => false, 'show_topics' => false, 'button_label' => 'Zapisz się',
+                'consent_text' => 'Chcę otrzymywać newsletter Fundacji Ready4IT z informacjami o kolejnych meetupach i inicjatywach. Zgodę mogę wycofać w każdej chwili.',
+            ]);
+        }
+
         NavItem::query()->where('site_id', $site->id)->whereIn('location', ['main', 'footer'])->delete();
         $nav = fn (string $label, string $url, int $order, array $extra = []) => NavItem::create($extra + ['site_id' => $site->id, 'label' => $label, 'url' => $url, 'type' => 'link', 'location' => 'main', 'is_active' => true, 'order' => $order]);
         $projects = $nav('Projekty', '/dzialania', 1, ['type' => 'dropdown']);

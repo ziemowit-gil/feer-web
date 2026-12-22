@@ -34,6 +34,7 @@ class SignupWidget extends Component
 
     public function render(): View
     {
-        return view('newsletter::components.signup-widget');
+        // Szablon „ready4it” ma własny układ formularza; pola, zgoda i potwierdzenie zostają te same.
+        return view(SiteSetting::current()->site_template === 'ready4it' ? 'templates.ready4it.partials.newsletter' : 'newsletter::components.signup-widget');
     }
 }
