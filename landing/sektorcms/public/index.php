@@ -236,6 +236,22 @@ $field = fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" ar
         </div>
     </section>
 
+    <section class="section dark" id="kto" aria-labelledby="h-kto">
+        <div class="wrap who">
+            <div class="who-photo"><img src="/img/ziemowit-gil.webp" alt="Ziemowit Gil, uśmiechnięty mężczyzna w jasnoniebieskiej koszuli" width="419" height="535" loading="lazy"></div>
+            <div>
+                <h2 id="h-kto">Kto za tym stoi</h2>
+                <p class="who-name"><strong>Ziemowit Gil</strong>główny programista SektorCMS i&nbsp;prezes Fundacji FEER</p>
+                <div class="text">
+                    <p>Jest tyfloinformatykiem i&nbsp;edukatorem, sam też jest osobą z&nbsp;niepełnosprawnościami. Od ponad 7&nbsp;lat uczy bezwzrokowej obsługi komputera i&nbsp;programowania, więc na co dzień pracuje z&nbsp;ludźmi, którzy korzystają z&nbsp;internetu z&nbsp;czytnikiem ekranu.</p>
+                    <h3>Dlaczego napisał własny CMS?</h3>
+                    <p>Miał dość ciągłych aktualizacji wtyczek, płatnych dodatków i&nbsp;motywów, które trzeba łatać, żeby były dostępne. Chciał systemu, w&nbsp;którym organizacja sama poprowadzi stronę, a&nbsp;dostępność jest w&nbsp;niej od pierwszego dnia.</p>
+                </div>
+                <p class="more"><a href="https://www.linkedin.com/in/zgil/">Ziemowit Gil na LinkedInie</a></p>
+            </div>
+        </div>
+    </section>
+
     <section class="section soft" id="funkcje" aria-labelledby="h-funkcje">
         <div class="wrap">
             <h2 id="h-funkcje">Co jest w środku</h2>

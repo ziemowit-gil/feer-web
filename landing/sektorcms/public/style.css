@@ -69,6 +69,13 @@ main:focus, [data-focus]:focus { outline: none; }
 .cols li { position: relative; padding-left: 2rem; font-size: 1.1rem; }
 .cols li::before { content: "✓"; position: absolute; left: 0; font-weight: 800; color: var(--link); }
 
+.who { display: grid; gap: 2.5rem; align-items: center; }
+.who-photo { max-width: 24rem; padding: 2rem 0 0; border-radius: 2rem; background: var(--orange); overflow: hidden; }
+.who-photo img { width: 100%; }
+.who-name { margin: 1.5rem 0; font-size: 1.15rem; color: var(--sky); }
+.who-name strong { display: block; font-size: 1.6rem; line-height: 1.3; font-weight: 800; color: #fff; }
+.who h3 { margin-top: .5rem; font-size: 1.5rem; line-height: 1.2; }
+
 .index { display: grid; gap: 4rem; margin-top: 2.5rem; align-items: start; }
 .index summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: .8rem; cursor: pointer; list-style: none; }
 .index summary::-webkit-details-marker { display: none; }
@@ -132,6 +139,7 @@ div.error { margin: 0 0 1.25rem; padding: 1rem; border-radius: .75rem; backgroun
     .wrap { padding-inline: 2rem; }
     .menu { display: block; }
     .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 4rem; }
+    .who { grid-template-columns: 24rem minmax(0, 1fr); gap: 5rem; }
     .two { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5rem; }
     .index { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
     .js .index .inline { display: none; }
