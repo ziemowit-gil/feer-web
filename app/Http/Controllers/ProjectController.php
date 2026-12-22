@@ -29,6 +29,14 @@ class ProjectController extends Controller
             return view('templates.federation.projects-index', compact('categories', 'hasArchive'));
         }
 
+        // Szablon „ready4it”: szerokie wiersze z grafiką projektu, bez podziału na kategorie.
+        if (SiteSetting::current()->site_template === 'ready4it') {
+            $projects = Project::forCurrentSite()->where('is_published', true)->where('is_completed', false)->whereNull('parent_id')
+                ->orderBy('order')->orderBy('title')->get();
+
+            return view('templates.ready4it.projects-index', compact('projects', 'hasArchive'));
+        }
+
         // Szablon „pietrus”: karty działań najwyższego poziomu (bez podziału na kategorie), jak lista aktualności.
         if (SiteSetting::current()->site_template === 'pietrus') {
             $projects = Project::forCurrentSite()->where('is_published', true)->where('is_completed', false)->whereNull('parent_id')
@@ -132,6 +140,11 @@ class ProjectController extends Controller
 
         if (SiteSetting::current()->site_template === 'pietrus') {
             return view('templates.pietrus.projects-show', compact('project'));
+        }
+
+        // Szablon „ready4it”: własna strona projektu; cennik i lista publikacji zostają we wspólnym widoku.
+        if (SiteSetting::current()->site_template === 'ready4it' && ! $project->is_paid && ! $project->isPaidOffer() && ! $project->isPublishing()) {
+            return view('templates.ready4it.projects-show', compact('project'));
         }
 
         return view('projects.show', compact('project', 'brandColor'));

@@ -35,7 +35,7 @@
             </div>
             <div class="r4-hero-media">
                 @if ($event->coverUrl())
-                    <img src="{{ $event->coverUrl() }}" alt="" style="aspect-ratio:16/9" fetchpriority="high">
+                    <img src="{{ $event->coverUrl() }}" alt="" style="aspect-ratio:auto" fetchpriority="high">
                     <span class="r4-ring" aria-hidden="true"></span>
                 @else
                     <div class="r4-orbit" aria-hidden="true" style="max-width:27rem">

@@ -12,18 +12,24 @@ use App\Models\Partner;
 use App\Models\Project;
 use App\Models\SiteSetting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Treść demo szablonu „ready4it”: teksty i dane z publicznej strony fundacjaready4it.pl (22.12.2026).
- * Zdjęcia i logotypy nie są w repozytorium: gdy pliki leżą w storage/app/import-ready4it, zostaną dołączone.
+ * Zdjęcia i logotypy (pobrane ze strony fundacji za zgodą użytkownika) nie są w repozytorium: gdy pliki leżą w storage/app/import-ready4it, zostaną dołączone.
  * Nadchodzący termin jest przykładowy i tak podpisany.
  */
 class Ready4itDemoSeeder extends Seeder
 {
-    private function attach($model, string $file, string $collection = 'image'): void
+    /** Plik z storage/app/import-ready4it o podanej nazwie, z dowolnym rozszerzeniem graficznym. */
+    private function file(string $name): ?string
     {
-        $path = storage_path('app/import-ready4it/'.$file);
-        if (is_file($path)) {
+        return glob(storage_path('app/import-ready4it/'.$name.'.{png,jpg,webp}'), GLOB_BRACE)[0] ?? null;
+    }
+
+    private function attach($model, string $name, string $collection = 'image'): void
+    {
+        if ($path = $this->file($name)) {
             $model->clearMediaCollection($collection);
             $model->addMedia($path)->preservingOriginal()->toMediaCollection($collection);
         }
@@ -52,7 +58,7 @@ class Ready4itDemoSeeder extends Seeder
             'tiktok_url' => 'https://www.tiktok.com/@nextgenit48',
             'allow_indexing' => false,
         ])->save();
-        $this->attach($site, 'logo.png', 'logo');
+        $this->attach($site, 'logo', 'logo');
 
         $page = fn (string $title, string $slug, string $content, array $extra = []) => Page::updateOrCreate(
             ['slug' => $slug],
@@ -79,22 +85,22 @@ class Ready4itDemoSeeder extends Seeder
             'text' => 'Budujemy pomosty między młodymi talentami a technologicznym biznesem. Dajemy praktyczną wiedzę i kontakty, których często brakuje w szkolnych ławkach.',
             'button_label' => 'Zobacz projekty', 'button_url' => '#projekty', 'button2_label' => 'Najbliższe spotkania', 'button2_url' => '#wydarzenia',
             'image_alt' => 'Zespół Fundacji Ready4IT']);
-        $this->attach($slide, 'hero.jpg');
+        $this->attach($slide, 'hero');
 
         $category = Category::firstOrCreate(['slug' => 'projekty'], ['name' => 'Projekty']);
         foreach ([
-            ['NextGenIT meetups', 'nextgenit', '#13214d', 'Krakowskie meetupy dla uczniów szkół średnich i studentów kierunków informatycznych. Praktyka, trendy z branży i ludzie, których warto poznać.',
+            ['NextGenIT meetups', 'nextgenit', '#071c42', 'Krakowskie meetupy dla uczniów szkół średnich i studentów kierunków informatycznych. Praktyka, trendy z branży i ludzie, których warto poznać.',
                 '<p>NextGenIT to społeczność i cykl krakowskich meetupów dla uczniów szkół średnich oraz studentów. Łączymy młodych pasjonatów technologii, którzy szukają pomysłu na wejście do świata IT i chcą poznać ludzi o podobnych zajawkach.</p><p>Spotkania to prelekcje i warsztaty prowadzone przez ekspertów, luźna atmosfera, autentyczne historie z projektów i czas na swobodny networking. Spotykamy się w biurach zaprzyjaźnionych firm technologicznych.</p>'],
             ['NextGenIT LIVE', 'nextgenit-live', '#d9d6ff', 'Meetupy NextGenIT online. Rozmowy z ekspertami, sesje Q&A i warsztaty w grupach, z dowolnego miejsca.',
                 '<p>Cyfrowa odsłona meetupów NextGenIT dla uczniów i studentów IT. Stawiamy na bezpośredni dialog z ekspertami oraz interakcję: od sesji Q&amp;A po warsztaty w grupach.</p>'],
-            ['AGILE pod Wawelem', 'agile-pod-wawelem', '#320f8a', 'Meetupy dla Scrum Masterów, Product Ownerów, managerów i wszystkich, którzy pracują zwinnie.',
+            ['AGILE pod Wawelem', 'agile-pod-wawelem', '#310784', 'Meetupy dla Scrum Masterów, Product Ownerów, managerów i wszystkich, którzy pracują zwinnie.',
                 '<p>AGILE pod Wawelem to społeczność i cykl meetupów w Krakowie, który łączy ludzi pracujących ze zwinnymi metodami, od początkujących po doświadczonych praktyków.</p><p>Nasze spotkania to konkretne case studies, praktyczne wskazówki i otwarte dyskusje o tym, co działa, a co nie. Spotykamy się średnio co 3–4 tygodnie.</p>'],
             ['AGILE przez Weekend', 'agile-przez-weekend', '#ff6a1f', 'Dwudniowa konferencja ekipy APW: trzy części, dużo networkingu i jeszcze więcej merytoryki. Pierwsza edycja odbyła się w październiku 2025 roku.',
                 '<p>AGILE przez Weekend to konferencja organizowana przez ekipę AGILE pod Wawelem. Dwa dni, trzy części, dużo networkingu. Pierwsza edycja odbyła się w październiku 2025 roku.</p>'],
         ] as $i => [$title, $slug, $color, $excerpt, $content]) {
             $project = Project::updateOrCreate(['slug' => $slug], ['site_id' => $site->id, 'category_id' => $category->id, 'title' => $title, 'excerpt' => $excerpt,
                 'content' => $content, 'accent_color' => $color, 'is_published' => true, 'show_on_home' => true, 'is_completed' => false, 'order' => $i + 1]);
-            $this->attach($project, $slug.'.png');
+            $this->attach($project, $slug);
         }
 
         $pega = Event::updateOrCreate(['slug' => 'nextgenit-9-pega'], [
@@ -128,7 +134,7 @@ class Ready4itDemoSeeder extends Seeder
             'starts_at' => '2026-12-01 17:30', 'ends_at' => '2026-12-01 21:30', 'location' => 'Biuro PEGA, ul. Puszkarska 7H, Kraków',
             'price_info' => 'Bezpłatnie, wymagana rejestracja', 'registration_cta_label' => 'Zapisz się', 'contact_email' => 'info@fundacjaready4it.pl',
         ]);
-        $this->attach($pega, 'nextgenit-9.png', 'cover');
+        $this->attach($pega, 'nextgenit-9', 'cover');
         $pega->faqs()->delete();
         $pega->faqs()->create(['question' => 'Czy obowiązuje dress code?', 'answer' => 'Nie. Przyjdź tak, jak czujesz się komfortowo. To meetup, nie gala.', 'order' => 1]);
 
@@ -146,10 +152,15 @@ class Ready4itDemoSeeder extends Seeder
             'zsl' => 'Zespół Szkół Łączności w Krakowie', 'xxxi-lo' => 'XXXI LO w Krakowie', 'start-your-future' => 'Start Your Future', 'zse1' => 'Zespół Szkół Elektrycznych nr 1 w Krakowie',
         ] as $file => $name) {
             $partner = Partner::create(['site_id' => $site->id, 'name' => $name, 'order' => Partner::query()->count() + 1]);
-            $this->attach($partner, 'partner-'.$file.'.png', 'logo');
+            $this->attach($partner, 'partner-'.$file, 'logo');
         }
 
         $person = $page('Urszula Zemlińska-Sikora', 'urszula-zemlinska-sikora', '', ['type' => 'about_person', 'person_role' => 'Prezes Ready4IT', 'person_email' => 'urszula@fundacjaready4it.pl']);
+        if ($photo = $this->file('prezes')) {
+            $target = 'ready4it/'.basename($photo);
+            Storage::disk('public')->put($target, file_get_contents($photo));
+            $person->update(['content_image' => '/storage/'.$target, 'content_image_alt' => 'Urszula Zemlińska-Sikora']);
+        }
         Coordinator::updateOrCreate(['email' => 'urszula@fundacjaready4it.pl'], ['site_id' => $site->id, 'name' => 'Urszula Zemlińska-Sikora', 'person_page_id' => $person->id, 'order' => 1]);
 
         NavItem::query()->where('site_id', $site->id)->whereIn('location', ['main', 'footer'])->delete();

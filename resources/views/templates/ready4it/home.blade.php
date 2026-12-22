@@ -49,22 +49,7 @@
         <section id="projekty" class="r4-section" aria-labelledby="r4-projects-title">
             <div class="r4-wrap">
                 <h2 id="r4-projects-title" class="r4-title">Nasze projekty</h2>
-                <div class="r4-projects">
-                    @foreach ($projects as $project)
-                        @php $r4Pal = \App\Support\Color::button(\App\Support\Color::isValid($project->accent_color) ? $project->accent_color : ['#13214d', '#ff6a1f', '#3b1a8f', '#c8ffe9'][$loop->index % 4]); @endphp
-                        <article class="r4-project" style="background: {{ $r4Pal['bg'] }}; color: {{ $r4Pal['text'] }}">
-                            <span class="r4-ring r4-ring-mono" aria-hidden="true"></span>
-                            @if ($project->image_url)
-                                <img class="r4-project-img" src="{{ $project->image_url }}" alt="{{ $project->image_alt }}" loading="lazy">
-                            @endif
-                            <div class="r4-project-body">
-                                <h3><a href="{{ route('projects.show', $project) }}">{{ $project->title }}</a></h3>
-                                @if ($project->excerpt)<p>{{ $project->excerpt }}</p>@endif
-                                <span class="r4-more" aria-hidden="true">Poznaj projekt <i class="fa-solid fa-arrow-right"></i></span>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
+                @include('templates.ready4it.partials.projects')
             </div>
         </section>
     @endif

@@ -62,7 +62,6 @@
     .r4-ring { position: absolute; border-radius: 50%; aspect-ratio: 1; pointer-events: none;
         background: conic-gradient(from var(--r4-from, 20deg), var(--r4-mint) 0 38%, transparent 38% 42%, var(--r4-pink) 42% 74%, transparent 74% 78%, var(--r4-orange) 78% 96%, transparent 96%);
         -webkit-mask: radial-gradient(farthest-side, transparent 73%, #000 73.4%); mask: radial-gradient(farthest-side, transparent 73%, #000 73.4%); }
-    .r4-ring-mono { background: conic-gradient(from 20deg, currentColor 0 38%, transparent 38% 42%, currentColor 42% 74%, transparent 74% 78%, currentColor 78% 96%, transparent 96%); }
 
     /* Hero */
     .r4-hero { background: var(--r4-night); color: #fff; overflow: hidden; }
@@ -94,29 +93,74 @@
     .r4-next-go { margin-left: auto; display: inline-flex; gap: .6rem; align-items: center; font-weight: 700; }
     .r4-scope .r4-next:focus-visible { outline-color: var(--r4-night); outline-offset: -5px; }
 
-    /* Projekty: mozaika 7/5 i 5/7, każda karta w kolorze projektu */
-    .r4-projects { display: grid; gap: 1.25rem; margin-top: 3rem; }
-    .r4-project { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 22rem; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--r4-radius); }
-    @media (min-width: 860px) {
-        .r4-projects { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-        .r4-project { grid-column: span 5; min-height: 27rem; }
-        .r4-project:nth-child(4n+1), .r4-project:nth-child(4n) { grid-column: span 7; }
-        .r4-project:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    /* Grafika projektu: kwadrat w kolorze projektu */
+    .r4-strip-art, .r4-index-art { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--r4-radius); }
+    .r4-strip-art img, .r4-index-art img { width: 100%; height: 100%; object-fit: cover; }
+    :is(.r4-strip-art, .r4-index-art) .r4-ring { inset: 14%; }
+
+    /* Projekty na stronie głównej: spis nazw i grafika otwartego */
+    .r4-index { display: grid; gap: 4rem; margin-top: 2.5rem; align-items: start; }
+    .r4-index-item + .r4-index-item { margin-top: .25rem; }
+    .r4-index-item summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: .9rem; cursor: pointer; list-style: none; color: var(--r4-muted); transition: color .15s; }
+    .r4-index-item summary::-webkit-details-marker { display: none; }
+    .r4-index-item[open] summary, .r4-index-item summary:hover { color: var(--r4-ink); }
+    #main-content .r4-index-item h3 { font-size: clamp(1.85rem, 4.3vw, 3.6rem); line-height: 1.05; font-weight: 800; letter-spacing: -.035em; color: inherit; }
+    .r4-index-item summary i { font-size: 1.4rem; color: var(--r4-rust); transition: transform .2s; }
+    .r4-index-item[open] summary i { transform: rotate(45deg); }
+    .r4-index-body { padding-block: .25rem 2rem; }
+    .r4-index-body p { max-width: 34rem; font-size: 1.15rem; line-height: 1.6; }
+    .r4-index-body .r4-btn { margin-top: 1.4rem; }
+    .r4-index-inline { width: 100%; max-width: 24rem; aspect-ratio: 1; object-fit: cover; border-radius: 1.25rem; margin-bottom: 1.25rem; }
+    .r4-index-stage { display: none; }
+    @media (min-width: 960px) {
+        .r4-index { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+        .r4-index-inline { display: none; }
+        .r4-index-stage { display: grid; position: sticky; top: 6.5rem; }
+        .r4-index-art { grid-area: 1 / 1; opacity: 0; transition: opacity .35s; }
+        .r4-index-art.is-on { opacity: 1; }
     }
-    .r4-project .r4-ring { z-index: -1; width: min(24rem, 80%); right: -5.5rem; top: -7rem; opacity: .2; transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
-    .r4-project-img { width: 7rem; height: 7rem; object-fit: cover; border-radius: 1rem; }
-    .r4-project-body { margin-top: auto; padding-top: 3rem; max-width: 36rem; }
-    #main-content .r4-project h3 { font-size: clamp(1.75rem, 3.1vw, 2.7rem); line-height: 1.05; font-weight: 800; color: inherit; }
-    .r4-project h3 a { color: inherit; text-decoration: none; }
-    .r4-project h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r4-radius); }
-    .r4-project h3 a:focus-visible { outline: 0; }
-    .r4-project:has(a:focus-visible) { outline: 3px solid var(--r4-rust); outline-offset: 4px; }
-    .r4-project p { margin-top: .9rem; line-height: 1.6; font-size: 1.05rem; }
+    @media (prefers-reduced-motion: reduce) { .r4-index-art, .r4-index-item summary i { transition: none; } }
+
+    /* Lista projektów: szerokie wiersze, grafika na zmianę po lewej i po prawej */
+    .r4-title-xl { font-size: clamp(2.8rem, 7vw, 6rem); font-weight: 800; letter-spacing: -.04em; }
+    .r4-strip { position: relative; display: grid; gap: 1.75rem; align-items: center; margin-top: clamp(3rem, 6vw, 5.5rem); }
+    @media (min-width: 860px) { .r4-strip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 6rem); } .r4-strip:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .r4-strip:nth-of-type(even) .r4-strip-art { order: 2; } }
+    #main-content .r4-strip h2 { font-size: clamp(2rem, 4.4vw, 3.8rem); line-height: 1; font-weight: 800; letter-spacing: -.035em; color: var(--r4-ink); }
+    .r4-strip h2 a { color: inherit; text-decoration: none; }
+    .r4-strip h2 a::after { content: ""; position: absolute; inset: 0; }
+    .r4-strip:hover h2 { color: var(--r4-rust); }
+    .r4-strip p { margin-top: 1.25rem; max-width: 36rem; font-size: 1.15rem; line-height: 1.65; }
+    .r4-strip .r4-more { color: var(--r4-rust); }
+
+    /* Strona projektu */
+    .r4-proj-head { display: grid; gap: 2.5rem; align-items: center; padding-block: clamp(2.5rem, 6vw, 5rem); }
+    @media (min-width: 900px) { .r4-proj-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(3rem, 6vw, 6rem); } }
+    #main-content .r4-proj-head h1 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); line-height: .98; font-weight: 800; letter-spacing: -.04em; color: var(--r4-ink); }
+    .r4-proj-lead { margin-top: 1.5rem; max-width: 38rem; font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.5; }
+    .r4-proj-head .r4-btn:not(.r4-btn-night):hover { background: var(--r4-night); color: #fff; }
+    .r4-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.5rem 2.5rem; padding-bottom: 3rem; }
+    :is(.r4-keys, .r4-metrics) dt { color: var(--r4-muted); } .r4-keys dd { font-size: 1.15rem; font-weight: 700; color: var(--r4-ink); }
+    .r4-rows { padding-block: 1rem clamp(4rem, 8vw, 7rem); display: grid; gap: clamp(3.5rem, 7vw, 6rem); }
+    .r4-row { display: grid; gap: 1.25rem; }
+    @media (min-width: 900px) { .r4-row { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem; } .r4-row > h2 { position: sticky; top: 6.5rem; align-self: start; } }
+    #main-content .r4-row > h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.1; font-weight: 750; color: var(--r4-ink); overflow-wrap: break-word; }
+    .r4-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 2rem; } .r4-metrics > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    .r4-metrics dd { font-size: clamp(2.8rem, 5vw, 4.4rem); line-height: 1; font-weight: 800; font-stretch: 118%; letter-spacing: -.04em; color: var(--r4-ink); }
+    .r4-pairs { display: grid; gap: 1.5rem; } .r4-pairs > * { display: grid; gap: .25rem 2rem; line-height: 1.6; }
+    @media (min-width: 640px) { .r4-pairs > * { grid-template-columns: 14rem minmax(0, 1fr); } }
+    .r4-pairs :is(dt, strong) { font-weight: 700; color: var(--r4-ink); }
+    .r4-quotes { display: grid; gap: 2.5rem; } .r4-quotes p { font-size: clamp(1.3rem, 2.2vw, 1.8rem); line-height: 1.35; font-weight: 600; color: var(--r4-ink); } .r4-quotes footer { margin-top: .75rem; color: var(--r4-muted); }
+    .r4-linklist { display: grid; gap: .5rem; } .r4-linklist a { display: inline-flex; gap: .75rem; align-items: center; min-height: 2.75rem; font-size: 1.25rem; font-weight: 700; color: var(--r4-ink); text-decoration: none; }
+    .r4-linklist a:hover { color: var(--r4-rust); text-decoration: underline; text-underline-offset: 5px; }
+    .r4-nextproj { display: block; background: var(--r4-soft); color: var(--r4-ink); text-decoration: none; transition: background-color .15s, color .15s; }
+    .r4-nextproj:hover { background: var(--r4-orange); color: var(--r4-night); }
+    .r4-nextproj .r4-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; padding-block: clamp(2.5rem, 5vw, 4rem); }
+    .r4-nextproj .r4-wrap > span { width: 100%; font-weight: 600; } .r4-nextproj strong { font-size: clamp(1.9rem, 5vw, 4rem); line-height: 1; font-weight: 800; font-stretch: 112%; letter-spacing: -.035em; } .r4-nextproj i { font-size: 2rem; margin-left: auto; }
+    .r4-scope .r4-nextproj:focus-visible { outline-offset: -5px; }
     .r4-more { display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.4rem; font-weight: 700; }
     .r4-more i, .r4-next-go i, .r4-join i { transition: transform .2s; }
-    .r4-project:hover .r4-more i, .r4-next:hover i, .r4-join a:hover i { transform: translateX(.35rem); }
-    @media (prefers-reduced-motion: no-preference) { .r4-project:hover .r4-ring { transform: rotate(70deg); } }
-    @media (prefers-reduced-motion: reduce) { .r4-more i, .r4-next-go i, .r4-join i, .r4-project .r4-ring { transition: none; } }
+    .r4-strip:hover .r4-more i, .r4-next:hover i, .r4-join a:hover i { transform: translateX(.35rem); }
+    @media (prefers-reduced-motion: reduce) { .r4-more i, .r4-next-go i, .r4-join i { transition: none; } }
 
     /* Wydarzenia: lista i kalendarz */
     .r4-agenda { display: grid; gap: 2.5rem; margin-top: 2.75rem; }
@@ -225,6 +269,9 @@
     .r4-footer-bottom ul { display: flex !important; flex-wrap: wrap; gap: .25rem 1.5rem !important; } .r4-footer-bottom button { cursor: pointer; padding-block: .25rem; }
     .r4-footer-bottom p { width: 100%; }
 }
+/* Poza warstwą: app.css ustawia krój nagłówków bez warstwy (h1–h6 → --font-heading). */
+:root { --font-heading: 'Mona Sans', ui-sans-serif, system-ui, sans-serif; }
+h1, h2, h3, h4 { font-family: 'Mona Sans', ui-sans-serif, system-ui, sans-serif; }
 /* Poza warstwą: wspólne partiale mają klasy Tailwinda (uppercase, font-bold, ramki) z warstwy utilities. */
 .r4-nav a, .r4-nav button, .r4-mobile nav a, .r4-mobile nav button { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
 .r4-nav > ul { gap: 1.5rem !important; }

@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\HeroSlide;
+use App\Models\Category;
 use App\Models\Page;
+use App\Models\Project;
 use App\Models\SiteSetting;
 use App\Support\Ready4it;
 use Database\Seeders\Ready4itDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Szablon „ready4it”: rejestracja, strona główna, lista wydarzeń z kalendarzem i strona wydarzenia. */
@@ -19,6 +22,9 @@ class TemplateReady4itTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Storage::fake('public');
+        // Ustawienia witryny są trzymane w pamięci klasy, więc trzeba je wyczyścić między testami.
+        \Closure::bind(function () { static::$cached = null; }, null, SiteSetting::class)();
         SiteSetting::current()->forceFill(['site_template' => 'ready4it', 'site_name' => 'Fundacja Ready4IT'])->save();
     }
 
@@ -79,6 +85,32 @@ class TemplateReady4itTest extends TestCase
         $this->event(['starts_at' => now()->subWeek()]);
 
         $this->get('/wydarzenia/nextgenit-10')->assertOk()->assertSee('To wydarzenie już się odbyło')->assertDontSee('>Zapisz się<', false);
+    }
+
+    private function project(array $extra = []): Project
+    {
+        $category = Category::firstOrCreate(['slug' => 'projekty'], ['name' => 'Projekty']);
+
+        return Project::create($extra + ['category_id' => $category->id, 'title' => 'NextGenIT', 'slug' => 'nextgenit', 'excerpt' => 'Meetupy dla uczniów.', 'content' => '<p>Praktyka i ludzie.</p>',
+            'is_published' => true, 'is_completed' => false, 'order' => 1]);
+    }
+
+    public function test_projekty_maja_wlasny_widok(): void
+    {
+        SiteSetting::current()->forceFill(['projects_extras_enabled' => true, 'projects_stages_enabled' => true, 'projects_team_funding_enabled' => true])->save();
+        $this->project([
+            'metrics' => [['value' => '9', 'label' => 'spotkań']], 'faq' => [['q' => 'Ile to kosztuje?', 'a' => 'Nic.']],
+            'stages' => [['title' => 'Start', 'state' => 'done', 'from' => '2026-01-10']], 'team' => [['name' => 'Jan Test', 'role' => 'Prowadzenie']],
+            'testimonials' => [['text' => 'Polecam', 'author' => 'Ola']], 'custom_sections' => [['title' => 'Dojazd', 'content' => '<p>Tramwajem.</p>']],
+            'funding' => ['sources' => [['name' => 'Miasto Kraków']], 'budget' => '5000 zł'], 'why' => 'Bo warto.',
+        ]);
+        $this->project(['title' => 'AGILE', 'slug' => 'agile', 'order' => 2]);
+
+        $this->get('/')->assertOk()->assertSee('name="r4-projects"', false)->assertDontSee('class="r4-projects"', false);
+        $this->get('/dzialania')->assertOk()->assertSee('class="r4-strip"', false)->assertSee('AGILE');
+        $this->get('/dzialania/nextgenit')->assertOk()
+            ->assertSeeInOrder(['Praktyka i ludzie.', 'Bo warto.', 'spotkań', 'Dojazd', '10 sty 2026', 'Polecam', 'Jan Test', 'Ile to kosztuje?', 'Miasto Kraków', 'Następny projekt', 'AGILE'])
+            ->assertDontSee('5000 zł')->assertDontSee('proj-wrap', false);
     }
 
     public function test_opis_zachowuje_wiersze(): void
