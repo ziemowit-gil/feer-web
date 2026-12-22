@@ -167,6 +167,7 @@ class TemplateReady4itTest extends TestCase
 
         $this->assertSame(4, Ready4it::projects(6)->count());
         $this->get('/')->assertOk()->assertSee('AGILE pod Wawelem')->assertSee('Urszula Zemlińska-Sikora');
+        $this->get('/mapa-strony')->assertOk()->assertDontSee('FEER')->assertSee('Zostań ambasadorem');
         foreach (['/wydarzenia', '/wydarzenia/nextgenit-9-pega', '/dzialania', '/dzialania/nextgenit', '/o-nas', '/zostan-ambasadorem', '/networking', '/kontakt'] as $url) {
             $this->get($url)->assertOk();
         }

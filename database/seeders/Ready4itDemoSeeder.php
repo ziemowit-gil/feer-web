@@ -97,6 +97,10 @@ class Ready4itDemoSeeder extends Seeder
         ])->save();
         $this->attach($site, 'logo', 'logo');
 
+        // Strony FEER zakładane przez migracje CMS: zostają w panelu, ale nie są publiczne.
+        Page::query()->whereIn('slug', ['strefa-wspolpracownika-feer', 'wspolpraca', 'dolacz', 'odplatna-dzialalnosc-pozytku-publicznego'])
+            ->get()->each->update(['is_published' => false]);
+
         $page = fn (string $title, string $slug, string $content, array $extra = []) => Page::updateOrCreate(
             ['slug' => $slug],
             $extra + ['title' => $title, 'type' => 'standard', 'is_published' => true, 'content' => $content, 'site_id' => $site->id]
