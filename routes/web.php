@@ -532,6 +532,7 @@ Route::middleware(['auth', 'verified', '2fa', 'admin-site'])->prefix(config('app
         Route::resource('newsy', AdminNewsController::class)->parameters(['newsy' => 'news'])->except('show');
         Route::patch('newsy/{news}/szybka-edycja', [AdminNewsController::class, 'quickUpdate'])->name('newsy.szybka-edycja');
         Route::post('newsy/{news}/pliki', [AdminAttachmentController::class, 'storeForNews'])->name('newsy.pliki.store');
+        Route::patch('newsy/{news}/pliki/{attachment}', [AdminAttachmentController::class, 'renameForNews'])->name('newsy.pliki.update');
         Route::post('newsy/{news}/klonuj', [AdminNewsController::class, 'clone'])->name('newsy.klonuj');
         Route::post('newsy/{news}/slider', [AdminNewsController::class, 'toggleSlider'])->name('newsy.slider');
         Route::post('newsy/{news}/przypnij', [AdminNewsController::class, 'togglePin'])->name('newsy.przypnij');

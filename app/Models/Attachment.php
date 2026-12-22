@@ -24,6 +24,17 @@ class Attachment extends Model implements HasMedia
         $this->addMediaCollection('file')->singleFile();
     }
 
+    /** Dane pliku dla edytora blokowego. */
+    public function editorData(): array
+    {
+        return [
+            'id' => $this->id,
+            'label' => $this->label,
+            'url' => $this->file_url,
+            'meta' => collect([$this->file_extension, $this->file_size])->filter()->implode(', '),
+        ];
+    }
+
     protected function fileUrl(): Attribute
     {
         return Attribute::make(

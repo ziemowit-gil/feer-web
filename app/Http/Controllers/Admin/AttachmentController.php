@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 /**
  * Panel admin: zarządzanie załącznikami (plikami do pobrania) przypiętymi do podstron i aktualności.
  *
- * Metody: storeForPage(), storeForNews(), lista(), destroy().
+ * Metody: storeForPage(), storeForNews(), renameForNews(), lista(), destroy(). Dla edytora blokowego odpowiedzi w JSON.
  *
  * @author Ziemowit Gil <ziemowit.gil@feer.org.pl>
  */
@@ -31,9 +31,22 @@ class AttachmentController extends Controller
     /** Dodaje załącznik do aktualności. */
     public function storeForNews(Request $request, News $news)
     {
-        $this->storeFor($request, $news);
+        $attachment = $this->storeFor($request, $news);
+
+        if ($request->expectsJson()) {
+            return response()->json(['file' => $attachment->editorData()], 201);
+        }
 
         return redirect()->route('admin.newsy.edit', [$news, 'klasyczny' => 1])->with('status', 'Plik został dodany.');
+    }
+
+    /** Zmienia nazwę pliku przypiętego do aktualności (edytor blokowy). */
+    public function renameForNews(Request $request, News $news, Attachment $attachment)
+    {
+        abort_unless($news->attachments()->whereKey($attachment->id)->exists(), 404);
+        $attachment->update($this->validated($request, ['label' => ['required', 'string', 'max:255']]));
+
+        return response()->json(['file' => $attachment->editorData()]);
     }
 
     /** Dodaje załącznik do ogłoszenia o pracę. */
@@ -73,16 +86,31 @@ class AttachmentController extends Controller
     }
 
     /** Usuwa załącznik wraz z plikiem. */
-    public function destroy(Attachment $attachment)
+    public function destroy(Request $request, Attachment $attachment)
     {
         $attachment->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
 
         return redirect()->back()->with('status', 'Plik został usunięty.');
     }
 
-    private function storeFor(Request $request, Page|News|JobOffer $attachable, int $maxKb = 10240): void
+    /** Walidacja; dla skryptu (JSON) błąd 422, bo w panelu framework odpowiada na błędy walidacji przekierowaniem. */
+    private function validated(Request $request, array $rules): array
     {
-        $data = $request->validate([
+        $validator = validator($request->all(), $rules, ['file.max' => 'Plik jest za duży (limit :max KB).'], ['label' => 'nazwa pliku', 'file' => 'plik']);
+        if ($validator->fails() && $request->expectsJson()) {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(response()->json(['errors' => $validator->errors()], 422));
+        }
+
+        return $validator->validate();
+    }
+
+    private function storeFor(Request $request, Page|News|JobOffer $attachable, int $maxKb = 10240): Attachment
+    {
+        $data = $this->validated($request, [
             'label' => ['required', 'string', 'max:255'],
             'group' => ['nullable', 'string', 'max:120'],
             'file'  => ['required', 'file', 'max:' . $maxKb],
@@ -98,5 +126,7 @@ class AttachmentController extends Controller
         $attachment->addMediaFromRequest('file')->toMediaCollection('file');
         // Drugi zapis czyści cache stron już po dodaniu pliku (config performance.invalidate_on).
         $attachment->touch();
+
+        return $attachment;
     }
 }

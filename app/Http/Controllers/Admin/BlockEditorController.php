@@ -869,7 +869,13 @@ class BlockEditorController extends Controller
             'postTypes' => $record instanceof News
                 ? collect(SiteSetting::current()->availableOptions('news_post_types', News::POST_TYPES, $record->post_type))->map(fn ($o) => $o['label'])->all()
                 : [],
-            'newsFilesUrl' => $record instanceof News && $record->exists ? route('admin.newsy.edit', [$record, 'klasyczny' => 1]).'#pliki-do-pobrania' : null,
+            // Pliki do pobrania zapisują się od razu, niezależnie od zapisu wpisu; `__ID__` podmienia skrypt.
+            'newsFiles' => $record instanceof News && $record->exists ? [
+                'items' => $record->attachments()->with('media')->get()->map->editorData()->values()->all(),
+                'storeUrl' => route('admin.newsy.pliki.store', $record),
+                'renameUrl' => route('admin.newsy.pliki.update', [$record, '__ID__']),
+                'deleteUrl' => route('admin.pliki.destroy', '__ID__'),
+            ] : null,
             'toMaterialsUrl' => $record instanceof News && $record->exists && SiteSetting::current()->isModuleEnabled('materials')
                 ? route('admin.newsy.do-materialow', $record) : null,
             'materialEditUrl' => $record instanceof News && ($mid = $record->type_data['pub_material_id'] ?? null) && \App\Models\EducationalMaterial::whereKey($mid)->exists()

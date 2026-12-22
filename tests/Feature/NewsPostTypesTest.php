@@ -175,6 +175,31 @@ class NewsPostTypesTest extends TestCase
         $this->assertSame(['Alicja Bazan', '/storage/poradnik.pdf', 2026, true, 5], [$td['pub_authors'], $td['pub_file_url'], $td['pub_year'], $td['pub_free'], $td['pub_material_id']]);
     }
 
+    public function test_edytor_blokowy_wgrywa_zmienia_nazwe_i_usuwa_pliki(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $news = $this->news(['title' => 'Poradnik', 'slug' => 'poradnik']);
+        $other = $this->news(['title' => 'Inny', 'slug' => 'inny']);
+        $this->actingAs($admin);
+
+        $file = $this->postJson(route('admin.newsy.pliki.store', $news), [
+            'label' => 'plan', 'file' => \Illuminate\Http\UploadedFile::fake()->create('plan.pdf', 20, 'application/pdf'),
+        ])->assertCreated()->assertJsonPath('file.label', 'plan')->json('file');
+        $this->assertStringContainsString('PDF', $file['meta']);
+
+        $this->postJson(route('admin.newsy.pliki.store', $news), [
+            'label' => 'duży', 'file' => \Illuminate\Http\UploadedFile::fake()->create('duzy.pdf', 10241, 'application/pdf'),
+        ])->assertStatus(422);
+
+        $this->get(route('admin.edytor-blokowy.edit', ['news', $news->id]))->assertOk()->assertSee('newsFiles', false)->assertSee('plan.pdf', false);
+
+        $this->patchJson(route('admin.newsy.pliki.update', [$other, $file['id']]), ['label' => 'x'])->assertNotFound();
+        $this->patchJson(route('admin.newsy.pliki.update', [$news, $file['id']]), ['label' => 'Karta pracy: plan'])->assertOk()->assertJsonPath('file.label', 'Karta pracy: plan');
+        $this->deleteJson(route('admin.pliki.destroy', $file['id']))->assertOk();
+        $this->assertSame(0, $news->attachments()->count());
+    }
+
     public function test_publikacje_mozna_przeniesc_do_materialow_edukacyjnych(): void
     {
         $this->useClassicNewsForm();

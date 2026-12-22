@@ -3763,6 +3763,86 @@ function start(config) {
         return parts;
     }
 
+    // Pliki do pobrania przy aktualności: wgranie, zmiana nazwy i usunięcie zapisują się od razu, bez zapisu wpisu.
+    function newsFilesField(C, label, help) {
+        const files = C.newsFiles;
+        const uidBase = 'nf' + uid();
+        if (!files) {
+            return h('div', { class: 'be-field' }, h('span', { class: 'be-label' }, label), h('p', { class: 'be-help' }, 'Pliki dodasz po pierwszym zapisaniu wpisu.'));
+        }
+        const request = async (url, init) => {
+            const res = await apiFetch(url, { ...init, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': CSRF, 'X-Requested-With': 'XMLHttpRequest', ...(init.headers || {}) } });
+            const json = await res.json().catch(() => ({}));
+            if (res.redirected) throw new Error('Serwer nie przyjął żądania. Odśwież stronę i spróbuj ponownie.');
+            if (!res.ok) throw new Error(Object.values(json.errors || {})[0]?.[0] || (res.status === 413 ? 'Plik jest za duży (limit 10 MB).' : json.message) || 'Błąd serwera (' + res.status + ').');
+            return json;
+        };
+        const error = h('p', { class: 'be-error', role: 'alert' });
+        const list = h('ul', { role: 'list', class: 'be-files', 'aria-labelledby': uidBase });
+        const input = h('input', { type: 'file', multiple: true, class: 'be-sr-only', tabindex: '-1', 'aria-hidden': 'true' });
+        const button = h('button', { type: 'button', class: 'be-btn be-btn--secondary', 'aria-describedby': uidBase + '-help', onClick: () => { if (button.getAttribute('aria-disabled') !== 'true') input.click(); } });
+        const busy = (on) => {
+            button.setAttribute('aria-disabled', String(on));
+            button.replaceChildren(icon('paperclip'), on ? ' Przesyłanie…' : ' Dodaj pliki');
+        };
+        const row = (file) => {
+            const name = h('input', { type: 'text', class: 'be-input', maxlength: '255', value: file.label, 'aria-label': 'Nazwa pliku ' + file.label });
+            name.addEventListener('change', async () => {
+                const next = name.value.trim();
+                if (!next || next === file.label) { name.value = file.label; return; }
+                error.textContent = '';
+                try {
+                    const json = await request(files.renameUrl.replace('__ID__', file.id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label: next }) });
+                    Object.assign(file, json.file);
+                    name.setAttribute('aria-label', 'Nazwa pliku ' + file.label);
+                    remove.setAttribute('aria-label', 'Usuń plik ' + file.label);
+                    announce('Zapisano nazwę pliku: ' + file.label);
+                } catch (e) { error.textContent = 'Nie udało się zmienić nazwy. ' + e.message; }
+            });
+            const remove = h('button', { type: 'button', class: 'be-btn be-btn--ghost be-danger', 'aria-label': 'Usuń plik ' + file.label, onClick: async () => {
+                if (!window.confirm(`Usunąć plik „${file.label}”? Tego nie da się cofnąć.`)) return;
+                error.textContent = '';
+                try {
+                    await request(files.deleteUrl.replace('__ID__', file.id), { method: 'DELETE' });
+                    files.items = files.items.filter((f) => f.id !== file.id);
+                    draw();
+                    button.focus();
+                    announce('Usunięto plik ' + file.label);
+                } catch (e) { error.textContent = 'Nie udało się usunąć pliku. ' + e.message; }
+            } }, icon('trash'), ' Usuń');
+            return h('li', {}, name, h('div', { class: 'be-row be-row--between' },
+                h('a', { href: file.url, target: '_blank', rel: 'noopener' }, 'Otwórz' + (file.meta ? ` (${file.meta})` : ''), h('span', { class: 'be-sr-only' }, `: ${file.label}, w nowej karcie`)), remove));
+        };
+        const draw = () => { list.replaceChildren(...files.items.map(row)); list.hidden = !files.items.length; };
+        input.addEventListener('change', async () => {
+            const picked = [...input.files];
+            input.value = '';
+            if (!picked.length) return;
+            error.textContent = '';
+            busy(true);
+            const failed = [];
+            let added = 0;
+            for (const file of picked) {
+                announce('Przesyłanie: ' + file.name);
+                const fd = new FormData();
+                fd.append('file', file);
+                fd.append('label', (file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || file.name).slice(0, 255));
+                try {
+                    files.items.push((await request(files.storeUrl, { method: 'POST', body: fd })).file);
+                    added++;
+                    draw();
+                } catch (e) { failed.push(`${file.name}: ${e.message}`); }
+            }
+            busy(false);
+            if (failed.length) error.textContent = 'Nie dodano: ' + failed.join(' ');
+            if (added) announce(`Dodano ${added} ${plural(added, 'plik', 'pliki', 'plików')}. Sprawdź nazwy na liście.`);
+        });
+        busy(false);
+        draw();
+        return h('div', { class: 'be-field' }, h('span', { id: uidBase, class: 'be-label' }, label), list, button, input,
+            h('p', { id: uidBase + '-help', class: 'be-help' }, help + ' Do 10 MB każdy. Pliki i ich nazwy zapisują się od razu.'), error);
+    }
+
     // Typ wpisu „Publikacja”: dane do karty „O publikacji” nad treścią (type_data.pub_*).
     function publicationFields(C, v, change) {
         const txt = (key, attrs = {}) => textInput(v[key], (x) => { v[key] = x; S.settingsDirty = true; markDirty(); }, attrs);
@@ -3806,10 +3886,7 @@ function start(config) {
             field('ISBN', txt('pub_isbn', { maxlength: '20', placeholder: '978-83-…' })),
             field('Wersja łatwa do czytania (ETR): adres', txt('pub_etr_url', { placeholder: 'https://… albo /storage/…' })),
             field('Lubimyczytać: adres książki', txt('pub_lubimyczytac_url', { maxlength: '500', placeholder: 'https://lubimyczytac.pl/ksiazka/…' }), 'Na karcie pojawi się przycisk do strony książki.'),
-            C.newsFilesUrl ? h('div', { class: 'be-field' },
-                h('span', { class: 'be-label' }, 'Karty pracy i powiązane materiały'),
-                h('a', { class: 'be-btn be-btn--secondary', href: C.newsFilesUrl }, icon('paperclip'), ' Dodaj lub usuń pliki'),
-                h('p', { class: 'be-help' }, 'Otwiera formularz wpisu. Najpierw zapisz zmiany.')) : null,
+            newsFilesField(C, 'Karty pracy i powiązane materiały', 'Pokażą się na karcie publikacji.'),
             checkbox('Publikacja bezpłatna', !!v.pub_free, (on) => change({ pub_free: on })),
             materialsAction,
         ];
@@ -3841,7 +3918,8 @@ function start(config) {
             ] : null,
             pt === 'review' ? h('p', { class: 'be-help' }, 'Ocenę, plusy i minusy testu narzędzia uzupełnisz w formularzu aktualności.') : null,
             pt === 'publication' ? publicationFields(C, v, change) : null);
-        return [typeSection, panelSection('Aktualność',
+        const filesSection = pt === 'publication' ? null : panelSection('Pliki do pobrania', newsFilesField(C, 'Dodane pliki', 'Pokażą się pod treścią wpisu.'));
+        return [typeSection, filesSection, panelSection('Aktualność',
             field('Lead (krótki opis)', lead, 'Wyświetla się na liście aktualności i pod tytułem.'), counter,
             h('div', { class: 'be-field' }, h('span', { class: 'be-label' }, 'Zdjęcie główne'),
                 thumb ? h('img', { src: thumb, alt: '', class: 'be-thumb' }) : h('p', { class: 'be-muted' }, 'Brak zdjęcia — lista pokaże zdjęcie domyślne.'),
