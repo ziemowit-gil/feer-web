@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $enabled) {
 
 $features = [
     ['Strony i nabory', 'Ponad 40 typów stron: nabór do projektu z terminem i kryteriami, zapytanie ofertowe, cennik, poradnik, zespół. Wybierasz typ, a system układa treść.', 'strona-naboru', 'Strona naboru do projektu z kryteriami i terminem'],
-    ['Edytor blokowy', 'Składasz stronę z bloków i od razu widzisz wynik. Teksty wgrasz z Worda, a do starszej wersji wrócisz jednym kliknięciem.', 'panel-edytor-blokowy', 'Edytor blokowy z treścią strony i panelem publikacji'],
+    ['Edytor blokowy', 'Składasz stronę z bloków i od razu widzisz wynik. Teksty wgrasz z Worda, a gdy coś pójdzie nie tak, wrócisz do starszej wersji.', 'panel-edytor-blokowy', 'Edytor blokowy z treścią strony i panelem publikacji'],
     ['Dostępność', 'System sprawdza nagłówki, opisy zdjęć i linki, a prostsze błędy sam poprawia. Odwiedzający mają pasek dostępności i teksty łatwe do czytania.', 'panel-dostepnosc-tresci', 'Raport dostępności treści w panelu'],
     ['Formularze i newsletter', 'Formularz z numerem KRS uzupełni dane organizacji. Newsletter ma zapis z potwierdzeniem i rejestr zgód.', 'panel-kreator-formularzy', 'Kreator formularzy z polem KRS'],
     ['BIP i sprawozdania', 'Działy, rejestr zmian i wyszukiwarka są gotowe. Sprawozdania układają się w tabelę według lat.', 'bip', 'Strona główna BIP z wyszukiwarką i działami'],
@@ -106,6 +106,17 @@ $needs = [
     'Import z Worda' => true,
     'Wiele witryn w jednej instalacji' => true,
 ];
+$answers = [
+    ['Stronę prowadzi ktoś między innymi obowiązkami', 'Panel jest po polsku, a stronę składa się z gotowych bloków.'],
+    ['Ruszył projekt i trzeba ogłosić nabór', 'Na stronie naboru są termin, kryteria, liczba miejsc i zgłoszenie.'],
+    ['Projekt ma dofinansowanie z UE', 'Są bloki ze znakami UE, danymi projektu i harmonogramem oraz strona zapytania ofertowego.'],
+    ['Trzeba publikować dokumenty i sprawozdania', 'BIP ma działy i rejestr zmian, a sprawozdania układają się według lat.'],
+    ['Szukacie pieniędzy na działania', 'Darowizny online, kampanie i dane do przelewu są w jednym miejscu.'],
+    ['Szukacie ludzi', 'Ogłoszenia dla wolontariuszy i oferty pracy same schodzą ze strony po terminie.'],
+    ['Teksty pisze kilka osób', 'Każdy ma swoją rolę, a teksty można zatwierdzać przed publikacją.'],
+    ['Macie oddziały albo ośrodki', 'Kilka witryn prowadzicie z jednego panelu.'],
+];
+$nb = fn (string $t): string => preg_replace('/(?<![\p{L}\p{N}])([aiouwzAIOUWZ]) /u', "$1\u{00A0}", $e($t));
 $v = fn (string $f): string => $f.'?v='.substr(md5((string) @filemtime(__DIR__.'/'.$f)), 0, 8);
 $field = fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" aria-describedby="blad-'.$k.'"' : '';
 ?>
@@ -138,7 +149,8 @@ $field = fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" ar
         <a class="logo" href="/"><img src="/img/logo-biale.svg" alt="SektorCMS, strona główna" width="1082" height="290"></a>
         <nav class="menu" aria-label="Na tej stronie">
             <ul>
-                <li><a href="#geneza">Skąd pomysł</a></li>
+                <li><a href="#dla-ngo">Dla NGO</a></li>
+                <li><a href="#dostepnosc">Dostępność</a></li>
                 <li><a href="#funkcje">Funkcje</a></li>
                 <li><a href="#wersje">Free i Pro</a></li>
                 <li><a href="#wdrozenie">Wdrożenie</a></li>
@@ -153,7 +165,7 @@ $field = fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" ar
         <div class="wrap hero-grid">
             <div>
                 <h1>Wasza organizacja ma ważniejsze sprawy niż wtyczki</h1>
-                <p class="lead">W&nbsp;poniedziałek relacja z&nbsp;warsztatów, w&nbsp;środę nabór do projektu, w&nbsp;piątek sprawozdanie. W&nbsp;SektorCMS, systemie do stron organizacji pozarządowych, robisz to wszystko w&nbsp;jednym panelu, po polsku i&nbsp;bez dzwonienia po informatyka.</p>
+                <p class="lead">W&nbsp;poniedziałek relacja z&nbsp;warsztatów, w&nbsp;środę nabór do projektu, w&nbsp;piątek sprawozdanie. W&nbsp;SektorCMS robisz to wszystko w&nbsp;jednym panelu, po polsku i&nbsp;bez dzwonienia po informatyka. To system do stron stworzony dla NGO, z&nbsp;dostępnością w&nbsp;standardzie.</p>
                 <p class="btns">
                     <a class="btn" href="#zapis">Zapisz się na wersję finalną</a>
                     <a class="btn btn-quiet" href="<?= $demo ?>">Otwórz demo</a>
@@ -171,13 +183,55 @@ $field = fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" ar
         </span>
     </a>
 
+    <section class="section" id="dla-ngo" aria-labelledby="h-ngo">
+        <div class="wrap">
+            <h2 id="h-ngo">Stworzony dla NGO</h2>
+            <p class="intro">Zwykły CMS daje wpis i&nbsp;podstronę, a&nbsp;resztę trzeba dorobić. Tutaj czeka gotowe to, z&nbsp;czym organizacja mierzy się na co dzień.</p>
+            <dl class="answers">
+                <?php foreach ($answers as [$need, $answer]) { ?>
+                <div><dt><?= $nb($need) ?></dt><dd><?= $nb($answer) ?></dd></div>
+                <?php } ?>
+            </dl>
+            <p class="more"><a href="https://feer.org.pl/sektorcms-o-cms">Więcej o&nbsp;SektorCMS</a></p>
+        </div>
+    </section>
+
+    <section class="section sky" id="dostepnosc" aria-labelledby="h-dostepnosc">
+        <div class="wrap">
+            <h2 id="h-dostepnosc">Dostępność w&nbsp;standardzie</h2>
+            <p class="intro">Szablony i&nbsp;panel projektujemy pod WCAG&nbsp;2.2 na poziomie AA. Gdy zdjęcie nie ma opisu albo link nazywa się „kliknij tutaj”, system sam ci o&nbsp;tym powie. Tak jest w&nbsp;każdej wersji, bez dopłaty.</p>
+            <div class="cols">
+                <div>
+                    <h3>Dla odwiedzających</h3>
+                    <ul>
+                        <li>obsługa strony klawiaturą</li>
+                        <li>pasek dostępności: wielkość liter, odstępy, kontrast</li>
+                        <li>wersje łatwe do czytania (ETR)</li>
+                        <li>przycisk „Posłuchaj”, który czyta treść</li>
+                        <li>miejsce na film w&nbsp;polskim języku migowym</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Dla redakcji</h3>
+                    <ul>
+                        <li>podpowiedzi w&nbsp;edytorze: nagłówki, opisy zdjęć, teksty linków</li>
+                        <li>raport z&nbsp;całej strony i&nbsp;automatyczna poprawa prostych błędów</li>
+                        <li>kolory korygowane tak, żeby tekst był czytelny</li>
+                        <li>deklaracja dostępności wypełniana w&nbsp;ustawieniach</li>
+                        <li>zgłoszenia barier w&nbsp;osobnej skrzynce</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="section" id="geneza" aria-labelledby="h-geneza">
         <div class="wrap two">
             <h2 id="h-geneza">Nasza odpowiedź na WordPressa</h2>
             <div class="text">
                 <p>Wiele organizacji ma stronę na WordPressie. Z&nbsp;czasem przybywa na niej wtyczek, a&nbsp;jedna aktualizacja potrafi wyłączyć pół strony.</p>
                 <p>Najgorzej wychodzi na tym dostępność. Motywów jest mnóstwo, ale mało który trzyma się WCAG. Pracujemy z&nbsp;osobami z&nbsp;niepełnosprawnościami, więc od maja 2026 roku piszemy własny system.</p>
-                <p><strong>Sami go używamy, a&nbsp;przy okazji oddajemy innym.</strong> Stoją na nim strony Fundacji FEER, więc każdą nowość najpierw sprawdza nasza redakcja.</p>
+                <p><strong>Sami go używamy, a&nbsp;przy okazji oddajemy innym.</strong> Stoją na nim strony Fundacji FEER, więc każdą nowość najpierw sprawdza nasza redakcja. Trwa pilotaż, dlatego część funkcji może się jeszcze zmienić.</p>
             </div>
         </div>
     </section>
@@ -217,7 +271,7 @@ $field = fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" ar
                     <li><label><input type="checkbox" value="<?= $e($name) ?>" data-pro="<?= $pro ? 1 : 0 ?>"><span><?= $e($name) ?><small><?= $pro ? 'Pro' : 'Free i Pro' ?></small></span></label></li>
                     <?php } ?>
                 </ul>
-                <div class="answer" role="status" data-answer><p>Free wystarcza do prowadzenia strony. Pro dokłada newsletter, płatności, BIP i&nbsp;pracę na kilku witrynach.</p></div>
+                <div class="answer" role="status" data-answer><p>Do prowadzenia strony wystarcza Free. W&nbsp;Pro dochodzą newsletter, płatności, BIP i&nbsp;kilka witryn w&nbsp;jednym panelu.</p></div>
                 <p class="more"><a href="https://feer.org.pl/sektorcms-wersje">Pełne porównanie wersji</a></p>
             </div>
         </div>

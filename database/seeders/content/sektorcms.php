@@ -4,33 +4,46 @@
 return [
     'dzialanie' => <<<'HTML'
 <p><img src="/img/sektorcms/sektorcms-logo.svg" alt="SektorCMS: CMS dla organizacji pozarządowych, made by FEER" width="520"></p>
-<p><strong>W poniedziałek relacja z warsztatów, w środę nabór do projektu, w piątek sprawozdanie.</strong> W SektorCMS robisz to wszystko w jednym panelu, po polsku i bez dzwonienia po informatyka. A gdy opis zdjęcia jest pusty albo link prowadzi donikąd, system sam ci o tym powie.</p>
-<p><strong>Strona feer.org.pl, którą właśnie czytasz, działa na SektorCMS.</strong> Ten system do stron organizacji pozarządowych piszemy sami od maja 2026 roku i sami go używamy. To nasza odpowiedź na WordPressa, który przez liczbę wtyczek mocno rozmija się z dostępnością.</p>
-<p><strong>To pilotaż produktu.</strong> SektorCMS działa już na stronach Fundacji, ale nadal go rozwijamy, więc część funkcji może się jeszcze zmienić.</p>
-<p>Stronę możemy trzymać na naszym serwerze albo zainstalować na waszym.</p>
-<p><a href="https://sektorcms-demo.feer.org.pl">Zajrzyj do demo</a> albo od razu <a href="/sektorcms-zamowienie">napisz, jakiej strony potrzebujecie</a>.</p>
+<p><strong>SektorCMS to system do stron internetowych stworzony dla organizacji pozarządowych, z dostępnością w standardzie.</strong> Piszemy go w Fundacji FEER od maja 2026 roku. Działa na nim strona, którą właśnie czytasz.</p>
+<p><strong>To pilotaż produktu.</strong> Nadal rozwijamy system, więc część funkcji może się jeszcze zmienić.</p>
+<p>Więcej opowiadamy na osobnej stronie, <a href="https://sektorcms.feer.org.pl">sektorcms.feer.org.pl</a>: w czym SektorCMS pomaga organizacji, jak wygląda od środka i która wersja wam wystarczy. Możesz się tam też zapisać na wersję finalną.</p>
 HTML,
 
     'o-cms' => <<<'HTML'
-<h2>Pilotaż produktu</h2>
-<p>SektorCMS to pilotażowy projekt Fundacji FEER, a jego obecna wersja to pilotaż produktu. Rozwijamy go u siebie i stoją na nim strony Fundacji, więc nowe funkcje najpierw sprawdzamy w codziennej pracy naszej redakcji.</p>
-<p>Przy okazji oddajemy go innym organizacjom: bezpłatnie w wersji Free, a w wersji Pro w płatnej subskrypcji z aktualizacjami.</p>
+<p><strong>SektorCMS to system do stron internetowych, który ma dostępność w standardzie i powstał dla organizacji pozarządowych.</strong> Piszemy go w Fundacji FEER od maja 2026 roku i prowadzimy na nim własne strony.</p>
+<h2>Dostępność w standardzie</h2>
+<p>Szablony i panel projektujemy pod WCAG 2.2 na poziomie AA. Stronę obsłużysz klawiaturą, a kolory system koryguje tak, żeby tekst był czytelny. Dostajesz to w każdej wersji, bez wtyczek i dopłat.</p>
+<p>Dostępną stronę łatwo potem popsuć, wystarczy wrzucić zdjęcie bez opisu. Edytor to wychwyci, tak samo jak nagłówki w złej kolejności i link „kliknij tutaj”.</p>
+<h2>Stworzony dla NGO</h2>
+<p>Zwykły CMS daje wpis i podstronę, a resztę trzeba dorobić. Fundacja tymczasem ogłasza nabory, zbiera oferty, publikuje sprawozdania, prowadzi zbiórki i szuka wolontariuszy. W SektorCMS wszystko to ma gotowy typ strony albo moduł.</p>
+<h2>Na co odpowiada</h2>
+<table>
+<caption>Sytuacje z życia organizacji i to, co znajdziecie na nie w SektorCMS</caption>
+<thead><tr><th scope="col">Sytuacja</th><th scope="col">Co jest w systemie</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stronę prowadzi ktoś między innymi obowiązkami</th><td>Panel jest po polsku, a stronę składa się z gotowych bloków. Nie trzeba znać HTML-a.</td></tr>
+<tr><th scope="row">Strona ma być dostępna dla wszystkich</th><td>Edytor sprawdza nagłówki, opisy zdjęć i linki. Jest pasek dostępności, wersje łatwe do czytania i deklaracja dostępności.</td></tr>
+<tr><th scope="row">Ruszył projekt i trzeba ogłosić nabór</th><td>Na stronie naboru są termin, kryteria, liczba miejsc i zgłoszenie. Po terminie strona sama pokazuje, że nabór się skończył.</td></tr>
+<tr><th scope="row">Projekt ma dofinansowanie z UE</th><td>Są gotowe bloki ze znakami UE, danymi projektu i harmonogramem oraz strona zapytania ofertowego.</td></tr>
+<tr><th scope="row">Trzeba publikować dokumenty i sprawozdania</th><td>BIP ma działy i rejestr zmian, a sprawozdania układają się w tabelę według lat.</td></tr>
+<tr><th scope="row">Szukamy pieniędzy na działania</th><td>Darowizny online, kampanie z paskiem postępu i dane do przelewu są w jednym miejscu.</td></tr>
+<tr><th scope="row">Szukamy ludzi</th><td>Ogłoszenia dla wolontariuszy i oferty pracy mają termin, po którym same trafiają do zakończonych.</td></tr>
+<tr><th scope="row">Chcemy mieć stały kontakt z odbiorcami</th><td>Newsletter ma zapis z potwierdzeniem i rejestr zgód, a formularze układasz bez programisty.</td></tr>
+<tr><th scope="row">Teksty pisze kilka osób</th><td>Każdy ma swoją rolę, teksty można zatwierdzać, a do starszej wersji da się wrócić.</td></tr>
+<tr><th scope="row">Mamy oddziały albo ośrodki</th><td>Kilka witryn prowadzicie z jednego panelu. Każda ma własną treść i kolory.</td></tr>
+</tbody>
+</table>
+<p>Część tych funkcji jest tylko w wersji Pro. Sprawdzisz to na stronie <a href="/sektorcms-wersje">Wersje Free i Pro</a>.</p>
 <h2>Skąd się wziął</h2>
-<p>Wiele organizacji pozarządowych ma stronę na WordPressie. Z czasem przybywa na niej wtyczek: osobna do formularzy, osobna do darowizn, kolejna do cookies. Jedna aktualizacja potrafi wyłączyć pół strony, a w fundacji rzadko jest ktoś, kto umie to naprawić.</p>
-<p>Najgorzej wychodzi na tym dostępność. Motywów do WordPressa jest mnóstwo, ale mało który ma oznaczenie „accessibility ready” i trzyma się WCAG. Do tego każdą wtyczkę pisze ktoś inny i każda może dołożyć formularz bez etykiet albo okienko, którego nie zamkniesz klawiaturą. Pracujemy z osobami z niepełnosprawnościami, więc taka strona jest dla nas po prostu zepsuta.</p>
-<p>SektorCMS to nasza odpowiedź na WordPressa. Piszemy go od maja 2026 roku, w październiku mieliśmy gotową wersję podstawową, a dziś działa wersja 1.14.</p>
-<h2>Co dostaje organizacja</h2>
-<ul>
-<li>Panel po polsku. Redakcja nie musi znać HTML.</li>
-<li>Formularze, newsletter, darowizny i BIP w jednym systemie, bez szukania wtyczek.</li>
-<li>Stronę projektowaną pod WCAG 2.2 AA: z obsługą klawiaturą, kontrolą kontrastu i paskiem dostępności.</li>
-<li>Szablon graficzny, który zazwyczaj dobieramy indywidualnie, do logo i kolorów organizacji.</li>
-<li>Eksport treści w każdej wersji. Możecie zabrać swoje strony i odejść.</li>
-</ul>
+<p>To nasza odpowiedź na WordPressa. Strona organizacji obrasta tam wtyczkami, a jedna aktualizacja potrafi wyłączyć jej połowę. Motywów jest mnóstwo, ale mało który ma oznaczenie „accessibility ready” i trzyma się WCAG. Pracujemy z osobami z niepełnosprawnościami. Strona, której nie da się obsłużyć klawiaturą, jest dla nas zepsuta.</p>
+<h2>Pilotaż produktu</h2>
+<p>SektorCMS to pilotażowy projekt Fundacji FEER. Dziś działa wersja 1.14. Każdą nowość najpierw sprawdza nasza redakcja, a przy okazji oddajemy system innym organizacjom.</p>
+<p>Treści wyeksportujesz w każdej wersji i w każdej chwili przeniesiesz gdzie indziej.</p>
+<p><a href="https://sektorcms-demo.feer.org.pl">Obejrzyj demo</a> albo <a href="https://sektorcms.feer.org.pl/#zapis">zapisz się na wersję finalną</a>.</p>
 HTML,
 
     'funkcjonalnosci' => <<<'HTML'
-<p>Opisujemy wersję 1.14 z grudnia 2026 roku. Przy każdym obszarze jest osobna podstrona ze szczegółami i zrzutami ekranu.</p>
+<p>To funkcje wersji 1.14 z grudnia 2026 roku. Szczegóły i zrzuty ekranu są na podstronach.</p>
 <ul>
 <li><a href="/sektorcms-funkcje-strony">Strony i struktura</a>: ponad 40 typów stron, w tym nabór do projektu, zapytanie ofertowe i cennik.</li>
 <li><a href="/sektorcms-funkcje-edytory">Edytory i redakcja</a>: edytor blokowy, import z Worda, historia zmian, biblioteka plików.</li>
@@ -41,29 +54,29 @@ HTML,
 <li><a href="/sektorcms-funkcje-wyglad">Wygląd i nawigacja</a>: szablon, menu, strona główna z sekcjami, wiele witryn w jednej instalacji.</li>
 <li><a href="/sektorcms-funkcje-integracje">Integracje i zaplecze</a>: płatności, Microsoft 365, statystyki, kopie zapasowe.</li>
 </ul>
-<p>Część funkcji jest tylko w Pro. Podział znajdziesz na stronie <a href="/sektorcms-wersje">Wersje Free i Pro</a>.</p>
+<p>Część funkcji jest tylko w wersji Pro. Porównanie znajdziesz na stronie <a href="/sektorcms-wersje">Wersje Free i Pro</a>.</p>
 HTML,
 
     'wersje' => <<<'HTML'
-<p><strong>Free</strong> jest bezpłatna i wystarcza, żeby prowadzić stronę organizacji: podstrony, aktualności, działania, wydarzenia i kontakt. Działa bez klucza licencji.</p>
-<p><strong>Pro</strong> kupujesz u nas w rocznej subskrypcji, która obejmuje aktualizacje. Przyda się, gdy organizacja zbiera pieniądze online, wysyła newsletter, prowadzi BIP albo ma kilka witryn.</p>
+<p>Wersja <strong>Free</strong> jest bezpłatna i do prowadzenia strony wystarcza: są w niej podstrony, aktualności, działania, wydarzenia i kontakt. Działa bez klucza licencji.</p>
+<p>Wersję <strong>Pro</strong> kupujesz u nas w rocznej subskrypcji, razem z aktualizacjami. Przyda się, gdy organizacja zbiera pieniądze online, wysyła newsletter, prowadzi BIP albo ma kilka witryn.</p>
 [sektorcms-porownanie]
-<p>W Free wybierasz jeden z dwóch podstawowych szablonów witryny, w Pro masz dostęp do wszystkich.</p>
-<h2>Dokupisz osobno</h2>
+<p>W wersji Free wybierasz jeden z dwóch podstawowych szablonów, w Pro ze wszystkich.</p>
+<h2>Co można dokupić osobno</h2>
 <ul>
 <li>Moduł Darowizny i zbiórki z osobną licencją, w planie basic (jedna bramka płatności) albo pro (kilka bramek i wpłaty cykliczne).</li>
 <li>Szablon premium dopasowany do organizacji.</li>
 <li>Utrzymanie strony na naszym serwerze.</li>
-<li>Stałą opiekę techniczną z drobnymi zmianami.</li>
+<li>Stała opieka techniczna z drobnymi zmianami.</li>
 </ul>
 <h2>Co się stanie, gdy subskrypcja wygaśnie</h2>
-<p>Strona działa dalej. Odwiedzający nadal widzą treści z modułów Pro, a redakcja może je przeglądać w panelu. Zablokowane są nowe wpisy w tych modułach, wysyłka newslettera i przyjmowanie płatności.</p>
-<p>O cenę zapytaj w <a href="/sektorcms-zamowienie">formularzu zamówienia</a>. Odpowiemy, gdy będziemy wiedzieć, jakich modułów potrzebujecie i gdzie ma stać strona.</p>
+<p>Strona działa dalej. Odwiedzający nadal widzą treści z modułów Pro, a redakcja może je przeglądać w panelu. Do odnowienia nie dodasz tam jednak nowych wpisów, nie wyślesz newslettera i nie przyjmiesz płatności.</p>
+<p>Cena zależy od modułów i od tego, gdzie ma stać strona. Napisz nam o tym w <a href="/sektorcms-zamowienie">formularzu zamówienia</a>, a podamy kwotę.</p>
 HTML,
 
     'wdrozenie' => <<<'HTML'
 <h2>U nas na serwerze</h2>
-<p>SektorCMS działa wtedy jak typowa usługa SaaS. Dostajecie adres i konto do panelu, a my pilnujemy serwera, certyfikatu HTTPS, kopii zapasowych i aktualizacji. To wygodne rozwiązanie dla organizacji bez informatyka.</p>
+<p>SektorCMS działa wtedy jak typowa usługa SaaS. Dostajecie adres i konto do panelu, a my pilnujemy serwera, certyfikatu HTTPS, kopii zapasowych i aktualizacji. To dobre wyjście, jeśli nie macie informatyka.</p>
 <h2>Na waszym serwerze</h2>
 <p>Instalujemy system na hostingu organizacji i dostarczamy aktualizacje. Baza i pliki są u was. Wystarczy zwykły hosting współdzielony, jeśli spełnia wymagania poniżej.</p>
 <h2>Jak wygląda wdrożenie</h2>
@@ -82,7 +95,7 @@ HTML,
 </ul>
 <p>Instalator w przeglądarce sprawdza serwer, zakłada bazę i konto administratora.</p>
 <h2>Czego potrzebuje redakcja</h2>
-<p>Aktualnej przeglądarki: Chrome, Edge, Firefox albo Safari. Na komputerze niczego się nie instaluje.</p>
+<p>Aktualnej przeglądarki: Chrome, Edge, Firefox albo Safari. Na komputerze nie trzeba niczego instalować.</p>
 HTML,
 
     'demo' => <<<'HTML'
@@ -94,7 +107,7 @@ HTML,
 <h2>Co warto sprawdzić</h2>
 <ul>
 <li>Otwórz w panelu „Strony” i wejdź w edycję dowolnej strony. Dodaj blok, przesuń go, zmień tekst.</li>
-<li>Zajrzyj do „Dostępność treści”. W dwóch aktualnościach zostawiliśmy błędy, które raport pokazuje.</li>
+<li>Otwórz raport „Dostępność treści”. W dwóch aktualnościach celowo zostawiliśmy błędy.</li>
 <li>Na stronie obejrzyj „Przykłady stron”: jest tam nabór do projektu, zapytanie ofertowe, cennik i słownik pojęć.</li>
 </ul>
 <p>Zapis jest w demo wyłączony, więc niczego nie zepsujesz. Wchodzisz jako redaktor, dlatego ustawienia i konta użytkowników są ukryte. Pokażemy je na spotkaniu online: <a href="/sektorcms-zamowienie">napisz do nas</a>.</p>
@@ -119,25 +132,25 @@ HTML,
 <h2>Układ i nawigacja</h2>
 <ul>
 <li>7 układów strony, od standardowego po stronę docelową bez nagłówka i stopki.</li>
-<li>6 sposobów pokazania podstron: między innymi drzewo z boku, zakładki, akordeon i kafelki.</li>
+<li>Podstrony pokażesz na 6 sposobów, między innymi jako drzewo z boku, zakładki, akordeon albo kafelki.</li>
 </ul>
 <h2>Kto i kiedy widzi stronę</h2>
 <ul>
 <li>Strona może być publiczna, chroniona hasłem albo widoczna tylko dla zalogowanych lub wybranych grup.</li>
-<li>Ustawiasz datę publikacji i datę zdjęcia ze strony. Po terminie treść trafia do archiwum albo dostaje informację, że jest nieaktualna.</li>
+<li>Ustawiasz, kiedy treść ma się pojawić i kiedy zniknąć. Po terminie trafia do archiwum albo zostaje z dopiskiem, że jest nieaktualna.</li>
 <li>Zmiany w opublikowanej stronie możesz przygotować w wersji roboczej i pokazać komuś przed publikacją.</li>
 </ul>
 <h2>Mniej przepisywania</h2>
 <ul>
 <li>Dział z podstronami, galerią i załącznikami kopiujesz jednym przyciskiem. Przydaje się przy kolejnej edycji projektu.</li>
-<li>Układ strony zapisujesz jako szablon i zakładasz z niego następne.</li>
+<li>Układ strony zapiszesz jako szablon i użyjesz go przy następnych.</li>
 <li>System przypomina e-mailem o końcu naboru i o brakującym wyniku zapytania ofertowego.</li>
 </ul>
 HTML,
 
     'funkcje-edytory' => <<<'HTML'
 <h2>Edytor blokowy</h2>
-<p>Stronę składasz z bloków i od razu widzisz, jak wyjdzie. Wygląd bloków pochodzi z szablonu, więc redakcja nie rozjedzie układu.</p>
+<p>Stronę składasz z bloków i od razu widzisz, jak wyjdzie. Wygląd bloków pochodzi z szablonu, więc układ się nie rozjedzie.</p>
 <ul>
 <li>Podstawowe: tekst, nagłówki, listy, zdjęcia, galeria, tabela, kolumny, przyciski, plik, film z YouTube’a lub Vimeo.</li>
 <li>Do projektów: harmonogram ze stanem liczonym z dat i zestawienie znaków UE z danymi projektu.</li>
@@ -159,9 +172,9 @@ HTML,
 </ul>
 <h2>Biblioteka plików</h2>
 <ul>
-<li>Foldery, wyszukiwarka i informacja, ile razy plik jest użyty na stronie.</li>
+<li>Foldery, wyszukiwarka i licznik użyć każdego pliku na stronie.</li>
 <li>Lista zdjęć bez opisu alternatywnego, które uzupełniasz na miejscu.</li>
-<li>Kontrola dostępności dokumentów i porządki w nieużywanych plikach.</li>
+<li>Sprawdzanie dostępności dokumentów i porządki w nieużywanych plikach.</li>
 <li>Zdjęcia z serwisu Unsplash z podpisem autora.</li>
 </ul>
 HTML,
@@ -170,7 +183,7 @@ HTML,
 <h2>Role</h2>
 <p>Koordynator widzi szkolenia i wolontariat, redaktor BIP tylko BIP, a redaktor newslettera swoje kampanie. Są też role edytora, samodzielnego edytora i administratora. Jeśli to za mało, tworzysz grupę i wybierasz jej moduły albo gałęzie drzewa stron.</p>
 <h2>Zatwierdzanie tekstów</h2>
-<p>Osoba bez prawa publikacji wysyła tekst do zatwierdzenia. Akceptujący publikuje go albo odsyła z powodem, a autor dostaje powiadomienie. O tekstach, które czekają za długo, system przypomina.</p>
+<p>Osoba bez prawa publikacji wysyła tekst do zatwierdzenia. Akceptujący publikuje go albo odsyła z powodem, a autor dostaje powiadomienie. Gdy tekst czeka za długo, system o nim przypomni.</p>
 <h2>Organizacja pracy</h2>
 <ul>
 <li>Zadania z terminem, priorytetem i osobą odpowiedzialną.</li>
@@ -196,9 +209,9 @@ HTML,
 </ul>
 <h2>Prowadzenie aktualności</h2>
 <ul>
-<li>Ważny wpis przypinasz na górze listy albo wyróżniasz. Możesz też przenieść go na slider.</li>
+<li>Ważny wpis przypinasz na górze listy albo wyróżniasz. Możesz go też dodać do slidera.</li>
 <li>Pliki do pobrania dodajesz wprost w edytorze, kilka naraz.</li>
-<li>Wpis łączysz z działaniem i pokazuje się także na jego stronie.</li>
+<li>Wpis połączony z działaniem pokazuje się też na jego stronie.</li>
 <li>System ostrzega, gdy podobny tytuł już istnieje.</li>
 <li>Odbiorcy mogą śledzić wpisy przez RSS, także z jednej kategorii.</li>
 </ul>
@@ -233,7 +246,7 @@ HTML,
 HTML,
 
     'funkcje-dostepnosc' => <<<'HTML'
-<p>SektorCMS projektujemy pod WCAG 2.2 na poziomie AA. Szablon i panel to jednak połowa pracy. Druga połowa to treść, dlatego system pomaga redakcji pisać dostępnie.</p>
+<p>SektorCMS projektujemy pod WCAG 2.2 na poziomie AA. O dostępności decyduje też treść, dlatego system pomaga ją dobrze przygotować.</p>
 <h2>Dla redakcji</h2>
 <ul>
 <li>Edytor na bieżąco sprawdza kolejność nagłówków, opisy zdjęć, teksty linków i tabele.</li>
@@ -259,7 +272,7 @@ HTML,
 <h2>Strona główna i menu</h2>
 <ul>
 <li>Sekcje strony głównej włączasz i układasz w dowolnej kolejności: slider, aktualności, szybkie akcje, galeria, partnerzy.</li>
-<li>Menu główne i stopkę edytujesz w panelu, z podglądem. Większe serwisy mogą użyć mega menu z kolumnami i zdjęciem.</li>
+<li>Menu główne i stopkę edytujesz w panelu, z podglądem. W większych serwisach przyda się mega menu z kolumnami i zdjęciem.</li>
 <li>Ikonę strony widoczną w karcie przeglądarki i na telefonie wgrywasz jednym plikiem.</li>
 </ul>
 <h2>Kilka witryn w jednej instalacji</h2>
@@ -284,12 +297,12 @@ HTML,
 </ul>
 <h2>Utrzymanie</h2>
 <ul>
-<li>Kopie zapasowe bazy i plików według harmonogramu, z wysyłką na drugi serwer przez FTP lub SFTP i przywracaniem z panelu.</li>
+<li>Kopie zapasowe bazy i plików robią się według harmonogramu. System może wysyłać je na drugi serwer przez FTP lub SFTP, a przywrócisz je z panelu.</li>
 <li>Ekran kondycji serwisu: baza, dysk, kolejka zadań i połączenia.</li>
 <li>Pamięć podręczna stron, która czyści się sama po zmianie treści.</li>
 <li>Strona przerwy technicznej z odliczaniem na czas aktualizacji.</li>
 </ul>
 <h2>Przenoszenie treści</h2>
-<p>Treści eksportujesz i importujesz paczką ZIP. W ten sposób przeniesiesz stronę z naszego serwera na własny.</p>
+<p>Treści eksportujesz i importujesz paczką ZIP. Tak przeniesiesz je z naszego serwera na własny.</p>
 HTML,
 ];

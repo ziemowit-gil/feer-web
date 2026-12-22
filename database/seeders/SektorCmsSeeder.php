@@ -25,6 +25,8 @@ class SektorCmsSeeder extends Seeder
 {
     public const FORM_SLUG = 'zamowienie-sektorcms';
 
+    public const LANDING_URL = 'https://sektorcms.feer.org.pl';
+
     public const DEMO_URL = 'https://sektorcms-demo.feer.org.pl';
 
     /** Podstrony działania w kolejności menu: końcówka adresu => tytuł. */
@@ -98,7 +100,8 @@ class SektorCmsSeeder extends Seeder
             'sections_as_tabs' => false,
             'sections_nav' => 'sidebar',
             'sidebar_buttons' => [
-                ['label' => 'Otwórz demo', 'url' => self::DEMO_URL, 'style' => 'primary', 'new_tab' => true],
+                ['label' => 'Poznaj SektorCMS', 'url' => self::LANDING_URL, 'style' => 'primary', 'new_tab' => false],
+                ['label' => 'Otwórz demo', 'url' => self::DEMO_URL, 'style' => 'outline', 'new_tab' => false],
             ],
             'image_hero' => true,
         ])->save();

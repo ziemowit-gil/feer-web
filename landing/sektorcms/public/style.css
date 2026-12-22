@@ -20,6 +20,7 @@ main:focus, [data-focus]:focus { outline: none; }
 .wrap { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: 1.25rem; }
 .section { padding-block: clamp(4rem, 8vw, 7rem); }
 .soft { background: var(--soft); }
+.sky { background: var(--sky); }
 .dark { background: var(--ink); color: #fff; }
 .dark a { color: #fff; }
 .intro { margin-top: 1.25rem; max-width: 36rem; font-size: 1.15rem; }
@@ -41,7 +42,7 @@ main:focus, [data-focus]:focus { outline: none; }
 .logo img { width: 11.5rem; }
 .menu { display: none; padding: .3rem; border-radius: 99rem; background: var(--ink-2); }
 .menu ul { display: flex; }
-.menu a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1.15rem; border-radius: 99rem; color: #fff; font-weight: 700; text-decoration: none; }
+.menu a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; white-space: nowrap; border-radius: 99rem; color: #fff; font-weight: 700; text-decoration: none; }
 .menu a:hover { background: #fff; color: var(--ink); }
 
 .hero { background: var(--ink); color: #fff; overflow: hidden; }
@@ -57,6 +58,16 @@ main:focus, [data-focus]:focus { outline: none; }
 
 .two { display: grid; gap: 2.5rem; align-items: start; }
 .text { display: grid; gap: 1.25rem; font-size: 1.2rem; }
+
+.answers { display: grid; gap: 2rem 4rem; margin-top: 3rem; }
+.answers dt { font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.2; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+.answers dd { margin: .5rem 0 0; font-size: 1.1rem; max-width: 34rem; }
+.cols { display: grid; gap: 1rem; margin-top: 2.5rem; }
+.cols > div { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--r); background: #fff; }
+.cols h3 { font-size: 1.6rem; line-height: 1.2; }
+.cols ul { display: grid; gap: .7rem; margin-top: 1.25rem; }
+.cols li { position: relative; padding-left: 2rem; font-size: 1.1rem; }
+.cols li::before { content: "✓"; position: absolute; left: 0; font-weight: 800; color: var(--link); }
 
 .index { display: grid; gap: 4rem; margin-top: 2.5rem; align-items: start; }
 .index summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: .8rem; cursor: pointer; list-style: none; }
@@ -114,7 +125,7 @@ div.error { margin: 0 0 1.25rem; padding: 1rem; border-radius: .75rem; backgroun
 .foot address { font-style: normal; }
 
 @media (min-width: 40rem) { .pair { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 48rem) { .rows li { grid-template-columns: 1fr 1fr; } .foot-row { grid-template-columns: 1fr 1.4fr 1fr; } }
+@media (min-width: 48rem) { .answers, .cols { grid-template-columns: 1fr 1fr; } .rows li { grid-template-columns: 1fr 1fr; } .foot-row { grid-template-columns: 1fr 1.4fr 1fr; } }
 @media (min-width: 60rem) {
     .wrap { padding-inline: 2rem; }
     .menu { display: block; }
