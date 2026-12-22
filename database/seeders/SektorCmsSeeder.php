@@ -7,6 +7,7 @@ use App\Models\FormDefinition;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Redirect;
+use App\Support\PolishTypography;
 use Illuminate\Database\Seeder;
 
 /**
@@ -90,7 +91,7 @@ class SektorCmsSeeder extends Seeder
             'title' => 'SektorCMS: system do stron organizacji pozarządowych',
             'nav_title' => 'SektorCMS',
             'excerpt' => null,
-            'content' => $texts['dzialanie'],
+            'content' => PolishTypography::html($texts['dzialanie']),
             'blocks' => null,
             'custom_sections' => null,
             'sections_as_tabs' => false,
@@ -111,7 +112,7 @@ class SektorCmsSeeder extends Seeder
             ?? new Page(['type' => 'standard', 'is_published' => true]);
 
         $page->fill($attributes + [
-            'slug' => 'sektorcms-'.$suffix, 'title' => $title, 'content' => $content, 'blocks' => null,
+            'slug' => 'sektorcms-'.$suffix, 'title' => $title, 'content' => PolishTypography::html($content), 'blocks' => null,
         ])->save();
 
         $this->screenshots($page, $suffix);
@@ -199,7 +200,7 @@ class SektorCmsSeeder extends Seeder
             'slug' => self::FORM_SLUG,
             'description' => 'Zgłoszenie organizacji, która chce mieć stronę w SektorCMS.',
             'fields' => [
-                $field('wcmsstp1', 'Organizacja i kontakt', 'step', ['help_text' => 'Kto zamawia i jak się z Tobą skontaktować?']),
+                $field('wcmsstp1', 'Organizacja i kontakt', 'step', ['help_text' => 'Kto zamawia i jak się z tobą skontaktować?']),
                 $field('wcmsname', 'Imię i nazwisko', 'text', ['required' => true, 'placeholder' => 'np. Anna Kowalska']),
                 $field('wcmskrs0', 'Numer KRS organizacji', 'krs', ['help_text' => 'Opcjonalnie. Po wpisaniu uzupełnimy nazwę i stronę organizacji z rejestru.']),
                 $field('wcmsorg0', 'Nazwa organizacji', 'text', ['required' => true, 'placeholder' => 'np. Fundacja Otwarte Drzwi', 'krs_fill' => 'nazwa']),
@@ -211,7 +212,7 @@ class SektorCmsSeeder extends Seeder
                 $field('wcmsstp2', 'Zamówienie', 'step', ['help_text' => 'Czego potrzebujecie? Jeśli nie wiesz, zaznacz „Nie wiem”, a doradzimy.']),
                 $field('wcmsver0', 'Wersja SektorCMS', 'radio', ['required' => true, 'options' => 'Free, Pro, Nie wiem']),
                 $field('wcmshost', 'Gdzie ma działać strona?', 'radio', ['required' => true, 'options' => 'Na serwerze FEER, Na naszym serwerze, Nie wiem']),
-                $field('wcmsmods', 'Których modułów potrzebujecie?', 'checkboxes', ['options' => 'BIP, Newsletter, Darowizny online, Sklep, Wolontariat, Kreator formularzy, Szkolenia i zapisy, Wiele witryn (np. ośrodki)', 'help_text' => 'Zaznacz wszystkie, które Was interesują.']),
+                $field('wcmsmods', 'Których modułów potrzebujecie?', 'checkboxes', ['options' => 'BIP, Newsletter, Darowizny online, Sklep, Wolontariat, Kreator formularzy, Szkolenia i zapisy, Wiele witryn (np. ośrodki)', 'help_text' => 'Zaznacz wszystkie, które was interesują.']),
                 $field('wcmstpl0', 'Szablon strony', 'radio', ['required' => true, 'options' => 'Mamy identyfikację wizualną (logo i kolory), Potrzebujemy pomocy z wyglądem, Nie wiem', 'help_text' => 'Szablon graficzny zazwyczaj dobieramy indywidualnie.']),
                 $field('wcmsmove', 'Przeniesienie treści ze starej strony', 'radio', ['options' => 'Tak, Nie, Nie mamy jeszcze strony']),
                 $field('wcmswhen', 'Kiedy strona powinna ruszyć?', 'text', ['placeholder' => 'np. do końca marca']),

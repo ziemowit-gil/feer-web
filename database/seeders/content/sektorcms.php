@@ -6,8 +6,8 @@ return [
 <p><img src="/img/sektorcms/sektorcms-logo.svg" alt="SektorCMS: CMS dla organizacji pozarządowych, made by FEER" width="520"></p>
 <p><strong>Strona feer.org.pl, którą właśnie czytasz, działa na SektorCMS.</strong> Ten system do stron organizacji pozarządowych piszemy sami od maja 2026 roku i sami go używamy. To nasza odpowiedź na WordPressa, który przez liczbę wtyczek mocno rozmija się z dostępnością.</p>
 <p>Aktualność, nabór do projektu, sprawozdanie i zbiórkę prowadzisz w jednym panelu po polsku. Wersja Free jest bezpłatna. Wersję Pro z newsletterem, darowiznami online i BIP kupisz u nas w subskrypcji, razem z aktualizacjami.</p>
-<p>Stronę możemy trzymać na naszym serwerze albo zainstalować na Waszym.</p>
-<p><a href="https://sektorcms-demo.feer.org.pl">Zajrzyj do dema</a> albo od razu <a href="/sektorcms-zamowienie">napisz, jakiej strony potrzebujecie</a>.</p>
+<p>Stronę możemy trzymać na naszym serwerze albo zainstalować na waszym.</p>
+<p><a href="https://sektorcms-demo.feer.org.pl">Zajrzyj do demo</a> albo od razu <a href="/sektorcms-zamowienie">napisz, jakiej strony potrzebujecie</a>.</p>
 HTML,
 
     'o-cms' => <<<'HTML'
@@ -46,23 +46,8 @@ HTML,
     'wersje' => <<<'HTML'
 <p><strong>Free</strong> jest bezpłatna i wystarcza, żeby prowadzić stronę organizacji: podstrony, aktualności, działania, wydarzenia i kontakt. Działa bez klucza licencji.</p>
 <p><strong>Pro</strong> kupujesz u nas w rocznej subskrypcji, która obejmuje aktualizacje. Przyda się, gdy organizacja zbiera pieniądze online, wysyła newsletter, prowadzi BIP albo ma kilka witryn.</p>
-<table>
-<caption>Co jest w wersji Free, a co w Pro</caption>
-<thead><tr><th scope="col">Funkcje</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
-<tbody>
-<tr><th scope="row">Strony, aktualności, działania, menu, biblioteka plików, galeria, FAQ</th><td>Tak</td><td>Tak</td></tr>
-<tr><th scope="row">Szkolenia i wydarzenia, materiały edukacyjne, strona kontaktu</th><td>Tak</td><td>Tak</td></tr>
-<tr><th scope="row">Pasek dostępności, raport dostępności treści, deklaracja dostępności</th><td>Tak</td><td>Tak</td></tr>
-<tr><th scope="row">Logowanie dwuetapowe, eksport treści</th><td>Tak</td><td>Tak</td></tr>
-<tr><th scope="row">Szablony witryny</th><td>Dwa podstawowe</td><td>Wszystkie</td></tr>
-<tr><th scope="row">Kreator formularzy, ankiety, newsletter</th><td>Nie</td><td>Tak</td></tr>
-<tr><th scope="row">Darowizny online, kampanie, sklep</th><td>Nie</td><td>Tak</td></tr>
-<tr><th scope="row">BIP, sprawozdania, wolontariat, oferty pracy, zgłoszenia współpracy</th><td>Nie</td><td>Tak</td></tr>
-<tr><th scope="row">Zadania, grupy użytkowników, szablony treści, import z Worda</th><td>Nie</td><td>Tak</td></tr>
-<tr><th scope="row">Wiele witryn w jednej instalacji</th><td>Nie</td><td>Tak</td></tr>
-<tr><th scope="row">Skaner WCAG całego serwisu, wyszukiwanie martwych linków</th><td>Nie</td><td>Tak</td></tr>
-</tbody>
-</table>
+[sektorcms-porownanie]
+<p>W Free wybierasz jeden z dwóch podstawowych szablonów witryny, w Pro masz dostęp do wszystkich.</p>
 <h2>Dokupisz osobno</h2>
 <ul>
 <li>Moduł Darowizny i zbiórki z osobną licencją, w planie basic (jedna bramka płatności) albo pro (kilka bramek i wpłaty cykliczne).</li>
@@ -78,8 +63,8 @@ HTML,
     'wdrozenie' => <<<'HTML'
 <h2>U nas na serwerze</h2>
 <p>SektorCMS działa wtedy jak typowa usługa SaaS. Dostajecie adres i konto do panelu, a my pilnujemy serwera, certyfikatu HTTPS, kopii zapasowych i aktualizacji. To wygodne rozwiązanie dla organizacji bez informatyka.</p>
-<h2>Na Waszym serwerze</h2>
-<p>Instalujemy system na hostingu organizacji i dostarczamy aktualizacje. Baza i pliki są u Was. Wystarczy zwykły hosting współdzielony, jeśli spełnia wymagania poniżej.</p>
+<h2>Na waszym serwerze</h2>
+<p>Instalujemy system na hostingu organizacji i dostarczamy aktualizacje. Baza i pliki są u was. Wystarczy zwykły hosting współdzielony, jeśli spełnia wymagania poniżej.</p>
 <h2>Jak wygląda wdrożenie</h2>
 <ol>
 <li>Wypełniasz <a href="/sektorcms-zamowienie">formularz</a>, a my odzywamy się w ciągu 3 dni roboczych.</li>
@@ -89,10 +74,10 @@ HTML,
 </ol>
 <h2>Wymagania serwera</h2>
 <ul>
-<li>PHP 8.4 lub nowszy z rozszerzeniami PDO, OpenSSL, Mbstring, Tokenizer, XML, Fileinfo oraz GD albo Imagick</li>
-<li>baza MySQL, MariaDB albo SQLite</li>
-<li>zadanie cron uruchamiane co minutę</li>
-<li>certyfikat HTTPS</li>
+<li>PHP 8.4 lub nowszy z rozszerzeniami PDO, OpenSSL, Mbstring, Tokenizer, XML, Fileinfo oraz GD albo Imagick,</li>
+<li>baza MySQL, MariaDB albo SQLite,</li>
+<li>zadanie cron uruchamiane co minutę,</li>
+<li>certyfikat HTTPS.</li>
 </ul>
 <p>Instalator w przeglądarce sprawdza serwer, zakłada bazę i konto administratora.</p>
 <h2>Czego potrzebuje redakcja</h2>
@@ -115,7 +100,7 @@ HTML,
 HTML,
 
     'zamowienie' => <<<'HTML'
-<p>Napisz, jakiej strony potrzebuje Twoja organizacja. Odezwiemy się w ciągu 3 dni roboczych i ustalimy wersję, moduły, szablon i miejsce, w którym stanie strona. Wysłanie formularza do niczego nie zobowiązuje.</p>
+<p>Napisz, jakiej strony potrzebuje twoja organizacja. Odezwiemy się w ciągu 3 dni roboczych i ustalimy wersję, moduły, szablon i miejsce, w którym stanie strona. Wysłanie formularza do niczego nie zobowiązuje.</p>
 [formularz:zamowienie-sektorcms]
 HTML,
 
@@ -153,7 +138,7 @@ HTML,
 <h2>Edytor blokowy</h2>
 <p>Stronę składasz z bloków i od razu widzisz, jak wyjdzie. Wygląd bloków pochodzi z szablonu, więc redakcja nie rozjedzie układu.</p>
 <ul>
-<li>Podstawowe: tekst, nagłówki, listy, zdjęcia, galeria, tabela, kolumny, przyciski, plik, film z YouTube lub Vimeo.</li>
+<li>Podstawowe: tekst, nagłówki, listy, zdjęcia, galeria, tabela, kolumny, przyciski, plik, film z YouTube’a lub Vimeo.</li>
 <li>Do projektów: harmonogram ze stanem liczonym z dat i zestawienie znaków UE z danymi projektu.</li>
 <li>Do informowania: FAQ, cennik, tabela porównawcza, ramka informacyjna, cytat z autorem, kroki, liczby.</li>
 <li>Z modułów: formularz, lista naborów, zapytania ofertowe, klauzule RODO.</li>
@@ -176,7 +161,7 @@ HTML,
 <li>Foldery, wyszukiwarka i informacja, ile razy plik jest użyty na stronie.</li>
 <li>Lista zdjęć bez opisu alternatywnego, które uzupełniasz na miejscu.</li>
 <li>Kontrola dostępności dokumentów i porządki w nieużywanych plikach.</li>
-<li>Zdjęcia z Unsplash z podpisem autora.</li>
+<li>Zdjęcia z serwisu Unsplash z podpisem autora.</li>
 </ul>
 HTML,
 
@@ -225,7 +210,7 @@ HTML,
 <li>Darowizny przez Przelewy24, dane do przelewu, lista wpłat z eksportem i podziękowania.</li>
 <li>Kampanie zbiórek z celem i paskiem postępu.</li>
 <li>Sklep z materiałami: koszyk, kody rabatowe i plik wysyłany po opłaceniu.</li>
-<li>Moduł Darowizny i zbiórki z osobną licencją: PayU, Tpay z BLIK, wpłaty cykliczne i potwierdzenia PDF.</li>
+<li>Moduł Darowizny i zbiórki z osobną licencją: PayU, Tpay z BLIK-iem, wpłaty cykliczne i potwierdzenia PDF.</li>
 </ul>
 <h2>Ludzie</h2>
 <ul>
@@ -263,7 +248,7 @@ HTML,
 <li>Film z tłumaczeniem na polski język migowy na stronach i przy aktualnościach.</li>
 </ul>
 <h2>Obowiązki ustawowe</h2>
-<p>Deklarację dostępności wypełniasz w ustawieniach. Formularz zgłaszania barier trafia do osobnej skrzynki w panelu.</p>
+<p>Deklarację dostępności wypełniasz w ustawieniach. Zgłoszenia barier trafiają do osobnej skrzynki w panelu.</p>
 <p>Automat nie wykryje wszystkiego. Przed ważną publikacją warto poprosić o sprawdzenie osobę, która na co dzień używa czytnika ekranu.</p>
 HTML,
 
@@ -282,7 +267,7 @@ HTML,
 <ul>
 <li>Tytuł i opis dla wyszukiwarek z podglądem wyniku.</li>
 <li>Mapa strony, dane strukturalne i przekierowania ze starych adresów, także z pliku CSV.</li>
-<li>Profile na Facebooku, Instagramie, LinkedIn, YouTube, TikToku i Mastodonie.</li>
+<li>Profile na Facebooku, Instagramie, LinkedInie, YouTubie, TikToku i Mastodonie.</li>
 </ul>
 HTML,
 
@@ -291,7 +276,7 @@ HTML,
 <ul>
 <li>Płatności: Przelewy24.</li>
 <li>Poczta: zwykły serwer SMTP albo Microsoft 365.</li>
-<li>Newsletter: synchronizacja z Mautic oraz import odbiorców z MailerLite i GetResponse.</li>
+<li>Newsletter: synchronizacja z systemem Mautic oraz import odbiorców z MailerLite i GetResponse.</li>
 <li>Statystyki: Matomo w trybie bez cookies, Google Analytics albo Microsoft Clarity.</li>
 <li>Czat na stronie: Chatwoot.</li>
 <li>Asystenci AI przez serwer MCP. Mogą czytać treści i tworzyć szkice, a publikuje zawsze człowiek w panelu.</li>

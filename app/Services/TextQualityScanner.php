@@ -52,7 +52,7 @@ class TextQualityScanner
         'faq' => 'FAQ',
     ];
 
-    private const SHORTCODES = 'formularz|kafelki|kafelki-zestaw|blok|pasek|banery|baner|podstrony|aktualnosci|materialy|klauzule-rodo|nabory|zapytania-ofertowe';
+    private const SHORTCODES = 'formularz|kafelki|kafelki-zestaw|blok|pasek|banery|baner|podstrony|aktualnosci|materialy|klauzule-rodo|nabory|zapytania-ofertowe|sektorcms-porownanie';
 
     private const SLOGANS = [
         'każda pomoc ma znaczenie', 'zapraszamy do kontaktu', 'serdecznie zachęcamy', 'wierzymy, że', 'razem budujemy',

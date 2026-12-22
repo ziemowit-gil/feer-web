@@ -53,7 +53,7 @@ class SektorCmsSeederTest extends TestCase
         $project->update(['is_published' => true]);
 
         $html = $this->get(route('projects.show', $project))->assertOk()->getContent();
-        foreach (['odpowiedź na WordPressa', 'od maja 2026', 'pilotażowy projekt', 'typowa usługa SaaS', 'Na Waszym serwerze', 'subskrypcji', SektorCmsSeeder::DEMO_URL] as $text) {
+        foreach (['odpowiedź na WordPressa', 'od maja 2026', 'pilotażowy projekt', 'typowa usługa SaaS', 'Na waszym serwerze', 'data-scmp-need', 'subskrypcji', SektorCmsSeeder::DEMO_URL] as $text) {
             $this->assertStringContainsString($text, $html);
         }
         $this->assertStringNotContainsStringIgnoringCase('wecms-', $html);
