@@ -133,6 +133,8 @@ class TemplateReady4itTest extends TestCase
         $this->assertMatchesRegularExpression('~r4-side-title">\s*<a href="[^"]*/dolacz-do-nas">Dołącz do nas</a>~', $html);
         $this->assertMatchesRegularExpression('~/prelegent"\s+aria-current="page"\s*>Prelegent~', $html);
         $this->assertStringNotContainsString('tracking-widest', $html);
+        // Treść w jednej kolumnie obok menu: rozpiętość na trzy kolumny zrzucała ją pod panel.
+        $this->assertStringNotContainsString('lg:col-span-3', $html);
     }
 
     public function test_mapa_strony_buduje_sie_z_tresci(): void

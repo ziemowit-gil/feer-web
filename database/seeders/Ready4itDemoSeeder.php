@@ -231,5 +231,7 @@ class Ready4itDemoSeeder extends Seeder
         foreach (['Standardy ochrony małoletnich' => '/standardy-ochrony-maloletnich', 'Polityka prywatności' => '/polityka-prywatnosci', 'Regulaminy wydarzeń' => '/regulaminy-wydarzen'] as $label => $url) {
             $nav($label, $url, 1, ['location' => 'footer']);
         }
+
+        $this->call(Ready4itTeamSeeder::class);
     }
 }

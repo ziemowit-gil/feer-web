@@ -120,7 +120,7 @@
                     @include('partials.page-tabs-nav', ['menuSiblings' => $menuSiblings])
                 @endif
                 <div class="{{ $gridClass }}">
-                    <article class="page-portal-article pp-size-normal min-w-0 {{ $hasAside && ! $showTreeNav ? 'lg:col-span-3' : '' }}"
+                    <article class="page-portal-article pp-size-normal min-w-0 {{ $hasAside && ! $showTreeNav && ! $ppR4 ? 'lg:col-span-3' : '' }}"
                         x-data="{
                             size: 'normal',
                             init() {

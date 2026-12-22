@@ -1,0 +1,12 @@
+{
+    "identifier":   "ready4it_readyteam",
+    "name":         "Ready4IT ReadyTeam",
+    "version":      "1.0.0",
+    "description":  "Zespół na stronie /readyteam: osoby ze zdjęciem, rolą, opisem i linkiem do LinkedIn, w grupach (jedna osoba może być w kilku). Zarządzanie w panelu: Treści → ReadyTeam.",
+    "author":       "FEER",
+    "provider":     "Modules\\Ready4IT_ReadyTeam\\Providers\\ReadyTeamServiceProvider",
+    "migrations":   true,
+    "assets":       false,
+    "built_in":     false,
+    "requires":     []
+}

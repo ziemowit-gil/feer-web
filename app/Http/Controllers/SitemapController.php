@@ -81,6 +81,10 @@ class SitemapController extends Controller
                 ->each(fn (Category $category) => $sitemap->add(Url::create(route('categories.show', $category))));
         }
 
+        if (\Illuminate\Support\Facades\Route::has('readyteam.index') && $settings->site_template === 'ready4it') {
+            $sitemap->add(Url::create(route('readyteam.index')));
+        }
+
         // Wydarzenia bieżącej witryny; minione zostają pod swoim adresem, więc też są na mapie.
         if ($settings->isModuleEnabled('events')) {
             $sitemap->add(Url::create(route('events.index')));
@@ -127,6 +131,7 @@ class SitemapController extends Controller
             $filled('courses') && $has('courses.index') ? ['Szkolenia i zajęcia', route('courses.index'), 'fa-chalkboard-user', 'Oferta szkoleń i zapisy'] : null,
             $filled('materials') && $has('materials.index') ? ['Materiały edukacyjne', route('materials.index'), 'fa-book-open', 'Poradniki i materiały do pobrania'] : null,
             $filled('blog') && $has('blog.index') ? ['Wiem FEER', route('blog.index'), 'fa-feather-pointed', 'Blog o dostępności i empatii'] : null,
+            $has('readyteam.index') && $settings->site_template === 'ready4it' ? ['ReadyTeam', route('readyteam.index'), 'fa-users', 'Zespół'] : null,
             $filled('volunteering') && $has('volunteer.index') ? ['Wolontariat', route('volunteer.index'), 'fa-hands-holding-child', 'Oferty wolontariatu'] : null,
             $filled('jobs') && $has('praca.index') ? ['Praca', route('praca.index'), 'fa-briefcase', 'Oferty pracy i współpracy'] : null,
             $on('support') && $has('support.show') ? ['Wesprzyj nas', route('support.show'), 'fa-hand-holding-heart', 'Darowizny i 1,5% podatku'] : null,

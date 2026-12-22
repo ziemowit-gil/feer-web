@@ -268,6 +268,9 @@ final class AdminMenu
                     children: [
                         $this->child('Prowadzący', 'admin.prowadzacy.index', 'admin.prowadzacy.*'),
                     ]) : null,
+                $this->can('pages') && $this->modules->isActive('ready4it_readyteam')
+                    ? $this->item('readyteam', 'ReadyTeam', 'admin.readyteam.index', 'fa-users', active: 'admin.readyteam.*')
+                    : null,
                 $this->can('events') && $this->modules->isActive('ready4it_meetupy')
                     ? $this->item('meetupy', 'Meetupy', 'admin.meetupy.index', 'fa-people-group', active: 'admin.meetupy.*')
                     : null,
@@ -464,7 +467,7 @@ final class AdminMenu
             $this->group($byKey, 'activity', 'Działalność', 'fa-diagram-project', [
                 ['Działania', 'content', ['projects', 'portals', 'coordinators', 'help-map', 'organizations']],
                 ['Szkolenia i oferta', 'content', ['events', 'meetupy', 'courses', 'changes2027', 'materials', 'shop']],
-                ['Zaangażowanie', 'content', ['volunteering', 'jobs']],
+                ['Zaangażowanie', 'content', ['readyteam', 'volunteering', 'jobs']],
                 // Bez modułu BIP sprawozdania są tutaj — grupy „Dokumenty i BIP” wtedy nie ma.
                 ...($this->bipEnabled() ? [] : [['Sprawozdawczość', 'content', ['reports']]]),
             ]),

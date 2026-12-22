@@ -329,7 +329,7 @@
     @media (min-width: 900px) { .r4-page-grid { grid-template-columns: 19rem minmax(0, 1fr); gap: clamp(3rem, 6vw, 6rem); align-items: start; } .r4-page-grid > aside { order: -1; } }
     #main-content .r4-page h1 { font-size: clamp(2.3rem, 5vw, 4.2rem); line-height: 1; font-weight: 800; letter-spacing: -.035em; color: var(--r4-ink); }
     .r4-side { position: relative; isolation: isolate; overflow: hidden; padding: 1.75rem 1.1rem 1.25rem; border-radius: var(--r4-radius); background: var(--r4-night); color: #fff; }
-    .r4-side > .r4-ring { z-index: -1; width: 13rem; right: -6rem; top: -6.5rem; }
+    .r4-side > .r4-ring { z-index: -1; width: 8rem; right: -4rem; top: -4rem; }
     .r4-side-title { padding: 0 3.5rem 1.1rem .9rem; font-size: 1.5rem; line-height: 1.1; font-weight: 800; font-stretch: 112%; letter-spacing: -.02em; }
     .r4-side-title a { color: inherit; text-decoration: none; text-underline-offset: 5px; }
     .r4-side-title a:hover { text-decoration: underline; }
@@ -379,6 +379,24 @@
     .r4-contact-side .r4-social { margin-top: .5rem; }
     .r4-contact-more { display: grid; gap: 1.5rem; padding-bottom: clamp(4rem, 8vw, 7rem); }
     .r4-contact-more:not(:has(*)) { display: none; }
+
+    /* ReadyTeam (modules/Ready4IT_ReadyTeam) */
+    .r4-team { display: grid; gap: clamp(4rem, 8vw, 7rem); padding-block: clamp(3.5rem, 7vw, 6rem) clamp(4rem, 8vw, 7rem); }
+    .r4-team > section { scroll-margin-top: 7rem; }
+    .r4-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 3rem 2rem; align-items: start; margin-top: 2.25rem; }
+    .r4-team-grid > li > img, .r4-team-ph { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r4-radius); }
+    .r4-team-ph { display: grid; place-items: center; background: var(--r4-night); color: #fff; font-size: 4rem; font-weight: 800; font-stretch: 118%; }
+    #main-content .r4-team-grid h3 { margin-top: 1.1rem; font-size: 1.5rem; line-height: 1.15; font-weight: 750; color: var(--r4-ink); }
+    .r4-team-role { margin-top: .3rem; line-height: 1.45; color: var(--r4-muted); }
+    .r4-team-grid summary { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; margin-top: .35rem; font-weight: 700; color: var(--r4-rust); cursor: pointer; list-style: none; }
+    .r4-team-grid summary::-webkit-details-marker { display: none; }
+    .r4-team-grid summary:hover > span { text-decoration: underline; text-underline-offset: 4px; }
+    .r4-team-grid summary i { transition: transform .2s; }
+    .r4-team-grid details[open] summary i { transform: rotate(45deg); }
+    .r4-team-grid details p { padding-bottom: .75rem; line-height: 1.65; white-space: pre-line; }
+    .r4-team-in { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 700; color: var(--r4-ink); text-decoration: none; }
+    .r4-team-in:hover { text-decoration: underline; text-underline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .r4-team-grid summary i { transition: none; } }
 
     /* Stopka */
     .r4-footer { background: var(--r4-night); color: var(--r4-dim); }
