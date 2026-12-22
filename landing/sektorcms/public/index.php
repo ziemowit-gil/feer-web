@@ -328,7 +328,10 @@ $field = fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" ar
 
 <footer class="foot">
     <div class="wrap foot-row">
-        <img src="/img/logo-biale-feer.svg" alt="SektorCMS, made by FEER" width="1082" height="290" loading="lazy">
+        <div class="foot-logos">
+            <a href="https://feer.org.pl"><img class="foot-feer" src="/img/feer-biale.png" alt="Fundacja Edukacji Empatii Rozwoju FEER, strona Fundacji" width="731" height="240"></a>
+            <img src="/img/logo-biale-feer.svg" alt="SektorCMS, made by FEER" width="1082" height="290">
+        </div>
         <address>Fundacja Edukacji Empatii Rozwoju „FEER”<br>ul. Zamknięta 10/1.5, 30-554 Kraków<br><a href="mailto:kontakt@feer.org.pl">kontakt@feer.org.pl</a></address>
         <ul>
             <li><a href="<?= $demo ?>">Demo</a></li>

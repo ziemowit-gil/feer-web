@@ -121,7 +121,9 @@ div.error { margin: 0 0 1.25rem; padding: 1rem; border-radius: .75rem; backgroun
 .foot { background: var(--ink); color: #fff; padding-block: 3.5rem; }
 .foot a { color: #fff; display: inline-block; padding-block: .3rem; }
 .foot-row { display: grid; gap: 2rem; }
-.foot img { width: 15rem; }
+.foot-logos { display: grid; gap: 1.5rem; justify-items: start; }
+.foot img { width: 13rem; }
+.foot .foot-feer { width: auto; height: 5.5rem; }
 .foot address { font-style: normal; }
 
 @media (min-width: 40rem) { .pair { grid-template-columns: 1fr 1fr; } }
