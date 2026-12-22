@@ -149,7 +149,10 @@
 
     <section @class(['proj-wrap mx-auto max-w-6xl px-4', 'relative -mt-16 sm:-mt-24' => $heroInGrid, 'pt-8' => ! $heroInGrid])>
         @php
-            $showNews = $siteSettings->isModuleEnabled('news') && $project->publishedNews->isNotEmpty();
+            // Działalność wydawnicza: wpisy typu „Publikacja” stoją na liście publikacji, reszta w „Aktualnościach działania”.
+            $projNews = $siteSettings->isModuleEnabled('news') ? $project->publishedNews : collect();
+            [$projPublications, $projNews] = $project->isPublishing() ? $projNews->partition(fn ($n) => $n->isPublication()) : [collect(), $projNews];
+            $showNews = $projNews->isNotEmpty();
             $showTeamFunding = $siteSettings->projects_team_funding_enabled;
             $projPartners = $showTeamFunding ? $project->partners()->orderBy('order')->orderBy('name')->get() : collect();
             $projFunding = $showTeamFunding ? (array) ($project->funding ?? []) : [];
@@ -401,6 +404,10 @@
                 @elseif (! $project->why && ! $project->outcomes && ! $project->excerpt)
                     {{-- Brak opisu: krótka wskazówka zamiast pustego miejsca (widoczna dla redakcji i odwiedzających). --}}
                     <x-proj-frame>Opis tego działania jest w przygotowaniu.@if (\Illuminate\Support\Facades\Route::has('projects.ask')) Masz pytanie? <a href="{{ route('projects.ask', ['project' => $project->slug]) }}">Zadaj pytanie</a>.@endif</x-proj-frame>
+                @endif
+
+                @if ($projPublications->isNotEmpty())
+                    @include('projects.partials.publications', ['publications' => $projPublications])
                 @endif
 
                 @php $projBanners = $project->bannerSelection(); @endphp
@@ -755,7 +762,7 @@
                     <nav class="proj-menu-box" aria-labelledby="proj-news-h">
                         <p id="proj-news-h" class="proj-menu-title">{{ $project->isFoundationActivity() ? 'Aktualności i relacje' : 'Aktualności działania' }}</p>
                         <ul role="list" class="proj-menu-list">
-                            @foreach ($project->publishedNews as $item)
+                            @foreach ($projNews as $item)
                                 <li>
                                     <a href="{{ route('news.show', $item) }}">
                                         <span class="proj-menu-date">{{ $item->published_at->format('d.m.Y') }}</span>

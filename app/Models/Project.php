@@ -220,7 +220,7 @@ class Project extends Model implements HasMedia
 
     public const LAYOUT_TEMPLATES = ['classic', 'left', 'three'];
 
-    public const KINDS = ['project' => 'Działanie (bezpłatny lub z formami udziału)', 'paid_offer' => 'Usługa wyłącznie odpłatna', 'foundation_activity' => 'Działanie Fundacji (bez uczestników, z relacją)'];
+    public const KINDS = ['project' => 'Działanie (bezpłatny lub z formami udziału)', 'paid_offer' => 'Usługa wyłącznie odpłatna', 'foundation_activity' => 'Działanie Fundacji (bez uczestników, z relacją)', 'publishing' => 'Działalność wydawnicza (z listą publikacji)'];
 
     /** Forma realizacji w „W skrócie". */
     public const MODES = ['onsite' => 'Stacjonarnie', 'online' => 'Online', 'hybrid' => 'Stacjonarnie i online'];
@@ -229,6 +229,12 @@ class Project extends Model implements HasMedia
     public function isFoundationActivity(): bool
     {
         return $this->kind === 'foundation_activity';
+    }
+
+    /** Działalność wydawnicza: układ zwykłego działania plus lista publikacji (wpisy typu „Publikacja” z tym działaniem). */
+    public function isPublishing(): bool
+    {
+        return $this->kind === 'publishing';
     }
 
     public function isPaidOffer(): bool

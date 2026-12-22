@@ -104,6 +104,7 @@
         'free'        => ['fa-gift',            'ok',   'Bezpłatne'],
         'paid'        => ['fa-coins',           'warn', 'Odpłatne'],
         'paid_offer'  => ['fa-briefcase',       'warn', 'Usługa wyłącznie odpłatna'],
+        'publishing'  => ['fa-book',            'info', 'Działalność wydawnicza'],
         'sub'         => ['fa-code-branch',     'info', 'Poddziałanie (forma udziału)'],
         'unavailable' => ['fa-ban',             'off',  'Obecnie niedostępne'],
         'branch'      => ['fa-diagram-project', '',     'Ma poddziałania (w drzewie)'],
@@ -150,7 +151,7 @@
                     $ptStatus = array_values(array_filter([
                         $selected->is_published ? 'published' : 'draft',
                         $selected->is_completed ? 'completed' : null,
-                        $selected->is_paid ? 'paid' : 'free',
+                        $selected->isPublishing() ? 'publishing' : ($selected->is_paid ? 'paid' : 'free'),
                         $selected->isPaidOffer() ? 'paid_offer' : null,
                         $selected->parent_id ? 'sub' : null,
                         $selected->parent_id && ! $selected->is_offered ? 'unavailable' : null,

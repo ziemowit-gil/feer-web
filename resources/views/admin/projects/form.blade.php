@@ -110,6 +110,7 @@
                         </select>
                         <p class="mt-1 text-xs text-muted">„Działanie Fundacji” to uproszczona forma bez uczestników: krótka informacja (np. „Fundacja jedzie na wydarzenie”). Relacje i nowości dodawaj jako Aktualności z wybranym tym działaniem (pole „Działanie” w aktualności): pokażą się na stronie w ramce „Aktualności i relacje”. Pola o udziale, odpłatności i warunkach są wtedy ukryte, a strona nie pokazuje „Dla kogo” ani „Udział”.</p>
                         <p class="mt-1 text-xs text-muted">„Usługa wyłącznie odpłatna” zawsze jest odpłatna: pokazuje cennik, objaśnienie odpłatności i przycisk kontaktu zamiast opisu darmowego udziału.</p>
+                        <p class="mt-1 text-xs text-muted">„Działalność wydawnicza” ma układ zwykłego działania, a pod opisem listę publikacji z okładką i przyciskiem pobierania. Publikację dodasz w Aktualnościach: typ wpisu „Publikacja” i to działanie w polu „Działanie”.</p>
                     </div>
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
@@ -192,7 +193,7 @@
                     </div>
                 </div>
 
-                <div class="space-y-4 p-6 rounded-md bg-white" data-participant-only
+                <div class="space-y-4 p-6 rounded-md bg-white" data-participant-only data-not-publishing
                     x-data="{ paid: {{ old('is_paid', $project->is_paid ?? false) || old('kind', $project->kind ?? 'project') === 'paid_offer' ? 'true' : 'false' }} }" @change.window="if ($event.target && $event.target.id === 'kind' && $event.target.value === 'paid_offer') paid = true">
                     <label class="flex items-center gap-2">
                         <input type="hidden" name="is_paid" value="0">
@@ -992,7 +993,10 @@
         if (!kind) return;
         function sync() {
             var simple = kind.value === 'foundation_activity';
-            document.querySelectorAll('[data-participant-only]').forEach(function (el) { el.style.display = simple ? 'none' : ''; });
+            var publishing = kind.value === 'publishing';
+            document.querySelectorAll('[data-participant-only]').forEach(function (el) {
+                el.style.display = simple || (publishing && el.hasAttribute('data-not-publishing')) ? 'none' : '';
+            });
         }
         kind.addEventListener('change', sync);
         sync();

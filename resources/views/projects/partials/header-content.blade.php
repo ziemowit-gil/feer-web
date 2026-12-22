@@ -25,7 +25,7 @@
         : ($hdrFacts['duration'] ?? null);
     $hdrPlace = collect([$hdrFacts['place'] ?? null, isset($hdrFacts['mode']) ? (\App\Models\Project::MODES[$hdrFacts['mode']] ?? null) : null])->filter()->implode(' · ');
     $keyFacts = array_values(array_filter([
-        $project->isFoundationActivity() ? null : ['icon' => $hdrPaid ? 'fa-coins' : 'fa-gift', 'label' => 'Udział', 'value' => $hdrPaid ? 'Odpłatny' : 'Bezpłatny'],
+        $project->isFoundationActivity() || $project->isPublishing() ? null : ['icon' => $hdrPaid ? 'fa-coins' : 'fa-gift', 'label' => 'Udział', 'value' => $hdrPaid ? 'Odpłatny' : 'Bezpłatny'],
         ($hdrTerm && ! $project->isFoundationActivity()) ? ['icon' => 'fa-calendar-days', 'label' => 'Termin', 'value' => $hdrTerm] : null,
         $hdrPlace !== '' ? ['icon' => 'fa-location-dot', 'label' => 'Gdzie', 'value' => $hdrPlace] : null,
         ($showForWhom && ! $project->isFoundationActivity()) ? ['icon' => 'fa-users', 'label' => 'Dla kogo', 'value' => $project->for_whom, 'inline' => 'for_whom'] : null,
