@@ -52,7 +52,8 @@ class ContactController extends Controller
     {
         $settings = SiteSetting::current();
         // Szablon „bu2” ma jeden układ kontaktu (menu boczne, dane teleadresowe, treść strony, formularz).
-        $view = $settings->site_template === 'bu2' ? 'templates.bu2.contact' : match ($settings->contactLayoutValue()) {
+        // Tak samo „ready4it”: własny układ zamiast wariantów z ustawień.
+        $view = in_array($settings->site_template, ['bu2', 'ready4it'], true) ? 'templates.'.$settings->site_template.'.contact' : match ($settings->contactLayoutValue()) {
             'split' => 'contact.show-split',
             'card'  => 'contact.show-card',
             'tabs'  => 'contact.show-tabs',

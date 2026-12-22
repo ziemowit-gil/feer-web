@@ -155,6 +155,18 @@ class TemplateReady4itTest extends TestCase
         $this->get('/mapa-strony')->assertOk()->assertDontSee('Oferty pracy i współpracy')->assertSee('Adres, telefon, formularz');
     }
 
+    public function test_kontakt_ma_wlasny_uklad(): void
+    {
+        SiteSetting::current()->forceFill(['contact_email' => 'info@example.org', 'contact_address' => 'ul. Testowa 1', 'contact_city' => 'Kraków', 'krs_number' => '0000999999'])->save();
+
+        $html = $this->get('/kontakt')->assertOk()->assertSee('Porozmawiajmy</h1>', false)->assertSee('ul. Testowa 1')->assertSee('0000999999')
+            ->assertSee('class="r4-form scroll-mt-24"', false)->getContent();
+        $form = substr($html, strpos($html, 'id="formularz"'), strpos($html, 'r4-contact-side') - strpos($html, 'id="formularz"'));
+        $this->assertStringContainsString('<form', $form);
+        $this->assertStringContainsString('_token', $form);
+        $this->assertStringNotContainsString('rounded-2xl border border-gray-200 bg-gray-50', $html);
+    }
+
     public function test_pasek_cookies_ma_rowne_przyciski(): void
     {
         $html = $this->get('/')->assertOk()->assertSee('r4-cookies r4-dark', false)->getContent();

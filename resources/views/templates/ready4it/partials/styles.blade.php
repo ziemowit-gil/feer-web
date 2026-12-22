@@ -362,6 +362,24 @@
     .r4-cookies-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
     .r4-cookies-btns .r4-btn { min-height: 2.9rem; padding-inline: 1rem; cursor: pointer; }
 
+    /* Kontakt */
+    .r4-contact-head { position: relative; isolation: isolate; }
+    .r4-contact-head .r4-wrap { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+    .r4-contact-head > .r4-ring { z-index: -1; width: min(34rem, 90vw); right: -9rem; top: -11rem; }
+    .r4-contact-grid { display: grid; gap: 3rem; padding-block: clamp(3rem, 7vw, 6rem); }
+    @media (min-width: 960px) { .r4-contact-grid { grid-template-columns: minmax(0, 1fr) 24rem; gap: clamp(3rem, 6vw, 6rem); align-items: start; } .r4-contact-side { position: sticky; top: 6.75rem; } }
+    .r4-contact-side { padding: 2rem; border-radius: var(--r4-radius); background: var(--r4-night); color: #fff; }
+    .r4-contact-side .r4-person { margin-bottom: 1.75rem; line-height: 1.45; }
+    .r4-contact-side .r4-person img { width: 5.5rem; height: 5.5rem; }
+    #main-content .r4-contact-side h2 { font-size: 1.4rem; line-height: 1.15; font-weight: 800; }
+    .r4-contact-side dl { margin-top: 1.1rem; }
+    .r4-contact-side dt { color: var(--r4-dim); font-size: .95rem; }
+    .r4-contact-side dd { margin-bottom: .9rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+    .r4-contact-side dd a { text-decoration: underline; text-underline-offset: 4px; }
+    .r4-contact-side .r4-social { margin-top: .5rem; }
+    .r4-contact-more { display: grid; gap: 1.5rem; padding-bottom: clamp(4rem, 8vw, 7rem); }
+    .r4-contact-more:not(:has(*)) { display: none; }
+
     /* Stopka */
     .r4-footer { background: var(--r4-night); color: var(--r4-dim); }
     .r4-footer-grid { display: grid; gap: 2.5rem; padding-block: 4rem 3rem; }
@@ -378,6 +396,27 @@
     .r4-footer-bottom p { width: 100%; }
 }
 .r4-news [hidden], .r4-cookies[hidden], .r4-cookies [hidden] { display: none !important; }
+/* Formularze z kreatora (formularz/_embed) i formularz kontaktowy: pola jak w newsletterze. Poza warstwą, bo pola mają klasy Tailwinda. */
+.r4-form { max-width: 46rem; }
+/* Kroki i pola warunkowe chowa skrypt atrybutem hidden. */
+.r4-form [hidden] { display: none !important; }
+.r4-form form > * + * { margin-top: 1.5rem !important; }
+.r4-form form label:not(:has(input)), .r4-form legend { font-size: 1.02rem !important; font-weight: 700; color: var(--r4-ink); }
+.r4-form input[type="checkbox"] + label { font-weight: 400 !important; line-height: 1.5; }
+.r4-form .text-xs, .r4-form form .text-sm { font-size: .97rem !important; line-height: 1.5; }
+.r4-form :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), select, textarea) { width: 100% !important; min-height: 3.4rem; padding: .75rem 1.4rem; border: 2px solid #6b7389 !important; border-radius: 999px !important; background-color: #fff; color: var(--r4-ink); font-size: 1.08rem !important; }
+.r4-form select { padding-right: 3rem; }
+.r4-form textarea { min-height: 10rem; border-radius: 1.4rem !important; }
+.r4-form [id^="spam-answer"]:is(input) { max-width: 9rem; }
+.r4-form :is(input, select, textarea):focus { border-color: var(--r4-ink) !important; outline: 3px solid var(--r4-rust) !important; outline-offset: 2px; box-shadow: none !important; }
+.r4-form [aria-invalid="true"] { border-color: #b3261e !important; background-color: #fff5f4; }
+.r4-form :is(input[type="checkbox"], input[type="radio"]) { flex: none; width: 1.6rem !important; height: 1.6rem !important; margin-top: 0 !important; margin-right: .35rem; border: 2px solid #6b7389; }
+.r4-form input[type="checkbox"] { border-radius: .4rem; }
+.r4-form :is(input[type="checkbox"], input[type="radio"]):checked { background-color: var(--r4-rust) !important; border-color: var(--r4-rust); }
+.r4-form form a:not([class*="bg-"]) { color: var(--r4-rust); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.r4-form button[type="submit"] { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; width: auto !important; min-height: 3.4rem; padding: .7rem 2rem; border: 0; border-radius: 999px !important; background: var(--r4-orange) !important; color: var(--r4-night) !important; font-size: 1.08rem !important; font-weight: 700; cursor: pointer; }
+.r4-form button[type="submit"]:hover { background: var(--r4-night) !important; color: #fff !important; }
+.r4-form button[type="submit"]:focus-visible { outline: 3px solid var(--r4-rust); outline-offset: 3px; }
 /* Prośba o powiadomienia czeka na decyzję o cookies, żeby okienka się nie zasłaniały. */
 .r4-cookies:not([hidden]) ~ #push-prompt { display: none; }
 /* Poza warstwą: app.css ustawia krój nagłówków bez warstwy (h1–h6 → --font-heading). */

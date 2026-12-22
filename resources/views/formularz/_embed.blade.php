@@ -67,7 +67,7 @@
 @endphp
 <section id="formularz-{{ $fs }}"
     @if ($hideHeading) aria-label="{{ $formTitle }}" @else aria-labelledby="form-heading-{{ $fs }}" @endif
-    class="not-prose {{ $hideHeading ? 'mt-4' : 'my-10' }} {{ $feerForm || $hideHeading ? '' : 'rounded-xl border border-gray-200 bg-white p-6 shadow-sm' }}">
+    class="not-prose {{ $hideHeading ? 'mt-4' : 'my-10' }} {{ ($siteSettings->site_template ?? 'default') === 'ready4it' ? 'r4-form' : ($feerForm || $hideHeading ? '' : 'rounded-xl border border-gray-200 bg-white p-6 shadow-sm') }}">
 
     @unless ($hideHeading)
         @php $headingTag = in_array($headingTag ?? 'h2', ['h2', 'h3'], true) ? ($headingTag ?? 'h2') : 'h2'; @endphp
