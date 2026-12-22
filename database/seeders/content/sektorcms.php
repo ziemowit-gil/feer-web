@@ -4,9 +4,9 @@
 return [
     'dzialanie' => <<<'HTML'
 <p><img src="/img/sektorcms/sektorcms-logo.svg" alt="SektorCMS: CMS dla organizacji pozarządowych, made by FEER" width="520"></p>
+<p><strong>W poniedziałek relacja z warsztatów, w środę nabór do projektu, w piątek sprawozdanie.</strong> W SektorCMS robisz to wszystko w jednym panelu, po polsku i bez dzwonienia po informatyka. A gdy opis zdjęcia jest pusty albo link prowadzi donikąd, system sam ci o tym powie.</p>
 <p><strong>Strona feer.org.pl, którą właśnie czytasz, działa na SektorCMS.</strong> Ten system do stron organizacji pozarządowych piszemy sami od maja 2026 roku i sami go używamy. To nasza odpowiedź na WordPressa, który przez liczbę wtyczek mocno rozmija się z dostępnością.</p>
 <p><strong>To pilotaż produktu.</strong> SektorCMS działa już na stronach Fundacji, ale nadal go rozwijamy, więc część funkcji może się jeszcze zmienić.</p>
-<p>Aktualność, nabór do projektu, sprawozdanie i zbiórkę prowadzisz w jednym panelu po polsku. Wersja Free jest bezpłatna. Wersję Pro z newsletterem, darowiznami online i BIP kupisz u nas w subskrypcji, razem z aktualizacjami.</p>
 <p>Stronę możemy trzymać na naszym serwerze albo zainstalować na waszym.</p>
 <p><a href="https://sektorcms-demo.feer.org.pl">Zajrzyj do demo</a> albo od razu <a href="/sektorcms-zamowienie">napisz, jakiej strony potrzebujecie</a>.</p>
 HTML,
