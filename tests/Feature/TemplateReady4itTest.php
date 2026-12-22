@@ -169,6 +169,20 @@ class TemplateReady4itTest extends TestCase
         $this->assertStringNotContainsString('rounded-2xl border border-gray-200 bg-gray-50', $html);
     }
 
+    public function test_strona_wydarzen(): void
+    {
+        $this->get('/wydarzenia')->assertOk()->assertSee('Kolejny termin ogłosimy wkrótce')->assertDontSee('r4Agenda(', false);
+
+        $this->event();
+        $this->event(['title' => 'Dawny meetup', 'slug' => 'dawny', 'starts_at' => now()->subMonth()]);
+        $html = $this->get('/wydarzenia')->assertOk()
+            ->assertSeeInOrder(['<h1>Wydarzenia</h1>', 'NextGenIT #10', 'Program i szczegóły', 'r4Agenda(', 'class="r4-cal"', 'Za nami', 'Dawny meetup'], false)->getContent();
+        $this->assertSame(1, substr_count($html, 'window.r4Agenda = '));
+        $this->assertSame(1, substr_count($html, 'class="r4-cal"'));
+        $this->assertStringNotContainsString('aria-label="Pokaż cykl"', $html);
+        $this->get('/')->assertOk()->assertSee('class="r4-cal"', false)->assertSee('window.r4Agenda = ', false);
+    }
+
     public function test_pasek_cookies_ma_rowne_przyciski(): void
     {
         $html = $this->get('/')->assertOk()->assertSee('r4-cookies r4-dark', false)->getContent();

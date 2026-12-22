@@ -184,6 +184,19 @@ class Ready4itMeetupyTest extends TestCase
         $this->get(route('admin.wydarzenia.index', ['archived' => 1]))->assertOk()->assertSee('Archiwum')->assertSee('Dawny meetup')->assertSee('Przywróć');
     }
 
+    public function test_strona_wydarzen_filtruje_cykle(): void
+    {
+        $category = \App\Models\Category::create(['name' => 'Projekty', 'slug' => 'projekty']);
+        foreach (['NextGenIT' => $this->meetup, 'AGILE' => null] as $title => $meetup) {
+            $project = \App\Models\Project::create(['title' => $title, 'slug' => strtolower($title), 'category_id' => $category->id, 'content' => '<p>x</p>', 'is_published' => true]);
+            $meetup ??= Meetup::create(['event_id' => Event::create(['title' => 'APW', 'slug' => 'apw', 'lead' => 'x', 'type' => 'wydarzenie', 'mode' => 'zdalnie', 'starts_at' => now()->addMonth(), 'is_published' => true])->id]);
+            $meetup->update(['project_id' => $project->id]);
+        }
+
+        $this->get('/wydarzenia')->assertOk()->assertSee('aria-label="Pokaż cykl"', false)->assertSee('>AGILE</button>', false)
+            ->assertSee('/wydarzenia/nextgenit-10#zapisy-meetup', false)->assertSee('Zapisy trwają');
+    }
+
     public function test_panel_wymaga_logowania(): void
     {
         $this->get(route('admin.meetupy.registrations', $this->event))->assertRedirect();

@@ -21,7 +21,12 @@ class EventController extends Controller
 
         // Szablon „ready4it”: lista z kalendarzem, w którym widać też niedawne wydarzenia.
         if ($settings->site_template === 'ready4it') {
-            return view('templates.ready4it.events-index', ['agenda' => \App\Support\Ready4it::agenda()]);
+            $agenda = \App\Support\Ready4it::agenda()->load('media');
+            if (\App\Support\Ready4it::meetupsActive()) {
+                $agenda->load('meetup.project');
+            }
+
+            return view('templates.ready4it.events-index', compact('agenda'));
         }
 
         $cacheKey = "events_upcoming_{$settings->id}";
