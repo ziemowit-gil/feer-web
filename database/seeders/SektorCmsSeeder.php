@@ -99,9 +99,23 @@ class SektorCmsSeeder extends Seeder
             'sidebar_buttons' => [
                 ['label' => 'Otwórz demo', 'url' => self::DEMO_URL, 'style' => 'primary', 'new_tab' => true],
             ],
+            'image_hero' => true,
         ])->save();
+        $this->hero($project);
 
         return $project;
+    }
+
+    /** Grafika nagłówka działania. Zdjęcie wgrane później w panelu zostaje. */
+    private function hero(Project $project): void
+    {
+        $current = $project->getFirstMedia('image')?->file_name;
+        if (! in_array($current, [null, 'WeCMS.png', 'hero-sektorcms.png'], true)) {
+            return;
+        }
+
+        $project->addMedia(__DIR__.'/assets/sektorcms/hero-sektorcms.png')->preservingOriginal()->toMediaCollection('image');
+        $project->update(['image_alt' => 'Ilustracja: okno strony internetowej z sercem i sylwetką osoby, obok aktualność, formularz i znak dostępności']);
     }
 
     /** @param array<string, mixed> $attributes */

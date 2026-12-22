@@ -34,6 +34,7 @@ class SektorCmsSeederTest extends TestCase
 
         $project = Project::where('slug', 'sektorcms')->sole();
         $this->assertSame($old->id, $project->id);
+        $this->assertSame(['hero-sektorcms.png'], $project->getMedia('image')->pluck('file_name')->all());
         $this->assertFalse((bool) $project->is_published, 'publikuje człowiek w panelu');
         $this->assertSame('sektorcms-wdrozenie', $requirements->fresh()->slug);
         $this->assertSame('zamowienie-sektorcms', $form->fresh()->slug);
