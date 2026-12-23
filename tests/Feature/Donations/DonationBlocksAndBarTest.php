@@ -103,6 +103,9 @@ class DonationBlocksAndBarTest extends TestCase
         $html = $this->actingAs($admin)->get('/')->assertSee('Ustawienia paska zbiórki zapisane.')->getContent();
         $this->assertLessThan(strpos($html, '</main>'), strpos($html, 'dn-bar--bottom'));
         $this->assertLessThan(strpos($html, 'dn-bar--bottom'), strpos($html, 'dn-bar-admin'));
+        // Na dole strony to pełna sekcja: nagłówek i duży przycisk.
+        $this->assertMatchesRegularExpression('/<h2 class="dn-bar__title">/', $html);
+        $this->assertStringContainsString('class="dn-btn dn-bar__cta"', $html);
 
         // Rola bez ustawień modułu (Księgowość) nie widzi panelu i nie zapisze ustawień.
         $acc = \App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_COORDINATOR]);
