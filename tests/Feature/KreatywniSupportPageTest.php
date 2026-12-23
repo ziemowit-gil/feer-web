@@ -27,7 +27,7 @@ class KreatywniSupportPageTest extends TestCase
         $page = $this->get(route('support.show'))->assertOk()->getContent();
         $this->assertStringContainsString('class="kc-page-head"', $page);
         $this->assertStringContainsString('Jak możesz wesprzeć nasze działania?', $page);
-        $this->assertStringContainsString('1,5% podatku', $page);
+        $this->assertStringNotContainsString('1,5% podatku', $page, 'Bez statusu OPP nie ma kafelka 1,5%.');
         $this->assertStringContainsString('0000123456', $page);
         $this->assertStringContainsString('6762669006', $page);
         $this->assertStringContainsString('Dane fundacji', $page);

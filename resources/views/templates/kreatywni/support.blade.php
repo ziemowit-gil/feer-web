@@ -60,7 +60,7 @@
             <section class="kc-sec" aria-labelledby="kc-sup-ways">
                 <div class="kc-wrap">
                     <h2 id="kc-sup-ways" class="kc-h2 kc-head">Sposoby wsparcia</h2>
-                    <ul class="kc-grid kc-grid-3">
+                    <ul class="kc-grid {{ count($kcWays) === 2 ? 'kc-grid-2' : 'kc-grid-3' }}">
                         @foreach ($kcWays as $i => [$title, $text, $link])
                             @php $kcLink = $kcHref($link) ?: ($kcDonateUrl && str_contains(mb_strtolower($title), 'darowizn') ? $kcDonateUrl : null); @endphp
                             <li class="kc-card kc-support-card" style="background: var(--kc-cream)">

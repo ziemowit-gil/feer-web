@@ -1,10 +1,15 @@
 {{--
-    Jak wesprzeć: nagłówek i jedno zdanie, numer KRS i konta (gdy są w Ustawieniach), pod spodem trzy małe karty
+    Jak wesprzeć: nagłówek i jedno zdanie, numer KRS i konta (gdy są w Ustawieniach), pod spodem małe karty
     sposobów wsparcia (Tytuł | opis | opcjonalny adres).
 --}}
 @php
     $kcWays = $texts->rows('support_items', 3);
-    $kcWayIcons = ['fa-solid fa-percent', 'fa-solid fa-hand-holding-heart', 'fa-solid fa-palette', 'fa-solid fa-handshake'];
+    $kcWayIcon = fn (string $title): string => match (true) {
+        str_contains($title, '%') => 'fa-solid fa-percent',
+        str_contains(mb_strtolower($title), 'darowizn') => 'fa-solid fa-hand-holding-heart',
+        str_contains(mb_strtolower($title), 'warsztat') => 'fa-solid fa-palette',
+        default => 'fa-solid fa-handshake',
+    };
     $kcKrs = trim((string) $siteSettings->krs_number);
     $kcAccount = trim((string) $siteSettings->bank_account_number);
 @endphp
@@ -24,11 +29,11 @@
             @endif
         </div>
         @if ($kcWays !== [])
-            <ul class="kc-grid kc-grid-3">
-                @foreach ($kcWays as $i => [$title, $text, $link])
+            <ul class="kc-grid {{ count($kcWays) === 2 ? 'kc-grid-2' : 'kc-grid-3' }}">
+                @foreach ($kcWays as [$title, $text, $link])
                     @php $kcHref = \App\Support\KreatywniTexts::href($link); @endphp
                     <li class="kc-card kc-support-card">
-                        <span class="kc-badge kc-badge-lime" aria-hidden="true"><i class="{{ $kcWayIcons[$i % count($kcWayIcons)] }}"></i></span>
+                        <span class="kc-badge kc-badge-lime" aria-hidden="true"><i class="{{ $kcWayIcon($title) }}"></i></span>
                         <div>
                             <h3>@if ($kcHref)<a href="{{ $kcHref }}">{{ $title }}</a>@else{{ $title }}@endif</h3>
                             @if ($text !== '')<p>{{ $text }}</p>@endif

@@ -30,7 +30,7 @@ final class KreatywniTexts
         'gallery' => ['Galeria', 'Zdjęcia z modułu Galeria (do 8). Bez zdjęć sekcja się nie pokazuje.'],
         'team' => ['Zespół', 'Osoby prowadzące warsztaty.'],
         'reviews' => ['Opinie', 'Opinie uczestników.'],
-        'support' => ['Jak wesprzeć', '1,5% podatku, darowizny, warsztaty odpłatne.'],
+        'support' => ['Jak wesprzeć', 'Darowizny, warsztaty odpłatne.'],
         'contact' => ['Kontakt', 'Telefon i e-mail z Ustawienia → Kontakt oraz przycisk do formularza.'],
     ];
 
@@ -151,7 +151,7 @@ final class KreatywniTexts
         // Jak wesprzeć
         'support_title' => ['support', 'Nagłówek (H2)', 'line', 'Jak możesz wesprzeć nasze działania?'],
         'support_text' => ['support', 'Tekst', 'text', 'Dzięki Tobie prowadzimy bezpłatne zajęcia w szpitalach i Domach Pomocy Społecznej.'],
-        'support_items' => ['support', 'Sposoby wsparcia (Tytuł | krótki opis | adres)', 'list', "1,5% podatku | Wpisz nas w zeznaniu PIT. | \nDarowizna | Możesz ją odliczyć od podatku. | \nZamów warsztaty | Z nich finansujemy pomoc. | #oferta"],
+        'support_items' => ['support', 'Sposoby wsparcia (Tytuł | krótki opis | adres)', 'list', "Darowizna | Możesz ją odliczyć od podatku. | \nZamów warsztaty | Z nich finansujemy pomoc. | #oferta"],
 
         // Podstrona „O nas” (templates.kreatywni.partials.about)
         'about_kicker' => ['about', 'Napis nad tytułem', 'line', 'Poznajmy się'],
