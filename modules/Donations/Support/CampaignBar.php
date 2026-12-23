@@ -75,6 +75,9 @@ final class CampaignBar
             'title' => $campaign->tr('title', $locale),
             'raised' => Money::format($campaign->raised_amount, $campaign->currency),
             'goal' => $campaign->isGoal() ? Money::format((int) $campaign->goal_amount, $campaign->currency) : null,
+            'lead' => \Illuminate\Support\Str::limit((string) $campaign->tr('lead', $locale), 160),
+            'raisedText' => ! $campaign->isGoal() && $campaign->show_donors_count && $campaign->raised_amount > 0
+                ? Texts::get('campaign.raised_nogoal', ['raised' => Money::format($campaign->raised_amount, $campaign->currency)], $locale) : null,
             'percent' => $campaign->progressPercent(),
             'url' => route('donations.show', $campaign),
             't' => fn (string $k, array $r = []) => Texts::get($k, $r, $locale),

@@ -73,6 +73,9 @@ class DonationBlocksAndBarTest extends TestCase
         $bar = strpos($html, 'dn-bar--top');
         $this->assertNotFalse($bar);
         $this->assertLessThan($bar, $main);
+        // Napis na przycisku-linku nie może dostać koloru zwykłego linku (tekst w kolorze tła).
+        $this->assertMatchesRegularExpression('/\.dn a\.dn-btn[^{]*\{\s*color:\s*#fff/', $html);
+        $this->assertStringContainsString('Zbieramy na wózek.', $html);
         // Między początkiem <main> a paskiem są tylko style paska, bez treści strony.
         $this->assertStringNotContainsString('<section', substr($html, $main, $bar - $main));
 

@@ -5,7 +5,8 @@
         color: var(--dn-ink); background: var(--dn-page); font-family: var(--dn-font); font-size: 1rem; line-height: 1.6; }
     .dn h1, .dn h2, .dn h3, .dn legend, .dn-btn { font-family: var(--dn-heading); }
     .dn *, .dn *::before, .dn *::after { box-sizing: border-box; }
-    .dn-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+    .template-kreatywni .dn { --dn-wrap: 75rem; }
+    .dn-wrap { max-width: var(--dn-wrap, 72rem); margin: 0 auto; padding: 2rem 1rem 3rem; }
     .dn-grid { display: grid; gap: 2rem; }
     @media (min-width: 64rem) { .dn-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
     @media (min-width: 64rem) and (min-height: 44rem) {
@@ -115,6 +116,9 @@
     .dn-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
     .dn a { color: var(--dn-brand); }
     .dn a:hover { color: var(--dn-brand-hover); }
+    .dn a.dn-btn, .dn a.dn-btn:hover { color: #fff; text-decoration: none; }
+    .dn a.dn-btn--ghost { color: var(--dn-brand); }
+    .dn a.dn-btn--ghost:hover { color: var(--dn-brand-hover); }
     .dn a:focus-visible { outline: 3px solid var(--dn-ink); outline-offset: 2px; }
     [x-cloak] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { .dn * { transition: none !important; animation: none !important; } }

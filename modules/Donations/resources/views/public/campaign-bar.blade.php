@@ -3,12 +3,17 @@
 {!! $theme !!}
 <aside class="dn dn-bar dn-bar--{{ $position }}" aria-label="{{ $t('bar.label') }}: {{ $title }}" lang="{{ $locale }}" @if ($position === 'sticky') x-data="{ shut: false }" x-init="try { shut = sessionStorage.getItem('dn-bar-{{ $campaign->id }}') === '1' } catch (e) {}" x-show="!shut" @endif>
     <div class="dn-bar__inner">
-        <p class="dn-bar__title"><a href="{{ $url }}">{{ $title }}</a></p>
+        <div class="dn-bar__text">
+            <p class="dn-bar__title"><a href="{{ $url }}">{{ $title }}</a></p>
+            @if ($position !== 'sticky' && $lead)<p class="dn-bar__lead">{{ $lead }}</p>@endif
+        </div>
         @if ($goal)
             <div class="dn-bar__progress">
                 <progress max="100" value="{{ $percent }}" aria-label="{{ $t('campaign.progress_label') }}">{{ $percent }}%</progress>
                 <span>{{ $t('campaign.raised', ['raised' => $raised, 'goal' => $goal]) }}</span>
             </div>
+        @elseif ($raisedText)
+            <p class="dn-bar__raised">{{ $raisedText }}</p>
         @endif
         <a class="dn-btn dn-btn--small" href="{{ $url }}">{{ $t('bar.button') }}</a>
         @if ($position === 'sticky')
@@ -19,9 +24,15 @@
 @once
 <style>
     .dn-bar { background: var(--dn-light); color: var(--dn-ink); }
-    .dn-bar__inner { max-width: 72rem; margin: 0 auto; padding: .75rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
-    .dn-bar__title { margin: 0; font-weight: 800; flex: 1 1 14rem; }
-    .dn-bar__title a { color: var(--dn-ink); }
+    .dn-bar__inner { max-width: var(--dn-wrap, 72rem); margin: 0 auto; padding: .75rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+    .dn-bar:not(.dn-bar--sticky) .dn-bar__inner { padding-block: 1.25rem; }
+    .dn-bar__text { flex: 1 1 14rem; min-width: 0; }
+    .dn .dn-bar__title { margin: 0; font-weight: 800; line-height: 1.35; }
+    .dn-bar:not(.dn-bar--sticky) .dn-bar__title { font-size: 1.2rem; }
+    .dn .dn-bar__title a { color: var(--dn-ink); text-decoration: none; }
+    .dn .dn-bar__title a:hover { color: var(--dn-brand-hover); text-decoration: underline; }
+    .dn .dn-bar__lead { margin: .2rem 0 0; color: var(--dn-muted); font-size: .95rem; line-height: 1.5; }
+    .dn .dn-bar__raised { margin: 0; font-weight: 700; font-size: .95rem; }
     .dn-bar__progress { display: flex; align-items: center; gap: .75rem; flex: 2 1 18rem; font-size: .925rem; font-weight: 700; }
     .dn-bar__progress progress { flex: 1; min-width: 6rem; height: .75rem; appearance: none; border: 0; border-radius: 999px; background: var(--dn-card); overflow: hidden; }
     .dn-bar__progress progress::-webkit-progress-bar { background: var(--dn-card); }
