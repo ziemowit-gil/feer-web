@@ -1,13 +1,13 @@
 {{-- Pasek zbiórki (Support\CampaignBar). Nadpisanie w szablonie witryny: templates/<szablon>/donations/campaign-bar.blade.php --}}
 @include('donations::public._style')
 {!! $theme !!}
-<aside class="dn dn-bar dn-bar--{{ $position }}" aria-label="{{ $t('bar.label') }}: {{ $title }}" lang="{{ $locale }}" @if ($position === 'sticky') x-data="{ shut: false }" x-init="try { shut = sessionStorage.getItem('dn-bar-{{ $campaign->id }}') === '1' } catch (e) {}" x-show="!shut" @endif>
+<aside class="dn dn-bar dn-bar--{{ $position }}{{ $big ? ' dn-bar--big' : '' }}" aria-label="{{ $t('bar.label') }}: {{ $title }}" lang="{{ $locale }}" @if ($position === 'sticky') x-data="{ shut: false }" x-init="try { shut = sessionStorage.getItem('dn-bar-{{ $campaign->id }}') === '1' } catch (e) {}" x-show="!shut" @endif>
     <div class="dn-bar__inner">
-        @if ($position === 'bottom' && $campaign->image_url)
+        @if ($big && $campaign->image_url)
             <img class="dn-bar__img" src="{{ $campaign->image_url }}" alt="{{ $campaign->tr('image_alt', $locale) }}" loading="lazy">
         @endif
         <div class="dn-bar__text">
-            @if ($position === 'bottom')
+            @if ($big)
                 <p class="dn-bar__kicker">{{ $t('form.heading') }}</p>
                 <h2 class="dn-bar__title"><a href="{{ $url }}">{{ $title }}</a></h2>
             @else
@@ -23,7 +23,7 @@
         @elseif ($raisedText)
             <p class="dn-bar__raised">{{ $raisedText }}</p>
         @endif
-        <a class="dn-btn {{ $position === 'bottom' ? 'dn-bar__cta' : 'dn-btn--small' }}" href="{{ $url }}">{{ $t('bar.button') }}</a>
+        <a class="dn-btn {{ $big ? 'dn-bar__cta' : 'dn-btn--small' }}" href="{{ $url }}">{{ $t('bar.button') }}</a>
         @if ($position === 'sticky')
             <button type="button" class="dn-bar__close" @click="shut = true; try { sessionStorage.setItem('dn-bar-{{ $campaign->id }}', '1') } catch (e) {}" aria-label="{{ $t('bar.close') }}"><span aria-hidden="true">×</span></button>
         @endif
@@ -46,16 +46,16 @@
     .dn-bar__progress progress::-webkit-progress-bar { background: var(--dn-card); }
     .dn-bar__progress progress::-webkit-progress-value { background: var(--dn-brand); }
     .dn-bar__progress progress::-moz-progress-bar { background: var(--dn-brand); }
-    /* Pozycja „na dole strony”: pełna sekcja ze zdjęciem i dużym przyciskiem zamiast wąskiego paska. */
-    .template-kreatywni .dn-bar--bottom { --dn-bar-bg: #FCE98B; --dn-muted: #3B4636; }
-    .dn-bar--bottom { background: var(--dn-bar-bg, var(--dn-light)); }
-    .dn-bar.dn-bar--bottom .dn-bar__inner { padding-block: clamp(2.5rem, 5vw, 4rem); gap: 1.5rem 2.5rem; }
+    /* Pozycje „pod banerem” i „na dole strony”: pełna sekcja ze zdjęciem i dużym przyciskiem zamiast wąskiego paska. */
+    .template-kreatywni .dn-bar--big { --dn-bar-bg: #FCE98B; --dn-muted: #3B4636; }
+    .dn-bar--big { background: var(--dn-bar-bg, var(--dn-light)); }
+    .dn-bar.dn-bar--big .dn-bar__inner { padding-block: clamp(2.5rem, 5vw, 4rem); gap: 1.5rem 2.5rem; }
     .dn-bar__img { flex: 0 1 20rem; width: 100%; min-width: 0; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--dn-radius); }
     .dn .dn-bar__kicker { margin: 0 0 .35rem; font-weight: 700; font-size: 1rem; color: var(--dn-ink); }
-    .dn-bar.dn-bar--bottom .dn-bar__title { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem); line-height: 1.2; overflow-wrap: anywhere; }
-    .dn-bar.dn-bar--bottom .dn-bar__lead { margin-top: .6rem; font-size: 1.125rem; }
-    .dn-bar.dn-bar--bottom .dn-bar__raised { font-size: 1.125rem; }
-    .dn-bar--bottom .dn-bar__progress progress { height: 1rem; }
+    .dn-bar.dn-bar--big .dn-bar__title { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem); line-height: 1.2; overflow-wrap: anywhere; }
+    .dn-bar.dn-bar--big .dn-bar__lead { margin-top: .6rem; font-size: 1.125rem; }
+    .dn-bar.dn-bar--big .dn-bar__raised { font-size: 1.125rem; }
+    .dn-bar--big .dn-bar__progress progress { height: 1rem; }
     .dn-bar__cta { min-height: 3.75rem; padding: .9rem 2.25rem; font-size: 1.25rem; }
     @media (max-width: 47.99rem) { .dn-bar__img { flex-basis: 100%; } .dn-bar__cta { width: 100%; } }
     .dn-bar--sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; box-shadow: 0 -2px 10px rgba(0,0,0,.12); padding-bottom: env(safe-area-inset-bottom, 0px); }

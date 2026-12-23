@@ -41,7 +41,7 @@ return [
     'form.submit_monthly' => 'Wpłacam :amount miesięcznie',
     'form.submitting' => 'Łączymy z operatorem płatności…',
     'form.required' => 'wymagane',
-    'form.manage_link' => 'Masz wpłatę cykliczną? Zarządzaj nią samodzielnie',
+    'form.manage_link' => 'Wspierasz nas cyklicznie? Zarządzaj wpłatą samodzielnie',
     'form.closed' => 'Ta zbiórka jest zakończona. Dziękujemy wszystkim darczyńcom!',
     'form.no_gateway' => 'Płatności online są chwilowo niedostępne. Skorzystaj z przelewu tradycyjnego poniżej.',
     'form.lang_switch' => 'Język formularza',

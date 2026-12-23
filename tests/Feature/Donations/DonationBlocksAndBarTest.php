@@ -85,6 +85,19 @@ class DonationBlocksAndBarTest extends TestCase
         $this->get(route('donations.show', $c))->assertDontSee('dn-bar__inner', false);
     }
 
+    public function test_bar_under_hero_goes_after_first_section(): void
+    {
+        $this->campaign(['type' => 'ongoing', 'raised_amount' => 13000, 'show_donors_count' => false]);
+        Settings::setMany(['bar_enabled' => true, 'bar_position' => 'hero', 'bar_scope' => 'home']);
+
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/', fn () => response('<html><body><main><section id="a"><section>x</section></section><section id="b"></section></main></body></html>'))->name('home');
+        $html = $this->get('/')->assertOk()->assertDontSee('Zebraliśmy już')->getContent();
+
+        $this->assertStringContainsString('dn-bar--hero dn-bar--big', $html);
+        $this->assertGreaterThan(strpos($html, '</section></section>'), strpos($html, '<aside'));
+        $this->assertLessThan(strpos($html, '<section id="b"'), strpos($html, '<aside'));
+    }
+
     public function test_admin_sets_bar_options_right_on_homepage(): void
     {
         $c = $this->campaign();

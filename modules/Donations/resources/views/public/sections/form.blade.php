@@ -225,7 +225,7 @@
         </form>
         @endif
         @if ($features['recurring'])
-            <p class="dn-muted" style="margin-top:1rem"><a href="{{ route('donations.manage.request') }}?lang={{ $locale }}">{{ $t('form.manage_link') }}</a></p>
+            <p class="dn-muted dn-pay-note"><a href="{{ route('donations.manage.request') }}?lang={{ $locale }}">{{ $t('form.manage_link') }}</a></p>
         @endif
     </section>
 @endif

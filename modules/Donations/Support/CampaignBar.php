@@ -17,6 +17,7 @@ final class CampaignBar
 {
     public const POSITIONS = [
         'top' => 'Na górze strony, pod nagłówkiem',
+        'hero' => 'Pod banerem na stronie głównej, duża sekcja (na innych stronach na dole)',
         'bottom' => 'Na dole strony, nad stopką',
         'sticky' => 'Przyklejony u dołu ekranu (z przyciskiem zamknięcia)',
     ];
@@ -72,6 +73,7 @@ final class CampaignBar
             'campaign' => $campaign,
             'locale' => $locale,
             'position' => self::position(),
+            'big' => in_array(self::position(), ['hero', 'bottom'], true),
             'title' => $campaign->tr('title', $locale),
             'raised' => Money::format($campaign->raised_amount, $campaign->currency),
             'goal' => $campaign->isGoal() ? Money::format((int) $campaign->goal_amount, $campaign->currency) : null,

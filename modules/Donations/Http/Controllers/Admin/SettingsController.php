@@ -120,7 +120,7 @@ class SettingsController extends AdminController
             'theme_color' => ['nullable', 'required_if:theme,custom', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'theme_radius' => ['nullable', 'in:0,.375rem,.5rem,.75rem,1rem'],
             'layout_default' => ['nullable', 'string', 'max:2000'],
-            'bar_position' => ['nullable', 'in:top,bottom,sticky'],
+            'bar_position' => ['nullable', 'in:' . implode(',', array_keys(\Modules\Donations\Support\CampaignBar::POSITIONS))],
             'bar_scope' => ['nullable', 'in:home,all'],
             'bar_campaign_id' => ['nullable', 'integer', 'exists:dn_campaigns,id'],
         ], [
