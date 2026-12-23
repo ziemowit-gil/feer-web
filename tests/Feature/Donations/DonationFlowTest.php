@@ -47,6 +47,24 @@ class DonationFlowTest extends TestCase
         $this->get(route('donations.show', $c) . '?lang=uk')->assertOk()->assertSee('Оберіть суму');
     }
 
+    public function test_single_gateway_is_not_a_question(): void
+    {
+        $c = $this->campaign();
+
+        $this->get(route('donations.show', $c))->assertOk()
+            ->assertSee('<input type="hidden" name="gateway" value="p24">', false)
+            ->assertSee(Texts::get('form.gateway_p24', [], 'pl'))
+            ->assertDontSee('type="radio" name="gateway"', false)
+            ->assertDontSee(Texts::get('form.method_legend', [], 'pl'));
+
+        $this->gateway('payu', ['pos_id' => '1', 'second_key' => 'k', 'client_id' => 'x', 'client_secret' => 'y']);
+        $this->get(route('donations.show', $c))->assertOk()
+            ->assertSee(Texts::get('form.method_legend', [], 'pl'))
+            ->assertSee('type="radio" name="gateway" value="p24"', false)
+            ->assertSee('type="radio" name="gateway" value="payu"', false)
+            ->assertDontSee('type="hidden" name="gateway"', false);
+    }
+
     public function test_draft_is_hidden_from_public(): void
     {
         $this->get(route('donations.show', $this->campaign(['status' => 'draft'])))->assertNotFound();

@@ -8,6 +8,9 @@
     .dn-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
     .dn-grid { display: grid; gap: 2rem; }
     @media (min-width: 64rem) { .dn-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+    @media (min-width: 64rem) and (min-height: 44rem) {
+        .dn-grid > [data-dn-col="main"]:not(:has(.dn-sec--content > *, .dn-sec--offline > *)) { position: sticky; top: 7rem; }
+    }
     .dn-block { margin: 1.5rem 0; }
     .dn-methods { margin: 0; padding-left: 1.25rem; }
     .dn-block-title { font-weight: 800; margin: 0 0 .5rem; }
@@ -24,7 +27,7 @@
     .dn-lead { font-size: 1.15rem; color: var(--dn-ink); }
     .dn-muted { color: var(--dn-muted); font-size: .925rem; }
     .dn-hero-img { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--dn-radius); margin: 0 0 1.25rem; }
-    .dn-card { background: var(--dn-card); border-radius: var(--dn-radius); padding: 1.5rem; box-shadow: 0 0 0 1px #E5E7EB; }
+    .dn-card { background: var(--dn-card); border-radius: var(--dn-radius); padding: 1.5rem; box-shadow: 0 0 0 1px #E5E7EB; container-type: inline-size; }
     .dn-card + .dn-card { margin-top: 1.5rem; }
     .dn-lang { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .9rem; }
     .dn-lang a { display: inline-block; padding: .25rem .6rem; border-radius: .375rem; color: var(--dn-brand); font-weight: 700; text-decoration: underline; }
@@ -39,14 +42,16 @@
     .dn legend { font-weight: 800; font-size: 1.1rem; margin-bottom: .6rem; padding: 0; }
     .dn-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .6rem; }
     .dn-tiles--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dn-tile { position: relative; display: block; }
+    .dn-tiles[data-count="2"], .dn-tiles[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @container (min-width: 34rem) { .dn-tiles[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .dn-tile { position: relative; display: grid; }
     .dn-tile input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-    .dn-tile span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 3.25rem; padding: .6rem .5rem; border: 2px solid var(--dn-line); border-radius: var(--dn-radius); background: var(--dn-card); font-weight: 800; font-size: 1.1rem; text-align: center; }
+    .dn-tile span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 3.25rem; padding: .6rem .4rem; border: 2px solid var(--dn-line); border-radius: var(--dn-radius); background: var(--dn-card); font-weight: 800; font-size: 1.1rem; text-align: center; }
     .dn-tile span small { font-weight: 600; font-size: .8rem; color: var(--dn-muted); }
     .dn-tile input:hover + span { border-color: var(--dn-brand); background: var(--dn-light); }
     .dn-tile input:checked + span { border-color: var(--dn-brand); background: var(--dn-brand); color: #fff; }
     .dn-tile input:checked + span small { color: #fff; }
-    .dn-tile input:checked + span::before { content: "✓ "; }
+    .dn-tile input:checked + span::before { content: "✓"; content: "✓" / ""; position: absolute; top: .3rem; right: .45rem; font-size: .85rem; line-height: 1.2; }
     .dn-tile input:focus-visible + span, .dn-check input:focus-visible { outline: 3px solid var(--dn-ink); outline-offset: 3px; }
     .dn-impact { display: flex; gap: 1rem; align-items: center; margin-top: .9rem; padding: .9rem 1rem; border-radius: var(--dn-radius); background: var(--dn-light); min-height: 3.5rem; }
     .dn-impact img { width: 4rem; height: 4rem; object-fit: cover; border-radius: .375rem; flex: none; }
@@ -58,6 +63,8 @@
     .dn-input:focus-visible { outline: 3px solid var(--dn-brand); outline-offset: 1px; border-color: var(--dn-brand); }
     .dn-input[aria-invalid="true"] { border-color: var(--dn-err); }
     .dn-hint { display: block; color: var(--dn-muted); font-size: .9rem; margin-top: .25rem; }
+    .dn-hint--tiles { margin-top: .6rem !important; }
+    .dn-pay-note { text-align: center; margin-top: .75rem !important; }
     .dn-error { display: block; color: var(--dn-err); font-weight: 700; font-size: .95rem; margin-top: .3rem; }
     .dn-error::before { content: "⚠ "; }
     .dn-row { display: grid; gap: 0 1rem; }

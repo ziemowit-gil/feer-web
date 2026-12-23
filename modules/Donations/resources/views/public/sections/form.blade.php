@@ -35,10 +35,15 @@
         @if (empty($gateways))
             <p class="dn-alert dn-alert--info">{{ $t('form.no_gateway') }}</p>
         @else
+        @php
+            $dnSingle = count($gateways) === 1;
+            $dnGw = array_key_first($gateways);
+            $dnMonthly = $features['recurring'] && $recurringGateways !== [];
+        @endphp
         <form method="POST" action="{{ route('donations.store', $campaign) }}" novalidate
               x-data="dnForm(@js([
-                  'tiers' => $tiers, 'frequency' => $defaultFrequency, 'amount' => $defaultAmount, 'custom' => old('custom_amount', ''),
-                  'gateway' => $gatewayDefault, 'recurringGateways' => $recurringGateways, 'currency' => $campaign->currency, 'locale' => $locale,
+                  'tiers' => $tiers, 'frequency' => $dnMonthly ? $defaultFrequency : 'one_time', 'amount' => $defaultAmount, 'custom' => old('custom_amount', ''),
+                  'gateway' => $dnSingle ? $dnGw : $gatewayDefault, 'gatewayCodes' => array_keys($gateways), 'recurringGateways' => $recurringGateways, 'currency' => $campaign->currency, 'locale' => $locale,
                   'wizard' => $isWizard, 'step' => $isWizard && $errors->any() ? (collect(['first_name', 'last_name', 'email', 'company', 'address', 'ship_name', 'ship_street', 'ship_postcode', 'ship_city'])->intersect($errorFields)->isNotEmpty() ? 2 : (collect(['gateway', 'blik_code', 'consent_terms'])->intersect($errorFields)->isNotEmpty() ? 3 : 1)) : 1,
                   'reward' => (bool) old('reward'), 'rewardMin' => $campaign->reward_min_amount, 'useBlik' => (bool) old('use_blik'),
                   'min' => $campaign->min_amount, 'max' => $campaign->max_amount,
@@ -67,24 +72,24 @@
             <div x-show="!wizard || step === 1" data-step="1">
                 @if ($isWizard)<h3 tabindex="-1" x-ref="step1">{{ $t('wizard.step1') }}</h3>@endif
 
-                @if ($features['recurring'] && $campaign->allow_one_time)
+                @if ($dnMonthly && $campaign->allow_one_time)
                     <fieldset @if ($errors->has('frequency')) aria-describedby="err-frequency" @endif>
                         <legend>{{ $t('form.frequency_legend') }}</legend>
                         <div class="dn-tiles dn-tiles--2">
                             <label class="dn-tile"><input type="radio" id="dn-freq-first" name="frequency" value="one_time" x-model="frequency" @checked($defaultFrequency === 'one_time')><span>{{ $t('form.one_time') }}</span></label>
                             <label class="dn-tile"><input type="radio" name="frequency" value="monthly" x-model="frequency" @checked($defaultFrequency === 'monthly') aria-describedby="dn-monthly-hint"><span>{{ $t('form.monthly') }}</span></label>
                         </div>
-                        <p class="dn-hint" id="dn-monthly-hint">{{ $t('form.monthly_hint') }}</p>
+                        <p class="dn-hint dn-hint--tiles" id="dn-monthly-hint" x-show="frequency === 'monthly'" @if ($defaultFrequency !== 'monthly') style="display:none" @endif>{{ $t('form.monthly_hint') }}</p>
                         {!! $err('frequency') !!}
                     </fieldset>
                 @else
-                    <input type="hidden" name="frequency" value="{{ $features['recurring'] && ! $campaign->allow_one_time ? 'monthly' : 'one_time' }}">
+                    <input type="hidden" name="frequency" value="{{ $dnMonthly && ! $campaign->allow_one_time ? 'monthly' : 'one_time' }}">
                 @endif
 
                 <fieldset @if ($errors->has('amount')) aria-describedby="err-amount" @endif>
                     <legend>{{ $t('form.amount_legend') }}</legend>
                     @if ($tiers->isNotEmpty())
-                        <div class="dn-tiles">
+                        <div class="dn-tiles" data-count="{{ $tiers->filter(fn ($x) => in_array($x['frequency'], ['any', $defaultFrequency], true))->count() }}" :data-count="tiers.filter(t => tierVisible(t.id)).length">
                             @foreach ($tiers as $i => $tier)
                                 <label class="dn-tile" x-show="tierVisible({{ $tier['id'] }})">
                                     <input type="radio" name="amount" value="{{ $tier['amount'] }}" @if ($i === 0) id="dn-amount-first" @endif
@@ -105,10 +110,12 @@
                     @endif
                     {!! $err('amount') !!}
                     @if ($features['impact'] && $tiers->contains(fn ($x) => filled($x['description'])))
-                        <div class="dn-impact" aria-live="polite" aria-atomic="true">
+                        <div aria-live="polite" aria-atomic="true">
+                        <div class="dn-impact" x-show="hasImpact" @if (! $defaultTier || (blank($defaultTier->tr('description', $locale)) && ! $defaultTier->icon && ! $defaultTier->image_url)) style="display:none" @endif>
                             <template x-if="impact && impact.image"><img :src="impact.image" alt=""></template>
                             <template x-if="impact && impact.icon && !impact.image"><i :class="'fa-solid ' + impact.icon" aria-hidden="true"></i></template>
                             <p style="margin:0"><strong class="dn-sr">{{ $t('impact.heading') }}: </strong><span x-text="impactText">{{ $defaultTier ? $defaultTier->tr('description', $locale) : '' }}</span></p>
+                        </div>
                         </div>
                     @endif
                 </fieldset>
@@ -161,9 +168,13 @@
 
             {{-- KROK 3: płatność --}}
             <div x-show="!wizard || step === 3" data-step="3">
-                <fieldset @if ($errors->has('gateway')) aria-describedby="err-gateway" @endif>
-                    <legend @if ($isWizard) tabindex="-1" x-ref="step3" @endif>{{ $t('form.method_legend') }}</legend>
-                    <div class="dn-radio-list">
+                @if ($isWizard)<h3 tabindex="-1" x-ref="step3">{{ $t('wizard.step3') }}</h3>@endif
+                @if ($dnSingle)<input type="hidden" name="gateway" value="{{ $dnGw }}">@endif
+                @if (! $dnSingle || $features['blik'])
+                <fieldset x-show="chooseGateway || blikAvailable" @if ($errors->has('gateway')) aria-describedby="err-gateway" @endif>
+                    <legend>{{ $t('form.method_legend') }}</legend>
+                    @unless ($dnSingle)
+                    <div class="dn-radio-list" x-show="chooseGateway">
                         @foreach ($gateways as $code => $cfg)
                             <label class="dn-radio" x-show="frequency !== 'monthly' || recurringGateways.includes('{{ $code }}')">
                                 <input type="radio" name="gateway" value="{{ $code }}" x-model="gateway" @if ($loop->first) id="dn-gw-first" @endif @checked($gatewayDefault === $code)
@@ -172,9 +183,9 @@
                             </label>
                         @endforeach
                     </div>
-                    {!! $err('gateway') !!}
+                    @endunless
                     @if ($features['blik'])
-                        <div class="dn-blik" x-show="['tpay', 'test'].includes(gateway) && frequency === 'one_time'">
+                        <div class="dn-blik" x-show="blikAvailable">
                             <div class="dn-check"><input type="checkbox" id="dn-use_blik" name="use_blik" value="1" x-model="useBlik" @checked(old('use_blik'))><label for="dn-use_blik">{{ $t('blik.use') }}</label></div>
                             <div class="dn-field" x-show="useBlik">
                                 <label for="dn-blik_code">{{ $t('blik.code') }}</label>
@@ -184,6 +195,8 @@
                         </div>
                     @endif
                 </fieldset>
+                @endif
+                {!! $err('gateway') !!}
 
                 <fieldset>
                     <legend class="dn-sr">{{ $t('consent.terms_link') }}</legend>
@@ -205,6 +218,9 @@
                         <span x-text="submitLabel">{{ $t('form.submit', ['amount' => $defaultAmount ? $M($defaultAmount) : '']) }}</span>
                     </button>
                 </div>
+                @if ($dnSingle)
+                    <p class="dn-muted dn-pay-note" id="dn-gw-first" tabindex="-1">{{ $t('form.gateway_' . $dnGw) }}{{ $gateways[$dnGw]->isSandbox() ? ' — tryb testowy' : '' }}</p>
+                @endif
             </div>
         </form>
         @endif

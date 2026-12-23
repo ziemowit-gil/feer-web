@@ -29,6 +29,9 @@ window.dnForm = function (cfg) {
         },
         get impact() { return this.tierId ? this.tiers.find(t => t.id === this.tierId) : null; },
         get impactText() { return this.impact && this.impact.description ? this.impact.description : (this.custom !== '' ? this.texts.impactCustom : ''); },
+        get hasImpact() { return !!(this.impactText || (this.impact && (this.impact.icon || this.impact.image))); },
+        get chooseGateway() { return (this.frequency === 'monthly' ? this.gatewayCodes.filter(c => this.recurringGateways.includes(c)) : this.gatewayCodes).length > 1; },
+        get blikAvailable() { return ['tpay', 'test'].includes(this.gateway) && this.frequency === 'one_time'; },
         get submitLabel() {
             if (this.submitting) return this.texts.submitting;
             const a = this.currentAmount ? fmt.format(this.currentAmount / 100) : '';
