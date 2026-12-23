@@ -21,7 +21,9 @@ class Przelewy24WebhookController extends Controller
 
     public function handle(Request $request): Response
     {
-        $payload = $request->json()->all();
+        // Surowa treść: middleware Laravela przycina teksty i zamienia puste na null, a podpis obejmuje oryginał.
+        $payload = json_decode($request->getContent(), true);
+        $payload = is_array($payload) ? $payload : [];
 
         if (! $this->przelewy24->verifyWebhookSignature($payload)) {
             Log::warning('[Przelewy24] Webhook: nieprawidłowy podpis.');

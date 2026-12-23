@@ -225,9 +225,10 @@ class Przelewy24Client
         }
     }
 
+    /** Flagi wymagane przez dokumentację P24; bez nich podpis nie zgadza się przy polskich znakach i ukośniku. */
     private function sign(array $data): string
     {
-        return hash('sha384', json_encode($data));
+        return hash('sha384', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
     private function request(array $config)

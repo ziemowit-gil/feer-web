@@ -60,14 +60,14 @@ class DonationTest extends TestCase
     }
 
     /** Podpisany webhook P24 dla danej darowizny (ten sam algorytm co Przelewy24Client). */
-    private function webhookPayload(Donation $donation, int $orderId = 555): array
+    private function webhookPayload(Donation $donation, int $orderId = 555, string $statement = 'p24-X'): array
     {
         $payload = [
             'merchantId' => 11111, 'posId' => 11111, 'sessionId' => $donation->session_id,
             'amount' => $donation->amount_grosze, 'originAmount' => $donation->amount_grosze,
-            'currency' => 'PLN', 'orderId' => $orderId, 'methodId' => 154, 'statement' => 'p24-X',
+            'currency' => 'PLN', 'orderId' => $orderId, 'methodId' => 154, 'statement' => $statement,
         ];
-        $payload['sign'] = hash('sha384', json_encode($payload + ['crc' => self::CRC]));
+        $payload['sign'] = hash('sha384', json_encode($payload + ['crc' => self::CRC], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         return $payload;
     }
@@ -143,6 +143,25 @@ class DonationTest extends TestCase
         $this->assertSame(60, (int) $request['amount']);
         $this->assertSame(['rodo', 'newsletter'], $request['consents']);
         $this->assertSame('Bearer secret', $request->header('Authorization')[0]);
+    }
+
+    /** Podpis według dokumentacji P24: polskie znaki i ukośnik bez \\uXXXX i \\/, treść dokładnie taka, jaka przyszła. */
+    #[\PHPUnit\Framework\Attributes\TestWith(['Wpłata/żółw'])]
+    #[\PHPUnit\Framework\Attributes\TestWith([''])]
+    #[\PHPUnit\Framework\Attributes\TestWith([' p24-X '])]
+    public function test_webhook_signature_accepts_any_statement(string $statement): void
+    {
+        $donation = Donation::create([
+            'amount_grosze' => 6000, 'first_name' => 'Anna', 'last_name' => 'Kowalska', 'email' => 'anna@example.com', 'is_anonymous' => false,
+        ]);
+        Http::fake([
+            'sandbox.przelewy24.pl/api/v1/transaction/verify' => Http::response(['data' => ['status' => 'success']]),
+            'szo.test/*' => Http::response(['ok' => true, 'donation_id' => 77], 201),
+        ]);
+
+        $this->postJson(route('przelewy24.webhook'), $this->webhookPayload($donation, 555, $statement))->assertOk();
+
+        $this->assertTrue($donation->refresh()->isPaid());
     }
 
     public function test_szo_failure_keeps_donation_paid_and_sync_retries(): void

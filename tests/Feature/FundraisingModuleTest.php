@@ -85,7 +85,7 @@ class FundraisingModuleTest extends TestCase
             'amount' => $donation->amount_grosze, 'originAmount' => $donation->amount_grosze,
             'currency' => 'PLN', 'orderId' => $orderId, 'methodId' => 154, 'statement' => 'p24-X',
         ];
-        $payload['sign'] = hash('sha384', json_encode($payload + ['crc' => self::CRC]));
+        $payload['sign'] = hash('sha384', json_encode($payload + ['crc' => self::CRC], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         return $payload;
     }
